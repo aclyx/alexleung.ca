@@ -5,7 +5,7 @@
         <title>Alex Leung's Writing</title>
         <link>https://alexleung.ca/blog/</link>
         <description>New posts from Alex Leung on coding agents, software projects, reading, and travel.</description>
-        <lastBuildDate>Sat, 07 Nov 2026 00:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Wed, 02 Dec 2026 00:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en-CA</language>
@@ -15,6 +15,14 @@
             <link>https://alexleung.ca/blog/</link>
         </image>
         <atom:link href="https://alexleung.ca/feed.xml" rel="self" type="application/rss+xml"/>
+        <item>
+            <title><![CDATA[Bringing Chip’s Challenge to the Browser With Tile World]]></title>
+            <link>https://alexleung.ca/blog/chips-challenge-engine-in-the-browser/</link>
+            <guid isPermaLink="false">https://alexleung.ca/blog/chips-challenge-engine-in-the-browser/</guid>
+            <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[Tile World already had the Windows rules in C. I used WebAssembly to run them in Patch Bay, then built the art and touch controls around the original puzzles.]]></description>
+            <category>WebAssembly</category>
+        </item>
         <item>
             <title><![CDATA[Solving AC Load Flow with Newton–Raphson in the Browser]]></title>
             <link>https://alexleung.ca/blog/ac-load-flow-newton-raphson/</link>
