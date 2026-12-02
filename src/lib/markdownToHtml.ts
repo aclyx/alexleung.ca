@@ -91,11 +91,44 @@ function visitElements(
   }
 }
 
-function rehypeResponsiveImages() {
+function rehypePostMedia() {
   const inlineContentVariantProfile = getInlineContentVariantProfile();
 
   return (tree: Root) => {
     visitElements(tree.children, (node) => {
+      // A linked poster remains a playable link in ordinary Markdown readers.
+      const href = node.properties.href;
+      const [poster] = node.children;
+      if (
+        node.tagName === "a" &&
+        typeof href === "string" &&
+        /^\/assets\/video\/[\w-]+\.mp4$/.test(href) &&
+        node.children.length === 1 &&
+        poster?.type === "element" &&
+        poster.tagName === "img" &&
+        typeof poster.properties.src === "string"
+      ) {
+        const label = String(poster.properties.alt || "Play video");
+        node.tagName = "video";
+        node.properties = {
+          controls: true,
+          playsInline: true,
+          preload: "none",
+          src: href,
+          poster: poster.properties.src,
+          ariaLabel: label,
+        };
+        node.children = [
+          {
+            type: "element",
+            tagName: "a",
+            properties: { href },
+            children: [{ type: "text", value: label }],
+          },
+        ];
+        return;
+      }
+
       if (node.tagName !== "img") {
         return;
       }
@@ -139,8 +172,8 @@ export default async function markdownToHtml(markdown: string) {
       theme: "github-dark",
       keepBackground: true,
     })
-    .use(rehypeResponsiveImages)
     .use(rehypeSanitize, sanitizeSchema)
+    .use(rehypePostMedia)
     .use(rehypeStringify)
     .process(markdown);
 
