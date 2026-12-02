@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Windows game loop · Patch Bay</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font:
+          17px/1.45 system-ui,
+          sans-serif;
+        color: #173d32;
+        background: #fffdf7;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        width: min(100%, 46rem);
+        margin: 0 auto;
+        padding: clamp(0.85rem, 3vw, 2rem);
+      }
+      h1 {
+        font-size: clamp(1.5rem, 4vw, 2.2rem);
+        line-height: 1.1;
+        margin: 0 0 0.65rem;
+      }
+      p {
+        margin: 0 0 1rem;
+      }
+      .loop {
+        display: block;
+        width: min(100%, 30rem);
+        height: auto;
+        margin: 0 auto 1.5rem;
+      }
+      h2 {
+        margin: 0 0 0.45rem;
+        font-size: 1.25rem;
+      }
+      .rules {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      details {
+        border: 1px solid #a6b6a6;
+        border-radius: 5px;
+        background: #fcfaf3;
+      }
+      summary {
+        padding: 8px 9px;
+        cursor: pointer;
+        color: #163c31;
+        display: block;
+        position: relative;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary::after {
+        content: "+";
+        position: absolute;
+        right: 8px;
+        top: 7px;
+        font-weight: 600;
+        color: #47614f;
+      }
+      details[open] summary::after {
+        content: "−";
+      }
+      summary strong {
+        padding-right: 12px;
+        display: block;
+        font-size: 1rem;
+        line-height: 1.25;
+      }
+      summary span {
+        display: block;
+        color: #3f584b;
+        font-size: 0.87rem;
+        line-height: 1.3;
+        margin-top: 3px;
+      }
+      summary:focus-visible {
+        outline: 3px solid #996028;
+        outline-offset: 1px;
+      }
+      summary:hover {
+        background: #e5ecdf;
+      }
+      details[open] {
+        grid-column: 1/-1;
+      }
+      details[open] summary {
+        border-bottom: 1px solid #bbc9b9;
+      }
+      dl {
+        margin: 14px;
+      }
+      dt {
+        font-weight: 700;
+      }
+      dd {
+        margin: 0 0 0.7rem;
+      }
+      .sources {
+        margin: 10px 14px 14px;
+        font-size: 0.89rem;
+      }
+      a {
+        color: #235d4b;
+        text-underline-offset: 0.13em;
+      }
+      @media (max-width: 340px) {
+        .rules {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>The Windows game loop</h1>
+      <svg
+        class="loop"
+        xmlns="http://www.w3.org/2000/svg"
+        width="420"
+        height="513"
+        viewBox="0 0 420 513"
+        role="img"
+        aria-labelledby="loop-title loop-desc"
+      >
+        <title id="loop-title">The Chip’s Challenge game loop</title>
+        <desc id="loop-desc">
+          Load the board once. Each tick reads one direction or none, advances
+          the Windows rules, and reports the updated board and sound cues. If
+          the level is still running, that state returns to the input stage for
+          the next tick. A win or loss stops the loop.
+        </desc>
+        <defs>
+          <marker
+            id="down"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="5"
+            markerHeight="5"
+            orient="auto"
+          >
+            <path d="M0 0 9 5 0 10Z" fill="#426457" />
+          </marker>
+          <marker
+            id="back"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="5"
+            markerHeight="5"
+            orient="auto"
+          >
+            <path d="M0 0 9 5 0 10Z" fill="#a14624" />
+          </marker>
+        </defs>
+        <rect width="420" height="513" rx="14" fill="#f8f4e9" />
+        <g
+          fill="none"
+          stroke="#426457"
+          stroke-width="2.6"
+          marker-end="url(#down)"
+        >
+          <path d="M238 43V64" />
+          <path d="M238 123V144" />
+          <path d="M238 282V303" />
+          <path d="M238 360V379" />
+          <path d="M238 442V472" />
+        </g>
+        <path
+          d="M157 411H31Q19 411 19 399V107Q19 95 31 95H70"
+          fill="none"
+          stroke="#a14624"
+          stroke-width="3.6"
+          marker-end="url(#back)"
+        />
+        <g font-family="Arial, Helvetica, sans-serif" fill="#193e34">
+          <rect
+            x="146"
+            y="10"
+            width="184"
+            height="33"
+            rx="16.5"
+            fill="#e5eade"
+            stroke="#879e8e"
+          />
+          <text
+            x="238"
+            y="32"
+            font-size="16"
+            font-weight="bold"
+            text-anchor="middle"
+          >
+            Load starting board
+          </text>
+          <rect
+            x="74"
+            y="67"
+            width="328"
+            height="56"
+            rx="7"
+            fill="#ffffff"
+            stroke="#8caa98"
+          />
+          <text x="89" y="91" font-size="20" font-weight="bold">
+            Read input
+          </text>
+          <text x="89" y="112" font-size="16">One direction or none</text>
+          <rect x="74" y="147" width="328" height="135" rx="7" fill="#1c4639" />
+          <text x="89" y="175" fill="#fffaf0" font-size="21" font-weight="bold">
+            Advance one tick
+          </text>
+          <g fill="#fffaf0" font-size="16">
+            <text x="89" y="199">Run creature moves and slides when due.</text>
+            <text x="89" y="220">Check the clock and try Chip’s move.</text>
+            <text x="89" y="253">
+              Moves can trigger pickups, gates, devices,
+            </text>
+            <text x="89" y="273">terrain effects, or collisions.</text>
+          </g>
+          <path d="M89 234H386" stroke="#719385" />
+          <rect
+            x="74"
+            y="306"
+            width="328"
+            height="54"
+            rx="7"
+            fill="#ffffff"
+            stroke="#8caa98"
+          />
+          <text x="89" y="330" font-size="20" font-weight="bold">
+            Report the result of the tick
+          </text>
+          <text x="89" y="350" font-size="16">
+            Updated board and sound cues
+          </text>
+          <path
+            d="M238 381 319 411 238 442 157 411Z"
+            fill="#e5eade"
+            stroke="#698573"
+            stroke-width="1.5"
+          />
+          <text
+            x="238"
+            y="417"
+            text-anchor="middle"
+            font-size="18"
+            font-weight="bold"
+          >
+            Level over?
+          </text>
+          <g fill="#903d1e" font-size="16" font-weight="bold">
+            <text x="83" y="402" text-anchor="middle">No · next tick</text>
+            <text
+              transform="translate(40 241) rotate(-90)"
+              text-anchor="middle"
+              font-weight="normal"
+            >
+              Updated state
+            </text>
+          </g>
+          <text x="250" y="462" font-size="15" fill="#385748">Yes</text>
+          <rect
+            x="166"
+            y="475"
+            width="144"
+            height="29"
+            rx="14.5"
+            fill="#e5eade"
+            stroke="#879e8e"
+          />
+          <text
+            x="238"
+            y="495"
+            font-size="16"
+            font-weight="bold"
+            text-anchor="middle"
+          >
+            Win or loss
+          </text>
+        </g>
+      </svg>
+      <section aria-labelledby="rules-heading">
+        <h2 id="rules-heading">Rules that can apply during a tick</h2>
+        <p>
+          Open a group for the individual rules. Several can act on the same
+          move.
+        </p>
+        <div class="rules">
+          <details>
+            <summary>
+              <strong>Turn timing</strong
+              ><span>Input, move order, idle turns</span>
+            </summary>
+            <dl>
+              <dt>Input</dt>
+              <dd>
+                A direction requests a step. With no direction, creatures and
+                moving floors can still take their turns. Chip can use a
+                voluntary move only when his movement slot allows it. After he
+                waits, he eventually faces south.
+              </dd>
+              <dt>Tick order</dt>
+              <dd>
+                When due, creatures move in level-list order, followed by forced
+                floor movement. The engine checks the clock, tries Chip’s move,
+                and finalizes new clones. A win or loss can end the tick early.
+              </dd>
+              <dt>Movement rates</dt>
+              <dd>
+                Chip’s ordinary move cycle is four ticks. Teeth and blobs move
+                less often than most monsters. The starting phase and
+                random-number state affect which moves happen when.
+              </dd>
+            </dl>
+            <p class="sources">
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L2342"
+                >Tick loop</a
+              >
+              ·
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L2139"
+                >Start of tick</a
+              >
+              ·
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1346"
+                >Chip’s turn</a
+              >
+            </p>
+          </details>
+          <details>
+            <summary>
+              <strong>Creature steering</strong
+              ><span>Nine movement patterns</span>
+            </summary>
+            <dl>
+              <dt>Tank</dt>
+              <dd>
+                Goes straight and waits when blocked. A blue button reverses its
+                heading.
+              </dd>
+              <dt>Ball</dt>
+              <dd>Tries forward, then back.</dd>
+              <dt>Bug and paramecium</dt>
+              <dd>
+                The bug tries left, forward, right, then back. The paramecium
+                mirrors that order, starting on its right.
+              </dd>
+              <dt>Glider and fireball</dt>
+              <dd>
+                Both try forward first. The glider then prefers left over right,
+                the fireball right over left. Back is their last choice.
+              </dd>
+              <dt>Walker and blob</dt>
+              <dd>
+                The walker tries forward, then the other directions in random
+                order. The blob shuffles all four directions.
+              </dd>
+              <dt>Teeth</dt>
+              <dd>
+                Chases Chip on the axis with the larger distance, choosing the
+                vertical axis on a tie, then tries the other axis.
+              </dd>
+              <dt>Traps and cloners</dt>
+              <dd>
+                A confined creature can use different direction choices. Bugs,
+                paramecia, and teeth use the engine’s stored controller
+                direction there.
+              </dd>
+            </dl>
+            <p class="sources">
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1119"
+                >Direction choices</a
+              >
+              ·
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L684"
+                >Turning tanks</a
+              >
+            </p>
+          </details>
+          <details>
+            <summary>
+              <strong>Passage and walls</strong
+              ><span>Tile edges, terrain, block pushes</span>
+            </summary>
+            <dl>
+              <dt>Entry and exit</dt>
+              <dd>
+                The board edge, walls, occupied squares, and thin walls
+                constrain movement. A thin wall can block leaving one square or
+                entering its neighbor. The engine checks different passage rules
+                for Chip, blocks, and creatures.
+              </dd>
+              <dt>Walls that change</dt>
+              <dd>
+                Solid and permanently invisible walls block passage. Bumping a
+                revealable invisible wall or a real blue wall exposes it. Chip
+                clears a false blue wall by entering it. A pop-up tile becomes a
+                wall under Chip. Toggle walls alternate between open and closed.
+              </dd>
+              <dt>Who can cross</dt>
+              <dd>
+                Only Chip can cross dirt, which he clears as he goes. Chip and
+                blocks can enter gravel, random force floors, squares holding
+                boots, and the exit. Those squares block monsters. All three can
+                cross a square holding a key.
+              </dd>
+              <dt>Blocks</dt>
+              <dd>
+                Chip can push a block if it has somewhere to go. The push
+                resolves the block’s destination, including hazards, buttons,
+                traps, or teleports. Chip can normally push a sliding block only
+                from the side. When the engine checks a possible teleport exit
+                for Chip, it can also push the block along or against its slide.
+              </dd>
+            </dl>
+            <p class="sources">
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L783"
+                >Tile access table</a
+              >
+              ·
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L992"
+                >Passage checks</a
+              >
+              ·
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L949"
+                >Block pushes</a
+              >
+            </p>
+          </details>
+          <details>
+            <summary>
+              <strong>Forced travel</strong
+              ><span>Ice, force floors, teleports</span>
+            </summary>
+            <dl>
+              <dt>Ice</dt>
+              <dd>
+                Without skates, Chip slides. Corners turn a sliding piece. When
+                the next step is blocked the engine tries the rebound direction.
+              </dd>
+              <dt>Force floors</dt>
+              <dd>
+                Directional floors push along their arrow. Random floors choose
+                a direction with the game’s random-number generator. Suction
+                boots let Chip walk normally. Without them, when his turn to
+                move comes, he can try stepping sideways or back against the
+                arrow. Pressing in the direction he is already sliding adds no
+                extra step.
+              </dd>
+              <dt>Teleports</dt>
+              <dd>
+                Search backward through the board in reading order, wrapping at
+                the start. The engine checks working teleporters for a legal
+                exit in the incoming direction. If none qualifies it falls back
+                to the entry teleporter. Checking a possible exit can push a
+                block.
+              </dd>
+              <dt>Forced move order</dt>
+              <dd>
+                Chip’s forced move is processed separately from sliding blocks
+                and monsters. The engine retains slide direction and resolves
+                blocked moves, reversals, and transfers to the next floor.
+              </dd>
+            </dl>
+            <p class="sources">
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L394"
+                >Floor directions</a
+              >
+              ·
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1395"
+                >Teleporter search</a
+              >
+              ·
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1915"
+                >Floor movement</a
+              >
+            </p>
+          </details>
+          <details>
+            <summary>
+              <strong>Inventory and gates</strong
+              ><span>Microchips, sockets, keys, boots</span>
+            </summary>
+            <dl>
+              <dt>Chips and sockets</dt>
+              <dd>
+                Collecting a microchip reduces the remaining quota until it
+                reaches zero. A socket opens when Chip enters it with the quota
+                met. A reachable exit works even if a socket elsewhere is still
+                locked.
+              </dd>
+              <dt>Keys and doors</dt>
+              <dd>
+                Red, blue, yellow, and green doors require matching keys.
+                Opening a red, blue, or yellow door spends one key. Chip keeps
+                the green key.
+              </dd>
+              <dt>Footwear and thieves</dt>
+              <dd>
+                Flippers protect Chip in water, fire boots protect him on fire,
+                skates stop ice from carrying him, and suction boots counter
+                force floors. A thief removes all four kinds of footwear.
+              </dd>
+            </dl>
+            <p class="sources">
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L992"
+                >Gate checks</a
+              >
+              ·
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1596"
+                >Landing on a tile</a
+              >
+            </p>
+          </details>
+          <details>
+            <summary>
+              <strong>Buttons and devices</strong
+              ><span>Tanks, toggle walls, traps, clones</span>
+            </summary>
+            <dl>
+              <dt>Blue and green</dt>
+              <dd>
+                Blue reverses tanks. Green flips every working toggle wall,
+                including walls currently covered by another piece.
+              </dd>
+              <dt>Brown</dt>
+              <dd>
+                A brown button releases its linked bear trap. A held button can
+                let an arriving occupant leave. A closed trap normally holds its
+                occupant until released.
+              </dd>
+              <dt>Red</dt>
+              <dd>
+                A red button activates its linked clone machine. A creature or
+                block needs a usable way out. New creature clones become
+                eligible for ordinary movement after the cloning tick.
+              </dd>
+              <dt>Button timing</dt>
+              <dd>
+                Chip, creatures, and blocks can trigger devices. A block push
+                can defer button effects until Chip’s move resolves. The level
+                data supplies the links between buttons and traps or cloners.
+              </dd>
+            </dl>
+            <p class="sources">
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L518"
+                >Traps and walls</a
+              >
+              ·
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1447"
+                >Cloners and traps</a
+              >
+              ·
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1519"
+                >Button dispatch</a
+              >
+            </p>
+          </details>
+          <details>
+            <summary>
+              <strong>Hazards and collisions</strong
+              ><span>Water, fire, bombs, crushing</span>
+            </summary>
+            <dl>
+              <dt>Water</dt>
+              <dd>
+                Chip drowns without flippers. Gliders survive water. A block
+                sinks and turns the water square into dirt.
+              </dd>
+              <dt>Fire</dt>
+              <dd>
+                Chip burns without fire boots. Fireballs survive fire. Bugs and
+                walkers ordinarily avoid entering it.
+              </dd>
+              <dt>Bombs</dt>
+              <dd>
+                A bomb kills Chip. A block or monster hitting a bomb consumes it
+                and is destroyed.
+              </dd>
+              <dt>Contact and crushing</dt>
+              <dd>
+                A creature can hit Chip on its turn, or Chip can walk into one.
+                A moving block can also kill him. The Windows engine
+                distinguishes ordinary contact from a crush involving a cloning
+                block.
+              </dd>
+            </dl>
+            <p class="sources">
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1596"
+                >Terrain and collisions</a
+              >
+              ·
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1915"
+                >Forced moves and crushing</a
+              >
+            </p>
+          </details>
+          <details>
+            <summary>
+              <strong>Clock and outcomes</strong
+              ><span>Exit, timeout, hints, sound cues</span>
+            </summary>
+            <dl>
+              <dt>Clock</dt>
+              <dd>
+                Timed boards issue a low-time cue in their final 15 game
+                seconds. Reaching the time limit ends the level. Untimed boards
+                skip those checks.
+              </dd>
+              <dt>Outcome</dt>
+              <dd>
+                Chip entering the exit completes the level. Lethal terrain,
+                collisions, crushing, or running out of time end the attempt.
+                Otherwise the updated state feeds the next tick.
+              </dd>
+              <dt>Feedback</dt>
+              <dd>
+                Standing on a hint tile exposes its text. Sound flags record
+                events such as blocked moves, pickups, and device changes. Patch
+                Bay’s adapter exposes the flags and the browser plays them.
+              </dd>
+            </dl>
+            <p class="sources">
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1895"
+                >Win and loss checks</a
+              >
+              ·
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L2342"
+                >Clock</a
+              >
+              ·
+              <a
+                href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L2229"
+                >Hint state</a
+              >
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

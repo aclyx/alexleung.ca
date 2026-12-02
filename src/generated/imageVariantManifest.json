@@ -151,6 +151,77 @@
         }
       }
     },
+    "/assets/blog/chips-challenge-engine-in-the-browser/chiller-poster.webp": {
+      "variants": {
+        "content": {
+          "path": "/assets/blog/chips-challenge-engine-in-the-browser/chiller-poster-content.webp",
+          "width": 1024,
+          "height": 854
+        },
+        "content-sm": {
+          "path": "/assets/blog/chips-challenge-engine-in-the-browser/chiller-poster-content-sm.webp",
+          "width": 640,
+          "height": 534
+        }
+      }
+    },
+    "/assets/blog/chips-challenge-engine-in-the-browser/cover.webp": {
+      "variants": {
+        "card": {
+          "path": "/assets/blog/chips-challenge-engine-in-the-browser/cover-card.webp",
+          "width": 768,
+          "height": 404
+        },
+        "card-md": {
+          "path": "/assets/blog/chips-challenge-engine-in-the-browser/cover-card-md.webp",
+          "width": 640,
+          "height": 336
+        },
+        "card-sm": {
+          "path": "/assets/blog/chips-challenge-engine-in-the-browser/cover-card-sm.webp",
+          "width": 480,
+          "height": 252
+        },
+        "hero": {
+          "path": "/assets/blog/chips-challenge-engine-in-the-browser/cover-hero.webp",
+          "width": 1280,
+          "height": 672
+        },
+        "hero-sm": {
+          "path": "/assets/blog/chips-challenge-engine-in-the-browser/cover-hero-sm.webp",
+          "width": 640,
+          "height": 336
+        }
+      }
+    },
+    "/assets/blog/chips-challenge-engine-in-the-browser/engine.webp": {
+      "variants": {
+        "content": {
+          "path": "/assets/blog/chips-challenge-engine-in-the-browser/engine-content.webp",
+          "width": 1024,
+          "height": 1060
+        },
+        "content-sm": {
+          "path": "/assets/blog/chips-challenge-engine-in-the-browser/engine-content-sm.webp",
+          "width": 640,
+          "height": 663
+        }
+      }
+    },
+    "/assets/blog/chips-challenge-engine-in-the-browser/tick.webp": {
+      "variants": {
+        "content": {
+          "path": "/assets/blog/chips-challenge-engine-in-the-browser/tick-content.webp",
+          "width": 1024,
+          "height": 1254
+        },
+        "content-sm": {
+          "path": "/assets/blog/chips-challenge-engine-in-the-browser/tick-content-sm.webp",
+          "width": 640,
+          "height": 784
+        }
+      }
+    },
     "/assets/blog/deep-learning-part-1-review/cover.webp": {
       "variants": {
         "card": {
