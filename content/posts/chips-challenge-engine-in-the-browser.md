@@ -1,6 +1,7 @@
 ---
 title: "Bringing Chip’s Challenge to the Browser With Tile World"
 date: "2026-12-02"
+updated: "2026-12-15"
 excerpt: "Tile World already had the Windows rules in C. I used WebAssembly to run them in Patch Bay, then built the art and touch controls around the original puzzles."
 coverImage: "/assets/blog/chips-challenge-engine-in-the-browser/cover.webp"
 coverAlt: "Two views of Chiller. Chip stays put while a pink ball rolls onto a green switch and the wall at lower left opens."
@@ -19,7 +20,9 @@ I wanted to play all 149 puzzles in a browser, with arrow keys on a computer or 
 
 The Windows game stores the starting layout of each puzzle in [`CHIPS.DAT`](https://www.seasip.info/ccfile.html). My first plan was to write a TypeScript engine that would read that file, then advance the board in steps called ticks. The timing matters even while Chip stands still. Without any input, a ball can roll onto a switch and open a wall across the room. Moving the ball one tick late could leave the wall closed when Chip reaches it.
 
-I found an open-source recreation of _Chip’s Challenge_ called Tile World 2. Its [Windows engine](https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c) already handled that timing in C, down to whether a switch takes effect before Chip moves. I decided to drop the TypeScript rewrite. I could compile the C code to WebAssembly, a binary format the browser can run alongside JavaScript. That left me free to work on the controls, sound, and artwork.
+I found an open-source recreation of _Chip’s Challenge_ called Tile World 2. At first I was going to use its [Windows engine](https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c) as a reference. For the ball and switch alone, I’d have to read the C code to see whether the switch takes effect before Chip moves, reproduce that order in TypeScript, and check that the two engines agreed.
+
+I could run the reference implementation itself in the browser. I decided to drop the TypeScript rewrite and compile Tile World’s C engine to WebAssembly, a binary format the browser can run alongside JavaScript. That left me free to work on the controls, sound, and artwork.
 
 [![The game loop starts with the level’s board. Each tick reads a direction or no input, runs the Windows rules, and reports the updated board and sound cues. If play continues, the updated state feeds the next tick. A win or loss ends the loop.](/assets/blog/chips-challenge-engine-in-the-browser/tick.webp)](/assets/patch-bay/windows-rules.html)
 
@@ -51,19 +54,25 @@ const outcome = this.engine.step(command);
 
 The [C adapter](https://github.com/aclyx/alexleung.ca/blob/main/scripts/patch-bay/bridge.c) advances Tile World’s simulation either way. The return value is zero while play continues, positive for a win, and negative for a loss. The board stays in the module’s memory. To draw a square, the browser reads its upper and lower tile IDs from the adapter. A ball can occupy the upper layer while a switch sits underneath.
 
-I used [recorded solutions from other players](https://davidstolp.com/old/chips/tws/?set=CHIPS) to check that the new controls delivered moves on time. I replayed each solution twice with its original random seed and starting phase for creature movement, once through the keyboard controls and once through an emulated touch D-pad. [All 149 levels cleared on the same tick as their recordings](https://github.com/aclyx/alexleung.ca/blob/main/docs/patch-bay-verification.md) with both controls.
+I used [recorded solutions from other players](https://davidstolp.com/old/chips/tws/?set=CHIPS) to check whether the browser delivered each move on time. On level 23, Blobnet, a square that was safe in the recording could have a blob on it in the replay.
+
+On each turn, a blob tries directions in random order and takes the first one it can. The recording includes the random seed the engine uses to reproduce that order. It also includes the starting phase, which determines whether the blobs get their first turn on tick four or tick eight. After that, they get a turn every eight ticks.
+
+I bypassed the browser controls and fed the moves directly to the engine on the recorded ticks. I tried eight different seeds with both starting phases on each level. On 35 levels, at least one replay failed to reach the exit. On Blobnet, Chip lost [all 16 times](https://github.com/aclyx/alexleung.ca/blob/main/docs/patch-bay-verification.md#finish-ticks-by-board) even though every move arrived on time.
+
+To isolate the effect of the controls, I restored each recording’s seed and starting phase and replayed it once through the keyboard and once through an emulated touch D-pad. On Blobnet, Chip reached the exit on tick 1,292 both times, exactly as in the recording. [The finish ticks matched on all 149 levels](https://github.com/aclyx/alexleung.ca/blob/main/docs/patch-bay-verification.md).
 
 ## Playing Tile World’s sound cues in the browser
 
 Tile World already signaled events such as collecting a microchip or opening a door. Each event set a bit in a sound-effects field. After a tick, Patch Bay reads those bits and [synthesizes the corresponding sounds with Web Audio](https://github.com/aclyx/alexleung.ca/blob/main/src/app/experimental/patch-bay/audio.ts).
 
-A green switch could open a wall without setting a sound flag. I wanted to hear the click even when a creature pressed it, so I added a cue inside Tile World’s `togglewalls()`, where the walls change on the board.
+A green switch could open a wall in silence. Playing a click when Chip stepped on the switch would have missed the ball rolling over it. I wanted to hear the click whenever the wall moved, so I added the cue where Tile World changes the walls, inside `togglewalls()`.
 
 ```c
 addsoundeffect(SND_WALL_TOGGLE);
 ```
 
-The same call covers Chip, a block, or a creature pressing the switch. The [patch](https://github.com/aclyx/alexleung.ca/blob/main/scripts/patch-bay/ms-audio.patch) also adds a cue for stepping onto a hint tile and sets existing flags for actions such as pushing a block. When a block lands on a green switch, both the shove and the click can sound on the same tick.
+The [patch](https://github.com/aclyx/alexleung.ca/blob/main/scripts/patch-bay/ms-audio.patch) also adds a cue for stepping onto a hint tile and sets existing flags for actions such as pushing a block. When a block lands on a green switch, both the shove and the click can sound on the same tick.
 
 ## Drawing Patch Bay as an electronics workbench
 

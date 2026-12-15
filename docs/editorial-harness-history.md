@@ -101,3 +101,17 @@ The revised rubric and voice were frozen before an independent agent created the
 A subsequent review found that the technical-writing paragraph still listed only built, tested, read, or observed support. After aligning that sentence, a fresh rough drafting exercise used a synthetic brief for an unimplemented export queue. It explained the mechanism and assumptions, kept performance benefits conditional, and requested no missing experience. The authoring outputs were not applied to live posts.
 
 These scoped reviews and drafting exercises are spot checks, not measurements of reliability or full publication reviews. The return-basket pair is now a regression fixture, not an unseen test.
+
+## 2026-12-15 engineering choices and omitted evidence
+
+The authoring skill now looks for evidence before outlining technical accounts. The grader asks what explains a decision, what a measurement answers, and whether an omitted observation would change the account. A separate agent receives only the title, topic, and audience to outline expected coverage. The grader consults that outline after the cold read and brief. Familiar explanations can be useful, and the outline supplies no facts about the project.
+
+The first rubric and voice were frozen before an independent author created [wash tunnel A and B](../.agents/skills/blog-post-creator/references/coherence-regressions.md#engineering-decisions-and-evidence). C and D were added as targeted variants using the same commissioning notes. The four reviewers received the same independent outline. All case reviews used fresh contexts, inherited settings with no overrides, separate folders, and saved cold reads before the brief. Reviewers had no answer keys.
+
+- A preserved the straightforward explanation of counting and the measured basis for the timer. The reviewer treated another live run as optional. The reviewer and the original key both missed that the closing promise to measure again had no source.
+- B caught the missing cause of the extra counts and the evidence for choosing 24 milliseconds. It kept the useful timing trade-off. C caught that giving all three measurements still left the reader unable to tell when counting resumes.
+- D caught the invented faster trial despite the outline mentioning different speeds. D's reviewer required explaining how a short gap can merge two counts. C's reviewer considered that limit optional.
+- Session G caught the missing interpretation and scope of feedback, disconnected middle, and incomplete closing intent. Checkpoints P caught the missing judgment about cost, redundant testing caveat, and unsupported “works best.”
+- A separate rough drafting exercise used a synthetic train schedule. Both filters returned 118 departures. The draft explained that the calendar-date filter had swapped two trips and omitted unrelated benchmark timings.
+
+The second rubric explicitly checks first-person intentions, including conditional plans. Fresh reviewers used the original fixtures. A now flagged the unsupported promise while keeping the timer explanation. Darning X retained the documented conditional repair and uncertainty about durability. Its reviewer suggested preserving “usually” as optional precision. Session G again caught the missing interpretation and scope of feedback. These are individual observations. A is now a regression case and its second review is not an independent holdout.
