@@ -28,7 +28,7 @@ describe("Now page", () => {
     ).toBeInTheDocument();
   });
 
-  it("preserves the reading reference and its accessible external link", () => {
+  it("links both books and names their authors", () => {
     render(<NowPage />);
 
     const bookLink = screen.getByRole("link", {
@@ -36,8 +36,14 @@ describe("Now page", () => {
     });
     expect(bookLink).toHaveAttribute("href", "https://rlhfbook.com/");
     expect(bookLink).toHaveAttribute("rel", "noopener noreferrer");
+    const memoirLink = screen.getByRole("link", { name: "Making It So" });
+    expect(memoirLink).toHaveAttribute(
+      "href",
+      "https://www.simonandschuster.com/books/Making-It-So/Patrick-Stewart/9781982167738"
+    );
+    expect(memoirLink).toHaveAttribute("rel", "noopener noreferrer");
     expect(bookLink.closest("p")).toHaveTextContent(
-      "I’m reading Reinforcement Learning from Human Feedback by Nathan Lambert."
+      "I’m reading Reinforcement Learning from Human Feedback by Nathan Lambert and Making It So by Patrick Stewart."
     );
   });
 });
