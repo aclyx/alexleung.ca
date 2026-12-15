@@ -50,7 +50,9 @@ export function MenuBar() {
         ? "Photos"
         : item?.kind === "accessory"
           ? item.name
-          : item?.kind === "post" || item?.kind === "page"
+          : item?.kind === "post" ||
+              item?.kind === "page" ||
+              item?.kind === "reference"
             ? "Reader"
             : "Finder";
   useEffect(() => {

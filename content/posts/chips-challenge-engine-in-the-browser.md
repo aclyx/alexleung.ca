@@ -24,9 +24,9 @@ I found an open-source recreation of _Chip’s Challenge_ called Tile World 2. A
 
 I could run the reference implementation itself in the browser. I decided to drop the TypeScript rewrite and compile Tile World’s C engine to WebAssembly, a binary format the browser can run alongside JavaScript. That left me free to work on the controls, sound, and artwork.
 
-[![The game loop starts with the level’s board. Each tick reads a direction or no input, runs the Windows rules, and reports the updated board and sound cues. If play continues, the updated state feeds the next tick. A win or loss ends the loop.](/assets/blog/chips-challenge-engine-in-the-browser/tick.webp)](/assets/patch-bay/windows-rules.html)
+![The game loop starts with the level’s board. Each tick reads a direction or no input, runs the Windows rules, and reports the updated board and sound cues. If play continues, the updated state feeds the next tick. A win or loss ends the loop.](/assets/blog/chips-challenge-engine-in-the-browser/tick.webp)
 
-[Explore the individual Windows rules](/assets/patch-bay/windows-rules.html)
+[Explore the individual Windows rules](/assets/patch-bay/windows-rules.html#rules)
 
 ## Calling the C engine from TypeScript
 

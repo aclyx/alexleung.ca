@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 
 import { useDesktop, type ContentProps } from "./context";
 import { destination } from "./items";
@@ -11,11 +11,27 @@ export function Application(props: ContentProps) {
   const { active, focus, items, open } = useDesktop();
   const frame = useRef<HTMLIFrameElement>(null);
   const foreground = active === item.id && !win.shade && !win.hidden;
+  const article = item.parent && items.get(item.parent);
   const url =
+    item.source ??
     item.path + (win.href ? new URL(win.href, location.href).search : "");
+  const activate = useEffectEvent(() => focus(item.id));
   useEffect(() => {
-    const child = frame.current?.contentWindow;
-    if (!foreground) child?.postMessage("desktop:pause", location.origin);
+    if (foreground) return;
+    const child = frame.current;
+    child?.contentWindow?.postMessage("desktop:pause", location.origin);
+    // Static references and interactive tools both live in same-origin frames.
+    // Listen inside them because their pointer events don't bubble to Window.
+    const controller = new AbortController();
+    const options = { signal: controller.signal, capture: true };
+    function watch() {
+      const doc = child?.contentDocument;
+      doc?.addEventListener("pointerdown", activate, options);
+      doc?.defaultView?.addEventListener("focus", activate, options);
+    }
+    watch();
+    child?.addEventListener("load", watch, options);
+    return () => controller.abort();
   }, [foreground]);
   useEffect(() => {
     function message(event: MessageEvent) {
@@ -24,7 +40,6 @@ export function Application(props: ContentProps) {
         event.source !== frame.current?.contentWindow
       )
         return;
-      if (event.data === "desktop:focus") focus(item.id);
       if (
         typeof event.data?.path === "string" &&
         event.data.type === "desktop:open"
@@ -38,18 +53,24 @@ export function Application(props: ContentProps) {
     }
     window.addEventListener("message", message);
     return () => window.removeEventListener("message", message);
-  }, [item.id, focus, items, open]);
+  }, [items, open]);
   return (
     <Window
       {...props}
       className="application"
       footer={
         <>
-          <a href="/#tools">Applications</a>
+          {article ? (
+            <a href={article.path}>Article</a>
+          ) : (
+            <a href="/#tools">Applications</a>
+          )}
           <a
             target="_blank"
             rel="noopener"
-            href={url + (url.includes("?") ? "&" : "?") + "view=page"}
+            href={
+              item.source ?? url + (url.includes("?") ? "&" : "?") + "view=page"
+            }
           >
             Open full page ↗
           </a>

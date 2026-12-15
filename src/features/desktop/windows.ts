@@ -242,8 +242,13 @@ export function startWindows(
   if (!item) return list;
   const tool = items.get(url.searchParams.get("with") ?? "");
   if (item.post && tool?.kind === "tool") list = openWindow(list, tool, area);
+  // A shared reference should close back to the article it came from.
+  if (item.kind === "reference" && item.parent) {
+    const article = items.get(item.parent);
+    if (article) list = openWindow(list, article, area);
+  }
   list = openWindow(list, item, area, undefined, url);
-  if (list.length > 1 && !phone)
+  if (item.post && list.length > 1 && !phone)
     return raise(arrange([...list].reverse(), area, "pair"), item.id);
   return list;
 }

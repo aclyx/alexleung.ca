@@ -1,3 +1,4 @@
+import ExternalLink from "@/components/ExternalLink";
 import { LinkText } from "@/components/LinkText";
 import { SocialLinkList } from "@/components/SocialLinkList";
 
@@ -24,9 +25,9 @@ export default function Footer() {
               label.replace(" Profile", "").replace("X (Twitter)", "X")
             }
           />
-          <a href="/feed.xml" className={footerLinkClassName}>
+          <ExternalLink href="/feed.xml" className={footerLinkClassName}>
             RSS
-          </a>
+          </ExternalLink>
           <LinkText href="/contact/" className={footerLinkClassName}>
             Contact
           </LinkText>

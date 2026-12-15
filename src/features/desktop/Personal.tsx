@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { EmailMe } from "@/app/contact/_components/EmailMe";
+import ExternalLink from "@/components/ExternalLink";
 import { FollowItSubscribeForm } from "@/components/FollowItSubscribeForm";
 import { TrackedSocialLink } from "@/components/TrackedSocialLink";
 import { NOW_CONTENT, NOW_PAGE_LAST_UPDATED_DISPLAY } from "@/constants/now";
@@ -99,7 +100,7 @@ export function Personal(props: ContentProps) {
             ))}
           </div>
           <p>
-            <a href="/feed.xml">RSS feed</a>
+            <ExternalLink href="/feed.xml">RSS feed</ExternalLink>
           </p>
           <FollowItSubscribeForm analyticsPlacement="contact_page" />
         </article>

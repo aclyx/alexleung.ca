@@ -10,7 +10,16 @@ export type Item = {
   icon: string;
   path?: string;
   detail?: string;
-  kind: "folder" | "post" | "tool" | "game" | "page" | "photo" | "accessory";
+  kind:
+    | "folder"
+    | "post"
+    | "tool"
+    | "game"
+    | "reference"
+    | "page"
+    | "photo"
+    | "accessory";
+  source?: string;
   post?: Post;
   photo?: Post["photos"][number];
   parent?: string;
@@ -28,6 +37,17 @@ export const desktopIds = [
   "trash",
 ];
 const accessories = ["notes", "sketch", "calc", "prefs", "help"];
+
+// The article URL can reopen the window on reload. The HTML file also works alone.
+export const articleReferences = [
+  {
+    id: "windows-rules",
+    name: "Patch Bay rules",
+    parent: "chips-challenge-engine-in-the-browser",
+    source: "/assets/patch-bay/windows-rules.html#rules",
+  },
+].map((ref) => ({ ...ref, path: `/blog/${ref.parent}/#${ref.id}` }));
+
 export function makeItems({ posts, tags, tools, extraPhotos }: Catalog) {
   const items = new Map<string, Item>();
   function add(item: Item) {
@@ -65,6 +85,9 @@ export function makeItems({ posts, tags, tools, extraPhotos }: Catalog) {
     })
   );
   folder("writing", "Writing", files, "/blog/");
+  for (const ref of articleReferences) {
+    if (items.has(ref.parent)) add({ ...ref, icon: "book", kind: "reference" });
+  }
   folder(
     "selected",
     "Selected writing",

@@ -83,7 +83,8 @@ function snapshot(windows: Win[], pick: string) {
 function surface(item: Item) {
   if (item.kind === "folder") return Finder;
   if (item.post) return Reader;
-  if (item.kind === "tool" || item.kind === "game") return Application;
+  if (item.kind === "tool" || item.kind === "game" || item.kind === "reference")
+    return Application;
   if (item.id === "photos" || item.photo) return Photos;
   if (item.id === "preview" || item.id === "info") return Preview;
   if (item.kind === "page") return Personal;

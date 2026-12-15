@@ -11,7 +11,7 @@ import { formatIsoDateForDisplay } from "@/lib/date";
 
 import { useDesktop, type ContentProps } from "./context";
 import { FileLink } from "./Finder";
-import type { Item } from "./items";
+import { articleReferences, type Item } from "./items";
 import { read } from "./storage";
 import { Window } from "./Window";
 
@@ -33,6 +33,14 @@ function prepare(html: string, item: Item) {
   const template = document.createElement("template");
   template.innerHTML = html;
   const root = template.content;
+  for (const ref of articleReferences) {
+    if (ref.parent !== slug) continue;
+    for (const link of root.querySelectorAll(`a[href="${ref.source}"]`)) {
+      link.setAttribute("href", ref.path);
+      link.removeAttribute("target");
+      link.removeAttribute("rel");
+    }
+  }
   for (const img of root.querySelectorAll("img")) {
     const photo = item.post?.photos.find((p) => p.alt === img.alt);
     if (!photo || img.closest("a")) continue;

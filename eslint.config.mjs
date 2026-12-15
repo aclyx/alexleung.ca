@@ -6,6 +6,7 @@ import prettierPlugin from "eslint-plugin-prettier";
 export default [
   {
     ignores: [
+      ".cache/**",
       ".next/**",
       "coverage/**",
       "out/**",

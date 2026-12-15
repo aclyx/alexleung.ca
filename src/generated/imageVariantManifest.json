@@ -8,6 +8,77 @@
     "inlineContent": ["content-sm", "content"]
   },
   "sources": {
+    "/assets/blog/a-desktop-for-my-website/cover.webp": {
+      "variants": {
+        "card": {
+          "path": "/assets/blog/a-desktop-for-my-website/cover-card.webp",
+          "width": 768,
+          "height": 432
+        },
+        "card-md": {
+          "path": "/assets/blog/a-desktop-for-my-website/cover-card-md.webp",
+          "width": 640,
+          "height": 360
+        },
+        "card-sm": {
+          "path": "/assets/blog/a-desktop-for-my-website/cover-card-sm.webp",
+          "width": 480,
+          "height": 270
+        },
+        "hero": {
+          "path": "/assets/blog/a-desktop-for-my-website/cover-hero.webp",
+          "width": 1280,
+          "height": 720
+        },
+        "hero-sm": {
+          "path": "/assets/blog/a-desktop-for-my-website/cover-hero-sm.webp",
+          "width": 640,
+          "height": 360
+        }
+      }
+    },
+    "/assets/blog/a-desktop-for-my-website/desktop-runtime.webp": {
+      "variants": {
+        "content": {
+          "path": "/assets/blog/a-desktop-for-my-website/desktop-runtime-content.webp",
+          "width": 1024,
+          "height": 770
+        },
+        "content-sm": {
+          "path": "/assets/blog/a-desktop-for-my-website/desktop-runtime-content-sm.webp",
+          "width": 640,
+          "height": 481
+        }
+      }
+    },
+    "/assets/blog/a-desktop-for-my-website/links-and-history.webp": {
+      "variants": {
+        "content": {
+          "path": "/assets/blog/a-desktop-for-my-website/links-and-history-content.webp",
+          "width": 1024,
+          "height": 549
+        },
+        "content-sm": {
+          "path": "/assets/blog/a-desktop-for-my-website/links-and-history-content-sm.webp",
+          "width": 640,
+          "height": 343
+        }
+      }
+    },
+    "/assets/blog/a-desktop-for-my-website/one-site-two-views.webp": {
+      "variants": {
+        "content": {
+          "path": "/assets/blog/a-desktop-for-my-website/one-site-two-views-content.webp",
+          "width": 1024,
+          "height": 776
+        },
+        "content-sm": {
+          "path": "/assets/blog/a-desktop-for-my-website/one-site-two-views-content-sm.webp",
+          "width": 640,
+          "height": 485
+        }
+      }
+    },
     "/assets/blog/ac-load-flow-newton-raphson/cover.webp": {
       "variants": {
         "card": {

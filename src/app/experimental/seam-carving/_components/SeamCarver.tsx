@@ -11,6 +11,7 @@ import {
   DisclosureIndicator,
   disclosureSummaryClassNames,
 } from "@/components/Disclosure";
+import ExternalLink from "@/components/ExternalLink";
 import {
   energyMap,
   lowestSeam,
@@ -702,12 +703,12 @@ export function SeamCarver() {
                     Processing runs in a worker at up to 640 × 420 pixels. PNG,
                     JPEG, and WebP files stay local; no image is uploaded.
                   </p>
-                  <a
+                  <ExternalLink
                     className="text-accent-link underline"
                     href="https://www.merl.com/publications/TR2007-087"
                   >
                     Seam-carving paper
-                  </a>
+                  </ExternalLink>
                 </div>
               </div>
             )}
