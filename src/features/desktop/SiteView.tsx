@@ -26,6 +26,8 @@ export function SiteView({
   const [view, setView] = useState<View>("document");
   useEffect(() => {
     if (window.self !== window.top) {
+      if (!window.frameElement?.hasAttribute("data-desktop-application"))
+        return;
       setView("embedded");
       const pause = (event: MessageEvent) => {
         if (

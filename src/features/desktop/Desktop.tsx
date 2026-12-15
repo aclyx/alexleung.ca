@@ -170,21 +170,20 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
       history.back();
     else address(path, true);
   }
+  function windowPath(win: Win) {
+    return win.href ?? items.get(win.id)?.path;
+  }
   function reveal(list: Win[]) {
-    const w = list
-      .slice()
-      .reverse()
-      .find((w) => !w.hidden && items.get(w.id)?.path);
-    const path = w && items.get(w.id)?.path;
-    showAddress(path ? path + (w?.query ?? "") : "/");
+    const w = list.findLast((w) => !w.hidden && windowPath(w));
+    showAddress((w && windowPath(w)) ?? "/");
   }
   function focus(id: string) {
     if (active === id) return;
     const target = windows.find((w) => w.id === id);
     if (!target) return;
     setWindows((list) => raise(list, id));
-    const path = items.get(id)?.path;
-    if (path) showAddress(path + (target.query ?? ""));
+    const path = windowPath(target);
+    if (path) showAddress(path);
   }
   function home(restoreLayout = false) {
     const defaults = startWindows(
@@ -261,14 +260,16 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
       list
         .filter((w) => w.id !== nextId)
         .map((w) =>
-          w.id === id ? { ...w, id: nextId, playing, anchor: undefined } : w
+          w.id === id
+            ? { ...w, id: nextId, playing, href: photo.path, anchor: undefined }
+            : w
         )
     );
   }
   function close(id: string) {
     const list = windows.filter((w) => w.id !== id);
     setWindows(list);
-    if (active === id) reveal(list);
+    if (active === id && items.get(id)?.path) reveal(list);
     if (prefs.sound) void sounds.play("close");
     requestAnimationFrame(() => {
       const el =
@@ -495,6 +496,15 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
   useEffect(() => {
     const historyChanged = () => {
       setMessage(undefined);
+      // showAddress may have raised this exact window before going Back.
+      // Keep its scroll position and don't reopen a companion we just closed.
+      if (
+        current?.href ===
+        location.pathname + location.search + location.hash
+      ) {
+        setWindows((list) => raise(list, current.id));
+        return;
+      }
       navigate(new URL(location.href));
     };
     const save = () => {
@@ -581,13 +591,32 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
       clearTimeout(timer);
       timer = window.setTimeout(() => setVeil("sleep"), 180000);
     }
+    const controller = new AbortController();
+    const options = { signal: controller.signal, capture: true, passive: true };
+    function watch(target: Document) {
+      for (const event of ["pointermove", "pointerdown", "keydown", "wheel"])
+        target.addEventListener(event, resetSleep, options);
+    }
+    // Input stays in the frame. Cover both running apps and new documents
+    // loaded after the screen saver was enabled.
+    const selector = "iframe[data-desktop-application]";
+    function watchFrame(frame: HTMLIFrameElement) {
+      if (frame.contentDocument) watch(frame.contentDocument);
+    }
     resetSleep();
-    window.addEventListener("pointermove", resetSleep);
-    window.addEventListener("keydown", resetSleep);
+    watch(document);
+    document.querySelectorAll<HTMLIFrameElement>(selector).forEach(watchFrame);
+    document.addEventListener(
+      "load",
+      (e) => {
+        if (e.target instanceof HTMLIFrameElement && e.target.matches(selector))
+          watchFrame(e.target);
+      },
+      options
+    );
     return () => {
       clearTimeout(timer);
-      window.removeEventListener("pointermove", resetSleep);
-      window.removeEventListener("keydown", resetSleep);
+      controller.abort();
     };
   }, [prefs.sleep, veil]);
   const step = clamp((area.height - 13) / 9, 46, 94),

@@ -11,7 +11,7 @@ export type Win = {
   reader?: boolean;
   playing?: boolean;
   album?: string;
-  query?: string;
+  href?: string;
   anchor?: string;
   visit?: number;
   scroll?: number;
@@ -209,9 +209,10 @@ export function openWindow(
         ? source.album
         : undefined;
   if (url) {
+    // The address survives reload even after the initial scroll to an anchor.
+    patch.href = url.pathname + url.search + url.hash;
     patch.anchor = url.hash;
     patch.visit = Date.now();
-    if (item.kind === "tool" || item.kind === "game") patch.query = url.search;
   }
   if (list.some((w) => w.id === item.id)) return raise(list, item.id, patch);
   return [

@@ -11,7 +11,8 @@ export function Application(props: ContentProps) {
   const { active, focus, items, open } = useDesktop();
   const frame = useRef<HTMLIFrameElement>(null);
   const foreground = active === item.id && !win.shade && !win.hidden;
-  const url = item.path + (win.query ?? "");
+  const url =
+    item.path + (win.href ? new URL(win.href, location.href).search : "");
   useEffect(() => {
     const child = frame.current?.contentWindow;
     if (!foreground) child?.postMessage("desktop:pause", location.origin);

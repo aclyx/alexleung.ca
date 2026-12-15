@@ -76,6 +76,93 @@ for (const action of ["close", "switch"]) {
   });
 }
 
+test("closing an accessory preserves the home address and shared article link", async ({
+  page,
+}) => {
+  async function useCalculator() {
+    await page.getByRole("button", { name: "System", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Calculator" }).click();
+    await page.locator(".app-calc.front .closebox").click();
+  }
+  await page.goto("/");
+  await useCalculator();
+  await expect(page).toHaveURL("/");
+
+  const shared = essay + "?with=load-flow#section-1";
+  await page.goto(shared);
+  await expect(page.locator(".front .bodytext")).toBeVisible();
+  await useCalculator();
+  await expect(page).toHaveURL(shared);
+  await expect(page.locator(".app-load-flow iframe")).toHaveCount(1);
+});
+
+test("switching windows restores the complete article address after reload", async ({
+  page,
+}) => {
+  const shared = essay + "?with=load-flow#section-1";
+  await page.goto(shared);
+  await expect(page.locator(".front .bodytext")).toBeVisible();
+  await page.reload();
+  await page
+    .locator('.bodytext a[href="' + tool + '"]')
+    .first()
+    .click();
+  await expect(page).toHaveURL(tool);
+  await page.getByRole("button", { name: "Switch", exact: true }).click();
+  await page.getByRole("menuitem", { name: /Solving AC Load Flow/ }).click();
+  await expect(page).toHaveURL(shared);
+  await page
+    .locator('.bodytext a[href="' + tool + '"]')
+    .first()
+    .click();
+  await page.locator(".app-load-flow.front .closebox").click();
+  await expect(page).toHaveURL(shared);
+  await expect(page.locator(".app-load-flow")).toHaveCount(0);
+});
+
+test("application input postpones the screen saver until three idle minutes", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    localStorage.setItem("alex.mac.1.prefs", JSON.stringify({ sleep: true }));
+  });
+  await page.goto(tool);
+  const slider = page.frameLocator(".app-load-flow iframe").getByRole("slider");
+  const saver = page.locator("#veil");
+  await expect(slider).toHaveValue("100");
+  await page.clock.fastForward(120_000);
+  await slider.press("ArrowRight");
+  await expect(slider).toHaveValue("105");
+  await page.clock.fastForward(120_000);
+  await expect(saver).toBeHidden();
+  await slider.dispatchEvent("pointermove");
+  await page.clock.fastForward(120_000);
+  await expect(saver).toBeHidden();
+  await page.clock.fastForward(61_000);
+  await expect(saver).toBeVisible();
+});
+
+test("ordinary iframes keep working article links without a desktop parent", async ({
+  page,
+}) => {
+  await page.route("**/embed-test/", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<iframe src="${essay}"></iframe>`,
+    })
+  );
+  await page.goto("/embed-test/");
+  const frame = page.frameLocator("iframe");
+  await frame
+    .locator('main article a[href="' + tool + '"]')
+    .first()
+    .click();
+  await expect(frame.getByRole("slider")).toBeVisible();
+  await expect(frame.locator("body > header")).toBeVisible();
+  await expect(page).toHaveURL("/embed-test/");
+});
+
 test("Restore Layout keeps live apps and Undo restores their positions", async ({
   page,
 }) => {
