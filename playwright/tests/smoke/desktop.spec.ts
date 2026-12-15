@@ -3,6 +3,61 @@ import { expect, desktopTest as test } from "../../fixtures/stableRendering";
 const essay = "/blog/ac-load-flow-newton-raphson/";
 const tool = "/experimental/load-flow/";
 
+test("a direct post reuses the exported article without fetching JSON", async ({
+  page,
+}) => {
+  let requests = 0;
+  await page.route("**" + essay + "document.json", (route) => {
+    requests++;
+    return route.abort();
+  });
+  await page.goto(essay + "#section-1");
+  await expect(
+    page.locator('.front .bodytext [id$="-section-1"]')
+  ).toBeInViewport();
+  await expect(page.locator(".front .paper picture img").first()).toBeVisible();
+  expect(requests).toBe(0);
+});
+
+test("Writing shares a pending request, loads the cover in parallel and reuses the post", async ({
+  page,
+  isMobile,
+}) => {
+  const response = Promise.withResolvers<void>();
+  let requests = 0;
+  await page.route("**" + essay + "document.json", async (route) => {
+    requests++;
+    await response.promise;
+    await route.continue();
+  });
+  await page.goto("/blog/");
+  const file = page.locator('.filelink[href="' + essay + '"]');
+  const open = () => (isMobile ? file.click() : file.dblclick());
+  try {
+    if (isMobile) await file.focus();
+    else await file.hover();
+    await expect.poll(() => requests).toBe(1);
+    await open();
+    await expect(page.locator(".front .paper [role=status]")).toBeVisible();
+    await expect
+      .poll(() =>
+        page
+          .locator(".front .paper picture img")
+          .first()
+          .evaluate((img: HTMLImageElement) => img.naturalWidth)
+      )
+      .toBeGreaterThan(0);
+  } finally {
+    response.resolve();
+  }
+  await expect(page.locator(".front .bodytext")).toBeVisible();
+  await page.locator(".front .closebox").click();
+  await expect(page).toHaveURL(/\/blog\/$/);
+  await open();
+  await expect(page.locator(".front .bodytext")).toBeVisible();
+  expect(requests).toBe(1);
+});
+
 test("a first visit shows the desktop background while scripts load", async ({
   page,
 }) => {

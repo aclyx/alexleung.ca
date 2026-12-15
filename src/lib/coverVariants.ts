@@ -7,6 +7,15 @@ import {
 
 type CoverVariant = "card" | "hero";
 
+export function getReaderCover(src: string | undefined, alt: string) {
+  if (!src) return null;
+  return {
+    src: getCoverVariantPath(src, "hero") || src,
+    srcSet: getCoverVariantSourceSet(src, "hero"),
+    alt,
+  };
+}
+
 export function getCoverVariantSourceSet(
   src: string | undefined,
   variant: CoverVariant

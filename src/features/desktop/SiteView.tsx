@@ -36,6 +36,10 @@ const startDesktop = `(() => {
   setTimeout(() => {
     if (marker.isConnected) marker.dataset.desktopStart = "fallback";
   }, 4000);
+  // Start both faces while the desktop bundle loads, before any menu is drawn.
+  for (const family of ["jersey", "plex"]) {
+    document.fonts?.load("16px " + family).catch(() => {});
+  }
 })();`;
 
 function DesktopStartup({ items }: { items: ReturnType<typeof makeItems> }) {

@@ -10,7 +10,6 @@ import { CoverImage } from "@/components/CoverImage";
 import { FollowItSubscribeForm } from "@/components/FollowItSubscribeForm";
 import { JsonLdBreadcrumbs } from "@/components/JsonLdBreadcrumbs";
 import { PageShell } from "@/components/PageShell";
-import { ProseContent } from "@/components/ProseContent";
 import { ResponsiveContainer } from "@/components/ResponsiveContainer";
 import { Tag } from "@/components/Tag";
 import { WritingList } from "@/components/WritingList";
@@ -34,6 +33,7 @@ import {
 } from "@/lib/seo";
 import { getTagPath } from "@/lib/tags";
 
+import { ArticleBody } from "./_components/ArticleBody";
 import { BlogPostAnalytics } from "./_components/BlogPostAnalytics";
 import { ReadingProgress } from "./_components/ReadingProgress";
 
@@ -202,7 +202,15 @@ export default async function Post({ params }: Props) {
                 priority
               />
             ) : null}
-            <ProseContent html={content} size="lg" />
+            <ArticleBody
+              slug={post.slug}
+              article={{
+                html: content,
+                related: relatedPosts.map(({ slug }) => slug),
+                previous: seriesNavigation?.previousPost?.slug,
+                next: seriesNavigation?.nextPost?.slug,
+              }}
+            />
             {seriesNavigation &&
             (seriesNavigation.previousPost || seriesNavigation.nextPost) ? (
               <nav

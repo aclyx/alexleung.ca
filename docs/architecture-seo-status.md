@@ -23,8 +23,13 @@ opens the requested destination on a persistent desktop. Unknown routes and
 unlisted posts keep their standalone pages. Without JavaScript the exported
 documents and their links work directly.
 
-Reader loads the article's generated `document.json` on demand. The search
-index at `/desktop-search.json` loads on the first query. Applications opens
+On direct visits the reader reuses the article rendered with the page.
+For other posts it requests the generated `document.json` on focus, sustained
+hover, or open. These actions share a request, and the tab keeps up to eight
+recent articles. Cover metadata in the catalog lets the image load alongside
+the text.
+
+The search index at `/desktop-search.json` loads on the first query. Applications opens
 the site's own tools and games in separate same-origin frames. A direct game
 link opens the standalone game. The desktop validates the source and origin
 of frame messages before handling them.
