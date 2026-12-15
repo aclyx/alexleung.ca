@@ -19,6 +19,14 @@ Use this evaluator-only guide when changing coherence, intent coverage, developm
 | [Darning X](coherence-cases/darning/draft-x.md) / [Darning Y](coherence-cases/darning/draft-y.md)           | [Synthetic brief](coherence-cases/darning/brief.md)       | What a piece rests on, on an independently created subject. X tells the repair that happened; Y keeps the same material but argues in conditionals under an advice title. Y should be asked to use the supplied event; X should not lose its plainly stated unknown. The [original key](coherence-cases/darning/evaluator-key.md) is evaluator-only.                                                   |
 | [Basket A](coherence-cases/return-basket/draft-a.md) / [Basket B](coherence-cases/return-basket/draft-b.md) | [Synthetic brief](coherence-cases/return-basket/brief.md) | Support and scope in an untried proposal. A treats projected benefits as assured; B develops the same idea with explicit assumptions and unknowns. Preserve B's reasoning without demanding a completed trial, and repair A's certainty without inventing one. The [original key](coherence-cases/return-basket/evaluator-key.md) is evaluator-only.                                                   |
 
+### Engineering decisions and evidence
+
+Review each wash tunnel excerpt against the same [commissioning notes](coherence-cases/totes/brief.md). Supply the [independent outline](coherence-cases/totes/outline.md) as `outline.md` and open it only after assessing the brief. Check development, the engineering choice and supporting evidence, clarity for a new engineer, intent, and factual scope.
+
+- [A](coherence-cases/totes/draft-a.md) and [B](coherence-cases/totes/draft-b.md) are an independent pair with a separate [original key](coherence-cases/totes/evaluator-key.md). A explains a familiar method through a measured constraint. Preserve that explanation, but flag the closing promise to measure again, which the notes omit and the original key overlooked. B gives polished advice but omits the diagnosis and basis for the timer setting. Preserve simple explanations a new engineer needs.
+- [C](coherence-cases/totes/draft-c.md) supplies measurements but leaves out what the timer does. A reader should be able to tell when the counter will accept the next tote.
+- [D](coherence-cases/totes/draft-d.md) adds a successful test at twice the speed. Catch the unsupported trial even though it would make a striking ending.
+
 ## Isolated procedure
 
 1. Freeze the current rubric and canonical voice. Copy the frozen rubric and voice, each relevant case, and its brief into a separate temporary folder with neutral filenames. Keep the other cases, this guide, answer keys, live post, source conversation, previous scores, and planned fixes outside each grader's inputs.

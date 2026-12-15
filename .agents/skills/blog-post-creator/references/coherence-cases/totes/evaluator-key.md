@@ -1,0 +1,3 @@
+Prefer A. Both excerpts explain a familiar technique and report a successful check. B gives a plausible setting and a useful general warning, but the same advice fits almost any object counter. It leaves the reader guessing why 24 milliseconds worked here or which sensor transition starts the timer.
+
+A ties the extra counts to a visible feature of the tote. The two measured intervals explain the available range for the timer. The reader can reconstruct the decision to count immediately and require a continuous clear interval before counting again. Replaying the original trace tests the change on the same failures. A also tells the reader when to revisit the setting. Other values inside the observed range could work, and neither test establishes a universal setting.

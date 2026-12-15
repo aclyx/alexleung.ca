@@ -1,0 +1,4 @@
+- Where to mount the sensor so each tote breaks the beam once
+- How to turn a sensor signal into one count per tote
+- What happens when totes touch, stop, or move backward
+- How to check the counter against a manual tally at different conveyor speeds

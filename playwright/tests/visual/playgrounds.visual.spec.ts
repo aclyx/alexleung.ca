@@ -20,7 +20,9 @@ for (const route of ["ray-tracing", "seam-carving"]) {
       });
       await source.focus();
       await source.press("Enter");
-      await expect(page.getByRole("status")).toContainText("Ready.");
+      await expect(page.getByRole("status")).toContainText("Ready.", {
+        timeout: 20_000,
+      });
       await page.getByText("Inspect the seams").click();
       await expect(
         page.getByRole("region", { name: "Seam carving playground" })

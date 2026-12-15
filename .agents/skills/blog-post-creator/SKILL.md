@@ -13,6 +13,8 @@ Identify the subject, genre, audience, and requested depth. Record the main take
 
 Keep the source-fact ledger in the three parts defined in the grader's [intent and facts check](references/blog-post-grader.md#intent-and-facts). Paraphrase meaning faithfully; do not invent biography, practice, chronology, metrics, or confidence. Verify outside factual claims against appropriate sources before including them.
 
+For a technical account, look for the material that could change the story before outlining it. Follow the author's question into the available plans, implementation, experiments, and reports. Compare the initial approach with what shipped, or a headline result with the cases underneath it. Record the strongest relevant observations in the ledger with their sources and test conditions, including useful findings the author did not single out. Distinguish what the evidence shows from what Alex thought or found surprising. Choose details for how they explain the decision or its consequences.
+
 When a missing fact or personal reaction blocks the grader's checks, ask one bundled question while continuing work that does not depend on it. A proposal or open question can proceed from explicit reasoning and assumptions without a completed personal event.
 
 ## Draft or revise
@@ -34,7 +36,7 @@ Inline images are optional and should clarify a scene, example, or mechanism. Fo
 
 Use the [blog-post-grader](references/blog-post-grader.md) for new posts and meaningful revisions unless the user asks for a rough draft only. Scope local revisions to the affected passage in context, its intent, and changed surfaces; they do not require a new whole-post publication verdict. Spelling, punctuation, and small wording edits that preserve meaning need a contextual reread, not the full editorial loop.
 
-1. Prepare the grader's [review inputs](references/blog-post-grader.md#fresh-context-inputs-and-report) for the chosen scope, including any explicit bare-log/photo-essay mode or editorial waiver.
+1. Prepare the grader's [review inputs](references/blog-post-grader.md#fresh-context-inputs-and-report) for the chosen scope, including any explicit bare-log/photo-essay mode or editorial waiver. For new technical posts, substantial technical revisions, and requested originality reviews, first ask a separate fresh agent for a short outline of what it would expect to read. Give it only the title, topic, and audience, with no source access. Supply that outline to the grader for comparison after its cold read. Reuse it while the premise stays the same.
 2. Start a fresh-context grading subagent with only those inputs and an output location. The rubric specifies the reading order and report.
 3. Address material findings, then grade meaningful revisions in a new context. If the same issue survives two passes, reconsider the structure and source material. Continue repairs supported by the brief; ask the user only when a missing fact or substantive direction choice blocks progress. Do not repeat cosmetic edits or solicit permission for ordinary editing.
 4. Accept the current prose when no material repairs remain and applicable checks are verified. An earlier revision's review or an image-only review does not establish that. If the user rejects reviewed prose, reopen the relevant judgment and inspect what the review missed. Optional preferences do not require another iteration.
