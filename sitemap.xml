@@ -55,6 +55,16 @@
 <priority>0.5</priority>
 </url>
 <url>
+<loc>https://alexleung.ca/experimental/last-local/</loc>
+<changefreq>yearly</changefreq>
+<priority>0.5</priority>
+</url>
+<url>
+<loc>https://alexleung.ca/experimental/patch-bay/</loc>
+<changefreq>yearly</changefreq>
+<priority>0.5</priority>
+</url>
+<url>
 <loc>https://alexleung.ca/blog/tags/ai/</loc>
 <lastmod>2026-10-29T00:00:00.000Z</lastmod>
 <changefreq>monthly</changefreq>

@@ -1,6 +1,8 @@
-:HL["/_next/static/chunks/1zhuuetaa8ki8.css","style"]
+:HL["/_next/static/chunks/1v8t_re6jigrx.css","style"]
+:HL["/_next/static/chunks/31a1__j55bscy.css","style"]
+:HC["/",""]
 :HL["/_next/static/chunks/3c6a8eohw60qb.css","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"patch-bay","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"experimental","h":64,"c":"$Q2"}]]
-0:{"b":"7B--mPvI9c6z03cXC7zr8","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"F4dnBVGjTGUo8NpPIBhDH","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
