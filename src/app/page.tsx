@@ -77,6 +77,7 @@ export default function Page() {
             sizes="(min-width: 1120px) 440px, (min-width: 768px) 40vw, calc(100vw - 2.5rem)"
             className="aspect-[3/2] w-full rounded-lg object-cover"
             pictureClassName="block"
+            loading="lazy"
             decoding="async"
           />
         </Link>

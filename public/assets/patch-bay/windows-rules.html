@@ -20,9 +20,15 @@
         margin: 0;
       }
       main {
+        --inset: clamp(0.85rem, 3vw, 2rem);
         width: min(100%, 46rem);
         margin: 0 auto;
-        padding: clamp(0.85rem, 3vw, 2rem);
+        padding: var(--inset);
+      }
+      /* Leave room to align the rules at the top even when every group is closed. */
+      section:target {
+        min-height: calc(100vh - 2 * var(--inset));
+        scroll-margin-top: var(--inset);
       }
       h1 {
         font-size: clamp(1.5rem, 4vw, 2.2rem);
@@ -292,7 +298,7 @@
           </text>
         </g>
       </svg>
-      <section aria-labelledby="rules-heading">
+      <section id="rules" aria-labelledby="rules-heading">
         <h2 id="rules-heading">Rules that can apply during a tick</h2>
         <p>
           Open a group for the individual rules. Several can act on the same
@@ -328,16 +334,22 @@
             <p class="sources">
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L2342"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Tick loop</a
               >
               ·
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L2139"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Start of tick</a
               >
               ·
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1346"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Chip’s turn</a
               >
             </p>
@@ -385,11 +397,15 @@
             <p class="sources">
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1119"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Direction choices</a
               >
               ·
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L684"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Turning tanks</a
               >
             </p>
@@ -433,16 +449,22 @@
             <p class="sources">
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L783"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Tile access table</a
               >
               ·
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L992"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Passage checks</a
               >
               ·
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L949"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Block pushes</a
               >
             </p>
@@ -485,16 +507,22 @@
             <p class="sources">
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L394"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Floor directions</a
               >
               ·
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1395"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Teleporter search</a
               >
               ·
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1915"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Floor movement</a
               >
             </p>
@@ -528,11 +556,15 @@
             <p class="sources">
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L992"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Gate checks</a
               >
               ·
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1596"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Landing on a tile</a
               >
             </p>
@@ -570,16 +602,22 @@
             <p class="sources">
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L518"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Traps and walls</a
               >
               ·
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1447"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Cloners and traps</a
               >
               ·
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1519"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Button dispatch</a
               >
             </p>
@@ -616,11 +654,15 @@
             <p class="sources">
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1596"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Terrain and collisions</a
               >
               ·
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1915"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Forced moves and crushing</a
               >
             </p>
@@ -653,16 +695,22 @@
             <p class="sources">
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L1895"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Win and loss checks</a
               >
               ·
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L2342"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Clock</a
               >
               ·
               <a
                 href="https://github.com/SicklySilverMoon/tworld/blob/df08b921ec718884c141020c6feaf0c0e45f8e8a/mslogic.c#L2229"
+                target="_blank"
+                rel="noopener noreferrer"
                 >Hint state</a
               >
             </p>

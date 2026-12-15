@@ -8,6 +8,7 @@ import { remark } from "remark";
 import remarkMath from "remark-math";
 import remarkRehype from "remark-rehype";
 
+import { BASE_URL } from "@/constants";
 import {
   getImageVariantSourceSet,
   getInlineContentVariantProfile,
@@ -91,13 +92,27 @@ function visitElements(
   }
 }
 
-function rehypePostMedia() {
+function rehypePostLinksAndMedia() {
   const inlineContentVariantProfile = getInlineContentVariantProfile();
 
   return (tree: Root) => {
     visitElements(tree.children, (node) => {
-      // A linked poster remains a playable link in ordinary Markdown readers.
       const href = node.properties.href;
+      if (node.tagName === "a" && typeof href === "string") {
+        const url = URL.parse(href, BASE_URL);
+        if (
+          url &&
+          (url.protocol === "https:" || url.protocol === "http:") &&
+          (url.origin !== BASE_URL ||
+            (url.pathname.startsWith("/assets/") &&
+              url.pathname.endsWith(".html")))
+        ) {
+          node.properties.target = "_blank";
+          node.properties.rel = ["noopener", "noreferrer"];
+        }
+      }
+
+      // A linked poster remains a playable link in ordinary Markdown readers.
       const [poster] = node.children;
       if (
         node.tagName === "a" &&
@@ -173,7 +188,7 @@ export default async function markdownToHtml(markdown: string) {
       keepBackground: true,
     })
     .use(rehypeSanitize, sanitizeSchema)
-    .use(rehypePostMedia)
+    .use(rehypePostLinksAndMedia)
     .use(rehypeStringify)
     .process(markdown);
 

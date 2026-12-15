@@ -1,10 +1,11 @@
-const prefix = "alex.mac.1.";
+export const storagePrefix = "alex.mac.1.";
 export function read<T>(key: string, fallback: T, session = false): T {
   try {
     return (
       JSON.parse(
-        (session ? sessionStorage : localStorage).getItem(prefix + key) ??
-          "null"
+        (session ? sessionStorage : localStorage).getItem(
+          storagePrefix + key
+        ) ?? "null"
       ) ?? fallback
     );
   } catch {
@@ -14,7 +15,7 @@ export function read<T>(key: string, fallback: T, session = false): T {
 export function write(key: string, value: unknown, session = false) {
   try {
     (session ? sessionStorage : localStorage).setItem(
-      prefix + key,
+      storagePrefix + key,
       JSON.stringify(value)
     );
     return true;

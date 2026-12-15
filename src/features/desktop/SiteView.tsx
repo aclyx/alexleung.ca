@@ -2,12 +2,16 @@
 
 import { useEffect, useMemo, useState, type PropsWithChildren } from "react";
 
+import { usePathname } from "next/navigation";
+
 import { GoogleAnalytics } from "@next/third-parties/google";
+
+import { BASE_URL } from "@/constants";
 
 import type { Catalog } from "./catalog";
 import Desktop, { restore } from "./Desktop";
 import { destination, makeItems } from "./items";
-import { read, write } from "./storage";
+import { read, storagePrefix, write } from "./storage";
 
 // A tool embedded in a desktop window shares the outer page's analytics.
 export function TopLevelAnalytics({ gaId }: { gaId: string }) {
@@ -17,6 +21,35 @@ export function TopLevelAnalytics({ gaId }: { gaId: string }) {
 }
 
 type View = "standard" | "desktop" | "embedded" | "document";
+
+// This runs as the browser parses the exported page, before the header can
+// paint. React removes the script and its marker when it mounts the desktop.
+const startDesktop = `(() => {
+  if (self !== top || !window.ResizeObserver || !window.matchMedia ||
+      new URLSearchParams(location.search).get("view") === "page") return;
+  try {
+    if (localStorage.getItem("${storagePrefix}standard") === "true") return;
+  } catch {}
+  const marker = document.currentScript;
+  marker.dataset.desktopStart = "pending";
+  // Keep the HTML usable if the application bundle never arrives.
+  setTimeout(() => {
+    if (marker.isConnected) marker.dataset.desktopStart = "fallback";
+  }, 4000);
+})();`;
+
+function DesktopStartup({ items }: { items: ReturnType<typeof makeItems> }) {
+  const pathname = usePathname();
+  const url = new URL(pathname.replace(/\/?$/, "/"), BASE_URL);
+  const id = destination(items, url);
+  if (!id || items.get(id)?.kind === "game") return null;
+  return (
+    <script
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{ __html: startDesktop }}
+    />
+  );
+}
 
 export function SiteView({
   catalog,
@@ -38,7 +71,6 @@ export function SiteView({
           window.dispatchEvent(new Event("blur"));
       };
       window.addEventListener("message", pause);
-      const focus = () => parent.postMessage("desktop:focus", location.origin);
       function intercept(e: MouseEvent) {
         if (
           e.metaKey ||
@@ -53,6 +85,13 @@ export function SiteView({
         if (!anchor || anchor.target || anchor.hasAttribute("download")) return;
         const url = new URL(anchor.href);
         if (url.origin !== location.origin || !destination(items, url)) return;
+        // Let the embedded document scroll to its own fragment.
+        if (
+          url.hash &&
+          url.pathname === location.pathname &&
+          url.search === location.search
+        )
+          return;
         e.preventDefault();
         e.stopPropagation();
         parent.postMessage(
@@ -61,12 +100,8 @@ export function SiteView({
         );
       }
       document.addEventListener("click", intercept, true);
-      document.addEventListener("pointerdown", focus, true);
-      window.addEventListener("focus", focus);
       return () => {
         document.removeEventListener("click", intercept, true);
-        document.removeEventListener("pointerdown", focus, true);
-        window.removeEventListener("focus", focus);
         window.removeEventListener("message", pause);
       };
     }
@@ -81,7 +116,9 @@ export function SiteView({
     )
       return;
     setView(
-      url.searchParams.get("view") === "page" || read("standard", false)
+      url.searchParams.get("view") === "page" ||
+        read("standard", false) ||
+        document.querySelector('script[data-desktop-start="fallback"]')
         ? "standard"
         : "desktop"
     );
@@ -89,6 +126,10 @@ export function SiteView({
   if (view === "desktop") return <Desktop items={items} />;
   return (
     <>
+      {view === "document" &&
+        process.env.NEXT_PUBLIC_CLASSIC_MAC !== "false" && (
+          <DesktopStartup items={items} />
+        )}
       {children}
       {view === "embedded" && (
         <style>

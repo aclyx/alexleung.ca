@@ -83,7 +83,8 @@ function snapshot(windows: Win[], pick: string) {
 function surface(item: Item) {
   if (item.kind === "folder") return Finder;
   if (item.post) return Reader;
-  if (item.kind === "tool" || item.kind === "game") return Application;
+  if (item.kind === "tool" || item.kind === "game" || item.kind === "reference")
+    return Application;
   if (item.id === "photos" || item.photo) return Photos;
   if (item.id === "preview" || item.id === "info") return Preview;
   if (item.kind === "page") return Personal;
@@ -677,16 +678,18 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
             if (e.target === e.currentTarget) setSelected("");
           }}
         >
-          <div className="welcome">
-            <a href="/#about">
-              <span className="welcome-cats">
-                <Cats />
-              </span>
-              <span>
-                Alex Leung<small>alexleung.ca</small>
-              </span>
-            </a>
-          </div>
+          {phone && !active && (
+            <div className="welcome">
+              <a href="/#about">
+                <span className="welcome-cats">
+                  <Cats small />
+                </span>
+                <span>
+                  Alex Leung<small>alexleung.ca</small>
+                </span>
+              </a>
+            </div>
+          )}
           {desktopIds.map((id, i) => {
             const item = items.get(id);
             if (!item) return null;

@@ -2,6 +2,44 @@ import { expect, desktopTest as test } from "../../fixtures/stableRendering";
 
 const essay = "/blog/ac-load-flow-newton-raphson/";
 const tool = "/experimental/load-flow/";
+
+test("a first visit shows the desktop background while scripts load", async ({
+  page,
+}) => {
+  const scripts = Promise.withResolvers<void>();
+  await page.route("**/_next/static/**/*.js*", async (route) => {
+    await scripts.promise;
+    await route.continue();
+  });
+  try {
+    await page.goto("/", { waitUntil: "commit" });
+    await expect(page.locator("body > main")).toBeAttached();
+    await expect(page.locator("body > header")).toBeHidden();
+    await expect(page.locator("body > main")).toBeHidden();
+    await expect(page.locator("body")).toHaveCSS(
+      "background-image",
+      /repeating-conic-gradient/
+    );
+  } finally {
+    scripts.resolve();
+  }
+  await expect(page.locator("#desk")).toBeVisible();
+});
+
+test("a failed desktop download leaves the article readable", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.route("**/_next/static/**/*.js*", (route) => route.abort());
+  await page.goto(essay);
+  const article = page.locator("main article .prose");
+  await expect(article).toBeAttached();
+  await expect(article).toBeHidden();
+  await page.clock.fastForward(5000);
+  await expect(article).toBeVisible();
+  await expect(page.locator("body > header")).toBeVisible();
+});
+
 test("the desktop opens real links and restores the article and tool on history navigation", async ({
   page,
   isMobile,
@@ -186,6 +224,124 @@ test("Restore Layout keeps live apps and Undo restores their positions", async (
   await expect(frame).toHaveClass(/front/);
   expect(await frame.boundingBox()).toEqual(rect);
   await expect(slider).toHaveValue("105");
+});
+
+test("highlighted code keeps its background when switching to the desktop", async ({
+  page,
+}) => {
+  await page.goto("/blog/boring-blog-architecture/?view=page");
+  const background = await page
+    .locator("main article .prose pre")
+    .first()
+    .evaluate((block) => getComputedStyle(block).backgroundColor);
+  await page.getByRole("button", { name: "Use desktop view" }).click();
+  await expect(page.locator(".bodytext pre").first()).toHaveCSS(
+    "background-color",
+    background
+  );
+});
+
+test("Patch Bay rules open in a window and preserve the reading position", async ({
+  page,
+}) => {
+  const post = "/blog/chips-challenge-engine-in-the-browser/";
+  const source = "/assets/patch-bay/windows-rules.html#rules";
+  await page.goto(post + "#windows-rules");
+  const frame = page.frameLocator(".front iframe");
+  await expect(frame.locator("summary").first()).toBeInViewport();
+  await expect(frame.locator(".loop")).not.toBeInViewport();
+  await page.locator(".front .closebox").click();
+  await expect(page).toHaveURL(post);
+  const reader = page.locator(".app-document .scroll");
+  const rules = reader.getByRole("link", {
+    name: "Explore the individual Windows rules",
+  });
+  await expect(rules).toBeVisible();
+  await expect(reader.locator('a img[src*="/tick"]')).toHaveCount(0);
+  await rules.scrollIntoViewIfNeeded();
+  const position = await reader.evaluate((el) => el.scrollTop);
+  await rules.click();
+  await expect(page).toHaveURL(post + "#windows-rules");
+  await frame.locator("summary").first().click();
+  await expect(frame.locator("details[open] a").first()).toHaveAttribute(
+    "target",
+    "_blank"
+  );
+  await page.goBack();
+  await expect(page).toHaveURL(post);
+  await expect
+    .poll(() => reader.evaluate((el) => el.scrollTop))
+    .toBeCloseTo(position, 0);
+  await page.goForward();
+  await expect(frame.locator("details[open]")).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".front iframe")).toHaveAttribute("src", source);
+  await page.locator(".front .closebox").click();
+  await expect(page).toHaveURL(post);
+  await expect(page.locator(".front .bodytext")).toBeVisible();
+  await page.goto(post + "?view=page");
+  await expect(
+    page.locator('main article a[href="' + source + '"]')
+  ).toHaveAttribute("target", "_blank");
+});
+
+test("reading references and RSS leave the desktop open", async ({
+  page,
+  context,
+}) => {
+  const post = "/blog/boring-blog-architecture/";
+  await context.route("https://nextjs.org/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "Reference" })
+  );
+  await page.goto(post);
+  const citation = page
+    .locator('.bodytext a[href^="https://nextjs.org/"]')
+    .first();
+  await expect(citation).toHaveAttribute("rel", /noopener/);
+  const popup = page.waitForEvent("popup");
+  await citation.click();
+  const reference = await popup;
+  await expect(reference).toHaveURL(/^https:\/\/nextjs\.org\//);
+  await reference.close();
+  await expect(page).toHaveURL(post);
+  await page.goto("/contact/");
+  await expect(page.locator('.front a[href="/feed.xml"]')).toHaveAttribute(
+    "target",
+    "_blank"
+  );
+});
+
+for (const [path, label] of [
+  ["ray-tracing", "Rendering model"],
+  ["seam-carving", "Inspect the seams"],
+]) {
+  test(`external references stay outside the ${path} window`, async ({
+    page,
+  }) => {
+    await page.goto(`/experimental/${path}/`);
+    const frame = page.frameLocator(".front iframe");
+    await frame.locator("summary").filter({ hasText: label }).click();
+    const citation = frame.locator('details a[href^="https:"]').first();
+    await expect(citation).toHaveAttribute("target", "_blank");
+    await expect(citation).toHaveAttribute("rel", /noopener/);
+  });
+}
+
+test("View response scrolls inside the PID window", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/experimental/pid-controller/");
+  const frame = page.frameLocator(".front iframe");
+  const jump = frame.locator('a[href="#pid-response"]');
+  const chart = frame.locator("#pid-response");
+  await expect(jump).toBeVisible();
+  await expect(frame.locator("body > header")).toBeHidden();
+  await jump.evaluate((link) =>
+    link.scrollIntoView({ behavior: "instant", block: "center" })
+  );
+  await expect(chart).not.toBeInViewport();
+  await jump.click();
+  await expect(chart).toBeInViewport();
+  await expect(page).toHaveURL("/experimental/pid-controller/");
 });
 
 test("Copy Link stays centered as the reading percentage changes", async ({

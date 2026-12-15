@@ -11,6 +11,7 @@ import {
   DisclosureIndicator,
   disclosureSummaryClassNames,
 } from "@/components/Disclosure";
+import ExternalLink from "@/components/ExternalLink";
 import {
   DEFAULT_RENDER,
   projectPoint,
@@ -602,12 +603,12 @@ export function RayWorkbench() {
             is bounded to 32 samples, or 128 on request, in a cancellable
             worker.
           </p>
-          <a
+          <ExternalLink
             className="text-accent-link underline"
             href="https://pbr-book.org/4ed/Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer"
           >
             Path tracing and light sampling
-          </a>
+          </ExternalLink>
         </div>
       </details>
     </section>
