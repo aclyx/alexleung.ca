@@ -9,6 +9,17 @@ import {
 
 const MAX_LINK_TEXT_LENGTH = 120;
 
+function navigationPath(url: URL | Location) {
+  const path = url.pathname + url.search;
+  // These fragments open desktop windows. Article headings stay on one path.
+  return (url.pathname === "/" || url.pathname === "/blog/") &&
+    /^#(writing|tools|about|photos|topics|selected|series(-[a-z0-9-]+)?)$/.test(
+      url.hash
+    )
+    ? path + url.hash
+    : path;
+}
+
 function getLinkText(link: HTMLAnchorElement) {
   return (
     link.innerText ||
@@ -37,6 +48,15 @@ export function SiteLinkAnalytics() {
         return;
       }
 
+      if (
+        event.detail === 1 &&
+        link.hasAttribute("data-click-selects") &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.shiftKey &&
+        !event.altKey
+      )
+        return;
       const rawHref = link.getAttribute("href");
 
       if (!rawHref || rawHref.startsWith("#")) {
@@ -44,7 +64,7 @@ export function SiteLinkAnalytics() {
       }
 
       const destination = new URL(link.href, window.location.href);
-      const currentPath = `${window.location.pathname}${window.location.search}`;
+      const currentPath = navigationPath(window.location);
       const params = {
         current_path: currentPath,
         link_text: getLinkText(link),
@@ -58,7 +78,7 @@ export function SiteLinkAnalytics() {
         if (destination.origin === window.location.origin) {
           trackInternalLinkClick({
             ...params,
-            destination_path: `${destination.pathname}${destination.search}`,
+            destination_path: navigationPath(destination),
           });
           return;
         }
@@ -76,10 +96,11 @@ export function SiteLinkAnalytics() {
       });
     }
 
-    document.addEventListener("click", handleClick);
+    // Read the source URL before desktop handlers update browser history.
+    document.addEventListener("click", handleClick, true);
 
     return () => {
-      document.removeEventListener("click", handleClick);
+      document.removeEventListener("click", handleClick, true);
     };
   }, []);
 

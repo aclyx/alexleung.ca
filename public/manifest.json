@@ -6,12 +6,6 @@
   "lang": "en",
   "icons": [
     {
-      "src": "/favicon.ico",
-      "sizes": "48x48 32x32 16x16",
-      "type": "image/x-icon",
-      "purpose": "any"
-    },
-    {
       "src": "/apple-icon.png",
       "type": "image/png",
       "sizes": "1024x1024",

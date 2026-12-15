@@ -1,0 +1,784 @@
+"use client";
+
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
+
+import { BASE_URL } from "@/constants";
+
+import { Accessory } from "./Accessories";
+import { Application } from "./Application";
+import { defaults, DesktopContext, type Preferences } from "./context";
+import { Finder, Preview } from "./Finder";
+import { Icon } from "./Icon";
+import { desktopIds, destination, type Item } from "./items";
+import { MenuBar } from "./MenuBar";
+import { moveInGrid } from "./navigation";
+import { Cats, Personal, Photos } from "./Personal";
+import { Reader } from "./Reader";
+import { useDesktopSounds } from "./sounds";
+import { read, write } from "./storage";
+import { drag } from "./Window";
+import {
+  arrange,
+  clamp,
+  openWindow,
+  raise,
+  startWindows,
+  type Rect,
+  type Win,
+} from "./windows";
+
+import "./desktop.css";
+
+type Session = { url: string; windows: Win[]; pick: string };
+type Point = { left: number; top: number };
+function viewport() {
+  return {
+    width: window.innerWidth,
+    height: Math.max(1, window.innerHeight - 38),
+  };
+}
+export function restore(items: Map<string, Item>): Session | null {
+  const navigation = performance.getEntriesByType?.("navigation")[0];
+  if (!navigation || !("type" in navigation) || navigation.type !== "reload")
+    return null;
+  const saved = read<Session | null>("workspace", null, true);
+  if (!saved || saved.url !== location.href || !Array.isArray(saved.windows))
+    return null;
+  const windows = saved.windows.filter(
+    (w) =>
+      w &&
+      items.has(w.id) &&
+      w.rect &&
+      [w.rect.left, w.rect.top, w.rect.width, w.rect.height].every(
+        Number.isFinite
+      )
+  );
+  return { ...saved, windows };
+}
+function snapshot(windows: Win[], pick: string) {
+  const panels = new Map(
+    Array.from(
+      document.querySelectorAll<HTMLElement>("#desk .window"),
+      (el) => [el.dataset.id, el]
+    )
+  );
+  const list = windows.map((w) => {
+    const panel = panels.get(w.id);
+    const node = panel?.querySelector<HTMLElement>(".scroll");
+    if (panel?.hasAttribute("aria-busy")) return w;
+    const scroll = node?.clientHeight ? node.scrollTop : w.scroll;
+    if (scroll && scroll > 0 && panel?.classList.contains("app-document"))
+      write("progress." + w.id, scroll);
+    return { ...w, scroll, anchor: undefined };
+  });
+  write("workspace", { windows: list, pick, url: location.href }, true);
+}
+
+function surface(item: Item) {
+  if (item.kind === "folder") return Finder;
+  if (item.post) return Reader;
+  if (item.kind === "tool" || item.kind === "game") return Application;
+  if (item.id === "photos" || item.photo) return Photos;
+  if (item.id === "preview" || item.id === "info") return Preview;
+  if (item.kind === "page") return Personal;
+  return Accessory;
+}
+
+export default function Desktop({ items }: { items: Map<string, Item> }) {
+  const [area, setArea] = useState(viewport);
+  const [prefs, setPrefs] = useState<Preferences>(() => ({
+    ...defaults,
+    ...read("prefs", {}),
+    ...(location.search.includes("desktop=1") ? { floating: true } : {}),
+  }));
+  const phone = area.width <= 680 && !prefs.floating;
+  const clickSelects = !phone && !matchMedia("(pointer:coarse)").matches;
+  const [initial] = useState(() => restore(items));
+  const [windows, setWindows] = useState<Win[]>(
+    () =>
+      initial?.windows ??
+      startWindows(items, new URL(location.href), area, phone)
+  );
+  const [pick, select] = useState(
+    () => initial?.pick ?? items.get("writing")?.members?.[0] ?? ""
+  );
+  const [selected, setSelected] = useState("");
+  const [marks, setMarks] = useState(() =>
+    read<{ bookmarks: string[]; trash: string[] }>("bookmarks", {
+      bookmarks: [],
+      trash: [],
+    })
+  );
+  const [recent, setRecent] = useState(() => read<string[]>("recent", []));
+  const [icons, setIcons] = useState(() =>
+    read<Record<string, Point>>("icons", {})
+  );
+  const [veil, setVeil] = useState(prefs.boot && !initial ? "boot" : "");
+  const [message, setMessage] = useState<{ text: string; undo?: () => void }>();
+  function notify(text: string) {
+    setMessage({ text });
+  }
+  const geometry = useRef(read<Record<string, Rect>>("geometry", {}));
+  const active = windows
+    .slice()
+    .reverse()
+    .find((w) => !w.hidden)?.id;
+  const current = windows.find((w) => w.id === active);
+  const moved = useRef(false);
+  const sounds = useDesktopSounds(() => {
+    const next = { ...prefs, sound: false };
+    setPrefs(next);
+    write("prefs", next);
+    notify("Can’t play desktop sounds in this browser.");
+  });
+  function configure(options: Partial<Preferences>) {
+    const next = { ...prefs, ...options };
+    setPrefs(next);
+    write("prefs", next);
+    if (options.sound !== undefined) {
+      notify(options.sound ? "Desktop sounds on" : "Desktop sounds off");
+      if (options.sound) void sounds.play("enable");
+      else sounds.mute();
+    }
+  }
+  function remember(id: string, rect: Rect) {
+    geometry.current[id] = rect;
+  }
+  function patch(id: string, patch: Partial<Win>) {
+    setWindows((list) =>
+      list.map((w) => (w.id === id ? { ...w, ...patch } : w))
+    );
+  }
+  function address(path: string, replace = false) {
+    const url = new URL(path, location.href);
+    if (url.href === location.href) return;
+    if (replace) {
+      const desktopPrevious = history.state?.desktopPrevious;
+      history.replaceState({ desktopPrevious }, "", url);
+    } else history.pushState({ desktopPrevious: location.href }, "", url);
+  }
+  function showAddress(path: string) {
+    // Reuse the entry we came from when raising the window under a link.
+    // Replacing the current entry with it would make Back appear to do nothing.
+    if (new URL(path, location.href).href === history.state?.desktopPrevious)
+      history.back();
+    else address(path, true);
+  }
+  function reveal(list: Win[]) {
+    const w = list
+      .slice()
+      .reverse()
+      .find((w) => !w.hidden && items.get(w.id)?.path);
+    const path = w && items.get(w.id)?.path;
+    showAddress(path ? path + (w?.query ?? "") : "/");
+  }
+  function focus(id: string) {
+    if (active === id) return;
+    const target = windows.find((w) => w.id === id);
+    if (!target) return;
+    setWindows((list) => raise(list, id));
+    const path = items.get(id)?.path;
+    if (path) showAddress(path + (target.query ?? ""));
+  }
+  function home(restoreLayout = false) {
+    const defaults = startWindows(
+      items,
+      new URL("/", location.href),
+      area,
+      phone
+    );
+    setWindows((list) => [
+      ...list
+        .filter((w) => !defaults.some((d) => d.id === w.id))
+        .map((w) => ({ ...w, hidden: true })),
+      ...defaults.map((d) => ({
+        ...(restoreLayout ? d : (list.find((w) => w.id === d.id) ?? d)),
+        hidden: false,
+        shade: false,
+        zoom: false,
+        reader: false,
+      })),
+    ]);
+  }
+  function navigate(url: URL) {
+    const id = destination(items, url);
+    if (id === "home") {
+      home();
+      return;
+    }
+    const item = id && items.get(id);
+    if (!item) {
+      location.assign(url.href);
+      return;
+    }
+    setWindows((list) => {
+      let next = list;
+      const companion = items.get(url.searchParams.get("with") ?? "");
+      if (item.post && companion?.kind === "tool") {
+        next = openWindow(next, item, area, geometry.current[item.id], url);
+        next = openWindow(next, companion, area);
+        return raise(phone ? next : arrange(next, area, "pair"), item.id);
+      }
+      return openWindow(list, item, area, geometry.current[item.id], url);
+    });
+  }
+  function open(id: string, url?: URL, replace = false) {
+    if (
+      document.activeElement instanceof HTMLElement &&
+      document.activeElement.matches(".deskitem,.filelink,.contactsheet a")
+    )
+      document.activeElement.blur();
+    setSelected("");
+    if (id === "home") {
+      address("/");
+      home();
+      return;
+    }
+    const item = items.get(id);
+    if (!item) return;
+    if (item.path) {
+      const target = url ?? new URL(item.path, location.href);
+      address(target.href, replace);
+      navigate(target);
+      const latest = [id, ...recent.filter((k) => k !== id)].slice(0, 10);
+      setRecent(latest);
+      write("recent", latest);
+    } else
+      setWindows((list) => openWindow(list, item, area, geometry.current[id]));
+    if (prefs.sound) void sounds.play("open");
+  }
+  function stepPhoto(id: string, nextId: string, playing: boolean) {
+    const photo = items.get(nextId);
+    if (!photo?.photo || !photo.path || id !== active || id === nextId) return;
+    address(photo.path, true);
+    setWindows((list) =>
+      list
+        .filter((w) => w.id !== nextId)
+        .map((w) =>
+          w.id === id ? { ...w, id: nextId, playing, anchor: undefined } : w
+        )
+    );
+  }
+  function close(id: string) {
+    const list = windows.filter((w) => w.id !== id);
+    setWindows(list);
+    if (active === id) reveal(list);
+    if (prefs.sound) void sounds.play("close");
+    requestAnimationFrame(() => {
+      const el =
+        document.querySelector<HTMLElement>(".window.front .titlebar") ??
+        document.querySelector<HTMLElement>(".deskitem.chosen") ??
+        document.querySelector<HTMLElement>(".deskitem");
+      el?.focus({ preventScroll: true });
+    });
+  }
+  function command(action: string, id = active) {
+    const windowEl = document.querySelector<HTMLElement>(".window.front");
+    const target = id && items.get(id);
+    const copy = (value: string) =>
+      navigator.clipboard?.writeText(value).then(
+        () => notify("Copied."),
+        () => prompt("Copy this text", value)
+      ) ?? prompt("Copy this text", value);
+    switch (action) {
+      case "open":
+        if (id) open(id);
+        break;
+      case "focus":
+        if (id) {
+          focus(id);
+          patch(id, { shade: false, hidden: false });
+        }
+        break;
+      case "close":
+        if (id) close(id);
+        break;
+      case "closeall":
+        setWindows([]);
+        address("/", true);
+        break;
+      case "tile":
+      case "pair":
+      case "cascade":
+        setWindows((list) => arrange(list, area, action));
+        break;
+      case "reader":
+      case "zoom":
+      case "shade": {
+        const w = windows.find((w) => w.id === id);
+        if (w)
+          patch(w.id, {
+            zoom: false,
+            reader: false,
+            shade: false,
+            [action]: !w[action],
+          });
+        break;
+      }
+      case "cycle":
+        if (windows.length) focus(windows[0].id);
+        break;
+      case "desktop":
+        setWindows((list) => list.map((w) => ({ ...w, hidden: true })));
+        address("/");
+        break;
+      case "reveal": {
+        const list = windows.map((w) => ({ ...w, hidden: false }));
+        setWindows(list);
+        reveal(list);
+        break;
+      }
+      case "info":
+        open("info");
+        patch("info", { selected: id });
+        break;
+      case "sort":
+      case "view":
+        if (active) patch(active, { [action]: id, reverse: false });
+        break;
+      case "bigger":
+      case "smaller":
+        if (current)
+          patch(current.id, {
+            fontSize: clamp(
+              (current.fontSize ?? 17) + (action === "bigger" ? 1 : -1),
+              14,
+              29
+            ),
+          });
+        break;
+      case "find": {
+        const field = windowEl?.querySelector<HTMLInputElement>(
+          'input[type="search"]'
+        );
+        if (field) field.focus();
+        else if (windowEl?.querySelector("[data-find]"))
+          windowEl.querySelector<HTMLButtonElement>("[data-find]")?.click();
+        else {
+          open("writing");
+          requestAnimationFrame(() =>
+            document
+              .querySelector<HTMLInputElement>(".front input[type=search]")
+              ?.focus()
+          );
+        }
+        break;
+      }
+      case "copy":
+        if (target && target.path) {
+          const url = new URL(location.href);
+          const link =
+            destination(items, url) === target.id
+              ? url
+              : new URL(target.path, url);
+          void copy(link.href);
+        }
+        break;
+      case "copytext":
+        void copy(getSelection()?.toString() ?? "");
+        break;
+      case "selectall": {
+        const body = windowEl?.querySelector(".scroll");
+        if (body) getSelection()?.selectAllChildren(body);
+        break;
+      }
+      case "print":
+        window.print();
+        break;
+      case "bookmark":
+        if (target && target.post) {
+          const key = target.id,
+            marked = marks.bookmarks.includes(key);
+          const next = {
+            bookmarks: marked
+              ? marks.bookmarks.filter((k) => k !== key)
+              : [key, ...marks.bookmarks],
+            trash: marked
+              ? [key, ...marks.trash]
+              : marks.trash.filter((k) => k !== key),
+          };
+          setMarks(next);
+          write("bookmarks", next);
+          notify(marked ? "Bookmark moved to Trash." : "Bookmark saved.");
+        }
+        break;
+      case "empty":
+        if (
+          marks.trash.length &&
+          confirm("Permanently remove the bookmarks in Trash?")
+        ) {
+          const next = { ...marks, trash: [] };
+          setMarks(next);
+          write("bookmarks", next);
+        }
+        break;
+      case "floating":
+        configure({ floating: !prefs.floating });
+        break;
+      case "reset": {
+        const previous = geometry.current;
+        const url = location.href;
+        geometry.current = {};
+        address("/");
+        home(true);
+        setIcons({});
+        select(items.get("writing")?.members?.[0] ?? "");
+        setMessage({
+          text: "Layout restored.",
+          undo() {
+            geometry.current = previous;
+            setWindows(windows);
+            setIcons(icons);
+            select(pick);
+            if (url !== location.href) history.back();
+            setMessage(undefined);
+          },
+        });
+        break;
+      }
+      case "cleanup":
+        setIcons({});
+        break;
+      case "plain": {
+        write("standard", true);
+        const url = new URL(location.href);
+        url.searchParams.set("view", "page");
+        location.assign(url.href);
+        break;
+      }
+      case "sleep":
+      case "boot":
+        setVeil(action);
+        break;
+    }
+  }
+  function link(e: MouseEvent) {
+    if (
+      !(e.target instanceof Element) ||
+      e.defaultPrevented ||
+      e.button !== 0 ||
+      e.ctrlKey ||
+      e.shiftKey ||
+      e.metaKey ||
+      e.altKey
+    )
+      return;
+    const a = e.target.closest("a");
+    if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download"))
+      return;
+    const url = new URL(a.href);
+    if (url.origin !== location.origin && url.origin !== BASE_URL) return;
+    if (url.searchParams.get("view") === "page") return;
+    const local = new URL(
+      url.pathname + url.search + url.hash,
+      location.origin
+    );
+    const id = destination(items, local);
+    if (!id) return;
+    e.preventDefault();
+    if (id === "home") {
+      address(local.href);
+      home();
+    } else open(id, local);
+  }
+  useEffect(() => {
+    const resize = () => setArea(viewport());
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
+  useEffect(() => {
+    const historyChanged = () => {
+      setMessage(undefined);
+      navigate(new URL(location.href));
+    };
+    const save = () => {
+      snapshot(windows, pick);
+      write("geometry", geometry.current);
+    };
+    const timeout = setTimeout(save, 250);
+    const keyboard = (e: KeyboardEvent) => {
+      if (veil) {
+        setVeil("");
+        return;
+      }
+      if (
+        e.target instanceof Element &&
+        e.target.closest("input,textarea,select,[contenteditable=true]")
+      )
+        return;
+      if (e.altKey && !e.ctrlKey && !e.metaKey) {
+        const actions: Record<string, string> = {
+          KeyW: "close",
+          KeyF: "find",
+          KeyT: "tile",
+          Backslash: "cycle",
+        };
+        if (actions[e.code]) {
+          e.preventDefault();
+          setMessage(undefined);
+          command(actions[e.code]);
+        }
+      } else if (e.key === "?" && !e.metaKey && !e.ctrlKey) {
+        setMessage(undefined);
+        open("help");
+      }
+    };
+    window.addEventListener("popstate", historyChanged);
+    window.addEventListener("hashchange", historyChanged);
+    window.addEventListener("pagehide", save);
+    window.addEventListener("keydown", keyboard);
+    return () => {
+      clearTimeout(timeout);
+      window.removeEventListener("popstate", historyChanged);
+      window.removeEventListener("hashchange", historyChanged);
+      window.removeEventListener("pagehide", save);
+      window.removeEventListener("keydown", keyboard);
+    };
+  });
+  const href = location.href;
+  useLayoutEffect(() => {
+    const url = new URL(href);
+    const title = items.get(destination(items, url) ?? "")?.name;
+    const canonical = new URL(url.pathname, BASE_URL);
+    document
+      .querySelector('link[rel="canonical"]')
+      ?.setAttribute("href", canonical.href);
+    document
+      .querySelector('meta[property="og:url"]')
+      ?.setAttribute("content", canonical.href);
+    document.title =
+      location.pathname === "/" && !location.hash
+        ? "Alex Leung | Software Engineer and Writer"
+        : title
+          ? title + " · Alex Leung"
+          : "Alex Leung";
+  }, [href, items]);
+  useEffect(() => {
+    write("icons", icons);
+  }, [icons]);
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(
+      () => setMessage(undefined),
+      message.undo ? 9000 : 1600
+    );
+    return () => clearTimeout(timer);
+  }, [message]);
+  useEffect(() => {
+    if (veil === "boot") {
+      const timer = setTimeout(() => setVeil(""), 1250);
+      return () => clearTimeout(timer);
+    }
+    if (!prefs.sleep || veil) return;
+    let timer: number;
+    function resetSleep() {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => setVeil("sleep"), 180000);
+    }
+    resetSleep();
+    window.addEventListener("pointermove", resetSleep);
+    window.addEventListener("keydown", resetSleep);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pointermove", resetSleep);
+      window.removeEventListener("keydown", resetSleep);
+    };
+  }, [prefs.sleep, veil]);
+  const step = clamp((area.height - 13) / 9, 46, 94),
+    rows = Math.max(2, Math.floor((area.height - 11) / step));
+  return (
+    <DesktopContext.Provider
+      value={{
+        items,
+        windows,
+        active,
+        area,
+        phone,
+        clickSelects,
+        pick,
+        select,
+        open,
+        close,
+        stepPhoto,
+        focus,
+        patch,
+        remember,
+        command,
+        ...marks,
+        recent,
+        prefs,
+        configure,
+        notify,
+      }}
+    >
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className={
+          "classic" +
+          (active ? " has-front" : "") +
+          (prefs.floating ? " floating" : "") +
+          (prefs.color ? " color" : "")
+        }
+        onClick={link}
+        onClickCapture={(e) => {
+          if (
+            message?.undo &&
+            e.target instanceof Element &&
+            !e.target.closest("#toast")
+          )
+            setMessage(undefined);
+        }}
+      >
+        <MenuBar />
+        <div
+          id="desk"
+          onKeyDown={(e) => {
+            const file = moveInGrid(e, ".deskitem");
+            if (file) setSelected(file);
+          }}
+          className={"pat" + prefs.pattern + (step < 64 ? " tight" : "")}
+          onPointerDown={(e) => {
+            if (e.target === e.currentTarget) setSelected("");
+          }}
+        >
+          <div className="welcome">
+            <a href="/#about">
+              <span className="welcome-cats">
+                <Cats />
+              </span>
+              <span>
+                Alex Leung<small>alexleung.ca</small>
+              </span>
+            </a>
+          </div>
+          {desktopIds.map((id, i) => {
+            const item = items.get(id);
+            if (!item) return null;
+            const pos = icons[id] ?? {
+              left:
+                area.width -
+                102 -
+                (id === "trash" ? 0 : Math.floor(i / rows) * 93),
+              top:
+                id === "trash" ? area.height - step - 2 : 7 + (i % rows) * step,
+            };
+            const limit = (x: number, y: number) => ({
+              left: clamp(x, 0, area.width - 97),
+              top: clamp(y, 0, area.height - (step < 64 ? 46 : 62)),
+            });
+            const start = limit(pos.left, pos.top);
+            const attrs = {
+              "data-file": id,
+              "data-click-selects": clickSelects ? "" : undefined,
+              className: "deskitem" + (id === selected ? " chosen" : ""),
+              style: phone ? undefined : start,
+              onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
+                moved.current = false;
+                if (
+                  phone ||
+                  e.button !== 0 ||
+                  e.ctrlKey ||
+                  e.metaKey ||
+                  e.shiftKey ||
+                  e.altKey
+                )
+                  return;
+                let point = start;
+                drag(
+                  e,
+                  (x, y) => {
+                    if (Math.hypot(x, y) < 4 && !moved.current) return;
+                    moved.current = true;
+                    point = limit(start.left + x, start.top + y);
+                    setIcons((old) => ({ ...old, [id]: point }));
+                  },
+                  () => {
+                    if (moved.current && prefs.snap)
+                      setIcons((old) => ({
+                        ...old,
+                        [id]: limit(
+                          area.width -
+                            102 -
+                            Math.round((area.width - 102 - point.left) / 93) *
+                              93,
+                          7 + Math.round((point.top - 7) / step) * step
+                        ),
+                      }));
+                  }
+                );
+              },
+              onClick: (e: MouseEvent) => {
+                if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+                e.preventDefault();
+                if (moved.current && e.detail) {
+                  moved.current = false;
+                  return;
+                }
+                if (clickSelects && e.detail === 1) {
+                  if (e.currentTarget instanceof HTMLElement)
+                    e.currentTarget.focus({ preventScroll: true });
+                  setSelected(id);
+                } else open(id);
+              },
+            };
+            const label = (
+              <>
+                <Icon name={item.icon} size={step < 64 ? 27 : 40} />
+                <span>{item.name}</span>
+              </>
+            );
+            return item.path ? (
+              <a key={id} {...attrs} href={item.path} draggable={false}>
+                {label}
+              </a>
+            ) : (
+              <button key={id} {...attrs}>
+                {label}
+              </button>
+            );
+          })}
+          {/* Change stacking via z-index only. Moving a live iframe reloads its document. */}
+          {[...windows]
+            .sort((a, b) => a.id.localeCompare(b.id))
+            .map((win) => {
+              const item = items.get(win.id);
+              if (!item) return null;
+              const Panel = surface(item);
+              return <Panel key={item.id} item={item} win={win} />;
+            })}
+        </div>
+        <div id="toast" role="status" className={message ? "show" : ""}>
+          {message?.text}
+          {message?.undo && (
+            <button className="push" onClick={message.undo}>
+              Undo
+            </button>
+          )}
+        </div>
+        {veil && (
+          <button
+            id="veil"
+            className={veil === "sleep" ? "asleep" : "boot"}
+            onClick={() => setVeil("")}
+          >
+            <div>
+              <Icon name="mac" size={72} />
+              <span>
+                {veil === "sleep"
+                  ? "Alex’s Desktop"
+                  : "Welcome to Alex’s Desktop"}
+              </span>
+            </div>
+          </button>
+        )}
+      </main>
+    </DesktopContext.Provider>
+  );
+}

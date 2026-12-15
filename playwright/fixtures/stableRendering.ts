@@ -22,7 +22,7 @@ const STABLE_RENDERING_CSS = `
   }
 `;
 
-export const test = baseTest.extend({
+export const desktopTest = baseTest.extend({
   page: async ({ page }, use) => {
     for (const pattern of BLOCKED_REQUEST_PATTERNS) {
       await page.route(pattern, (route) => route.abort());
@@ -32,6 +32,16 @@ export const test = baseTest.extend({
   },
 });
 
+// The original navigation, reading, and tool suites exercise the standard
+// document layout. Desktop flows use desktopTest with a fresh visitor profile.
+export const test = desktopTest.extend({
+  page: async ({ page }, use) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("alex.mac.1.standard", "true");
+    });
+    await use(page);
+  },
+});
 export const expect = baseExpect;
 
 export async function gotoAndStabilize(page: Page, path: string) {

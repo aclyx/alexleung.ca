@@ -42,13 +42,18 @@ function trackEvent(
     ...params,
   });
 
-  if (typeof window.gtag === "function") {
-    window.gtag("event", eventName, eventParams);
+  // Our same-origin tool windows share the desktop's single Google tag.
+  // frameElement is null across origins, so unrelated embeds never forward.
+  const receiver = window.frameElement?.hasAttribute("data-desktop-application")
+    ? window.parent
+    : window;
+  if (typeof receiver.gtag === "function") {
+    receiver.gtag("event", eventName, eventParams);
     return;
   }
 
-  if (Array.isArray(window.dataLayer)) {
-    window.dataLayer.push(["event", eventName, eventParams]);
+  if (Array.isArray(receiver.dataLayer)) {
+    receiver.dataLayer.push(["event", eventName, eventParams]);
   }
 }
 

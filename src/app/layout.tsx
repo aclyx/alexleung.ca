@@ -3,12 +3,12 @@ import { JsonLd } from "react-schemaorg";
 
 import type { Metadata, Viewport } from "next";
 
-import { GoogleAnalytics } from "@next/third-parties/google";
-
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { SiteLinkAnalytics } from "@/components/SiteLinkAnalytics";
 import { BASE_URL } from "@/constants";
+import { buildCatalog } from "@/features/desktop/catalog";
+import { SiteView, TopLevelAnalytics } from "@/features/desktop/SiteView";
 import {
   buildPersonSchema,
   buildSiteNavigationSchema,
@@ -71,6 +71,23 @@ export const metadata: Metadata = {
     ],
   },
   manifest: "/manifest.json",
+  icons: {
+    icon: [
+      {
+        url: "/assets/desktop/favicon.svg",
+        type: "image/svg+xml",
+        sizes: "any",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: "/assets/desktop/favicon-dark.svg",
+        type: "image/svg+xml",
+        sizes: "any",
+        media: "(prefers-color-scheme: dark)",
+      },
+    ],
+    apple: "/apple-icon.png",
+  },
   appleWebApp: {
     title: "Alex Leung",
   },
@@ -93,17 +110,19 @@ export default function RootLayout({ children }: PropsWithChildren) {
         >
           Skip to main content
         </a>
-        <Header />
-        <main id="main-content" tabIndex={-1} className="flex grow flex-col">
-          {children}
-        </main>
-        <Footer />
+        <SiteView catalog={buildCatalog()}>
+          <Header />
+          <main id="main-content" tabIndex={-1} className="flex grow flex-col">
+            {children}
+          </main>
+          <Footer />
+        </SiteView>
         <SiteLinkAnalytics />
         <JsonLd item={buildPersonSchema()} />
         <JsonLd item={buildWebsiteSchema({ description })} />
         <JsonLd item={buildSiteNavigationSchema()} />
         {googleAnalyticsId ? (
-          <GoogleAnalytics gaId={googleAnalyticsId} />
+          <TopLevelAnalytics gaId={googleAnalyticsId} />
         ) : null}
       </body>
     </html>
