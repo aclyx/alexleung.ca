@@ -358,6 +358,32 @@ test("static export metadata artifacts are served", async ({ request }) => {
   expect(sitemapText).toContain("https://alexleung.ca/now/");
 });
 
+test("each sitemap link serves its canonical, indexable page without redirects", async ({
+  request,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "chromium-smoke",
+    "The exported HTML is shared by all browsers."
+  );
+  const sitemap = await request.get("/sitemap.xml");
+  await expect(sitemap).toBeOK();
+  const urls = Array.from(
+    (await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g),
+    ([, url]) => url
+  );
+  expect(urls).toContain("https://alexleung.ca/");
+  expect(new Set(urls).size).toBe(urls.length);
+  for (const url of urls) {
+    const { pathname } = new URL(url);
+    expect(url).toBe("https://alexleung.ca" + pathname);
+    const page = await request.get(pathname, { maxRedirects: 0 });
+    expect(page.status(), url).toBe(200);
+    const html = await page.text();
+    expect(html, url).toContain(`<link rel="canonical" href="${url}"`);
+    expect(html, url).not.toMatch(/<meta name="robots"[^>]*\bnoindex\b/);
+  }
+});
+
 test("topic archives retain URLs and follow the indexing policy", async ({
   request,
 }) => {

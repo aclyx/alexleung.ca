@@ -38,6 +38,40 @@ describe("SiteLinkAnalytics", () => {
     expect(trackExternalLinkClick).not.toHaveBeenCalled();
   });
 
+  it("distinguishes file selection from opening and records the path before navigation", () => {
+    render(
+      <>
+        <SiteLinkAnalytics />
+        <a
+          data-click-selects=""
+          href="/#tools"
+          onClick={(e) => {
+            e.preventDefault();
+            if (e.detail === 2) history.pushState({}, "", "/#tools");
+          }}
+        >
+          Applications
+        </a>
+      </>
+    );
+    const link = screen.getByRole("link");
+    fireEvent.click(link, { detail: 1 });
+    expect(trackInternalLinkClick).not.toHaveBeenCalled();
+    fireEvent.click(link, { detail: 2 });
+    expect(trackInternalLinkClick).toHaveBeenCalledTimes(1);
+    expect(trackInternalLinkClick).toHaveBeenCalledWith(
+      expect.objectContaining({
+        current_path: "/blog/example/",
+        destination_path: "/#tools",
+      })
+    );
+    fireEvent.click(link, { detail: 1, metaKey: true });
+    expect(trackInternalLinkClick).toHaveBeenCalledTimes(2);
+    expect(trackInternalLinkClick).toHaveBeenLastCalledWith(
+      expect.objectContaining({ current_path: "/#tools" })
+    );
+  });
+
   it("tracks delegated external link clicks", () => {
     render(
       <>

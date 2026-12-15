@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next";
 
+import { BROWSER_GAMES } from "@/constants/games";
 import {
   LOAD_FLOW_LAST_MODIFIED_ISO,
   LOAD_FLOW_PATH,
@@ -123,6 +124,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: YEARLY,
       priority: 0.5,
     },
+    ...BROWSER_GAMES.map(({ path }) => ({
+      url: toCanonical(path),
+      changeFrequency: YEARLY,
+      priority: 0.5,
+    })),
     ...tagPages,
     ...blogPosts,
   ];

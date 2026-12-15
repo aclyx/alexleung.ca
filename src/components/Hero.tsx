@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { LinkText } from "@/components/LinkText";
 import { NOW_CONTENT } from "@/constants/now";
+import { currentWork, pastWork } from "@/constants/profile";
 
 type HeroProps = {
   aside?: ReactNode;
@@ -18,8 +19,8 @@ export function Hero({ aside }: HeroProps) {
             Alex Leung
           </h1>
           <p className="text-hero-description mt-5 max-w-xl leading-relaxed text-ink">
-            I work on ChatGPT at OpenAI. I write about software, technical
-            books, and life outside work.
+            {currentWork} I write about software, technical books, and life
+            outside work.
           </p>
           <div className="text-body-sm mt-5 max-w-2xl space-y-1.5 leading-relaxed text-muted">
             <p>
@@ -28,7 +29,7 @@ export function Hero({ aside }: HeroProps) {
                 Now →
               </LinkText>
             </p>
-            <p>Previously at Jetson, Google, Cash App, and North.</p>
+            <p>{pastWork}</p>
           </div>
         </div>
         {aside}

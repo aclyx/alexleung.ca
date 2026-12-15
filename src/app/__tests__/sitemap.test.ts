@@ -84,6 +84,11 @@ describe("sitemap", () => {
     expect(urls).toContain("https://alexleung.ca/experimental/pid-controller/");
     expect(urls).not.toContain("https://alexleung.ca/experimental/");
     expect(urls).toContain("https://alexleung.ca/experimental/load-flow/");
+    expect(urls).toContain("https://alexleung.ca/experimental/last-local/");
+    expect(urls).toContain("https://alexleung.ca/experimental/patch-bay/");
+    expect(urls).not.toContain("https://alexleung.ca/experimental/clockwerx/");
+    expect(urls).not.toContain("https://alexleung.ca/experimental/kickturn/");
+    expect(new Set(urls).size).toBe(urls.length);
     for (const route of ["ray-tracing", "seam-carving"]) {
       expect(entries).toContainEqual(
         expect.objectContaining({

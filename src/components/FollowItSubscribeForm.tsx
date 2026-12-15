@@ -11,6 +11,7 @@ const DEFAULT_FOLLOW_IT_ACTION =
 type FollowItSubscribeFormProps = {
   className?: string;
   title?: string;
+  idPrefix?: string;
   description?: string;
   note?: string;
   placeholder?: string;
@@ -22,6 +23,7 @@ type FollowItSubscribeFormProps = {
 
 export function FollowItSubscribeForm({
   className = "",
+  idPrefix = "",
   title = "Get new posts by email",
   description,
   note = "Follow.it sends the emails and includes an unsubscribe link.",
@@ -39,13 +41,13 @@ export function FollowItSubscribeForm({
 
   return (
     <section
-      aria-labelledby="follow-it-subscribe-title"
+      aria-labelledby={idPrefix + "follow-it-subscribe-title"}
       className={`border-t border-line pt-6 ${className}`.trim()}
     >
       <div className="max-w-[650px]">
         <header>
           <Heading
-            id="follow-it-subscribe-title"
+            id={idPrefix + "follow-it-subscribe-title"}
             className="text-editorial-heading text-ink"
           >
             {title}
@@ -65,11 +67,11 @@ export function FollowItSubscribeForm({
             setIsSubmitting(true);
           }}
         >
-          <label htmlFor="follow-it-email" className="sr-only">
+          <label htmlFor={idPrefix + "follow-it-email"} className="sr-only">
             Email address
           </label>
           <input
-            id="follow-it-email"
+            id={idPrefix + "follow-it-email"}
             type="email"
             name="email"
             required

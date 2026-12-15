@@ -90,6 +90,44 @@ describe("analytics helpers", () => {
     );
   });
 
+  it("sends embedded tool events to just the desktop tag", async () => {
+    const tool = document.createElement("iframe");
+    tool.setAttribute("data-desktop-application", "");
+    const send = jest.fn();
+    document.body.append(tool);
+    const desktop = tool.contentWindow!;
+    desktop.gtag = send;
+    const frame = jest
+      .spyOn(window, "frameElement", "get")
+      .mockReturnValue(tool);
+    const parent = jest.spyOn(window, "parent", "get").mockReturnValue(desktop);
+    try {
+      window.gtag = jest.fn();
+      const { trackExperimentInteraction } = await loadAnalytics({
+        enabled: true,
+      });
+      trackExperimentInteraction("load_flow_workspace", "change_load");
+      expect(window.gtag).not.toHaveBeenCalled();
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(send).toHaveBeenCalledWith(
+        "event",
+        "experiment_interaction",
+        expect.objectContaining({
+          action: "change_load",
+          experiment: "load_flow_workspace",
+        })
+      );
+      tool.removeAttribute("data-desktop-application");
+      trackExperimentInteraction("load_flow_workspace", "change_load");
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(window.gtag).toHaveBeenCalledTimes(1);
+    } finally {
+      frame.mockRestore();
+      parent.mockRestore();
+      tool.remove();
+    }
+  });
+
   it("falls back to dataLayer when gtag is not ready", async () => {
     window.dataLayer = [];
     const { trackExternalLinkClick } = await loadAnalytics({

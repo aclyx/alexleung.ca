@@ -5,7 +5,25 @@ truth remains [`tailwind.config.mjs`](../tailwind.config.mjs),
 [`src/app/globals.css`](../src/app/globals.css), and the shared components under
 [`src/components/`](../src/components/).
 
-## Direction
+## Alex’s Desktop
+
+The default interface lives in [the desktop feature](../src/features/desktop/).
+Keep window styles inside `.classic` in [desktop.css](../src/features/desktop/desktop.css).
+Jersey 10 labels the controls. IBM Plex Mono sets compact data like dates. Use
+the normal prose and math renderers in Reader. Check narrow windows on wide
+screens as well as phone sizes. A window can be much smaller than the viewport.
+
+On wide screens, start with Writing, About Alex and Preview. A click selects a
+file and updates Preview. A double-click or Return opens it. Ordinary links
+open on one click. At 680px and below, use a touch launcher and one visible
+window by default. Keep Switch and Close reachable. Test both mouse and
+keyboard operation after changing the title bar, resize grip or menus.
+
+Keep the two cats in About Alex independent of any particular essay. The
+illustration opens a random listed post, including when reduced motion is on.
+Use the static image as the resting pose for the eyelids and tail.
+
+## Standard pages
 
 The site is a personal homepage and writing archive. Let the writing, a current
 reading note, and occasional photographs carry its character. Use Georgia for

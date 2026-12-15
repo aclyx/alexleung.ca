@@ -12,6 +12,7 @@ import { LinkText } from "@/components/LinkText";
 import { ResponsiveContainer } from "@/components/ResponsiveContainer";
 import { ResponsiveImage } from "@/components/ResponsiveImage";
 import { WritingList } from "@/components/WritingList";
+import { selectedPostSlugs } from "@/constants/profile";
 import { getPostBySlug } from "@/lib/blogApi";
 import {
   getStaticImageFallback,
@@ -23,11 +24,6 @@ const title = "Alex Leung | Software Engineer and Writer";
 const description =
   "Alex Leung works on ChatGPT at OpenAI. He writes about AI tools, software, and books, and builds small browser tools.";
 const path = "/";
-const selectedPostSlugs = [
-  "ac-load-flow-newton-raphson",
-  "humanitys-cosmic-endowment",
-  "farming-expensive-coding-agent-sessions",
-];
 
 export const metadata: Metadata = buildPageMetadata({
   title,

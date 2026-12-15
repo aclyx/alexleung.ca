@@ -1,0 +1,502 @@
+import { expect, desktopTest as test } from "../../fixtures/stableRendering";
+
+const essay = "/blog/ac-load-flow-newton-raphson/";
+const tool = "/experimental/load-flow/";
+test("the desktop opens real links and restores the article and tool on history navigation", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("#desk")).toBeVisible();
+  if (isMobile) await page.locator('.deskitem[data-file="writing"]').click();
+  const file = page.locator('.filelink[href="' + essay + '"]');
+  await expect(file).toBeVisible();
+  if (isMobile) await file.click();
+  else {
+    await file.click();
+    await expect(page.locator(".app-preview h2")).toContainText(
+      "Solving AC Load Flow"
+    );
+    await page.locator(".app-preview .primary").click();
+  }
+  await expect(page).toHaveURL(new RegExp(essay + "$"));
+  const reader = page.locator(".app-document .scroll");
+  const link = reader.locator('a[href="' + tool + '"]').first();
+  await expect(link).toBeVisible();
+  await link.scrollIntoViewIfNeeded();
+  const position = await reader.evaluate((el) => el.scrollTop);
+  await link.click();
+  await expect(page).toHaveURL(new RegExp(tool + "$"));
+  const slider = page
+    .frameLocator('iframe[title="Load flow analysis"]')
+    .getByRole("slider");
+  await expect(slider).toHaveValue("100");
+  await slider.press("ArrowRight");
+  await expect(slider).toHaveValue("105");
+  await page.goBack();
+  await expect(page.locator(".app-document.front")).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(essay + "$"));
+  await expect
+    .poll(() => reader.evaluate((el) => el.scrollTop))
+    .toBeCloseTo(position, 0);
+  await page.goForward();
+  await expect(slider).toHaveValue("105");
+  await page.reload();
+  await expect(page.locator(".app-load-flow.front")).toBeVisible();
+  await expect(page.locator(".app-document")).toHaveCount(1);
+  await page.locator(".front .closebox").click();
+  await expect(page.locator(".app-document.front")).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(essay + "$"));
+});
+for (const action of ["close", "switch"]) {
+  test(`Back skips duplicate article entries after using ${action}`, async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto("/blog/");
+    const file = page.locator('.filelink[href="' + essay + '"]');
+    if (isMobile) await file.click();
+    else await file.dblclick();
+    await page
+      .locator('.bodytext a[href="' + tool + '"]')
+      .first()
+      .click();
+    await expect(page.locator(".app-load-flow.front iframe")).toBeVisible();
+    if (action === "close") await page.locator(".front .closebox").click();
+    else {
+      await page.getByRole("button", { name: "Switch", exact: true }).click();
+      await page
+        .getByRole("menuitem", { name: /Solving AC Load Flow/ })
+        .click();
+    }
+    await expect(page).toHaveURL(new RegExp(essay + "$"));
+    await page.goBack();
+    await expect(page).toHaveURL(/\/blog\/$/);
+    await expect(page.locator(".front")).toHaveAttribute("data-id", "writing");
+  });
+}
+
+test("closing an accessory preserves the home address and shared article link", async ({
+  page,
+}) => {
+  async function useCalculator() {
+    await page.getByRole("button", { name: "System", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Calculator" }).click();
+    await page.locator(".app-calc.front .closebox").click();
+  }
+  await page.goto("/");
+  await useCalculator();
+  await expect(page).toHaveURL("/");
+
+  const shared = essay + "?with=load-flow#section-1";
+  await page.goto(shared);
+  await expect(page.locator(".front .bodytext")).toBeVisible();
+  await useCalculator();
+  await expect(page).toHaveURL(shared);
+  await expect(page.locator(".app-load-flow iframe")).toHaveCount(1);
+});
+
+test("switching windows restores the complete article address after reload", async ({
+  page,
+}) => {
+  const shared = essay + "?with=load-flow#section-1";
+  await page.goto(shared);
+  await expect(page.locator(".front .bodytext")).toBeVisible();
+  await page.reload();
+  await page
+    .locator('.bodytext a[href="' + tool + '"]')
+    .first()
+    .click();
+  await expect(page).toHaveURL(tool);
+  await page.getByRole("button", { name: "Switch", exact: true }).click();
+  await page.getByRole("menuitem", { name: /Solving AC Load Flow/ }).click();
+  await expect(page).toHaveURL(shared);
+  await page
+    .locator('.bodytext a[href="' + tool + '"]')
+    .first()
+    .click();
+  await page.locator(".app-load-flow.front .closebox").click();
+  await expect(page).toHaveURL(shared);
+  await expect(page.locator(".app-load-flow")).toHaveCount(0);
+});
+
+test("application input postpones the screen saver until three idle minutes", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    localStorage.setItem("alex.mac.1.prefs", JSON.stringify({ sleep: true }));
+  });
+  await page.goto(tool);
+  const slider = page.frameLocator(".app-load-flow iframe").getByRole("slider");
+  const saver = page.locator("#veil");
+  await expect(slider).toHaveValue("100");
+  await page.clock.fastForward(120_000);
+  await slider.press("ArrowRight");
+  await expect(slider).toHaveValue("105");
+  await page.clock.fastForward(120_000);
+  await expect(saver).toBeHidden();
+  await slider.dispatchEvent("pointermove");
+  await page.clock.fastForward(120_000);
+  await expect(saver).toBeHidden();
+  await page.clock.fastForward(61_000);
+  await expect(saver).toBeVisible();
+});
+
+test("ordinary iframes keep working article links without a desktop parent", async ({
+  page,
+}) => {
+  await page.route("**/embed-test/", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<iframe src="${essay}"></iframe>`,
+    })
+  );
+  await page.goto("/embed-test/");
+  const frame = page.frameLocator("iframe");
+  await frame
+    .locator('main article a[href="' + tool + '"]')
+    .first()
+    .click();
+  await expect(frame.getByRole("slider")).toBeVisible();
+  await expect(frame.locator("body > header")).toBeVisible();
+  await expect(page).toHaveURL("/embed-test/");
+});
+
+test("Restore Layout keeps live apps and Undo restores their positions", async ({
+  page,
+}) => {
+  await page.goto(essay);
+  await page
+    .locator('.bodytext a[href="' + tool + '"]')
+    .first()
+    .click();
+  const frame = page.locator(".app-load-flow");
+  const slider = frame.frameLocator("iframe").getByRole("slider");
+  await slider.press("ArrowRight");
+  await expect(slider).toHaveValue("105");
+  await frame.locator(".titlebar").press("ArrowLeft");
+  const rect = await frame.boundingBox();
+  await page.getByRole("button", { name: "Window", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Restore Layout" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(frame).toHaveClass(/shelved/);
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(tool + "$"));
+  await expect(frame).toHaveClass(/front/);
+  expect(await frame.boundingBox()).toEqual(rect);
+  await expect(slider).toHaveValue("105");
+});
+
+test("Copy Link stays centered as the reading percentage changes", async ({
+  page,
+}) => {
+  await page.goto(essay);
+  const reader = page.locator(".app-document .scroll");
+  await expect(reader.locator(".bodytext")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const footer = page.locator(".app-document .foot");
+  const copy = footer.getByRole("button", { name: "Copy Link" });
+  const initial = await copy.boundingBox();
+  await expect(footer.locator("span")).toHaveText("0%");
+  for (const fraction of [0.25, 1]) {
+    await reader.evaluate((el, value) => {
+      el.scrollTop = (el.scrollHeight - el.clientHeight) * value;
+    }, fraction);
+    await expect(footer.locator("span")).toHaveText(
+      fraction === 1 ? "100%" : /^\d\d%$/
+    );
+    expect(await copy.boundingBox()).toEqual(initial);
+  }
+});
+
+test("direct articles start at the title, with optional resume and explicit section links", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto(essay);
+  const reader = page.locator(".app-document .scroll");
+  const ready = reader.locator(".bodytext");
+  await expect(ready).toBeVisible();
+  if (!isMobile) {
+    const gaps = await page.locator(".app-document").evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const desk = el.parentElement!.getBoundingClientRect();
+      return [rect.top - desk.top, desk.bottom - rect.bottom];
+    });
+    expect(Math.abs(gaps[0] - gaps[1])).toBeLessThanOrEqual(1);
+  }
+  await reader.evaluate((el) => {
+    el.scrollTop = 520;
+  });
+  await page.goto("/now/");
+  await page.goto(essay);
+  await expect(ready).toBeVisible();
+  expect(await reader.evaluate((el) => el.scrollTop)).toBe(0);
+  const copy = page.getByRole("button", { name: "Copy Link", exact: true });
+  const beforeResume = await copy.boundingBox();
+  await page.getByRole("button", { name: "Resume reading" }).click();
+  await expect
+    .poll(() => reader.evaluate((el) => el.scrollTop))
+    .toBeCloseTo(520, 0);
+  expect(await copy.boundingBox()).toEqual(beforeResume);
+  await page.goto("/now/");
+  await page.goto(essay + "#section-1");
+  await expect(ready).toBeVisible();
+  await expect(reader.locator('[id$="-section-1"]')).toBeInViewport();
+  await expect(
+    page.getByRole("button", { name: "Resume reading" })
+  ).toHaveCount(0);
+});
+
+test("desktop windows move and resize, and the cats open an article with motion disabled", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("#desk")).toBeVisible();
+  if (isMobile) await page.locator(".welcome a").click();
+  else {
+    const frame = page.locator('[data-id="writing"]');
+    const old = await frame.boundingBox();
+    await frame.locator(".titlebar").press("ArrowRight");
+    await frame.locator(".grip").press("ArrowLeft");
+    const next = await frame.boundingBox();
+    expect(next?.x).toBe((old?.x ?? 0) + 8);
+    expect(next?.width).toBe((old?.width ?? 0) - 8);
+    await frame.locator(".shadebox").click();
+    await expect(frame.locator(".well")).toBeHidden();
+    await frame.locator(".shadebox").click();
+    await frame.locator(".zoombox").click();
+    await expect(frame).toHaveClass(/zoomed/);
+    await frame.locator(".zoombox").click();
+  }
+  await expect(page.locator(".etching .cat-ink")).toBeHidden();
+  await page.locator(".etching").click();
+  await expect(page.locator(".front .bodytext")).toBeVisible();
+  await expect(page).toHaveURL(/\/blog\/[a-z0-9-]+\/$/);
+  await page.locator(".front .save").click();
+  await page.reload();
+  await expect(page.locator(".front .save")).toHaveText("Bookmarked");
+});
+test("companion links, secondary windows and subscriptions survive direct entry", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto(essay + "?with=load-flow");
+  await expect(page.locator(".front .bodytext")).toBeVisible();
+  await expect(page.locator(".app-load-flow iframe")).toHaveCount(1);
+  await page.getByRole("button", { name: "Switch", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Applications" }).click();
+  await expect(page.locator('.front [data-file="last-local"]')).toBeVisible();
+  await expect(page.locator('.front [data-file="patch-bay"]')).toBeVisible();
+  const app = page.locator('.front [data-file="notes"]');
+  if (isMobile) await app.click();
+  else await app.dblclick();
+  await page.getByRole("textbox", { name: "Sticky note" }).fill("Saved note");
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: "Sticky note" })).toHaveValue(
+    "Saved note"
+  );
+  await page.goto("/contact/#follow-it-subscribe-title");
+  await expect(page.locator(".app-contact #follow-it-email")).toBeVisible();
+});
+test("static documents are readable without JavaScript", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
+  await page.goto(essay);
+  await expect(page.locator("main article .prose")).toBeVisible();
+  await expect(
+    page.locator('main article a[href="' + tool + '"]').first()
+  ).toBeVisible();
+  await page.close();
+});
+
+test("two readers retain independent positions even when storage is blocked", async ({
+  page,
+  isMobile,
+}) => {
+  await page.addInitScript(() => {
+    for (const key of ["localStorage", "sessionStorage"])
+      Object.defineProperty(window, key, {
+        get() {
+          throw new Error("Storage disabled");
+        },
+      });
+  });
+  await page.goto(essay);
+  const first = page.locator(".app-document.front .scroll");
+  await expect(first.locator(".bodytext")).toBeVisible();
+  await first.evaluate((el) => {
+    el.scrollTop = 520;
+  });
+  await page.getByRole("button", { name: "File", exact: true }).click();
+  await page
+    .getByRole("menuitem", { name: "Open Writing", exact: true })
+    .click();
+  const second = page.locator(
+    '.front .filelink[href="/blog/two-nights-in-desolation-wilderness/"]'
+  );
+  if (isMobile) await second.click();
+  else await second.dblclick();
+  await expect(page.locator(".app-document")).toHaveCount(2);
+  await expect(first.locator(".bodytext")).toBeVisible();
+  await expect(page.locator('[id$="follow-it-email"]')).toHaveCount(2);
+  await first.evaluate(
+    (el) =>
+      new Promise<void>((resolve) => {
+        el.addEventListener("scroll", () => resolve(), { once: true });
+        el.scrollTop = 220;
+      })
+  );
+  await expect
+    .poll(() => first.evaluate((el) => el.scrollTop))
+    .toBeCloseTo(220, 0);
+  await page.goBack();
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(essay + "$"));
+  await expect
+    .poll(() => first.evaluate((el) => el.scrollTop))
+    .toBeCloseTo(520, 0);
+  await page.goForward();
+  await expect(page.locator(".front")).toHaveAttribute("data-id", "writing");
+  await page.goForward();
+  await expect(page.locator(".front")).toHaveAttribute(
+    "data-id",
+    "two-nights-in-desolation-wilderness"
+  );
+  await expect
+    .poll(() => first.evaluate((el) => el.scrollTop))
+    .toBeCloseTo(220, 0);
+});
+test("the Photos viewer wraps within the selected album", async ({ page }) => {
+  await page.goto("/#photos");
+  await page
+    .getByLabel("Photo collection")
+    .selectOption({ label: "Southern Utah" });
+  const links = page.locator(".contactsheet a");
+  const first = await links.first().getAttribute("href");
+  const last = await links.last().getAttribute("href");
+  expect(first).not.toBe(last);
+  await links.first().click();
+  await page.getByRole("button", { name: "Previous photo" }).click();
+  await expect(page).toHaveURL(last!);
+  await page.getByRole("button", { name: "Next photo" }).click();
+  await expect(page).toHaveURL(first!);
+});
+
+test("linked photos advance to shareable addresses and reopen on reload", async ({
+  page,
+}) => {
+  await page.goto("/blog/two-nights-in-desolation-wilderness/");
+  const photo = page.locator('.bodytext a[href*="#photo-"]').first();
+  await expect(photo).toBeVisible();
+  await photo.click();
+  await expect(page.locator(".front .photograph")).toBeVisible();
+  const old = page.url();
+  await page.getByRole("button", { name: "Next photo" }).click();
+  await expect.poll(() => page.url()).not.toBe(old);
+  const next = page.url();
+  // WebKit can return focus to the desktop when the photo window changes.
+  await page.locator("#main-content").focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page).toHaveURL(old);
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(next);
+  const image = page.locator(".front .photograph img");
+  const src = await image.getAttribute("src");
+  await page.reload();
+  await expect(image).toHaveAttribute("src", src!);
+});
+test("Applications starts the real games and keeps their windows on reload", async ({
+  page,
+  isMobile,
+}) => {
+  await page.route("**/CHIPS.DAT", (route) => route.abort());
+  await page.goto("/#tools");
+  for (const [id, heading] of [
+    ["last-local", "Signal School"],
+    ["patch-bay", "Bench test"],
+  ]) {
+    const icon = page.locator('.front [data-file="' + id + '"]');
+    if (isMobile) await icon.click();
+    else await icon.dblclick();
+    const game = page
+      .frameLocator(".front iframe")
+      .getByRole("heading", { name: heading });
+    await expect(game).toBeVisible({ timeout: 15000 });
+    if (id === "last-local") {
+      await page.reload();
+      await expect(game).toBeVisible({ timeout: 15000 });
+    }
+    await page.locator(".front .closebox").click();
+    await expect(page.locator(".front")).toHaveAttribute("data-id", "apps");
+  }
+});
+
+test("Finder follows icon rows after resizing and uses Left and Right for list navigation", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "Touch opens an item immediately.");
+  await page.goto("/#tools");
+  const icons = page.locator(".front .filelink");
+  const first = icons.first();
+  await first.click();
+  for (const shrink of [false, true]) {
+    if (shrink) {
+      const grip = page.locator(".front .grip");
+      for (let i = 0; i < 6; i++) await grip.press("Shift+ArrowLeft");
+      await first.click();
+    }
+    const columns = await icons.evaluateAll(
+      (nodes) =>
+        nodes.filter(
+          (n) =>
+            n.getBoundingClientRect().top ===
+            nodes[0].getBoundingClientRect().top
+        ).length
+    );
+    expect(columns).toBeGreaterThan(1);
+    await page.keyboard.press("ArrowRight");
+    await expect(icons.nth(1)).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(icons.nth(columns + 1)).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(icons.nth(columns)).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(first).toBeFocused();
+  }
+  await page.goto("/blog/");
+  const writing = page.locator(".front .filelink").first();
+  await writing.click();
+  await page.keyboard.press("ArrowDown");
+  await expect(icons.nth(1)).toBeFocused();
+  const href = await icons.nth(1).getAttribute("href");
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(href!);
+  await page.goBack();
+  await expect(writing).toBeVisible();
+  await writing.click();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator(".front")).toHaveAttribute("data-id", "disk");
+});
+
+test("speaker toggles desktop sounds, confirms its state and remembers it", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const speaker = page.getByRole("button", { name: "Desktop sounds" });
+  await expect(speaker).toHaveAttribute("aria-pressed", "false");
+  await speaker.click();
+  await expect(speaker).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#toast")).toHaveText("Desktop sounds on");
+  await page.reload();
+  await expect(speaker).toHaveAttribute("aria-pressed", "true");
+  await speaker.click();
+  await expect(page.locator("#toast")).toHaveText("Desktop sounds off");
+  await expect(speaker).toHaveAttribute("aria-pressed", "false");
+});
