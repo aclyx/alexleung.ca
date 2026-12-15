@@ -678,16 +678,18 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
             if (e.target === e.currentTarget) setSelected("");
           }}
         >
-          <div className="welcome">
-            <a href="/#about">
-              <span className="welcome-cats">
-                <Cats />
-              </span>
-              <span>
-                Alex Leung<small>alexleung.ca</small>
-              </span>
-            </a>
-          </div>
+          {phone && !active && (
+            <div className="welcome">
+              <a href="/#about">
+                <span className="welcome-cats">
+                  <Cats small />
+                </span>
+                <span>
+                  Alex Leung<small>alexleung.ca</small>
+                </span>
+              </a>
+            </div>
+          )}
           {desktopIds.map((id, i) => {
             const item = items.get(id);
             if (!item) return null;

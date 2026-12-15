@@ -14,7 +14,7 @@ import { FileLink } from "./Finder";
 import { isArrowKey, moveInGrid } from "./navigation";
 import { Window } from "./Window";
 
-export function Cats() {
+export function Cats({ small = false }: { small?: boolean }) {
   const ink = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (ink.current) return animateCats(ink.current);
@@ -22,9 +22,13 @@ export function Cats() {
   return (
     <>
       <img
-        src="/assets/desktop/cats.webp"
-        width={1536}
-        height={1024}
+        src={
+          small
+            ? "/assets/desktop/cats-small.webp"
+            : "/assets/desktop/cats.webp"
+        }
+        width={small ? 378 : 1536}
+        height={small ? 252 : 1024}
         alt="Two cats sharing a desk with a compact computer"
         draggable={false}
       />
