@@ -12,11 +12,15 @@ describe("Hero", () => {
     );
     expect(screen.getByText(/I work on ChatGPT at OpenAI/)).toBeInTheDocument();
     expect(screen.getByText(/Currently reading:/)).toHaveTextContent(
-      "Currently reading: Reinforcement Learning from Human Feedback. Now →"
+      "Currently reading: Reinforcement Learning from Human Feedback and Making It So. Now →"
     );
     expect(
       screen.getByRole("link", { name: /Reinforcement Learning/ })
     ).toHaveAttribute("href", "https://rlhfbook.com/");
+    expect(screen.getByRole("link", { name: "Making It So" })).toHaveAttribute(
+      "href",
+      "https://www.simonandschuster.com/books/Making-It-So/Patrick-Stewart/9781982167738"
+    );
     expect(container.querySelector("time")).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 3 })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Now →" })).toHaveAttribute(

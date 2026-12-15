@@ -8,20 +8,51 @@ export type NowEntryContent = {
   body: ReactNode;
 };
 
-const currentBookLink = (
+const rlhfBook = (
   <ExternalLink href="https://rlhfbook.com/">
     <em>Reinforcement Learning from Human Feedback</em>
   </ExternalLink>
 );
 
+const makingItSo = (
+  <ExternalLink href="https://www.simonandschuster.com/books/Making-It-So/Patrick-Stewart/9781982167738">
+    <em className="whitespace-nowrap">Making It So</em>
+  </ExternalLink>
+);
+
 export const NOW_CONTENT = {
-  updatedAt: "2026-10-25",
-  homePreview: <>Currently reading: {currentBookLink}.</>,
+  updatedAt: "2026-12-15",
+  homePreview: (
+    <>
+      Currently reading: {rlhfBook} and {makingItSo}.
+    </>
+  ),
   entries: [
+    {
+      id: "chengdu",
+      title: "Where I am",
+      body: <p>I’m visiting Chengdu, China.</p>,
+    },
+    {
+      id: "desktop",
+      title: "A desktop for my website",
+      body: (
+        <p>
+          I’m experimenting with a layout modeled on the early Macintosh. I can
+          keep a post open in one window and try the program it describes in
+          another.
+        </p>
+      ),
+    },
     {
       id: "reading",
       title: "Currently reading",
-      body: <p>I’m reading {currentBookLink} by Nathan Lambert.</p>,
+      body: (
+        <p>
+          I’m reading {rlhfBook} by Nathan Lambert and {makingItSo} by Patrick
+          Stewart.
+        </p>
+      ),
     },
     {
       id: "rust",
