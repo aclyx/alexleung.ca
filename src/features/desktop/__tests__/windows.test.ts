@@ -21,6 +21,7 @@ const items = makeItems({
       tags: ["Books"],
       minutes: 4,
       excerpt: "Reading",
+      cover: null,
       photos: [],
       series: undefined,
       seriesOrder: undefined,

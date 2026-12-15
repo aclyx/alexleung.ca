@@ -1,6 +1,7 @@
 import { BROWSER_TOOLS } from "@/constants/browserTools";
 import { extraPhotos, postAlbums } from "@/constants/photos";
 import { getAllPosts } from "@/lib/blogApi";
+import { getReaderCover } from "@/lib/coverVariants";
 import {
   getImageVariant,
   getInlineContentVariantProfile,
@@ -19,6 +20,8 @@ export function buildCatalog() {
       series,
       seriesOrder,
       readingTimeMinutes,
+      coverImage,
+      coverAlt,
       content,
     }) => ({
       slug,
@@ -28,6 +31,7 @@ export function buildCatalog() {
       tags,
       series,
       seriesOrder,
+      cover: getReaderCover(coverImage, coverAlt || title),
       minutes:
         readingTimeMinutes ??
         Math.max(1, Math.ceil(content.split(/\s+/).length / 220)),

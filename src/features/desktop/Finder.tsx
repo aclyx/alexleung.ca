@@ -10,6 +10,7 @@ import { trackHomeSectionView } from "@/lib/analytics";
 import { formatIsoDateForDisplay } from "@/lib/date";
 
 import { useDesktop, type ContentProps } from "./context";
+import { loadArticle } from "./documents";
 import { Icon } from "./Icon";
 import { type Item } from "./items";
 import { isArrowKey, moveInGrid } from "./navigation";
@@ -30,6 +31,16 @@ export function FileLink({
   selected?: boolean;
 }) {
   const { open, clickSelects } = useDesktop();
+  const hover = useRef<number | undefined>(undefined);
+  function cancelHover() {
+    window.clearTimeout(hover.current);
+  }
+  useEffect(() => cancelHover, []);
+  function prefetch() {
+    cancelHover();
+    // The reader retries on open if a speculative request failed.
+    if (item.post && item.path) void loadArticle(item.path).catch(() => {});
+  }
   function click(e: MouseEvent<HTMLElement>) {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0)
       return;
@@ -50,7 +61,17 @@ export function FileLink({
     role: onSelect ? "option" : undefined,
   };
   return item.path ? (
-    <a href={item.path} {...attrs} draggable={false}>
+    <a
+      href={item.path}
+      {...attrs}
+      draggable={false}
+      onFocus={prefetch}
+      onPointerEnter={(event) => {
+        if (item.post && event.pointerType === "mouse")
+          hover.current = window.setTimeout(prefetch, 150);
+      }}
+      onPointerLeave={cancelHover}
+    >
       {children ?? item.name}
     </a>
   ) : (

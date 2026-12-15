@@ -1,12 +1,16 @@
 @font-face {
   font-family: jersey;
-  src: url("/assets/desktop/jersey.ttf") format("truetype");
-  font-display: swap;
+  src:
+    url("/assets/desktop/jersey.woff2") format("woff2"),
+    url("/assets/desktop/jersey.ttf") format("truetype");
+  font-display: optional;
 }
 @font-face {
   font-family: plex;
-  src: url("/assets/desktop/plex.ttf") format("truetype");
-  font-display: swap;
+  src:
+    url("/assets/desktop/plex.woff2") format("woff2"),
+    url("/assets/desktop/plex.ttf") format("truetype");
+  font-display: optional;
 }
 body:has(> script[data-desktop-start="pending"]),
 .classic .pat0 {

@@ -10,6 +10,7 @@ import {
 import { formatIsoDateForDisplay } from "@/lib/date";
 
 import { useDesktop, type ContentProps } from "./context";
+import { cachedArticle, loadArticle } from "./documents";
 import { FileLink } from "./Finder";
 import { articleReferences, type Item } from "./items";
 import { read } from "./storage";
@@ -17,13 +18,6 @@ import { Window } from "./Window";
 
 import "katex/dist/katex.min.css";
 
-type DocumentData = {
-  html: string;
-  cover?: { src: string; srcSet?: string; alt: string };
-  previous?: string;
-  next?: string;
-  related: string[];
-};
 const Text = memo(function Text({ html }: { html: string }) {
   return <ProseContent className="bodytext" html={html} />;
 });
@@ -42,6 +36,10 @@ function prepare(html: string, item: Item) {
     }
   }
   for (const img of root.querySelectorAll("img")) {
+    if (img.loading === "lazy") {
+      img.removeAttribute("fetchpriority");
+      if (img.sizes) img.sizes = "auto, " + img.sizes;
+    }
     const photo = item.post?.photos.find((p) => p.alt === img.alt);
     if (!photo || img.closest("a")) continue;
     const image = img.closest("picture") ?? img;
@@ -61,7 +59,10 @@ function prepare(html: string, item: Item) {
 export function Reader(props: ContentProps) {
   const { item, win } = props;
   const { items, bookmarks, command, active, patch } = useDesktop();
-  const [data, setData] = useState<DocumentData>(),
+  const [data, setData] = useState(() =>
+      item.path ? cachedArticle(item.path) : undefined
+    ),
+    [opening, setOpening] = useState(false),
     [failed, setFailed] = useState(false);
   const [finding, setFinding] = useState(false),
     [term, setTerm] = useState(""),
@@ -75,20 +76,22 @@ export function Reader(props: ContentProps) {
   );
   const metrics = useRef({ time: 0, seen: 0, engaged: false });
   useEffect(() => {
-    const abort = new AbortController();
-    fetch(item.path + "document.json", { signal: abort.signal })
-      .then((r) => {
-        if (!r.ok) throw Error();
-        return r.json();
-      })
-      .then((doc) => {
-        if (!abort.signal.aborted) setData(doc);
-      })
-      .catch(() => {
-        if (!abort.signal.aborted) setFailed(true);
-      });
-    return () => abort.abort();
-  }, [item.path]);
+    if (data || failed || !item.path) return;
+    let closed = false;
+    const timer = window.setTimeout(() => setOpening(true), 200);
+    loadArticle(item.path).then(
+      (doc) => {
+        if (!closed) setData(doc);
+      },
+      () => {
+        if (!closed) setFailed(true);
+      }
+    );
+    return () => {
+      closed = true;
+      window.clearTimeout(timer);
+    };
+  }, [data, failed, item.path]);
   const body = useMemo(() => prepare(data?.html ?? "", item), [data, item]);
   useEffect(() => {
     if (!front || !data) return;
@@ -216,7 +219,7 @@ export function Reader(props: ContentProps) {
   return (
     <Window
       {...props}
-      ready={!!data}
+      ready={!!data || failed}
       toolbar={toolbar}
       footer={
         <>
@@ -283,19 +286,19 @@ export function Reader(props: ContentProps) {
             return file && <FileLink key={k} item={file} />;
           })}
         </div>
+        {post.cover && (
+          <CoverImage
+            {...post.cover}
+            sizes="(max-width: 760px) 92vw, 700px"
+            priority={front}
+          />
+        )}
         {failed ? (
           <a href={item.path + "?view=page"}>Open the full article</a>
         ) : !data ? (
-          <p role="status">Opening…</p>
+          opening && <p role="status">Opening…</p>
         ) : (
           <>
-            {data.cover && (
-              <CoverImage
-                {...data.cover}
-                sizes="(max-width: 760px) 92vw, 700px"
-                priority={front}
-              />
-            )}
             {body.headings.length > 1 && (
               <div className="contents">
                 <details>

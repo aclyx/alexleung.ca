@@ -33,7 +33,7 @@ A file in Writing is an ordinary link. If you copy the link to my post about the
 
 I left the articles themselves out of the catalog. Otherwise, you’d have to download my entire blog just to browse the titles. When Next.js builds a post, it also saves the article’s HTML in a file called `document.json` alongside `index.html`.
 
-When you open a post from Writing, the reader fetches `document.json` and displays the article in a window. It makes the same request when you arrive through a bookmark. In that case, the browser gets the text twice because GitHub Pages already sent it in `index.html`.
+If you follow a bookmark to a post, the reader uses the article that came with the page. In Writing, the desktop can start fetching a post’s `document.json` as soon as you pause over its title. By the time you double-click, the reader may already have the text.
 
 ## Old links now open apps in windows
 
