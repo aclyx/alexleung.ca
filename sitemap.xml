@@ -65,6 +65,12 @@
 <priority>0.5</priority>
 </url>
 <url>
+<loc>https://alexleung.ca/blog/tags/next-js/</loc>
+<lastmod>2026-12-15T00:00:00.000Z</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.6</priority>
+</url>
+<url>
 <loc>https://alexleung.ca/blog/tags/ai/</loc>
 <lastmod>2026-10-29T00:00:00.000Z</lastmod>
 <changefreq>monthly</changefreq>
@@ -101,10 +107,10 @@
 <priority>0.6</priority>
 </url>
 <url>
-<loc>https://alexleung.ca/blog/tags/next-js/</loc>
-<lastmod>2026-10-24T00:00:00.000Z</lastmod>
+<loc>https://alexleung.ca/blog/a-desktop-for-my-website/</loc>
+<lastmod>2026-12-15T00:00:00.000Z</lastmod>
 <changefreq>monthly</changefreq>
-<priority>0.6</priority>
+<priority>0.7</priority>
 </url>
 <url>
 <loc>https://alexleung.ca/blog/chips-challenge-engine-in-the-browser/</loc>

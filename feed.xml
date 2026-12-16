@@ -16,6 +16,14 @@
         </image>
         <atom:link href="https://alexleung.ca/feed.xml" rel="self" type="application/rss+xml"/>
         <item>
+            <title><![CDATA[A Desktop for My Website]]></title>
+            <link>https://alexleung.ca/blog/a-desktop-for-my-website/</link>
+            <guid isPermaLink="false">https://alexleung.ca/blog/a-desktop-for-my-website/</guid>
+            <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[I turned my blog into a folder and put my tools and games in resizable windows. The links to those programs in my old posts still work.]]></description>
+            <category>Next.js</category>
+        </item>
+        <item>
             <title><![CDATA[Bringing Chip’s Challenge to the Browser With Tile World]]></title>
             <link>https://alexleung.ca/blog/chips-challenge-engine-in-the-browser/</link>
             <guid isPermaLink="false">https://alexleung.ca/blog/chips-challenge-engine-in-the-browser/</guid>
