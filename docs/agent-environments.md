@@ -10,13 +10,12 @@ Use this reference for environment failures, not application test failures. Repo
 - When pushing a rebased PR branch from one of these worktrees, prefer WSL `git` / WSL `gh` with those explicit `GIT_DIR` / `GIT_WORK_TREE` values, because Windows-side SSH auth may be unavailable even when WSL GitHub auth works.
 - When updating an existing remote PR branch after a rebase, prefer `git push --force-with-lease` over plain `--force`.
 
-## Windows/WSL Playwright exception
+## Browser startup failures
 
-The temporary exception applies only to a Windows-launched agent operating on a WSL checkout with evidence of the known browser-test startup problem. A Windows or WSL environment alone is not enough. Record the failed command, startup error, and relevant Docker/Playwright environment in the task handoff; a prior failure in the same unchanged environment can supply that evidence. If no such evidence is available, try the normal Docker path or the host wrapper when Docker is unavailable.
-
-While that startup failure persists, the agent may skip smoke, visual, and alternate host retries, run the non-Playwright gate, and explicitly report browser coverage as environment-blocked. This exception does not excuse failing assertions or apply to other platforms.
-
-Recheck when Docker, Playwright, Node, WSL interop, or the agent's execution environment changes. Retire the exception once both smoke and visual suites pass from the affected Windows-to-WSL entry point; record the successful commands and environment, then remove this section and its link from `AGENTS.md`. There is no general permission to skip browser tests after that condition is met.
+If the browser fails to start from Windows on a WSL checkout, check the Git
+paths above and try the [Docker or host commands](playwright-testing-design.md).
+Record the failing command, the error and the environment. A timeout or failed
+assertion after the browser starts needs separate investigation.
 
 ## Host build cannot start a subprocess
 
