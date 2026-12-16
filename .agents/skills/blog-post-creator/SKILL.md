@@ -30,7 +30,7 @@ When a missing fact or personal reaction blocks the grader's checks, ask one bun
 
 For new posts, choose a cover with the [cover workflow](references/cover-prompt-template.md) unless the user asks for post-only output or intentionally defers it. A photograph, screenshot, diagram, or illustration can serve, and a post can go without one. If generation or a required likeness reference is unavailable, provide a usable cover prompt and explain the specific limitation.
 
-Inline images are optional and should clarify a scene, example, or mechanism. Follow the image storage and variant requirements in [AGENTS.md](../../../AGENTS.md#adding-images-agent-guidance).
+Inline images are optional and should clarify a scene, example, or mechanism. Follow [the image workflow](../../../README.md#image-variant-automation).
 
 ## Editorial gate
 
@@ -42,6 +42,6 @@ Use the [blog-post-grader](references/blog-post-grader.md) for new posts and mea
 4. Accept the current prose when no material repairs remain and applicable checks are verified. An earlier revision's review or an image-only review does not establish that. If the user rejects reviewed prose, reopen the relevant judgment and inspect what the review missed. Optional preferences do not require another iteration.
 5. Set a new post to `draft: false` when the current prose passes and the user asks to publish or preview normally. Only an explicit editorial-gate waiver permits publishing before it passes.
 
-Run the repository verification required by `AGENTS.md` for file changes. Report the result and material limitations without reproducing the grader's entire report.
+Choose checks for the change using [AGENTS.md](../../../AGENTS.md#choosing-checks). Report the result and material limitations without reproducing the grader's entire report.
 
 When asked to improve the harness, amend the rule that owns the demonstrated failure instead of adding another checklist. Run the relevant [isolated regression cases](references/coherence-regressions.md) for changes to editorial behavior. A revised rubric alone is not behavioral validation.

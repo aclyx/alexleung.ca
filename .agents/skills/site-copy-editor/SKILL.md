@@ -58,7 +58,7 @@ These read as one system; check the mirrored ones when any of them changes:
    - Re-read the full affected page or generated surface, not only the changed lines.
    - Check that factual claims still match their source and that personal and technical material remain proportionate.
    - If copy changes layout or wraps differently at breakpoints, inspect the rendered result at mobile and desktop widths.
-   - Follow the repository verification requirements in `AGENTS.md` for file changes.
+   - Choose [local checks](../../../AGENTS.md#choosing-checks) based on the affected pages and metadata.
 
 ## Final Checks
 

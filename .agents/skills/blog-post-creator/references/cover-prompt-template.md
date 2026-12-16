@@ -31,4 +31,4 @@ If generation is unavailable or intentionally deferred, return the usable prompt
 
 ## Placement
 
-Convert the selected image to metadata-stripped WebP under `public/assets/blog/<slug>/`, using `cover.webp` for the cover. Add `coverImage` and `coverAlt`, or a standard Markdown image reference for a body image. Name Alex in alt text when he is depicted. Follow [AGENTS.md](../../../../AGENTS.md#adding-images-agent-guidance) for genuine WebP checks and responsive variants. Inline images should clarify the argument, example, or scene rather than fill space.
+Convert the selected image to metadata-stripped WebP under `public/assets/blog/<slug>/`, using `cover.webp` for the cover. Add `coverImage` and `coverAlt`, or a standard Markdown image reference for a body image. Name Alex in alt text when he is depicted. Follow [the image workflow](../../../../README.md#image-variant-automation) for genuine WebP checks and responsive variants. Inline images should clarify the argument, example, or scene rather than fill space.

@@ -96,12 +96,18 @@ such as the 404 status and topic pages. `text-heading-sm` titles panels inside
 the browser tools; titles of posts and tools elsewhere use
 `text-editorial-heading`.
 
-Headings inside `ProseContent` use Georgia at normal weight, matching page
-titles and editorial headings. Use `ProseContent` for rendered long-form content. It defaults to base sizing;
-use `size="sm"` for notes and `size="lg"` for article bodies that should scale at
-`md` and above. Keep display typography out of compact cards and utility
-panels. Blog code blocks intentionally invert the light palette with an `ink`
-background and `paper` text, while inline code remains on the light surface.
+[ProseContent](../src/components/ProseContent.tsx) uses normal-weight Georgia
+headings. Keep sizing explicit at the call site. Enlarging all prose at `md`
+used to give secondary notes the same prominence as article copy.
+
+- Omit `size` for base prose.
+- Use `size="sm"` to keep notes and footers small at every breakpoint.
+- Use `size="lg"` for article bodies that should grow at `md` and above.
+
+Prefer the semantic utilities above. Tailwind has no default `text-md`.
+Check both mobile and desktop widths after changing typography or line length.
+Keep display type out of compact cards. Blog code blocks use an `ink` background
+and `paper` text, while inline code stays on the light surface.
 
 ## Layout And Spacing
 
@@ -294,17 +300,9 @@ Tailwind's default breakpoints are in use. Mobile is the baseline; `md`
 
 ## Route And Asset Boundaries
 
-The Mandelbrot Explorer, PID Controller Simulator, and Load Flow Analysis are
-active routes in the former experiment namespace. They use the shared
-interface tokens, with a dark rendering canvas for Mandelbrot and light plots
-for PID and Load Flow. They remain standalone tools, not a navigation category
-or hub. The homepage links to each tool through its browser tool card. Tool
-pages use their preview image as the share image; other pages without their
-own image fall back to the site portrait.
-The static files under `public/about/` and the remaining retired routes under
-`public/experimental/` are intentional noindex bridges, not page templates to
-extend.
+The standard homepage links directly to browser tools. Applications opens
+them in windows. Keep tools usable in both contexts, including when the
+window is narrower than the browser. Use the tool preview as its share image.
+Preserve the [redirects for retired URLs](architecture-seo-status.md#routes-and-search).
 
-Add source images under `public/assets/`, prefer metadata-stripped WebP, and run
-the repository image-variant workflow so generated variants and the manifest
-remain synchronized.
+Follow the [image workflow](../README.md#image-variant-automation) for blog assets.

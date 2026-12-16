@@ -1,27 +1,10 @@
-# Blog Notification Status
+# Publishing and notifications
 
-Date: 2026-08-29
+1. Use the [blog skill](../.agents/skills/blog-post-creator/SKILL.md) to review the article. To publish a reviewed draft in `content/posts/`, set `draft: false`. Keep its slug stable and check [visibility](../README.md#post-visibility).
+2. Check the exported article, Writing, relevant topic pages, `out/sitemap.xml` and `out/feed.xml`. A listed post should have one feed item with the canonical article URL.
+3. Merging into `main` triggers the [Pages deployment](../.github/workflows/build-deploy.yml). Confirm the live [deploy marker](https://alexleung.ca/deploy-meta.json) matches the deployed commit, then check the article and [live feed](https://alexleung.ca/feed.xml).
 
-## Current Production Setup
-
-The notification stack is now implemented and no longer in planning mode.
-
-- **Canonical publish source:** RSS feed at `/feed.xml` generated during build.
-- **On-site subscribe UX:** `FollowItSubscribeForm` on `/contact/`, `/blog/`, and individual `/blog/<slug>/` pages posts directly to follow.it.
-- **Secondary feed channel:** Footer includes a `Subscribe via RSS` link for feed-reader users.
-- **Delivery model:** follow.it polls the RSS feed and sends email notifications to subscribers.
-
-This architecture matches the static-export + GitHub Pages deployment model and keeps mailing list operations off-platform.
-
-## Operational Runbook
-
-1. Publish a post by adding markdown in `content/posts/*.md` and deploying.
-2. Confirm the new post appears in `/feed.xml` after deploy.
-3. follow.it will detect the new feed item and send email notifications.
-4. If no notification is sent, verify feed validity first (broken feed blocks all notifications).
-
-## Maintenance Notes
-
-- Keep feed URLs and post permalinks stable to avoid duplicate or missed notifications.
-- Treat `feed.xml` generation as a release-critical artifact.
-- Revisit provider choice only if requirements change (e.g., list ownership, segmentation, custom campaigns).
+The subscribe form on Contact, Writing and article pages posts to follow.it.
+The service polls RSS and emails subscribers. A live feed item confirms publication.
+Email delivery happens separately. If notifications are missing, check the feed
+for valid XML and the expected permalink before investigating the provider.

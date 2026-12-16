@@ -1,168 +1,41 @@
-# AGENTS.md
+# Working on alexleung.ca
 
-This file provides unified guidance for all AI agents (Claude, Gemini, etc.) when working with code in this repository.
+Alex’s site exports static HTML from Next.js to GitHub Pages. Start with the
+[README](README.md) for setup and commands or the [docs index](docs/README.md)
+for a specific feature.
 
-Agents may create commits and pull requests when explicitly asked, so pre-commit and pre-PR verification requirements in this file are operational requirements, not suggestions.
+## Working tree and tools
 
-Assume the worktree may already contain unrelated user changes. Inspect `git status` before editing. Before touching any file that already has staged or unstaged changes, inspect both `git diff -- <file>` and `git diff --cached -- <file>`. Do not overwrite staged user intent with full-file restaging, do not overwrite or revert unrelated work, and stop to ask if user-made changes directly conflict with the requested task. After any command that rewrites files or mutates the index, re-run `git status` plus file-scoped `git diff -- <touched-file>` and `git diff --cached -- <touched-file>` for the files you actually changed.
+- Check `git status` before editing. For files with existing changes, inspect both the working and staged diffs. Preserve unrelated edits, stage only your changes, and pause if the user’s changes conflict with the task. Review the final diff, including generated files.
+- Use the Node version in [.nvmrc](.nvmrc) and the Yarn version in [package.json](package.json). Run `corepack install` and verify `yarn --version` matches before using scripts or hooks. Use `corepack yarn` to bootstrap if needed. Update `yarn.lock` with `yarn install` when dependencies change.
+- Before relying on the image hook, check `git config core.hooksPath`. Run `yarn prepare` if it isn’t `.githooks`. See [environment troubleshooting](docs/agent-environments.md) for WSL, Docker and build issues.
 
-## Project Overview
+## Choosing checks
 
-Personal website and writing hub for Alex Leung. Multi-page static-export site for GitHub Pages deployment. Built with Next.js 16, React 19, TypeScript, and Tailwind CSS.
+Use judgment before committing or opening a PR. Choose local checks that can
+catch likely regressions in the change. Expand coverage for shared code, risky
+changes or unexpected results. The full local suite is optional. GitHub Actions
+still runs the [PR checks](.github/workflows/pr-checks.yml) and
+[deployment checks](.github/workflows/build-deploy.yml).
 
-## Package Manager
+- **Docs and skills.** Check formatting and links. Use `yarn lint:harness` for agent guidance and skills. For editorial rubric changes, run the relevant isolated cases from the blog skill.
+- **Posts.** Check the exported page, links, assets and visibility. For publication, verify the listing and [RSS feed](docs/blog-notification-report.md). Check affected snapshots when the post changes a listing.
+- **Code.** Choose relevant lint, type, unit and build checks. Use [Playwright](docs/playwright-testing-design.md) for browser behavior and visual changes. Check mobile and desktop for typography, layout or copy that wraps differently.
 
-**This project uses Yarn.** Do not use `npm` or `pnpm`.
-Use the repo-pinned Yarn 4 toolchain for installs and scripts. Before relying on normal repo scripts or Git hooks in this repository, verify that plain `yarn --version` reports `4.13.0`.
+Investigate failures and fix regressions introduced by your change. Prefer
+file-scoped fixes. Report what ran, any failures or blocked checks, and the
+remaining risk. Separate unrelated issues from regressions. You can open a PR
+when local checks are blocked. Explain what CI still needs to verify.
 
-- If you change dependencies, run `yarn install` after the local Yarn 4 setup is verified, update `yarn.lock`, and include that change in the commit or PR.
+## Site conventions
 
-### Yarn 4 / Corepack requirements
+- Keep exported pages usable by direct URL. Use trailing slashes on page links and leave file URLs such as `/feed.xml` unchanged. Preserve [redirects for retired URLs](docs/architecture-seo-status.md#routes-and-search).
+- For blog posts use [blog-post-creator](.agents/skills/blog-post-creator/SKILL.md), including its editorial review before publication. Use [site-copy-editor](.agents/skills/site-copy-editor/SKILL.md) for other site copy, including metadata, and [site-taste-audit](.agents/skills/site-taste-audit/SKILL.md) for design or tone critique. Follow the [writing voice](docs/writing-voice.md) and [design system](docs/design-system.md).
+- Follow the [image workflow](README.md#image-variant-automation) for blog images. Check that generation ran when sources changed. A successful exit can still mean `cwebp` was missing.
 
-- Align local Node with `.nvmrc` (`v24.14.0`) before diagnosing Yarn/Corepack or repo-script failures.
-- The repo pins Yarn via `packageManager` in `package.json` (`yarn@4.13.0`).
-- Run `corepack install` in the repo to fetch the exact pinned Yarn version.
-- Before plain `yarn --version` is `4.13.0`, the allowed bootstrap/fallback commands are: `corepack install`, `corepack yarn install`, `corepack yarn prepare`, and `corepack yarn image:variants:stage`.
-- Before plain `yarn --version` is `4.13.0`, do not rely on normal repo scripts such as `yarn build`, `yarn test`, `yarn lint`, or on Git hooks.
-- Only run `corepack enable` when machine-level changes are permitted and appropriate for the environment.
-- After bootstrap, verify `yarn --version` reports `4.13.0`. Only then rely on normal repo scripts and Git hooks.
-- Only check hook setup when you are preparing to rely on hook automation for a commit/PR workflow.
-- If `git config core.hooksPath` is not `.githooks`, run `corepack yarn prepare` while bootstrapping or `yarn prepare` after plain `yarn --version` is verified.
-- After `prepare`, verify `git config core.hooksPath` returns `.githooks` before relying on hook behavior.
-- In CI, enable Corepack before `yarn install` to avoid falling back to global Yarn 1.x.
+## Pull requests
 
-## Development Commands
-
-```bash
-yarn dev              # Start development server (port 3000)
-yarn prepare          # Configure repo Git hooks path (.githooks)
-yarn image:variants   # Generate image variants and refresh image variant manifest
-yarn image:variants:stage  # Generate variants for staged changes and git-add outputs
-yarn build            # Generate image variants and build static export to out/
-yarn lint             # Run ESLint, Prettier, Knip, and harness checks
-yarn lint:harness     # Validate skill metadata and local link file targets
-yarn lint:unused      # Run the pinned Knip unused-code check
-yarn lint:fix         # Auto-fix lint issues
-yarn test             # Run Jest tests
-yarn test:e2e         # Run Playwright smoke tests in Docker
-yarn test:e2e:host    # Run Playwright smoke tests directly on the host when Docker is unavailable
-yarn test:e2e:visual  # Run Playwright visual regression tests in Docker
-yarn test:e2e:visual:host  # Run Playwright visual regression tests directly on the host when Docker is unavailable
-yarn test:e2e:visual:update  # Regenerate Playwright visual snapshots in Docker
-yarn test:e2e:visual:update:host  # Regenerate Playwright visual snapshots directly on the host when Docker is unavailable
-yarn typecheck        # Run TypeScript type checking (no emit)
-yarn test:watch       # Run tests in watch mode
-yarn test:coverage    # Run tests with coverage report
-yarn perf:lighthouse  # Run Lighthouse CI assertions
-yarn deploy           # Build and deploy to GitHub Pages
-```
-
-## Architecture
-
-### Static Export Configuration
-
-- `output: 'export'` in `next.config.mjs` generates static files to `out/`
-- `trailingSlash: true` for GitHub Pages compatibility
-- `.nojekyll` in public/ prevents Jekyll processing of `_next/` assets
-- Images are unoptimized (required for static export)
-- Internal site-route links should use trailing slashes to match the export shape and avoid unnecessary GitHub Pages redirects (for example, `/now/` and `/blog/post-slug/`, not `/now` or `/blog/post-slug`)
-- Do not add trailing slashes to file-like endpoints or assets such as `/feed.xml`, `/robots.txt`, `/sitemap.xml`, or `/assets/...`
-- `public/about/index.html`, `public/experimental/index.html`, and the merged-topic bridges under `public/blog/tags/` (`architecture`, `review`, `regularization`, `learning`) are intentional static bridges for retired URLs. They use `noindex`, canonical links, and meta refreshes because GitHub Pages does not provide configurable server redirects. `/experimental/mandelbrot/`, `/experimental/pid-controller/`, and `/experimental/load-flow/` are active Next.js routes and must not have public redirect bridges. Do not remove the remaining bridges as unused files unless the URL migration strategy is intentionally changed; `src/app/__tests__/publicDiscovery.test.ts` protects this behavior.
-
-### Component Organization
-
-- `src/app/` - Next.js App Router pages with route-specific `_components/` subdirectories
-- `src/components/` - Shared components (Header, Footer, SocialLinkList, etc.)
-- `src/constants/` - Static data and configuration (`index.ts`, `navigation.ts`, `socialLinks.tsx`)
-
-### Image Variant Workflow
-
-- Build-time script `scripts/generate-image-variants.mjs` generates responsive variants and manifest metadata:
-  - cover variants: `*-card-sm.webp`, `*-card-md.webp`, `*-card.webp`, `*-hero-sm.webp`, `*-hero.webp`
-  - inline markdown variants: `*-content-sm.webp`, `*-content.webp`
-  - manifest: `src/generated/imageVariantManifest.json` (profiles + variant paths + dimensions)
-- `yarn build` explicitly runs `yarn image:variants` before creating the static export.
-- `src/app/blog/tags/[tag]/page.tsx` and `src/app/blog/[slug]/page.tsx` resolve cover variants from manifest profiles.
-- `src/lib/markdownToHtml.ts` resolves inline image variants from manifest profiles.
-- Pre-commit hook `.githooks/pre-commit` runs `yarn image:variants:stage` so generated variants and manifest stay in sync with staged content/image changes, but only after `prepare` has configured the hooks path and plain `yarn` is available on `PATH` as the pinned Yarn version. Treat the hook as best-effort automation; if hooks are not active or if the hook reports a skip because Yarn is unavailable, run `corepack yarn image:variants:stage` manually before commit when relevant.
-- Runtime has hard-failure checks for missing required manifest profiles (`profiles.cover.card`, `profiles.cover.hero`, `profiles.inlineContent`).
-
-### Adding Images (Agent Guidance)
-
-- Always add source images under `public/assets/...`.
-- Every served raster blog source and generated variant must use a `.webp` extension and contain genuine RIFF/WEBP bytes. Convert camera exports, screenshots, and generated images to metadata-stripped WebP instead of renaming them, and do not keep temporary JPEG/PNG exports in the repo. Playwright PNG baselines under `playwright/**-snapshots/` are test artifacts and are exempt.
-- For blog covers: update frontmatter `coverImage` in `content/posts/*.md`.
-- For inline blog images: add standard markdown image references.
-- After any source image addition/update, run `yarn image:variants` (or `yarn image:variants:stage` when preparing a commit). Generation requires `cwebp`; the command can exit successfully while reporting a skip, which does not verify fresh variants. Confirm generation completed, and include the generated assets under `public/assets/...` plus `src/generated/imageVariantManifest.json`.
-
-### SEO and Structured Data
-
-- Shared metadata defaults live in `src/app/layout.tsx`, with page-specific metadata in route files via `buildPageMetadata` where needed
-- JSON-LD Person schema with `react-schemaorg` and `schema-dts`
-- Open Graph and Twitter card metadata
-
-### Testing
-
-- Jest with React Testing Library
-- Playwright E2E coverage runs in Docker via `docker compose` by default, with host-mode wrappers available for environments where Docker is unavailable: `yarn test:e2e:host`, `yarn test:e2e:visual:host`, and `yarn test:e2e:visual:update:host`
-- Jest tests live in `__tests__/` subdirectories alongside source files
-- Playwright tests live under `playwright/tests/` with shared setup in `playwright.config.ts` and `playwright/fixtures/`
-- `yarn test:e2e` covers smoke flows across desktop/mobile Chrome and Safari/WebKit
-- `yarn test:e2e:visual` covers desktop and mobile Chromium visual baselines
-- 70% coverage threshold enforced under `yarn test:coverage` / coverage runs, not the default `yarn test` command
-- Module alias `@/` maps to `src/`
-
-### Verification Guardrails (Agent Guidance)
-
-- Do not claim the repo is clean or that changes are verified unless you have run the relevant checks in this workspace and seen them pass.
-- During iteration, run checks that can detect failures from the change: scoped formatting and `yarn lint:harness` for guidance edits, relevant unit/type checks for code, and build/browser checks for affected runtime or layout behavior. Expand verification when new failures or risks justify it. The full pre-commit/pre-PR gate below still applies to every change.
-- For editorial rubric changes, also run the relevant isolated cases linked from the blog skill. Structural validation and application tests do not establish editorial quality.
-- For Playwright verification, use the Docker commands when Docker is available. If `docker` is missing or the daemon is unavailable, run the corresponding host-mode wrappers instead of skipping E2E coverage, and state which path you used.
-- For Windows-launched WSL checkouts, consult the narrowly scoped [environment exception](docs/agent-environments.md#windowswsl-playwright-exception) before classifying Playwright as blocked. It includes evidence requirements and a retirement condition.
-- If typography classes, prose sizing, or breakpoint-sensitive copy/layout are changed, also verify the affected UI at both mobile and `md`+ breakpoints via local browser inspection or relevant Playwright coverage.
-- If a failure is only formatting, fix it and rerun the failing command rather than reporting partial success.
-- Prefer file-scoped fixes over repo-wide autofix commands. In a dirty worktree, do not run repo-wide mutating commands such as `yarn lint:fix` unless the user explicitly wants that broader scope.
-- When a test or lint failure contradicts an earlier assumption, do not treat the failure as incidental. If you are already fixing code or guidance, update it and rerun the relevant checks; otherwise surface the contradiction clearly and stop for direction rather than widening scope silently.
-- If verification fails because of unrelated pre-existing changes or baseline repo issues, report that separately from failures introduced by your current change. Do not silently absorb unrelated breakage into your task unless the user explicitly asks.
-- Before creating a commit or pull request, manually run the full verification gate: `yarn lint`, `yarn typecheck`, `yarn test`, `yarn build`, plus Playwright smoke and visual coverage via `yarn test:e2e` and `yarn test:e2e:visual` when Docker is available, otherwise `yarn test:e2e:host` and `yarn test:e2e:visual:host`.
-- The full pre-commit / pre-PR gate is intentionally universal in this repository, even for docs-only or policy-only changes, unless the user explicitly narrows the requirement. The Git hook does not enforce this gate for you.
-- If intentional UI changes cause visual snapshot failures, run `yarn test:e2e:visual:update` to refresh snapshots when Docker is available, otherwise `yarn test:e2e:visual:update:host`, then rerun the matching visual suite, mention the snapshot update explicitly, and ensure updated snapshot artifacts are included in the commit or PR.
-- If any required verification step is blocked by the local environment after trying the supported Docker or host Playwright path as appropriate, say so explicitly in the final handoff, do not claim full verification, and do not create a commit or PR unless the user explicitly waives that requirement.
-
-### Remote PR Feedback Workflow (Agent Guidance)
-
-- If the user asks you to respond to GitHub PR feedback/review comments and the local checkout does not contain PR discussion context, use the public repository on GitHub as the source of truth: `https://github.com/aclyx/alexleung.ca`.
-- For PR feedback tasks, first determine the exact PR number (from user input, branch context, or linked PR URL). If you cannot determine it reliably, ask for the PR URL/number before making code changes.
-- Retrieve and review PR discussion context from the PR page, including review comments, issue comments, and unresolved conversations before editing files.
-- Before implementing changes, summarize the unresolved feedback items you plan to address so interpretation is explicit.
-- If GitHub access is unavailable in the current environment, report the limitation clearly and stop instead of guessing about PR feedback state.
-- Do not assume local git history or commit messages include complete reviewer feedback.
-
-### PR Creation Defaults (Agent Guidance)
-
-- When creating a pull request, default to a regular ready-for-review PR rather than a draft PR unless the user explicitly asks for draft status or the work is intentionally incomplete/blocking on follow-up.
-- Do not add PR labels/tags by default. If a tool or workflow offers labels such as `codex`, leave them off unless the user explicitly requests specific labels or the repository requires them.
-- Keep commit messages and PR titles/descriptions tool-agnostic: do not mention Codex or any other AI agent/model by name. This convention does not restrict product names in blog posts, documentation, or code being changed.
-- After pushing a commit or PR branch, do not watch or wait for remote CI by default. Check current status once only if useful for the handoff, then stop unless the user explicitly asks you to wait, watch, or fix a failing check.
-
-### Environment Troubleshooting
-
-See [agent environments](docs/agent-environments.md) for Windows/WSL worktree metadata, Playwright startup failures, and the supported Docker build fallback.
-
-### Typography and Prose Guardrails (Agent Guidance)
-
-- Prose-sizing decision record: `docs/typography-audit.md`.
-- Prefer the semantic typography utilities in `src/app/globals.css`; [docs/design-system.md](docs/design-system.md#typography) lists each one and the role it serves.
-- Do not use `text-md` (not a Tailwind default utility).
-- `ProseContent` defaults to base prose sizing. Use `size="lg"` for `md:prose-lg`; for small notes/footers, explicitly set `size="sm"` so both `prose-sm` and `md:prose-sm` are applied.
-- When editing typography classes, verify rendered size at both mobile and `md`+ breakpoints via local browser inspection or the relevant Playwright coverage. Do not claim breakpoint verification unless you actually performed one of those checks.
-
-### Writing and Design Guidance
-
-- Canonical writing voice: [docs/writing-voice.md](docs/writing-voice.md). Apply it to visible copy and machine-facing summaries; keep skill instructions focused on their workflow.
-- Use [blog-post-creator](.agents/skills/blog-post-creator/SKILL.md) for blog prose, [site-copy-editor](.agents/skills/site-copy-editor/SKILL.md) for other site writing, and [site-taste-audit](.agents/skills/site-taste-audit/SKILL.md) for visual or tone critique. Read the relevant skill before changing any visible or machine-facing copy, including one-line label, metadata, or tag-description edits; copy-editing rules live there rather than here.
-- Follow [docs/design-system.md](docs/design-system.md) for visual implementation. Verify affected mobile and desktop layouts; typography-specific rules are above.
-
-### Planning and Skill Authoring Guardrails (Agent Guidance)
-
-- For planning or implementation documents, provide estimates as scope/effort (for example S/M/L or low/medium/high complexity) instead of timeline-based durations or dates.
+- Create commits and PRs when requested. Default to a ready PR without labels. Keep commit messages and PR descriptions focused on the change and its verification. Omit tool attribution.
+- For review feedback, confirm the PR and read its conversation, inline comments and reviews before editing. Summarize the requested fixes and flag missing context. Ask for the PR number only if you cannot identify it.
+- After pushing, report the PR and any known issues. Monitor CI when requested or when needed to complete the task, such as verifying a deployment.
+- For plans, estimate effort by scope or size.
