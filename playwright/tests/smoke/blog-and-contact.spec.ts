@@ -58,11 +58,13 @@ test("related posts show only matching topics without filling empty slots", asyn
 }) => {
   await gotoAndStabilize(page, "/blog/boring-blog-architecture/");
   const related = page.getByRole("region", { name: "Related posts" });
-  await expect(related.getByRole("link")).toHaveCount(1);
-  await expect(related.getByRole("link")).toHaveAttribute(
-    "href",
-    "/blog/making-responsive-images-just-work/"
-  );
+  await expect(related.getByRole("link")).toHaveCount(2);
+  for (const slug of [
+    "making-responsive-images-just-work",
+    "a-desktop-for-my-website",
+  ]) {
+    await expect(related.locator(`a[href="/blog/${slug}/"]`)).toBeVisible();
+  }
 
   await gotoAndStabilize(page, "/blog/dropout-as-implicit-bagging/");
   await expect(related.getByRole("link")).toHaveCount(2);

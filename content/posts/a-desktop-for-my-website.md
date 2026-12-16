@@ -6,7 +6,7 @@ coverImage: "/assets/blog/a-desktop-for-my-website/cover.webp"
 coverAlt: "Two windows on Alex’s Desktop, with a blog post about power flow on the left and an interactive model of a power grid on the right."
 tags:
   - "Next.js"
-draft: true
+draft: false
 ---
 
 I rebuilt my website as a desktop modeled on the early Macintosh. My blog posts are files in a folder called [Writing](/blog/). The tools and games I’ve written are in [Applications](/#tools). You can open several windows in one browser tab, drag them around, resize them, and close them.
