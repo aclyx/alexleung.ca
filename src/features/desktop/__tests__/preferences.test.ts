@@ -8,6 +8,21 @@ it("defaults to System 7 blue without saved appearance settings", () => {
   });
 });
 
+it("only enables sounds and the welcome screen for explicit opt-ins", () => {
+  const muted = { boot: false, sound: false };
+  expect(desktopPreferences({})).toMatchObject(muted);
+  expect(
+    desktopPreferences(JSON.parse('{"boot":"true","sound":"false"}'))
+  ).toMatchObject(muted);
+  for (const prefs of [
+    { boot: true, sound: false },
+    { boot: false, sound: true },
+    { boot: true, sound: true },
+  ]) {
+    expect(desktopPreferences(prefs)).toMatchObject(prefs);
+  }
+});
+
 it("keeps the old default pattern and unaccented colors for existing profiles", () => {
   for (const saved of [
     { pattern: 0 },

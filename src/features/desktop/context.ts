@@ -51,6 +51,8 @@ export function desktopPreferences(saved: Partial<Preferences>): Preferences {
     theme: theme ?? (legacy ? "classic" : defaults.theme),
     pattern: validPattern ? pattern : defaults.pattern,
     color: saved.color === true,
+    sound: saved.sound === true,
+    boot: saved.boot === true,
   };
 }
 
