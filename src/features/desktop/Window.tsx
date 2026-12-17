@@ -161,6 +161,12 @@ export function Window({
       e.key === "ArrowUp" ? -amount : e.key === "ArrowDown" ? amount : 0
     );
   }
+  // Direct folder and tool links use their window title as the page heading.
+  const Title =
+    (item.kind === "folder" || item.kind === "tool") &&
+    item.path === location.pathname
+      ? "h1"
+      : "div";
   const label =
     item.kind === "folder"
       ? "finder"
@@ -226,9 +232,9 @@ export function Window({
         >
           <i />
         </button>
-        <div className="titlelines">
+        <Title className="titlelines">
           <span>{name}</span>
-        </div>
+        </Title>
         <button
           className="shadebox"
           aria-label={win.shade ? "Expand window" : "Collapse window"}

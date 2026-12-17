@@ -65,7 +65,7 @@ export function PhysicalPlant({
         data-testid="physical-plant"
         data-plant={plant.id}
       >
-        <title id={titleId}>Physical view · {plant.name}</title>
+        <title id={titleId}>{`Physical view · ${plant.name}`}</title>
         <desc id={descriptionId}>
           {outputLabel}: {format(sample.value)} {plant.unit} at{" "}
           {sample.time.toFixed(2)} seconds. Target: {plant.target} {plant.unit}.{" "}

@@ -3,6 +3,50 @@ import { expect, desktopTest as test } from "../../fixtures/stableRendering";
 const essay = "/blog/ac-load-flow-newton-raphson/";
 const tool = "/experimental/load-flow/";
 
+test("direct desktop visits retain the exported heading and structured data", async ({
+  page,
+}) => {
+  for (const path of ["/", "/blog/", "/blog/tags/ai/", essay, tool]) {
+    await page.goto(path);
+    await expect(page.locator("#desk")).toBeVisible();
+    await expect(page.locator("h1")).toHaveCount(1);
+    const { exported, rendered } = await page.evaluate(async () => {
+      const html = await (await fetch(location.pathname)).text();
+      const original = new DOMParser().parseFromString(html, "text/html");
+      const read = (doc: Document) => ({
+        title: doc.title,
+        canonical: doc
+          .querySelector('link[rel="canonical"]')
+          ?.getAttribute("href"),
+        schemas: Array.from(
+          doc.querySelectorAll('script[type="application/ld+json"]'),
+          (script) => JSON.parse(script.textContent!)
+        ),
+      });
+      return { exported: read(original), rendered: read(document) };
+    });
+    expect(rendered).toEqual(exported);
+  }
+});
+
+test("Switch links directly to applications and clears the previous page schema", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("#desk")).toBeVisible();
+  const pageData = page.locator('main script[type="application/ld+json"]');
+  expect(await pageData.textContent()).toContain('"ProfilePage"');
+  await expect(
+    page.locator('#menus a[href="/experimental/last-local/"]')
+  ).toHaveCount(1);
+  await page.getByRole("button", { name: "Switch", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Load flow analysis" }).click();
+  await expect(page).toHaveURL(tool);
+  await expect(pageData).toHaveCount(0);
+  await page.goBack();
+  expect(await pageData.textContent()).toContain('"ProfilePage"');
+});
+
 test("a direct post reuses the exported article without fetching JSON", async ({
   page,
 }) => {
@@ -714,6 +758,27 @@ test("two readers retain independent positions even when storage is blocked", as
     .poll(() => first.evaluate((el) => el.scrollTop))
     .toBeCloseTo(220, 0);
 });
+test("Photos includes both portraits with permanent links", async ({
+  page,
+}) => {
+  await page.goto("/#photos");
+  await page
+    .getByLabel("Photo collection")
+    .selectOption({ label: "Portraits" });
+  const portraits = page.locator(".contactsheet a");
+  await expect(portraits).toHaveCount(2);
+  await portraits.first().click();
+  const image = page.locator(".front .photograph img");
+  await expect(page).toHaveURL("/#photo-art-studio");
+  await expect(image).toHaveAttribute("src", "/assets/alex_vibing.webp");
+  await expect(image).toHaveAttribute("alt", /art studio/);
+  await page.getByRole("button", { name: "Next photo" }).click();
+  await expect(page).toHaveURL("/#photo-mountain-portrait");
+  await page.reload();
+  await expect(image).toHaveAttribute("src", "/assets/alex_mountain.webp");
+  await expect(image).toHaveAttribute("alt", /mountain lake/);
+});
+
 test("the Photos viewer wraps within the selected album", async ({ page }) => {
   await page.goto("/#photos");
   await page

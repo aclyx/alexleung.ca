@@ -77,7 +77,7 @@ export function ResponseChart({
       aria-labelledby={`${titleId} ${descriptionId}`}
       className="block w-full overflow-visible"
     >
-      <title id={titleId}>PID step response · {plant.name}</title>
+      <title id={titleId}>{`PID step response · ${plant.name}`}</title>
       <desc id={descriptionId}>
         Output over 20 seconds, starting at {plant.initialValue} {plant.unit}.
         The target is {plant.target} {plant.unit}. The current response ends at{" "}

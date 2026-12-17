@@ -65,6 +65,38 @@ collection or give it a new one. An optional `thumb` supplies a smaller image.
 The example opens at `/#photo-sunset-at-baker-beach`. Keep each key unique
 and URL-safe. Rebuild the site after adding photos.
 
+## Social previews
+
+Pass the page’s hero to [buildPageMetadata](../src/lib/seo/metadata.ts).
+Both cards use it. Articles use the same cover as the reader. Writing and
+topic archives use their first listed cover. Tools and games keep their own
+artwork. Include descriptive alt text and the image dimensions when known.
+
+Home, Now and Contact have no dedicated share image. Their cards show a
+first visit to the desktop. The portraits in **Photos → Portraits** still
+identify Alex in the Person schema.
+
+While the fallback is a screenshot, refresh it whenever a change appears on
+the default desktop. This includes the selected post, its excerpt, the writing
+list, the About window, icons and theme. The [Playwright test](../playwright/tests/share/desktop.spec.ts)
+uses a fresh profile and a fixed clock. Its baselines are the public images.
+The visual checks in CI compare both with the built site.
+
+1. With `PLAYWRIGHT_BASE_URL` unset, run `yarn test:e2e:visual:update` to
+   refresh all affected baselines. To update only the cards with local
+   Chromium installed, run `yarn playwright test --project=social-preview --update-snapshots`.
+2. Review [Open Graph](../public/assets/desktop/open-graph.png) at 1376 × 720
+   and [Twitter](../public/assets/desktop/twitter.png) at 1440 × 720. Check
+   the menu, window text and rightmost icons at card size. Update the image
+   alt text if the scene changed. Include both PNGs with the site change.
+3. Rebuild with `yarn build` and check the image tags in `out/index.html`
+   and a post with a cover. The build reads the dimensions and adds a hash
+   of each PNG to its URL so a new capture gets a new image URL. Platforms
+   may retain an earlier card until they fetch the page again.
+
+If the fallback changes to artwork, retire the screenshot project and its
+visual check with that change.
+
 ## Routes and search
 
 Use trailing slashes for page URLs and keep filenames such as `/feed.xml`
@@ -72,6 +104,12 @@ unchanged. Reuse the [metadata, canonical URL and JSON-LD helpers](../src/lib/se
 and check [sitemap](../src/app/sitemap.ts) and [robots](../src/app/robots.ts)
 when route visibility changes. The 404 page has a single `noindex` directive
 and no homepage canonical.
+
+Check direct links in both the exported HTML and the running desktop.
+When the desktop replaces the standard page, it preserves the page’s JSON-LD
+for that path. Navigating away removes those scripts and going back restores
+them. The Switch menu links to tools and games without requiring a visitor
+to open the Applications folder first.
 
 GitHub Pages uses static HTML for the retired About page, the former experiment
 index and merged topic URLs. These files use `noindex`, a canonical link and

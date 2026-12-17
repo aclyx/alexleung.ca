@@ -72,6 +72,12 @@ export default defineConfig({
       },
     },
     {
+      name: "social-preview",
+      testMatch: /share\/.*\.spec\.ts/,
+      snapshotPathTemplate: "{testDir}/../../public/assets/desktop/{arg}{ext}",
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
       name: "chromium-visual",
       testMatch: /visual\/.*\.spec\.ts/,
       use: {
