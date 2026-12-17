@@ -992,7 +992,7 @@ body:has(.classic) > a[href="#main-content"] {
     align-self: center;
     line-height: 0;
     aspect-ratio: 3 / 2;
-    height: min(194px, 100cqh - 169px);
+    height: 194px;
     min-height: 85px;
     max-width: 100%;
     cursor: default;
@@ -1018,10 +1018,6 @@ body:has(.classic) > a[href="#main-content"] {
   }
   .aboutinside p {
     margin-top: 5px;
-  }
-  .aboutinside .past {
-    color: #454545;
-    font-size: 14px;
   }
   .inline {
     margin-top: 12px;
@@ -1075,9 +1071,6 @@ body:has(.classic) > a[href="#main-content"] {
     gap: 15px;
   }
   @container inside (max-height:272px) {
-    .aboutinside .past {
-      display: none;
-    }
     .aboutinside {
       padding: 10px 15px;
       gap: 6px;

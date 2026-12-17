@@ -657,14 +657,21 @@ test("direct articles start at the title, with optional resume and explicit sect
   ).toHaveCount(0);
 });
 
-test("About Alex fits when the work history wraps", async ({
+test("About Alex fits the current role and links without scrolling", async ({
   page,
   isMobile,
 }) => {
   if (!isMobile) await page.setViewportSize({ width: 1000, height: 800 });
   await page.goto("/#about");
   const about = page.locator(".app-about");
-  await expect(about.locator(".past")).toBeVisible();
+  await expect(about.locator(".aboutinside p")).toHaveText([
+    "I work on ChatGPT at OpenAI.",
+  ]);
+  await expect(about.locator(".inline a")).toHaveText([
+    "Writing",
+    "Now",
+    "Contact",
+  ]);
   await page.evaluate(() => document.fonts.ready);
   await expect(about.locator(".etching img")).toBeVisible();
   const overflow = () =>
