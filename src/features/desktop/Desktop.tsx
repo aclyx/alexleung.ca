@@ -39,6 +39,7 @@ import {
 
 import "./desktop.css";
 
+const welcomeDuration = 1250;
 type Session = { url: string; windows: Win[]; pick: string };
 type Point = { left: number; top: number };
 function viewport() {
@@ -106,6 +107,8 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
     () => new URLSearchParams(location.search).get("desktop") === "1"
   );
   const prefs = forceFloating ? { ...settings, floating: true } : settings;
+  const wallpaper =
+    prefs.theme === "classic" ? "pat" + prefs.pattern : prefs.theme;
   const phone = area.width <= 680 && !prefs.floating;
   const clickSelects = !phone && !matchMedia("(pointer:coarse)").matches;
   const [initial] = useState(() => restore(items));
@@ -129,6 +132,7 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
     read<Record<string, Point>>("icons", {})
   );
   const [veil, setVeil] = useState(prefs.boot && !initial ? "boot" : "");
+  const veilButton = useRef<HTMLButtonElement>(null);
   const [message, setMessage] = useState<{ text: string; undo?: () => void }>();
   function notify(text: string) {
     setMessage({ text });
@@ -523,10 +527,6 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
     };
     const timeout = setTimeout(save, 250);
     const keyboard = (e: KeyboardEvent) => {
-      if (veil) {
-        setVeil("");
-        return;
-      }
       if (
         e.target instanceof Element &&
         e.target.closest("input,textarea,select,[contenteditable=true]")
@@ -602,9 +602,27 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
     );
     return () => clearTimeout(timer);
   }, [message]);
+  useLayoutEffect(() => {
+    if (!veil) return;
+    const previous = document.activeElement;
+    veilButton.current?.focus({ preventScroll: true });
+    // Consume the dismissal key before a window or its shortcuts handle it.
+    function dismiss(event: KeyboardEvent) {
+      event.stopPropagation();
+      if (!event.metaKey && !event.ctrlKey && !event.altKey)
+        event.preventDefault();
+      setVeil("");
+    }
+    window.addEventListener("keydown", dismiss, true);
+    return () => {
+      window.removeEventListener("keydown", dismiss, true);
+      if (previous instanceof HTMLElement && previous.isConnected)
+        previous.focus({ preventScroll: true });
+    };
+  }, [veil]);
   useEffect(() => {
     if (veil === "boot") {
-      const timer = setTimeout(() => setVeil(""), 1250);
+      const timer = setTimeout(() => setVeil(""), welcomeDuration);
       return () => clearTimeout(timer);
     }
     if (!prefs.sleep || veil) return;
@@ -701,10 +719,7 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
             const file = moveInGrid(e, ".deskitem");
             if (file) setSelected(file);
           }}
-          className={
-            (prefs.theme === "classic" ? "pat" + prefs.pattern : prefs.theme) +
-            (step < 64 ? " tight" : "")
-          }
+          className={wallpaper + (step < 64 ? " tight" : "")}
           onPointerDown={(e) => {
             if (e.target === e.currentTarget) setSelected("");
           }}
@@ -828,17 +843,28 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
         {veil && (
           <button
             id="veil"
-            className={veil === "sleep" ? "asleep" : "boot"}
+            ref={veilButton}
+            className={veil === "sleep" ? "asleep" : "startup " + wallpaper}
             onClick={() => setVeil("")}
           >
-            <div>
+            <span>
               <Icon name="mac" size={72} />
-              <span>
-                {veil === "sleep"
-                  ? "Alex’s Desktop"
-                  : "Welcome to Alex’s Desktop"}
-              </span>
-            </div>
+              {veil === "sleep" ? (
+                "Alex’s Desktop"
+              ) : (
+                <>
+                  <strong>Welcome to Alex’s Desktop</strong>
+                  {(prefs.theme === "system7" ||
+                    prefs.theme === "platinum") && (
+                    <span className="bootmeter" aria-hidden="true">
+                      <span
+                        style={{ animationDuration: welcomeDuration + "ms" }}
+                      />
+                    </span>
+                  )}
+                </>
+              )}
+            </span>
           </button>
         )}
       </main>

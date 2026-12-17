@@ -5,7 +5,7 @@ import ExternalLink from "@/components/ExternalLink";
 import { FollowItSubscribeForm } from "@/components/FollowItSubscribeForm";
 import { TrackedSocialLink } from "@/components/TrackedSocialLink";
 import { NOW_CONTENT, NOW_PAGE_LAST_UPDATED_DISPLAY } from "@/constants/now";
-import { currentWork, pastWork } from "@/constants/profile";
+import { currentWork } from "@/constants/profile";
 import { data as profiles } from "@/constants/socialLinks";
 
 import { animateCats } from "./animateCats";
@@ -66,7 +66,6 @@ export function Personal(props: ContentProps) {
           <div>
             <h1>Alex Leung</h1>
             <p>{currentWork}</p>
-            <p className="past">{pastWork}</p>
             <div className="inline">
               <a href="/blog/">Writing</a>
               <a href="/now/">Now</a>
