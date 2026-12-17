@@ -13,7 +13,7 @@ import { formatIsoDateForDisplay } from "@/lib/date";
 import { useDesktop, type ContentProps } from "./context";
 import { loadArticle } from "./documents";
 import { Icon } from "./Icon";
-import { type Item } from "./items";
+import { itemCount, type Item } from "./items";
 import { isArrowKey, moveInGrid } from "./navigation";
 import { Window } from "./Window";
 
@@ -72,6 +72,8 @@ export function FileLink({
     className,
     onClick: click,
     "data-file": item.id,
+    "aria-description":
+      item.id === "trash" ? itemCount(item.members?.length ?? 0) : undefined,
     "data-click-selects": onSelect && clickSelects ? "" : undefined,
     "aria-selected": selected,
     role: onSelect ? "option" : undefined,
@@ -104,7 +106,7 @@ function Snippet({ item }: { item?: Item }) {
       <p>
         {item.detail ??
           (item.members
-            ? item.members.length + " items"
+            ? itemCount(item.members.length)
             : item.kind === "game"
               ? "Play in a new window."
               : "")}
@@ -221,8 +223,7 @@ export function Preview(props: ContentProps) {
 }
 export function Finder(props: ContentProps) {
   const { item, win } = props;
-  const { items, patch, select, open, command, bookmarks, trash, active } =
-    useDesktop();
+  const { items, patch, select, open, command, trash, active } = useDesktop();
   const view =
     win.view ??
     (["writing", "selected", "saved", "trash"].includes(item.id) ||
@@ -261,15 +262,11 @@ export function Finder(props: ContentProps) {
     });
   }, [query]);
   const keys =
-    item.id === "saved"
-      ? bookmarks
-      : item.id === "trash"
-        ? trash
-        : item.id === "disk" && query.trim()
-          ? [...items.keys()].filter(
-              (k) => !["disk", "preview", "info"].includes(k)
-            )
-          : (item.members ?? []);
+    item.id === "disk" && query.trim()
+      ? [...items.keys()].filter(
+          (k) => !["disk", "preview", "info"].includes(k)
+        )
+      : (item.members ?? []);
   const parts = query.toLowerCase().trim().split(/\s+/);
   const files = keys.flatMap((k) => {
     const file = items.get(k);
@@ -400,9 +397,7 @@ export function Finder(props: ContentProps) {
         </div>
       </div>
       <div className="headrow">
-        <span>
-          {files.length} {files.length === 1 ? "item" : "items"}
-        </span>
+        <span>{itemCount(files.length)}</span>
         <div>
           {item.id === "trash" ? (
             <button disabled={!trash.length} onClick={() => command("empty")}>

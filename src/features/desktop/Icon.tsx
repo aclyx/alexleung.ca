@@ -8,6 +8,11 @@ const iconPaths: Record<string, string> = {
   mail: `<path d="M5 3h21v23H5zM1 10h30v18H1z"/><path d="m1 11 15 10 15-10M1 27l11-9m19 9-11-9M8 6h14M8 8h10" fill="none"/>`,
   now: `<path d="M4 5h24v24H4z"/><path d="M4 5h24v7H4z" fill="var(--tint,#ccc)"/><path d="M9 2h2v6H9zm12 0h2v6h-2zM8 16h3v2H8zm6 0h3v2h-3zm6 0h3v2h-3zM8 22h3v2H8zm6 0h3v2h-3z" fill="#111"/><path d="m19 23 2 2 4-5" stroke-width="2" fill="none"/>`,
   trash: `<path d="M6 9h20l-2 20H8z" fill="#f9f9f9"/><path d="M4 6h24v4H4zm8-3h8v3h-8z" fill="#ddd"/><path d="m10 13 1 13m3-13v13m4-13v13m4-13-1 13M7 11h18" fill="none"/>`,
+  "trash-full": `<path d="M6 13 4 8l13-4 4 3 5-3 1 4 3 1-5 5z"/><path d="m10 12 4-5 4 5 3-5 3 3 3-2" fill="none" stroke-width="1"/>
+    <path d="M1 7 22 2l1 3-21 5zM8 5V3l7-2 1 3" fill="#ddd"/>
+    <path d="M6 12h20l3 6v4l-5 7H8l-5-7v-4z" fill="#f9f9f9"/>
+    <path d="M5 11h22v2H5z" fill="#ddd"/>
+    <path d="m10 15-2 4v3l3 5m3-12-1 5 1 7m4-12 1 5-1 7m4-12 2 4v3l-3 5" fill="none"/>`,
   bookmark: `<path d="M5 3h22v26H5z" fill="#ddd"/><path d="M5 4h20v23H5zM8 4v23"/><path d="M15 2h7v16l-3-3-4 3z" fill="var(--mark,#111)"/>`,
   note: `<path d="M4 4h24v18l-7 7H4z" fill="var(--paper,#fff)"/><path d="M21 29v-7h7M8 10h15M8 14h15M8 18h9"/>`,
   pencil: `<path d="M4 4h21v24H4z"/><path d="M26 2l4 4-17 17-7 3 3-7z" fill="#eee"/><path d="m23 5 4 4M9 19l4 4M11 21 25 7M8 24l1-2 1 1z" fill="none"/>`,

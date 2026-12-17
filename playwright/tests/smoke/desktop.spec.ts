@@ -1095,6 +1095,94 @@ test("Finder follows icon rows after resizing and uses Left and Right for list n
   await expect(page.locator(".front")).toHaveAttribute("data-id", "disk");
 });
 
+test("Trash tracks removed bookmarks across reloads and empties without a prompt", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto(essay);
+  const trash = page.locator('.deskitem[data-file="trash"]');
+  const bookmark = page.locator(".app-document .save");
+  await expect(trash.locator(".trash")).toHaveCount(1);
+  await bookmark.click();
+  await expect(trash).toHaveAccessibleDescription("0 items");
+  await bookmark.click();
+  await expect(trash.locator(".trash-full")).toHaveCount(1);
+  await bookmark.click();
+  await expect(trash.locator(".trash")).toHaveCount(1);
+  await bookmark.click();
+  await page.reload();
+  await page.locator(".app-document .closebox").click();
+  await expect(trash).toHaveAccessibleDescription("1 item");
+  await expect(trash.locator(".trash-full")).toBeVisible();
+  if (isMobile) await trash.click();
+  else await trash.dblclick();
+
+  const empty = page.getByRole("button", { name: "Empty Trash" });
+  await expect(page.locator(".switcher .trash-full")).toBeVisible();
+  const dialogs: string[] = [];
+  page.on("dialog", async (dialog) => {
+    dialogs.push(dialog.type());
+    await dialog.dismiss();
+  });
+  await empty.click();
+  expect(dialogs).toEqual([]);
+  await expect(empty).toBeDisabled();
+  await expect(page.locator(".switcher .trash")).toBeVisible();
+  await expect(trash.locator(".trash")).toHaveCount(1);
+  await page.reload();
+  await expect(page.getByText("Trash is empty.")).toBeVisible();
+});
+
+test("restoring a bookmark keeps Trash full until Special empties the rest", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "The Special menu is only available on wide screens.");
+  const restored = "ac-load-flow-newton-raphson";
+  await page.addInitScript((slug) => {
+    localStorage.setItem(
+      "alex.mac.1.bookmarks",
+      JSON.stringify({
+        bookmarks: [],
+        trash: [slug, "a-desktop-for-my-website"],
+      })
+    );
+  }, restored);
+  await page.goto("/");
+  await page.locator('.deskitem[data-file="disk"]').dblclick();
+  const folder = page.locator('.filelink[data-file="trash"]');
+  await expect(folder.locator(".trash-full")).toBeVisible();
+  await folder.dblclick();
+  await page.locator('.front .filelink[href="' + essay + '"]').click();
+  await page.getByRole("button", { name: "Restore", exact: true }).click();
+  const trash = page.locator('.deskitem[data-file="trash"]');
+  await expect(trash).toHaveAccessibleDescription("1 item");
+  await expect(trash.locator(".trash-full")).toBeVisible();
+
+  const special = page.getByRole("button", { name: "Special" });
+  const empty = page.getByRole("menuitem", {
+    name: "Empty Trash",
+    exact: true,
+  });
+  await special.click();
+  await empty.click();
+  await expect(trash.locator(".trash")).toBeVisible();
+  await expect(folder.locator(".trash")).toHaveCount(1);
+  await special.click();
+  await expect(empty).toBeDisabled();
+  await page
+    .getByRole("menuitem", { name: "Clean Up Icons" })
+    .press("ArrowDown");
+  await expect(
+    page.getByRole("menuitem", { name: "Welcome Screen" })
+  ).toBeFocused();
+  expect(
+    await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("alex.mac.1.bookmarks")!)
+    )
+  ).toEqual({ bookmarks: [restored], trash: [] });
+});
+
 test("speaker toggles desktop sounds, confirms its state and remembers it", async ({
   page,
 }) => {

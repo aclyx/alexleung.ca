@@ -25,6 +25,11 @@ export type Item = {
   parent?: string;
   members?: string[];
 };
+
+export function itemCount(count: number) {
+  return count + (count === 1 ? " item" : " items");
+}
+
 export const desktopIds = [
   "disk",
   "writing",

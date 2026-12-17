@@ -4,6 +4,7 @@ import {
   useEffect,
   useEffectEvent,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type MouseEvent,
@@ -20,7 +21,7 @@ import {
 } from "./context";
 import { Finder, Preview } from "./Finder";
 import { Icon } from "./Icon";
-import { desktopIds, destination, type Item } from "./items";
+import { desktopIds, destination, itemCount, type Item } from "./items";
 import { MenuBar } from "./MenuBar";
 import { moveInGrid } from "./navigation";
 import { Cats, Personal, Photos } from "./Personal";
@@ -97,7 +98,11 @@ function surface(item: Item) {
   return Accessory;
 }
 
-export default function Desktop({ items }: { items: Map<string, Item> }) {
+export default function Desktop({
+  items: catalog,
+}: {
+  items: Map<string, Item>;
+}) {
   const [area, setArea] = useState(viewport);
   const [settings, setSettings] = useState(() =>
     desktopPreferences(read("prefs", {}))
@@ -112,6 +117,26 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
     prefs.theme === "classic" ? "pat" + prefs.pattern : prefs.theme;
   const phone = area.width <= 680 && !prefs.floating;
   const clickSelects = !phone && !matchMedia("(pointer:coarse)").matches;
+  const [marks, setMarks] = useState(() =>
+    read<{ bookmarks: string[]; trash: string[] }>("bookmarks", {
+      bookmarks: [],
+      trash: [],
+    })
+  );
+  // Finder, the desktop, and Switch all read the same folder icons and counts.
+  const items = useMemo(() => {
+    const live = new Map(catalog);
+    const saved = catalog.get("saved");
+    const trash = catalog.get("trash");
+    if (saved) live.set("saved", { ...saved, members: marks.bookmarks });
+    if (trash)
+      live.set("trash", {
+        ...trash,
+        members: marks.trash,
+        icon: marks.trash.length ? "trash-full" : trash.icon,
+      });
+    return live;
+  }, [catalog, marks]);
   const [initial] = useState(() => restore(items));
   const [windows, setWindows] = useState<Win[]>(
     () =>
@@ -122,12 +147,6 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
     () => initial?.pick ?? items.get("writing")?.members?.[0] ?? ""
   );
   const [selected, setSelected] = useState("");
-  const [marks, setMarks] = useState(() =>
-    read<{ bookmarks: string[]; trash: string[] }>("bookmarks", {
-      bookmarks: [],
-      trash: [],
-    })
-  );
   const [recent, setRecent] = useState(() => read<string[]>("recent", []));
   const [icons, setIcons] = useState(() =>
     read<Record<string, Point>>("icons", {})
@@ -436,10 +455,7 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
         }
         break;
       case "empty":
-        if (
-          marks.trash.length &&
-          confirm("Permanently remove the bookmarks in Trash?")
-        ) {
+        if (marks.trash.length) {
           const next = { ...marks, trash: [] };
           setMarks(next);
           write("bookmarks", next);
@@ -772,6 +788,8 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
             const start = limit(pos.left, pos.top);
             const attrs = {
               "data-file": id,
+              "aria-description":
+                id === "trash" ? itemCount(marks.trash.length) : undefined,
               "data-click-selects": clickSelects ? "" : undefined,
               className: "deskitem" + (id === selected ? " chosen" : ""),
               style: phone ? undefined : start,
