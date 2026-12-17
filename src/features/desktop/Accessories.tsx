@@ -301,14 +301,25 @@ export function Accessory(props: ContentProps) {
                 ["floating", "Floating windows on small screens"],
               ] satisfies [keyof typeof prefs, string][]
             ).map(([key, label]) => (
-              <label key={key}>
-                <input
-                  type="checkbox"
-                  checked={!!prefs[key]}
-                  onChange={(e) => configure({ [key]: e.target.checked })}
-                />
-                {label}
-              </label>
+              <div key={key} className="setting">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={!!prefs[key]}
+                    onChange={(e) => configure({ [key]: e.target.checked })}
+                  />
+                  {label}
+                </label>
+                {key === "boot" && (
+                  <button
+                    className="push"
+                    aria-label="Preview welcome screen"
+                    onClick={() => command("boot")}
+                  >
+                    Preview
+                  </button>
+                )}
+              </div>
             ))}
             <div className="inline">
               <button className="push" onClick={() => command("reset")}>
