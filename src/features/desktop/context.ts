@@ -3,7 +3,17 @@ import { createContext, useContext } from "react";
 import type { Item } from "./items";
 import type { Rect, Size, Win } from "./windows";
 
+type Theme = "system7" | "system6" | "platinum" | "classic";
+export const themes: readonly [Theme, string][] = [
+  ["system7", "System 7 blue"],
+  ["system6", "System 6"],
+  ["platinum", "Mac OS 8 Platinum"],
+  ["classic", "Classic"],
+];
+export const patterns = ["Gray", "Fine", "Stripes", "Dark", "Dots", "Blue"];
+
 export type Preferences = {
+  theme: Theme;
   pattern: number;
   floating: boolean;
   sound: boolean;
@@ -12,7 +22,8 @@ export type Preferences = {
   boot: boolean;
   snap: boolean;
 };
-export const defaults: Preferences = {
+const defaults: Preferences = {
+  theme: "system7",
   pattern: 0,
   floating: false,
   sound: false,
@@ -21,6 +32,28 @@ export const defaults: Preferences = {
   boot: false,
   snap: true,
 };
+
+export function desktopPreferences(saved: Partial<Preferences>): Preferences {
+  // Older versions saved pattern and color together with the other settings.
+  // Keep those choices for Classic, even after switching to another theme.
+  const pattern = saved.pattern;
+  const validPattern =
+    typeof pattern === "number" &&
+    Number.isInteger(pattern) &&
+    pattern >= 0 &&
+    pattern < patterns.length;
+  const legacy =
+    saved.theme == null && (validPattern || typeof saved.color === "boolean");
+  const theme = themes.find(([id]) => id === saved.theme)?.[0];
+  return {
+    ...defaults,
+    ...saved,
+    theme: theme ?? (legacy ? "classic" : defaults.theme),
+    pattern: validPattern ? pattern : defaults.pattern,
+    color: saved.color === true,
+  };
+}
+
 type DesktopState = {
   items: Map<string, Item>;
   windows: Win[];

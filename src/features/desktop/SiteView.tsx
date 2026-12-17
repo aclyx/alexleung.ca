@@ -9,6 +9,7 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import { BASE_URL } from "@/constants";
 
 import type { Catalog } from "./catalog";
+import { patterns } from "./context";
 import Desktop, { restore } from "./Desktop";
 import { destination, makeItems } from "./items";
 import { read, storagePrefix, write } from "./storage";
@@ -31,6 +32,17 @@ const startDesktop = `(() => {
     if (localStorage.getItem("${storagePrefix}standard") === "true") return;
   } catch {}
   const marker = document.currentScript;
+  // Match desktopPreferences before hydration, including pre-theme profiles.
+  try {
+    const prefs = JSON.parse(localStorage.getItem("${storagePrefix}prefs"));
+    const pattern = prefs?.pattern;
+    const valid = Number.isInteger(pattern) && pattern >= 0 && pattern < ${patterns.length};
+    const classic = prefs?.theme === "classic" ||
+      (prefs?.theme == null && (valid || typeof prefs?.color === "boolean"));
+    if (classic) marker.dataset.wallpaper = "pat" + (valid ? pattern : 0);
+    else if (prefs?.theme === "system6" || prefs?.theme === "platinum")
+      marker.dataset.wallpaper = prefs.theme;
+  } catch {}
   marker.dataset.desktopStart = "pending";
   // Keep the HTML usable if the application bundle never arrives.
   setTimeout(() => {

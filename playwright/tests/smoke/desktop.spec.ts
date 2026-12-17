@@ -58,27 +58,158 @@ test("Writing shares a pending request, loads the cover in parallel and reuses t
   expect(requests).toBe(1);
 });
 
-test("a first visit shows the desktop background while scripts load", async ({
+for (const { profile, prefs, property, value } of [
+  {
+    profile: "first visit",
+    prefs: null,
+    property: "background-color",
+    value: "rgb(137, 159, 196)",
+  },
+  {
+    profile: "legacy pattern",
+    prefs: { pattern: 4 },
+    property: "background-image",
+    value: /radial-gradient/,
+  },
+  {
+    profile: "saved theme",
+    prefs: { theme: "platinum", pattern: 4 },
+    property: "background-color",
+    value: "rgb(117, 165, 158)",
+  },
+]) {
+  test(`desktop wallpaper matches before and after startup (${profile})`, async ({
+    page,
+  }) => {
+    if (prefs)
+      await page.addInitScript(
+        (saved) =>
+          localStorage.setItem("alex.mac.1.prefs", JSON.stringify(saved)),
+        prefs
+      );
+    const scripts = Promise.withResolvers<void>();
+    await page.route("**/_next/static/**/*.js*", async (route) => {
+      await scripts.promise;
+      await route.continue();
+    });
+    try {
+      await page.goto("/", { waitUntil: "commit" });
+      await expect(page.locator("body > main")).toBeAttached();
+      await expect(page.locator("body > header")).toBeHidden();
+      await expect(page.locator("body > main")).toBeHidden();
+      await expect(page.locator("body")).toHaveCSS(property, value);
+    } finally {
+      scripts.resolve();
+    }
+    await expect(page.locator("#desk")).toHaveCSS(property, value);
+  });
+}
+
+test("Control Panels switches appearances and remembers the choice", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  const desktop = page.locator(".classic");
+  const desk = page.locator("#desk");
+  const radio = (name: string) => page.getByRole("radio", { name });
+  await page.getByRole("button", { name: "System", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Control Panels" }).click();
+  await expect(radio("System 7 blue")).toBeChecked();
+  if (isMobile) await radio("System 6").check();
+  else await radio("System 7 blue").press("ArrowRight");
+  await expect(radio("System 6")).toBeChecked();
+  await expect(desk).toHaveCSS("background-image", /rgb\(188, 188, 188\)/);
+  await radio("Classic").check();
+  await expect(desk).toHaveCSS("background-image", /rgb\(242, 242, 242\)/);
+  await expect(page.getByLabel("Color accents")).not.toBeChecked();
+  await radio("Mac OS 8 Platinum").check();
+  await expect(desk).toHaveCSS("background-color", "rgb(117, 165, 158)");
+  await page.reload();
+  await expect(desktop).toHaveAttribute("data-theme", "platinum");
+  await expect(radio("Mac OS 8 Platinum")).toBeChecked();
+  await radio("System 7 blue").check();
+  await expect(desk).toHaveCSS("background-color", "rgb(137, 159, 196)");
+});
+
+for (const theme of ["system7", "platinum"]) {
+  test(`${theme} darkens selected icons and matches Stickies to its paper`, async ({
+    page,
+    isMobile,
+  }) => {
+    await page.addInitScript(
+      (theme) =>
+        localStorage.setItem("alex.mac.1.prefs", JSON.stringify({ theme })),
+      theme
+    );
+    await page.goto("/#tools");
+    const note = page.locator('.front .filelink[data-file="notes"]');
+    const paper = "rgb(255, 242, 171)";
+    await expect(note.locator(".note path").first()).toHaveCSS("fill", paper);
+    const darkened = /^brightness\(0\.\d+\)/;
+    if (!isMobile) {
+      const bookmarks = page.locator('.deskitem[data-file="saved"]');
+      await bookmarks.click();
+      await expect(bookmarks.locator(".glyph")).toHaveCSS("filter", darkened);
+      await note.click();
+      await expect(note.locator(".glyph")).toHaveCSS("filter", darkened);
+      for (const name of ["list view", "columns view"]) {
+        await page.getByRole("button", { name, exact: true }).click();
+        await expect(note.locator(".glyph")).toHaveCSS("filter", darkened);
+      }
+      await note.dblclick();
+    } else await note.click();
+    await expect(page.getByLabel("Sticky note")).toHaveCSS(
+      "background-color",
+      paper
+    );
+    const switcher = page.getByRole("button", { name: "Switch", exact: true });
+    await switcher.click();
+    await expect(switcher.locator(".note")).toHaveCSS("filter", darkened);
+  });
+}
+
+test("saved Classic patterns and preferences survive a theme change", async ({
   page,
 }) => {
-  const scripts = Promise.withResolvers<void>();
-  await page.route("**/_next/static/**/*.js*", async (route) => {
-    await scripts.promise;
-    await route.continue();
-  });
-  try {
-    await page.goto("/", { waitUntil: "commit" });
-    await expect(page.locator("body > main")).toBeAttached();
-    await expect(page.locator("body > header")).toBeHidden();
-    await expect(page.locator("body > main")).toBeHidden();
-    await expect(page.locator("body")).toHaveCSS(
-      "background-image",
-      /repeating-conic-gradient/
-    );
-  } finally {
-    scripts.resolve();
-  }
-  await expect(page.locator("#desk")).toBeVisible();
+  const legacy = {
+    pattern: 4,
+    color: true,
+    sound: false,
+    snap: false,
+    sleep: true,
+    boot: false,
+    floating: false,
+  };
+  await page.addInitScript((prefs) => {
+    if (!localStorage.getItem("alex.mac.1.prefs"))
+      localStorage.setItem("alex.mac.1.prefs", JSON.stringify(prefs));
+  }, legacy);
+  await page.goto("/?desktop=1");
+  const desktop = page.locator(".classic");
+  const desk = page.locator("#desk");
+  await expect(desktop).toHaveAttribute("data-theme", "classic");
+  await expect(desk).toHaveCSS("background-image", /radial-gradient/);
+  await page.getByRole("button", { name: "System", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Control Panels" }).click();
+  await expect(page.getByRole("radio", { name: "Classic" })).toBeChecked();
+  await page.getByRole("radio", { name: "System 7 blue" }).check();
+  await expect(desktop).not.toHaveClass(/\bcolor\b/);
+  await page.reload();
+  await expect(desktop).toHaveAttribute("data-theme", "system7");
+  await page.getByRole("radio", { name: "Classic" }).check();
+  await expect(page.getByLabel("Color accents")).toBeChecked();
+  await expect(page.getByRole("button", { name: "Dots" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+  await expect(desk).toHaveCSS("background-image", /radial-gradient/);
+  await expect(desktop).toHaveClass(/\bcolor\b/);
+  expect(
+    await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("alex.mac.1.prefs")!)
+    )
+  ).toEqual({ ...legacy, theme: "classic" });
 });
 
 test("a failed desktop download leaves the article readable", async ({
