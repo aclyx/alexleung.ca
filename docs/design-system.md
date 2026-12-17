@@ -13,6 +13,23 @@ Jersey 10 labels the controls. IBM Plex Mono sets compact data like dates. Use
 the normal prose and math renderers in Reader. Check narrow windows on wide
 screens as well as phone sizes. A window can be much smaller than the viewport.
 
+Control Panels → Appearance offers System 7 blue (the default), System 6,
+Mac OS 8 Platinum, and Classic. Classic keeps the original six desktop
+patterns and Color accents. Profiles with a saved pattern or color setting
+and no theme open in Classic. Keep these settings when changing themes.
+The startup script in `SiteView.tsx` should show the same wallpaper as the
+mounted desktop, including for those older profiles.
+
+System 7 blue uses a solid `#899fc4` desktop and `#203e88` selection. In the
+three new themes, stripe only the front title bar. Keep a visible outline
+around the inactive selection and a separate inset ring for keyboard focus.
+Underline links and use an opaque search hint. Leave embedded apps and the
+standard page palette independent of the desktop theme.
+
+In System 7 blue and Platinum, darken selected icons without inverting their
+colors. Give them a light outline on dark Finder rows and in the open app
+switcher. Match the Stickies icon to the pale yellow note paper.
+
 On wide screens, start with Writing, About Alex and Preview. A click selects a
 file and updates Preview. A double-click or Return opens it. Ordinary links
 open on one click. At 680px and below, use a touch launcher and one visible

@@ -12,9 +12,49 @@
     url("/assets/desktop/plex.ttf") format("truetype");
   font-display: optional;
 }
+/* Share wallpaper between startup, the desktop and Control Panels. */
 body:has(> script[data-desktop-start="pending"]),
+.classic .system7 {
+  background: #899fc4;
+}
+body:has(> script[data-desktop-start="pending"][data-wallpaper="system6"]),
+.classic .system6 {
+  background: repeating-conic-gradient(#bcbcbc 0 25%, #aeaeae 0 50%) 0 0/4px 4px;
+}
+body:has(> script[data-desktop-start="pending"][data-wallpaper="platinum"]),
+.classic .platinum {
+  background: #75a59e;
+}
+body:has(> script[data-desktop-start="pending"][data-wallpaper="pat0"]),
 .classic .pat0 {
   background: repeating-conic-gradient(#f2f2f2 0 25%, #3c3c3c 0 50%) 0 0/4px 4px;
+}
+body:has(> script[data-desktop-start="pending"][data-wallpaper="pat1"]),
+.classic .pat1 {
+  background: repeating-conic-gradient(white 0 25%, #333 0 50%) 0 0/2px 2px;
+}
+body:has(> script[data-desktop-start="pending"][data-wallpaper="pat2"]),
+.classic .pat2 {
+  background: repeating-linear-gradient(
+    135deg,
+    #ddd 0 2px,
+    #888 2px 3px,
+    #eee 3px 5px
+  );
+}
+body:has(> script[data-desktop-start="pending"][data-wallpaper="pat3"]),
+.classic .pat3 {
+  background: repeating-conic-gradient(#292929 0 25%, #4f4f4f 0 50%) 0 0/4px 4px;
+}
+body:has(> script[data-desktop-start="pending"][data-wallpaper="pat4"]),
+.classic .pat4 {
+  background:
+    radial-gradient(#858585 1px, transparent 1px) 0 0/9px 9px,
+    #eee;
+}
+body:has(> script[data-desktop-start="pending"][data-wallpaper="pat5"]),
+.classic .pat5 {
+  background: repeating-conic-gradient(#6989ae 0 25%, #395c92 0 50%) 0 0/4px 4px;
 }
 body:has(> script[data-desktop-start="pending"]) {
   overflow: hidden;
@@ -46,6 +86,7 @@ body:has(.classic) > a[href="#main-content"] {
     /* Trace the icon mask so reversed pixels stay visible on white. */
     --selected-icon: invert(1) drop-shadow(1px 0 #000) drop-shadow(-1px 0 #000)
       drop-shadow(0 1px #000) drop-shadow(0 -1px #000);
+    --sticky-paper: #fff2ab;
     --paper: #fff;
     --chrome: white;
     --h: #eee;
@@ -63,29 +104,59 @@ body:has(.classic) > a[href="#main-content"] {
     -webkit-font-smoothing: antialiased;
   }
 
-  .pat1 {
-    background: repeating-conic-gradient(white 0 25%, #333 0 50%) 0 0/2px 2px;
+  &[data-theme="system7"] {
+    --a: #203e88;
+    --link-ink: #153e96;
+    --chrome: #f1f3f8;
+    --h: #dce4f4;
+    --tint: #9cc6ff;
+    --mark: #b1323d;
+    --inactive-selection: #dce6fc;
+    --rollover: #ebf1ff;
+    --subtle: #414e64;
+    --bar: #e2eafa;
+    --ridge: #182f67;
   }
-  .pat2 {
-    background: repeating-linear-gradient(
-      135deg,
-      #ddd 0 2px,
-      #888 2px 3px,
-      #eee 3px 5px
-    );
+  &[data-theme="system6"] {
+    --a: #111;
+    --link-ink: #181818;
+    --chrome: #f2f2f2;
+    --h: #e4e4e4;
+    --inactive-selection: #e2e2e2;
+    --subtle: #484848;
+    --bar: white;
+    --ridge: #111;
   }
-  .pat3 {
-    background: repeating-conic-gradient(#292929 0 25%, #4f4f4f 0 50%) 0 0/4px
-      4px;
+  &[data-theme="platinum"] {
+    --a: #114d4c;
+    --link-ink: #005453;
+    --chrome: #dddddb;
+    --h: #c8c8c6;
+    --tint: #8dd6cc;
+    --mark: #a73838;
+    --inactive-selection: #d6ebe6;
+    --rollover: #e6f4f1;
+    --subtle: #3d4d4b;
+    --bar: #ccc;
   }
-  .pat4 {
-    background:
-      radial-gradient(#858585 1px, transparent 1px) 0 0/9px 9px,
-      #eee;
+  &[data-theme="system7"],
+  &[data-theme="platinum"] {
+    --paper: var(--sticky-paper);
+    --selected-icon: brightness(0.7);
+
+    /* Keep the icon's hue and trace its silhouette on dark selections. */
+    #top .switcher:is(:active, [aria-expanded="true"]) .glyph,
+    .front
+      .files:not(.icons)
+      .filelink[aria-selected="true"]
+      .glyph:not(.file) {
+      filter: var(--selected-icon) drop-shadow(1px 0 white)
+        drop-shadow(-1px 0 white) drop-shadow(0 1px white)
+        drop-shadow(0 -1px white);
+    }
   }
-  .pat5 {
-    background: repeating-conic-gradient(#6989ae 0 25%, #395c92 0 50%) 0 0/4px
-      4px;
+  &:not([data-theme="classic"]) {
+    --control-active: var(--a);
   }
   &.color {
     --tint: #9cbef4;
@@ -113,6 +184,7 @@ body:has(.classic) > a[href="#main-content"] {
   select,
   input[type="range"],
   input[type="checkbox"],
+  input[type="radio"],
   summary {
     cursor: pointer;
   }
@@ -195,7 +267,7 @@ body:has(.classic) > a[href="#main-content"] {
   }
   #top button[aria-expanded="true"],
   #top button:active {
-    background: #101010;
+    background: var(--control-active, #101010);
     color: white;
   }
   #top button[aria-expanded="true"] svg,
@@ -275,7 +347,7 @@ body:has(.classic) > a[href="#main-content"] {
     height: var(--title);
     flex: none;
     border-bottom: 1.5px solid black;
-    background: var(--chrome);
+    background: var(--bar, var(--chrome));
     padding: 0 3px;
     gap: 0;
     touch-action: none;
@@ -367,11 +439,11 @@ body:has(.classic) > a[href="#main-content"] {
     background: repeating-linear-gradient(#b6b6b6 0 1px, transparent 1px 4px);
   }
   .window:not(.front) .titlebar i {
-    border-color: #666;
-    color: #666;
+    border-color: var(--subtle, #666);
+    color: var(--subtle, #666);
   }
   .window:not(.front) .titlebar span {
-    color: #505050;
+    color: var(--subtle, #505050);
   }
   .window.shade {
     height: calc(var(--title) + 3px) !important;
@@ -617,6 +689,7 @@ body:has(.classic) > a[href="#main-content"] {
     border: 0;
   }
   .views {
+    background: white;
     border: 1px solid;
     margin-left: auto;
     box-shadow: 1px 1px black;
@@ -632,7 +705,7 @@ body:has(.classic) > a[href="#main-content"] {
     border-left: 1px solid #111;
   }
   .views button[aria-pressed="true"] {
-    background: #111;
+    background: var(--control-active, #111);
     color: #fff;
   }
   .views i {
@@ -661,7 +734,7 @@ body:has(.classic) > a[href="#main-content"] {
       linear-gradient(
         to right,
         transparent 40%,
-        black 40% 60%,
+        var(--control-active, black) 40% 60%,
         transparent 60%
       ),
       linear-gradient(currentColor 40%, transparent 40% 60%, currentColor 60%);
@@ -750,13 +823,13 @@ body:has(.classic) > a[href="#main-content"] {
       monospace;
   }
   .window:not(.front) .filelink {
-    --a: #ddd;
+    --selected-fill: var(--inactive-selection, #ddd);
     --selected-ink: #111;
   }
   .deskitem.chosen span,
   .icons .filelink[aria-selected="true"] span,
   .files:not(.icons) .filelink[aria-selected="true"] {
-    background: var(--a);
+    background: var(--selected-fill, var(--a));
     color: var(--selected-ink, white);
   }
   .deskitem.chosen .glyph,
@@ -767,7 +840,7 @@ body:has(.classic) > a[href="#main-content"] {
     filter: invert(1);
   }
   .filelink:hover:not([aria-selected="true"]) {
-    background: #eee;
+    background: var(--rollover, #eee);
   }
   .files.icons .filegrid {
     padding: 13px 9px;
@@ -1323,7 +1396,7 @@ body:has(.classic) > a[href="#main-content"] {
     display: block;
     width: 100%;
     height: 100%;
-    background: #fff2ab;
+    background: var(--sticky-paper);
     resize: none;
     border: 0;
     padding: 15px 18px;
@@ -1347,6 +1420,44 @@ body:has(.classic) > a[href="#main-content"] {
   }
   .settings {
     padding: 18px;
+  }
+  .appearances {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 8px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid;
+    min-width: 0;
+  }
+  .appearances legend {
+    font: 28px/1 var(--ui);
+    margin-bottom: 9px;
+  }
+  .settings .appearances label {
+    min-height: 46px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .appearances i {
+    flex: none;
+    width: 40px;
+    height: 30px;
+    border: 1px solid;
+    box-shadow: 1px 1px black;
+  }
+  .appearances label:has(:checked) i {
+    outline: 2px solid var(--a);
+    outline-offset: 2px;
+  }
+  .settings label:has(input:focus-visible) {
+    outline: 2px solid var(--a);
+    outline-offset: 1px;
+  }
+  @container inside (max-width: 410px) {
+    .appearances {
+      grid-template-columns: 1fr;
+    }
   }
   .patterns {
     display: grid;
@@ -1378,7 +1489,13 @@ body:has(.classic) > a[href="#main-content"] {
   .settings input {
     width: 18px;
     height: 18px;
-    accent-color: black;
+    flex: none;
+    accent-color: var(--a);
+  }
+  @media (pointer: coarse) {
+    .settings label {
+      min-height: 44px;
+    }
   }
   .settings .inline {
     gap: 8px;
@@ -2125,6 +2242,188 @@ body:has(.classic) > a[href="#main-content"] {
     }
     &:not(.floating) .headrow a {
       padding-block: 10px;
+    }
+  }
+
+  /* Keep the original desktop and its optional color accents in Classic. */
+  &:not([data-theme="classic"]) {
+    .deskitem span {
+      box-shadow: 0 0 0 1px var(--ink);
+    }
+    .deskitem:not(.chosen):hover span,
+    .push.primary:hover {
+      text-decoration: underline;
+    }
+    .front .titlelines:before,
+    .front .titlelines:after {
+      background: repeating-linear-gradient(
+        var(--ridge) 0 1px,
+        transparent 1px 3px
+      );
+      height: 16px;
+    }
+    .window:not(.front) .titlebar,
+    .toolstrip {
+      background: var(--chrome);
+    }
+    .window:not(.front) .titlelines:before,
+    .window:not(.front) .titlelines:after {
+      background: none;
+    }
+    .titlebar .closebox i:before,
+    .titlebar .closebox i:after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 2px;
+      background: currentColor;
+      top: calc(50% - 1px);
+      left: calc(50% - 5px);
+      transform: rotate(45deg);
+    }
+    .titlebar .closebox i:after {
+      transform: rotate(-45deg);
+    }
+    @media (max-width: 680px) {
+      &:not(.floating) .titlebar .closebox {
+        width: 44px;
+      }
+    }
+    @container inside (min-height: 190px) and (max-height: 220px) {
+      .inside-preview {
+        padding-block: 8px;
+        gap: 4px;
+      }
+      .snippet h2 {
+        margin-bottom: 4px;
+      }
+    }
+    input::placeholder {
+      color: var(--subtle);
+      opacity: 1;
+    }
+    :is(.headrow, .inline, .paper, .foot, .app-document .bodytext) a:not(.push),
+    .docbar .backlink,
+    .headrow button[data-file] {
+      color: var(--link-ink);
+      text-decoration: underline solid currentColor 1px;
+      text-underline-offset: 3px;
+      &:hover {
+        text-decoration-thickness: 2px;
+      }
+      &:focus-visible {
+        outline-offset: 1px;
+      }
+    }
+    .files.list .filelink small {
+      font-size: 13px;
+    }
+    .filelink:hover:not([aria-selected="true"]) {
+      box-shadow: inset 3px 0 var(--a);
+    }
+    .window:not(.front) .filelink[aria-selected="true"] {
+      box-shadow: inset 0 0 0 2px var(--a);
+    }
+    .front .files:not(.icons) .filelink[aria-selected="true"] .glyph.file {
+      filter: none;
+      stroke: white;
+      fill: var(--a);
+    }
+    .window:not(.fits) .rail .track {
+      background: var(--h);
+    }
+    .thumb {
+      background: var(--subtle);
+      border: 1px solid #111;
+      box-shadow: inset 1px 1px #fff;
+    }
+    .front :is(.foot, .snippetfoot) .push.primary,
+    .snippetfoot .push.primary:hover {
+      background: var(--a);
+      color: white;
+    }
+    .paper .meta {
+      color: var(--subtle);
+    }
+    .paper ::selection {
+      background: var(--a);
+      color: white;
+    }
+    /* Use a light inset on reversed controls so focus stays visible inside clipped rows. */
+    :is(
+      button,
+      :where(input:not([type="radio"], [type="checkbox"])),
+      select,
+      textarea,
+      a,
+      summary,
+      .grip,
+      .titlebar,
+      .scroll
+    ):focus-visible {
+      outline: 3px solid var(--a);
+      outline-offset: -3px;
+    }
+    .front .files:not(.icons) .filelink[aria-selected="true"]:focus-visible,
+    .views [aria-pressed="true"]:focus-visible,
+    #top [aria-expanded="true"]:focus-visible,
+    .front .push.primary:focus-visible,
+    .push[aria-pressed="true"]:focus-visible,
+    .paper button[type="submit"]:focus-visible,
+    .dropdown .menuaction:focus-visible {
+      outline: 2px solid white;
+      outline-offset: -4px;
+    }
+    .deskitem:focus-visible {
+      outline: 3px solid #111;
+      outline-offset: 1px;
+      box-shadow: 0 0 0 1px white;
+    }
+    @media (forced-colors: active) {
+      :focus-visible {
+        outline-color: Highlight !important;
+      }
+    }
+  }
+  &[data-theme="platinum"] {
+    #top,
+    .toolstrip,
+    .footbar,
+    .titlebar,
+    .columnhead,
+    .views button:not([aria-pressed="true"]),
+    .rail button:not(:active),
+    .titlebar button i,
+    .push:not(.primary, [aria-pressed="true"], :active) {
+      background-color: var(--chrome);
+      box-shadow:
+        inset 1px 1px white,
+        inset -1px -1px #888;
+    }
+    .front .titlebar,
+    .columnhead,
+    .titlebar button i {
+      background-color: var(--bar);
+    }
+    .front .titlelines:before,
+    .front .titlelines:after {
+      height: 18px;
+      background: repeating-linear-gradient(
+        #777 0 1px,
+        #fff 1px 2px,
+        transparent 2px 4px
+      );
+    }
+    .titlebar button i {
+      border-width: 1px;
+    }
+    .push {
+      border-radius: 7px;
+    }
+    .searchbox {
+      box-shadow:
+        inset 2px 2px #888,
+        1px 1px white;
     }
   }
   @media print {

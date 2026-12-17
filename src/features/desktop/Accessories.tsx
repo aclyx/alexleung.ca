@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { useDesktop, type ContentProps } from "./context";
+import { patterns, themes, useDesktop, type ContentProps } from "./context";
 import { Icon } from "./Icon";
 import { read, write } from "./storage";
 import { Window } from "./Window";
@@ -246,24 +246,54 @@ export function Accessory(props: ContentProps) {
       return (
         <Window {...props}>
           <div className="settings">
-            <h2>Desktop pattern</h2>
-            <div className="patterns">
-              {["Gray", "Fine", "Stripes", "Dark", "Dots", "Blue"].map(
-                (name, i) => (
-                  <button
-                    key={name}
-                    aria-pressed={prefs.pattern === i}
-                    onClick={() => configure({ pattern: i })}
-                  >
-                    <i className={"pat" + i} />
-                    {name}
-                  </button>
-                )
-              )}
-            </div>
+            <fieldset className="appearances">
+              <legend>Appearance</legend>
+              {themes.map(([theme, name]) => (
+                <label key={theme}>
+                  <input
+                    type="radio"
+                    name="appearance"
+                    value={theme}
+                    checked={prefs.theme === theme}
+                    onChange={() => configure({ theme })}
+                  />
+                  <i
+                    aria-hidden="true"
+                    className={
+                      theme === "classic" ? "pat" + prefs.pattern : theme
+                    }
+                  />
+                  {name}
+                </label>
+              ))}
+            </fieldset>
+            {prefs.theme === "classic" && (
+              <>
+                <h2>Desktop pattern</h2>
+                <div className="patterns">
+                  {patterns.map((name, i) => (
+                    <button
+                      key={name}
+                      aria-pressed={prefs.pattern === i}
+                      onClick={() => configure({ pattern: i })}
+                    >
+                      <i className={"pat" + i} />
+                      {name}
+                    </button>
+                  ))}
+                </div>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={prefs.color}
+                    onChange={(e) => configure({ color: e.target.checked })}
+                  />
+                  Color accents
+                </label>
+              </>
+            )}
             {(
               [
-                ["color", "Color accents"],
                 ["sound", "Sound effects"],
                 ["snap", "Snap icons to grid"],
                 ["boot", "Welcome screen on startup"],

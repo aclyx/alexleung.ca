@@ -12,7 +12,11 @@ import { BASE_URL } from "@/constants";
 
 import { Accessory } from "./Accessories";
 import { Application } from "./Application";
-import { defaults, DesktopContext, type Preferences } from "./context";
+import {
+  DesktopContext,
+  desktopPreferences,
+  type Preferences,
+} from "./context";
 import { Finder, Preview } from "./Finder";
 import { Icon } from "./Icon";
 import { desktopIds, destination, type Item } from "./items";
@@ -93,11 +97,15 @@ function surface(item: Item) {
 
 export default function Desktop({ items }: { items: Map<string, Item> }) {
   const [area, setArea] = useState(viewport);
-  const [prefs, setPrefs] = useState<Preferences>(() => ({
-    ...defaults,
-    ...read("prefs", {}),
-    ...(location.search.includes("desktop=1") ? { floating: true } : {}),
-  }));
+  const [settings, setSettings] = useState(() =>
+    desktopPreferences(read("prefs", {}))
+  );
+  // A desktop link temporarily overrides the layout. Changing the theme
+  // should not save that override as the user's mobile preference.
+  const [forceFloating, setForceFloating] = useState(
+    () => new URLSearchParams(location.search).get("desktop") === "1"
+  );
+  const prefs = forceFloating ? { ...settings, floating: true } : settings;
   const phone = area.width <= 680 && !prefs.floating;
   const clickSelects = !phone && !matchMedia("(pointer:coarse)").matches;
   const [initial] = useState(() => restore(items));
@@ -133,14 +141,15 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
   const current = windows.find((w) => w.id === active);
   const moved = useRef(false);
   const sounds = useDesktopSounds(() => {
-    const next = { ...prefs, sound: false };
-    setPrefs(next);
+    const next = { ...settings, sound: false };
+    setSettings(next);
     write("prefs", next);
     notify("Can’t play desktop sounds in this browser.");
   });
   function configure(options: Partial<Preferences>) {
-    const next = { ...prefs, ...options };
-    setPrefs(next);
+    const next = { ...settings, ...options };
+    if (options.floating !== undefined) setForceFloating(false);
+    setSettings(next);
     write("prefs", next);
     if (options.sound !== undefined) {
       notify(options.sound ? "Desktop sounds on" : "Desktop sounds off");
@@ -649,12 +658,13 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
     >
       <main
         id="main-content"
+        data-theme={prefs.theme}
         tabIndex={-1}
         className={
           "classic" +
           (active ? " has-front" : "") +
           (prefs.floating ? " floating" : "") +
-          (prefs.color ? " color" : "")
+          (prefs.theme === "classic" && prefs.color ? " color" : "")
         }
         onClick={link}
         onClickCapture={(e) => {
@@ -673,7 +683,10 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
             const file = moveInGrid(e, ".deskitem");
             if (file) setSelected(file);
           }}
-          className={"pat" + prefs.pattern + (step < 64 ? " tight" : "")}
+          className={
+            (prefs.theme === "classic" ? "pat" + prefs.pattern : prefs.theme) +
+            (step < 64 ? " tight" : "")
+          }
           onPointerDown={(e) => {
             if (e.target === e.currentTarget) setSelected("");
           }}
