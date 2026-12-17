@@ -3,6 +3,57 @@ import { expect, desktopTest as test } from "../../fixtures/stableRendering";
 const essay = "/blog/ac-load-flow-newton-raphson/";
 const tool = "/experimental/load-flow/";
 
+test("desktop navigation keeps the article and tool previews in sync", async ({
+  page,
+}) => {
+  const og = page.locator('meta[property="og:image"]');
+  const twitter = page.locator('meta[name="twitter:image"]');
+  const schemas = () =>
+    page
+      .locator('main script[type="application/ld+json"]')
+      .evaluateAll((tags) =>
+        tags.map((tag) => JSON.parse(tag.textContent ?? "{}")["@type"])
+      );
+  await page.goto(essay);
+  await expect(page.locator(".app-document.front")).toBeVisible();
+  const cover =
+    "https://alexleung.ca/assets/blog/ac-load-flow-newton-raphson/cover-hero.webp";
+  await expect(og).toHaveAttribute("content", cover);
+  await expect.poll(schemas).toEqual(["BreadcrumbList", "BlogPosting"]);
+  await page
+    .locator('.bodytext a[href="' + tool + '"]')
+    .first()
+    .click();
+  const diagram = "https://alexleung.ca/assets/tools/load-flow.webp";
+  await expect(og).toHaveAttribute("content", diagram);
+  await expect(twitter).toHaveAttribute("content", diagram);
+  await expect.poll(schemas).toEqual(["BreadcrumbList", "WebPage"]);
+  await page.goBack();
+  await expect(og).toHaveAttribute("content", cover);
+  await expect(twitter).toHaveAttribute("content", cover);
+  await expect.poll(schemas).toEqual(["BreadcrumbList", "BlogPosting"]);
+});
+
+test("the art studio portrait opens in Photos and has its own link", async ({
+  page,
+}) => {
+  await page.goto("/#photos");
+  await page
+    .getByLabel("Photo collection")
+    .selectOption({ label: "Portraits" });
+  const portrait = page.locator('.contactsheet a[href="/#photo-art-studio"]');
+  await portrait.click();
+  await expect(page).toHaveURL("/#photo-art-studio");
+  await page.reload();
+  await expect(page.locator(".photograph img")).toHaveAttribute(
+    "src",
+    "/assets/alex_vibing.webp"
+  );
+  await expect(page.locator(".photograph figcaption")).toContainText(
+    "Alex Leung in an art studio"
+  );
+});
+
 test("a direct post reuses the exported article without fetching JSON", async ({
   page,
 }) => {
@@ -56,6 +107,50 @@ test("Writing shares a pending request, loads the cover in parallel and reuses t
   await open();
   await expect(page.locator(".front .bodytext")).toBeVisible();
   expect(requests).toBe(1);
+});
+
+test("Writing starts the responsive cover early and shows a stable preview while it loads", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/blog/");
+  const file = page.locator('.filelink[href="' + essay + '"]');
+  await file.waitFor();
+  const response = Promise.withResolvers<void>();
+  const requests: string[] = [];
+  await page.route(
+    "**/ac-load-flow-newton-raphson/cover-*.webp",
+    async (route) => {
+      requests.push(route.request().url());
+      await response.promise;
+      await route.continue();
+    }
+  );
+  const image = page.locator(".front .paper picture img").first();
+  let before;
+  try {
+    if (isMobile) await file.focus();
+    else await file.hover();
+    await expect.poll(() => requests.length).toBe(1);
+    if (isMobile) await file.click();
+    else await file.dblclick();
+    await expect(page.locator(".front .bodytext")).toBeVisible();
+    await expect(image).toHaveJSProperty("naturalWidth", 0);
+    await expect(image).toHaveCSS(
+      "background-image",
+      /data:image\/webp;base64,/
+    );
+    before = await image.boundingBox();
+  } finally {
+    response.resolve();
+  }
+  const src = await image.evaluate(async (img: HTMLImageElement) => {
+    await img.decode();
+    return img.currentSrc;
+  });
+  expect(requests).toEqual([src]);
+  await expect(image).toHaveCSS("background-image", "none");
+  expect(await image.boundingBox()).toEqual(before);
 });
 
 for (const { profile, prefs, property, value } of [

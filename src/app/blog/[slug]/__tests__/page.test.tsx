@@ -188,6 +188,20 @@ describe("Blog post page", () => {
     expect(schema?.dateModified).toBe("2026-03-01T00:00:00.000Z");
   });
 
+  it("shares the post's own cover on both networks", async () => {
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ slug: "revised" }),
+    });
+    const images = [
+      {
+        url: "https://alexleung.ca/assets/blog/cover.webp",
+        alt: "A laptop beside a notebook on a desk.",
+      },
+    ];
+    expect(metadata.openGraph?.images).toEqual(images);
+    expect(metadata.twitter?.images).toEqual(images);
+  });
+
   it("omits the cover when the post has none", async () => {
     const view = await Post({
       params: Promise.resolve({ slug: "no-cover" }),

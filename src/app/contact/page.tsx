@@ -9,6 +9,7 @@ import { JsonLdBreadcrumbs } from "@/components/JsonLdBreadcrumbs";
 import { PageShell } from "@/components/PageShell";
 import { ResponsiveContainer } from "@/components/ResponsiveContainer";
 import { buildContactPageSchema, buildPageMetadata } from "@/lib/seo";
+import { cardImage, siteCards } from "@/lib/seo/shareCards";
 
 import { EmailMe } from "./_components/EmailMe";
 import { SocialMediaList } from "./_components/SocialMediaList";
@@ -22,6 +23,7 @@ export const metadata: Metadata = buildPageMetadata({
   title,
   description,
   path,
+  images: [cardImage(siteCards.contact)],
 });
 
 export default function ContactPage() {

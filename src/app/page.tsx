@@ -22,21 +22,13 @@ import { buildPageMetadata, buildProfilePageSchema } from "@/lib/seo";
 
 const title = "Alex Leung | Software Engineer and Writer";
 const description =
-  "Alex Leung works on ChatGPT at OpenAI. He writes about AI tools, software, and books, and builds small browser tools.";
+  "Alex Leung works on ChatGPT at OpenAI. Explore his writing, photos, games, and browser tools.";
 const path = "/";
 
 export const metadata: Metadata = buildPageMetadata({
   title,
   description,
   path,
-  images: [
-    {
-      url: "/assets/alex_vibing.webp",
-      width: 1536,
-      height: 1024,
-      alt: "Alex Leung in an art studio",
-    },
-  ],
 });
 
 export default function Page() {

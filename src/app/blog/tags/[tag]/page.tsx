@@ -15,8 +15,8 @@ import {
   buildBlogCollectionPageSchema,
   buildBlogItemListSchema,
   buildPageMetadata,
-  toAbsoluteUrl,
 } from "@/lib/seo";
+import { cardImage, topicCard } from "@/lib/seo/shareCards";
 import {
   getAllTags,
   getTagBySlug,
@@ -83,20 +83,12 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     return notFound();
   }
 
-  const posts = getPostsForTag(tag.name);
-  const firstCoverImage = posts.find((post) => post.coverImage)?.coverImage;
   const description = getTagDescription(tag);
   const metadata = buildPageMetadata({
     title: `${tag.name} | Alex Leung`,
     description,
     path: getTagPath(tag.name),
-    images: firstCoverImage
-      ? [
-          {
-            url: toAbsoluteUrl(firstCoverImage),
-          },
-        ]
-      : undefined,
+    images: [cardImage(topicCard(tag))],
   });
 
   return isIndexableTag(tag)

@@ -5,6 +5,8 @@ type ResponsiveImageProps = {
   width: number;
   height: number;
   sizes: string;
+  placeholder?: string;
+  onComplete?: () => void;
   className?: string;
   pictureClassName?: string;
   loading?: "eager" | "lazy";
@@ -20,6 +22,8 @@ export function ResponsiveImage({
   width,
   height,
   sizes,
+  placeholder,
+  onComplete,
   className,
   pictureClassName,
   loading,
@@ -37,6 +41,11 @@ export function ResponsiveImage({
         width={width}
         height={height}
         sizes={sizes}
+        style={
+          placeholder ? { backgroundImage: `url(${placeholder})` } : undefined
+        }
+        onLoad={onComplete}
+        onError={onComplete}
         className={className}
         loading={priority ? "eager" : loading}
         fetchPriority={fetchPriority}

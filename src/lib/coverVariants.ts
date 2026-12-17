@@ -1,5 +1,6 @@
 import {
   getCoverVariantProfile,
+  getImagePlaceholder,
   getImageVariantSourceSet,
   getLargestImageVariant,
   type VariantInfo,
@@ -12,6 +13,9 @@ export function getReaderCover(src: string | undefined, alt: string) {
   return {
     src: getCoverVariantPath(src, "hero") || src,
     srcSet: getCoverVariantSourceSet(src, "hero"),
+    sizes:
+      "(min-width: 768px) 720px, (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2.5rem)",
+    placeholder: getImagePlaceholder(src),
     alt,
   };
 }
@@ -21,7 +25,13 @@ export function getCoverVariantSourceSet(
   variant: CoverVariant
 ): string | undefined {
   const variantNames = getCoverVariantProfile(variant);
-  return getImageVariantSourceSet(src, variantNames);
+  // The existing 768px card fits most 1x readers between the two hero sizes.
+  return getImageVariantSourceSet(
+    src,
+    variant === "hero"
+      ? [...variantNames, ...getCoverVariantProfile("card")]
+      : variantNames
+  );
 }
 
 export function getCoverVariantPath(

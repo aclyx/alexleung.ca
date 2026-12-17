@@ -11,6 +11,7 @@ import { PageShell } from "@/components/PageShell";
 import { ResponsiveContainer } from "@/components/ResponsiveContainer";
 import { NOW_CONTENT, NOW_PAGE_LAST_UPDATED_DISPLAY } from "@/constants/now";
 import { buildPageMetadata, buildWebPageSchema } from "@/lib/seo";
+import { cardImage, siteCards } from "@/lib/seo/shareCards";
 
 const title = "Now | Alex Leung";
 const description =
@@ -21,6 +22,7 @@ export const metadata: Metadata = buildPageMetadata({
   title,
   description,
   path,
+  images: [cardImage(siteCards.now)],
 });
 
 export default function NowPage() {

@@ -375,6 +375,7 @@ test("each sitemap link serves its canonical, indexable page without redirects",
   );
   expect(urls).toContain("https://alexleung.ca/");
   expect(new Set(urls).size).toBe(urls.length);
+  const cards = new Set<string>();
   for (const url of urls) {
     const { pathname } = new URL(url);
     expect(url).toBe("https://alexleung.ca" + pathname);
@@ -383,6 +384,33 @@ test("each sitemap link serves its canonical, indexable page without redirects",
     const html = await page.text();
     expect(html, url).toContain(`<link rel="canonical" href="${url}"`);
     expect(html, url).not.toMatch(/<meta name="robots"[^>]*\bnoindex\b/);
+    const image = html.match(
+      /<meta property="og:image" content="([^"]+)"/
+    )?.[1];
+    expect(image, url).toMatch(/^https:\/\/alexleung\.ca\//);
+    expect(html, url).toContain(
+      `<meta name="twitter:image" content="${image}"`
+    );
+    expect(html, url).toContain(
+      'name="twitter:card" content="summary_large_image"'
+    );
+    expect(html, url).toMatch(/property="og:image:alt" content="[^"]+"/);
+    expect(html, url).toMatch(/name="twitter:image:alt" content="[^"]+"/);
+    if (
+      pathname.startsWith("/experimental/") ||
+      /property="og:type" content="article"/.test(html)
+    )
+      continue;
+    const card = new URL(image!).pathname;
+    expect(card, url).toMatch(/^\/share\/.+\.png$/);
+    expect(cards.has(card), url).toBe(false);
+    cards.add(card);
+    const preview = await request.get(card);
+    await expect(preview).toBeOK();
+    const png = await preview.body();
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)], card).toEqual([
+      1200, 630,
+    ]);
   }
 });
 

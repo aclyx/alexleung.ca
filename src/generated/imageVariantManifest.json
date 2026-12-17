@@ -9,6 +9,7 @@
   },
   "sources": {
     "/assets/blog/a-desktop-for-my-website/cover.webp": {
+      "placeholder": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACwBACdASogABIAPuVgpU6pJaOiN+gBIByJaQAAiOLzg3h7iBLWe0QiLR9dAzCAAP7Um6YHyI/PcaBEg+H+3U2skBdfWiIoNIAAAA==",
       "variants": {
         "card": {
           "path": "/assets/blog/a-desktop-for-my-website/cover-card.webp",
@@ -80,6 +81,7 @@
       }
     },
     "/assets/blog/ac-load-flow-newton-raphson/cover.webp": {
+      "placeholder": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADQAgCdASogABIAPwF2tFOrJyUiqAgBYCAJaQAAPaOgAP7uwCKt2cbmIs7Ym11uAAAAAA==",
       "variants": {
         "card": {
           "path": "/assets/blog/ac-load-flow-newton-raphson/cover-card.webp",
@@ -151,6 +153,7 @@
       }
     },
     "/assets/blog/boring-blog-architecture/cover.webp": {
+      "placeholder": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAACwBACdASogABUAPwFyrVCrJyQisBgIAWAgCWMAqPQQzRd0DRc7RBLVERsbIJjgAP6EDQfd+DGpGas3nTm0+zafL8zKwXPJLSG1o393eHdpuqkbjEtqMeiuFvXU0El5KfKXSxM5Dovq5GdPvzreHKxNltivealkjMattzJU+3G9C3MGJPmNAAAA",
       "variants": {
         "card": {
           "path": "/assets/blog/boring-blog-architecture/cover-card.webp",
@@ -194,6 +197,7 @@
       }
     },
     "/assets/blog/camping-indoors-in-san-francisco/cover.webp": {
+      "placeholder": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAADQBQCdASogABIAPwFsrU8rJiQiMAgBYCAJZgCdM1nKDiif//DbgFVBQ4DDR8Wdeakwb181vhEAAO6G/KEdE3Z7ePE9fSBF80g11ehH9L5SV7hvgUxxwOZ1I1IFzDIEm6eA6uO7pvzx7u4xGLrAtx2zWV1/8WMIxKMwl/HxLHIF9Pu1l8pqYcNy3sooO1seoXmm7dwQHRYnsDzwAAA=",
       "variants": {
         "card": {
           "path": "/assets/blog/camping-indoors-in-san-francisco/cover-card.webp",
@@ -237,6 +241,7 @@
       }
     },
     "/assets/blog/chips-challenge-engine-in-the-browser/cover.webp": {
+      "placeholder": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAAAwBQCdASogABEAPwFsrE6rJiQiMAgBYCAJYwC+SB6XddRZ/wAHPKZXUt1nElu0uEutAAD+sy12d+nmo1brwEOceLO/h1aH4Tk9rrK2ZSWrDFidwfgcmUGzZcVmhEWOknOSy5U40nc+/95Pk9mbrGkz2HWDt8TTu7YAenTAAAA=",
       "variants": {
         "card": {
           "path": "/assets/blog/chips-challenge-engine-in-the-browser/cover-card.webp",
@@ -294,6 +299,7 @@
       }
     },
     "/assets/blog/deep-learning-part-1-review/cover.webp": {
+      "placeholder": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAAAwBgCdASogABUAPwFqq06rJiOiMBgMAWAgCWwAnTKEfif2hYK3zJbf9qj9r4bpZ2CakI8L9AdwN5kAAP7apuMhs2wn7GJyvmEz9jEwHQOHBRZmmemzbbU287t24MVdSFD6RG8nDB+fczG5l8y+6/zvN53DnzDRnxcG5SUD86LIAPLwJOW48AFOZbeRdeh2ddBz1N5iuF2EgvzwuGHAAA==",
       "variants": {
         "card": {
           "path": "/assets/blog/deep-learning-part-1-review/cover-card.webp",
@@ -323,6 +329,7 @@
       }
     },
     "/assets/blog/dropout-as-implicit-bagging/cover.webp": {
+      "placeholder": "data:image/webp;base64,UklGRqwAAABXRUJQVlA4IKAAAAAwBQCdASogABUAPwF0sFIrJqSiqAqpYCAJZgCdMySqmB09UybpnDgrGApnWq5zYbAiIAD2ZOQ+iUXc4TEPTnYg1lw7FsAJqzuwjJMxX7+fL+GFZ/tzCvQUqjmA7tE6x333LoXLNnfyAKNSkk98LthhFZFsA47g0ohmMk+o/JPoVtrkkfiK17cw3pHS+MJfYy/K1Pj6VkZN0L20OvZTQAAA",
       "variants": {
         "card": {
           "path": "/assets/blog/dropout-as-implicit-bagging/cover-card.webp",
@@ -352,6 +359,7 @@
       }
     },
     "/assets/blog/everyone-is-a-builder/cover.webp": {
+      "placeholder": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAABQBQCdASogABUAPwF0r1KrJqQiqAqpYCAJbACxHuN8nxaB2JuqrA/Up5xt+uZs4vV/FAAA8cL6SgRhx7JjTyplYEl9qKhADMOUQp7K4xDsGZLj94HX8wuRO4kny6exJC9o4F1gZSAi4zfGgkgYPJyzOB3edeCJLvRsNPq55BTTe4L2SCncioISVRqedpLEdran7RVSAAA=",
       "variants": {
         "card": {
           "path": "/assets/blog/everyone-is-a-builder/cover-card.webp",
@@ -381,6 +389,7 @@
       }
     },
     "/assets/blog/farming-expensive-coding-agent-sessions/cover.webp": {
+      "placeholder": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAABQBQCdASogABIAPvVmqE6qpaOiMAwBUB6JZACsM2c3WCpCDMWudl1BX3xabSSKTz4g/QAA/lRnnvgks7kBjV+7xJHCyrEemI6R6+nEJ1whA4DlOi0AkM6sV3z7lGwxrLCHRTUx+VsT1DPn0vPRxXre24e5aCeJF4LT+2axyQSREMR3uAA=",
       "variants": {
         "card": {
           "path": "/assets/blog/farming-expensive-coding-agent-sessions/cover-card.webp",
@@ -410,6 +419,7 @@
       }
     },
     "/assets/blog/from-coder-to-orchestrator/cover.webp": {
+      "placeholder": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAADwBACdASogABUAPuFcpE6opSOiN+gBEBwJQBdmXnX/wFJgPtTYDT16nXdePvitdgAA/tXZ7atn4WjpyoeEyhBR/JHjezGpmXgYX/iCJ/pq9pcOa7H9IIHLrKXhJPsv4Zomk3WuTkw42t01iF+KflOAKcN4p7psPFmUtEZZ9JC2ti0MXQgbmftDhdKIyWMAAAA=",
       "variants": {
         "card": {
           "path": "/assets/blog/from-coder-to-orchestrator/cover-card.webp",
@@ -439,6 +449,7 @@
       }
     },
     "/assets/blog/humanitys-cosmic-endowment/cover.webp": {
+      "placeholder": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAADwBACdASogABIAPvVqqU6qpiOiMAwBUB6JQBfJA1WYdbW09pfQeq+cnzL1XgkSbgAA/sdd9vlFslPQmnDXifbX51LYyCIhb5fN9G4KNM8/dFq3kpaaLl36DguMHPev9xCWWq1XBGcHxq6oxWjiGCsEgNb+J+v80lSsfzc+9ma13mKJQeggKliJIAA=",
       "variants": {
         "card": {
           "path": "/assets/blog/humanitys-cosmic-endowment/cover-card.webp",
@@ -468,6 +479,7 @@
       }
     },
     "/assets/blog/ipad-air-m3-11-inch-first-impressions/cover.webp": {
+      "placeholder": "data:image/webp;base64,UklGRsgAAABXRUJQVlA4ILwAAADQBQCdASogABUAPwFkrU8rJSQiMBgMAWAgCWwAnTKEgP81cIAEhNbeP5A2K/TgS6o8duMeJEVkAP5nL/ZT4a6RO7E7PPjAXP3XjP1B8fS3adNL2o7gOupnMnQZniAnjKju6uZtZf3F6PxRbAd7itCYdG6aY67nKFZvXg5PRC5O/N0IAWJovCZ5tEkmdZKdFp5H05gSShuAKw8Dqyyq4MAOfmXTRqa2mJbpvnpBcivby35MFYg50smmErLgAA==",
       "variants": {
         "card": {
           "path": "/assets/blog/ipad-air-m3-11-inch-first-impressions/cover-card.webp",
@@ -497,6 +509,7 @@
       }
     },
     "/assets/blog/making-responsive-images-just-work/cover.webp": {
+      "placeholder": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAAAwBQCdASogABUAPwFwrVErJiQiqA1RYCAJZgCdMzLnJBZ3rG1txPalojNTgphxTZacAAD96kGxe94RqmisueCCPy1uBf3gquO+DMNeyhRW3s2TKJOF2MbIwZduuhW665mHZynGPMujHZhf1xVzR4ZNoLtf1OEi3CYUD75sbKgwuJSuiLSFJA8m7HY6E1kqMPG5hS5BQ1s+aPoAAAA=",
       "variants": {
         "card": {
           "path": "/assets/blog/making-responsive-images-just-work/cover-card.webp",
@@ -526,6 +539,7 @@
       }
     },
     "/assets/blog/medium-and-meaning/cover.webp": {
+      "placeholder": "data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAABwBQCdASogABUAPwFsrk8rJiQiMAgBYCAJZgCdMoMd2En+Qjn+8k/Cks8XajqCkMQc/M4AAPwhas/VnDWjJcT47ew0iHHh1So+iqJ+MME0MAlPSVftmQwWquiPBH4dkdCkiHkUUW9DdOvxsdu3wl+CQKcSYuQZyMW58ZR3tBdGRKijM55rXmStYcEfhPSSUC2nA/pMeAhTIwHWQDY8IzRYSJsAAA==",
       "variants": {
         "card": {
           "path": "/assets/blog/medium-and-meaning/cover-card.webp",
@@ -555,6 +569,7 @@
       }
     },
     "/assets/blog/small-interactive-tools-with-a-coding-agent/cover.webp": {
+      "placeholder": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAABQBACdASogABUAPwFwrlCrJiQisBgIAWAgCWgArDLHQQsZW1jnOO0vcKIAAP6jNG/Q4telmXQzuGZe/oQAUFrEbIYr5w5FW8R1ra4yumUe/DZBYJ9OqbPB2de+iBtnl82jeYWbVg1Uad5TKORM3Py4m9ccR8n4Kir4vcj9fqUeAAAA",
       "variants": {
         "card": {
           "path": "/assets/blog/small-interactive-tools-with-a-coding-agent/cover-card.webp",
@@ -584,6 +599,7 @@
       }
     },
     "/assets/blog/structural-reasoning-about-deep-networks/cover.webp": {
+      "placeholder": "data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAABwBQCdASogABUAPwFsqU8rJiOiMBgMAWAgCWwAnTKEfgAOgNPbpe4/f5Us0f+1GA+3Mr6AAP1QkZRAOy+Hkos/9iM7I1O+JHqYE+YUSxVmC9AHCuo+992IuRbMjhAfWMcaD9vFS7eBAFy147Q/i4Z3nBiMHr3+T/Mg6c2Q5a/KV50cwZV3FIukluDOr/XmGsmjwpq5K3XDDjeP1jdAn1gyNAA=",
       "variants": {
         "card": {
           "path": "/assets/blog/structural-reasoning-about-deep-networks/cover-card.webp",
@@ -669,6 +685,7 @@
       }
     },
     "/assets/blog/trip-to-southern-utah/cover.webp": {
+      "placeholder": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAAAQBACdASogABAAPwFqrE6rJiQiMAgBYCAJbACdMoR3ACnHNGucPIgkAAD+nVUvgp30flFsnXCZ1MXTjx+9Y7VCu/getP7A3Y06VbOYYM7spKmI+ojdJ4Tgn6r0YDye1wc+Guj1O/6quVu5LDXIWoVNKG/WlzulDM052zd+l1ru454sFQ3f/j+7j/t/3szHFvEAAA==",
       "variants": {
         "card": {
           "path": "/assets/blog/trip-to-southern-utah/cover-card.webp",
@@ -768,6 +785,7 @@
       }
     },
     "/assets/blog/two-nights-in-desolation-wilderness/cover.webp": {
+      "placeholder": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAADwBACdASogABIAPwFusFErJiSisBgIAWAgCUAWnQD5HQ5FnxA8WzumXo/N1qYQGoAA/qE/4ZZfeUJ1UkxeXHtbOvo+fXvzb45ElA0ocx4Dg0Xsu1l7Mz7VRrXlsjlRZDGye0CrzbwZNlw1HMllI1mxdREutvDlwK/xD4AA",
       "variants": {
         "card": {
           "path": "/assets/blog/two-nights-in-desolation-wilderness/cover-card.webp",

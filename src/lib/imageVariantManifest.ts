@@ -7,6 +7,7 @@ export type VariantInfo = {
 };
 
 type SourceInfo = {
+  placeholder?: string;
   variants: Record<string, VariantInfo>;
 };
 
@@ -57,20 +58,24 @@ function normalizeSourcePath(sourcePath: string | undefined) {
   return sourcePath.startsWith("/") ? sourcePath : `/${sourcePath}`;
 }
 
-function getSourceVariants(sourcePath: string | undefined) {
+function getSource(sourcePath: string | undefined) {
   const normalizedSourcePath = normalizeSourcePath(sourcePath);
   if (!normalizedSourcePath) {
     return undefined;
   }
 
-  return manifest.sources[normalizedSourcePath]?.variants;
+  return manifest.sources[normalizedSourcePath];
+}
+
+export function getImagePlaceholder(sourcePath: string | undefined) {
+  return getSource(sourcePath)?.placeholder;
 }
 
 export function getImageVariant(
   sourcePath: string | undefined,
   variantName: string
 ): VariantInfo | undefined {
-  return getSourceVariants(sourcePath)?.[variantName];
+  return getSource(sourcePath)?.variants[variantName];
 }
 
 export function getImageVariantSourceSet(
@@ -78,15 +83,20 @@ export function getImageVariantSourceSet(
   orderedVariantNames: string[],
   minVariants = 2
 ): string | undefined {
-  const variants = orderedVariantNames
-    .map((variantName) => getImageVariant(sourcePath, variantName))
-    .filter((variant): variant is VariantInfo => Boolean(variant));
+  // When profiles overlap, keep the first choice for each width.
+  const variants = new Map<number, VariantInfo>();
+  for (const name of orderedVariantNames) {
+    const variant = getImageVariant(sourcePath, name);
+    if (variant && !variants.has(variant.width))
+      variants.set(variant.width, variant);
+  }
 
-  if (variants.length < minVariants) {
+  if (variants.size < minVariants) {
     return undefined;
   }
 
-  return variants
+  return [...variants.values()]
+    .sort((a, b) => a.width - b.width)
     .map((variant) => `${variant.path} ${variant.width}w`)
     .join(", ");
 }

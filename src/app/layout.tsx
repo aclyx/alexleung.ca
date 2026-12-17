@@ -10,6 +10,7 @@ import { BASE_URL } from "@/constants";
 import { buildCatalog } from "@/features/desktop/catalog";
 import { SiteView, TopLevelAnalytics } from "@/features/desktop/SiteView";
 import {
+  buildPageMetadata,
   buildPersonSchema,
   buildSiteNavigationSchema,
   buildWebsiteSchema,
@@ -19,7 +20,13 @@ import "./globals.css";
 
 const title = "Alex Leung | Software Engineer and Writer";
 const description =
-  "Alex Leung's personal website, with his writing, a Now page, and a handful of browser tools.";
+  "Alex Leung’s personal site brings together his writing, photos, games, and tools on an interactive desktop.";
+
+const { openGraph, twitter } = buildPageMetadata({
+  title,
+  description,
+  path: "/",
+});
 
 const googleAnalyticsId =
   process.env.NEXT_PUBLIC_ENABLE_ANALYTICS === "true"
@@ -27,8 +34,8 @@ const googleAnalyticsId =
     : undefined;
 
 export const metadata: Metadata = {
-  title: title,
-  description: description,
+  title,
+  description,
   authors: [{ name: "Alex Leung" }],
   creator: "Alex Leung",
   publisher: "Alex Leung",
@@ -43,33 +50,8 @@ export const metadata: Metadata = {
       ],
     },
   },
-  openGraph: {
-    title: title,
-    description: description,
-    type: "website",
-    url: BASE_URL,
-    siteName: "Alex Leung",
-    locale: "en_CA",
-    images: [
-      {
-        url: "/assets/alex_vibing.webp",
-        width: 1536,
-        height: 1024,
-        alt: "Alex Leung in an art studio",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: title,
-    description: description,
-    images: [
-      {
-        url: "/assets/alex_vibing.webp",
-        alt: "Alex Leung in an art studio",
-      },
-    ],
-  },
+  openGraph,
+  twitter,
   manifest: "/manifest.json",
   icons: {
     icon: [

@@ -1263,6 +1263,7 @@ body:has(.classic) > a[href="#main-content"] {
     margin: 16px auto;
     max-height: 550px;
     object-fit: contain;
+    background-size: contain;
   }
   .paper blockquote {
     border-left: 3px solid;

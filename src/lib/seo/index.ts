@@ -11,4 +11,4 @@ export {
   buildWebPageSchema,
   buildWebsiteSchema,
 } from "./jsonld";
-export { toAbsoluteUrl, toCanonical } from "./url";
+export { toCanonical } from "./url";

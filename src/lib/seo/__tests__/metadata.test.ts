@@ -28,13 +28,16 @@ describe("buildPageMetadata", () => {
 
     expect(openGraph?.images).toEqual([
       {
-        url: "https://alexleung.ca/assets/alex_vibing.webp",
-        width: 1536,
-        height: 1024,
-        alt: "Alex Leung in an art studio",
+        url: "https://alexleung.ca/share/home.png",
+        width: 1200,
+        height: 630,
+        alt: expect.stringContaining("Two cats"),
       },
     ]);
-    expect(twitter).toMatchObject({ card: "summary_large_image" });
+    expect(twitter).toMatchObject({
+      card: "summary_large_image",
+      images: openGraph?.images,
+    });
   });
 
   it("normalizes image URLs and uses large-image twitter card when images exist", () => {

@@ -2,19 +2,12 @@ import type { Metadata } from "next";
 
 import { toAbsoluteUrl, toCanonical } from "@/lib/seo/url";
 
+import { cardImage, siteCards } from "./shareCards";
 import type { SeoInput } from "./types";
 
 const SITE_NAME = "Alex Leung";
 const DEFAULT_LOCALE = "en_CA";
-// Pages without their own image still get a large share card.
-const DEFAULT_IMAGES = [
-  {
-    url: "/assets/alex_vibing.webp",
-    width: 1536,
-    height: 1024,
-    alt: "Alex Leung in an art studio",
-  },
-];
+const DEFAULT_IMAGES = [cardImage(siteCards.home)];
 
 export function buildPageMetadata(input: SeoInput): Metadata {
   const canonicalUrl = toCanonical(input.path);

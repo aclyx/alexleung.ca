@@ -19,11 +19,7 @@ import {
   getRelatedPosts,
   getSeriesNavigation,
 } from "@/lib/blogApi";
-import {
-  getCoverVariant,
-  getCoverVariantPath,
-  getCoverVariantSourceSet,
-} from "@/lib/coverVariants";
+import { getCoverVariant, getReaderCover } from "@/lib/coverVariants";
 import { formatIsoDateForDisplay } from "@/lib/date";
 import markdownToHtml from "@/lib/markdownToHtml";
 import {
@@ -140,9 +136,10 @@ export default async function Post({ params }: Props) {
   const content = await markdownToHtml(post.content || "");
   const relatedPosts = getRelatedPosts(post.slug, { limit: 3 });
   const seriesNavigation = getSeriesNavigation(post.slug);
-  const heroCoverImage = getCoverVariantPath(post.coverImage, "hero");
-  const heroCoverSrcSet = getCoverVariantSourceSet(post.coverImage, "hero");
-  const heroCoverAlt = post.coverAlt || `Cover for ${post.title}`;
+  const cover = getReaderCover(
+    post.coverImage,
+    post.coverAlt || `Cover for ${post.title}`
+  );
 
   return (
     <>
@@ -192,12 +189,9 @@ export default async function Post({ params }: Props) {
           className="mb-12"
         >
           <div className="mx-auto">
-            {post.coverImage ? (
+            {cover ? (
               <CoverImage
-                src={heroCoverImage || post.coverImage}
-                srcSet={heroCoverSrcSet}
-                alt={heroCoverAlt}
-                sizes="(min-width: 768px) 720px, (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2.5rem)"
+                {...cover}
                 className="mb-6 sm:mx-0 md:mb-10"
                 priority
               />

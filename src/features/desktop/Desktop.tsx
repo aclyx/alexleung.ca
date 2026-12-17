@@ -22,6 +22,7 @@ import { Icon } from "./Icon";
 import { desktopIds, destination, type Item } from "./items";
 import { MenuBar } from "./MenuBar";
 import { moveInGrid } from "./navigation";
+import { PageMetadata } from "./PageMetadata";
 import { Cats, Personal, Photos } from "./Personal";
 import { Reader } from "./Reader";
 import { useDesktopSounds } from "./sounds";
@@ -676,6 +677,7 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
             setMessage(undefined);
         }}
       >
+        <PageMetadata path={location.pathname} />
         <MenuBar />
         <div
           id="desk"
