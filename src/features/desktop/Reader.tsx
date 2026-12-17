@@ -286,13 +286,7 @@ export function Reader(props: ContentProps) {
             return file && <FileLink key={k} item={file} />;
           })}
         </div>
-        {post.cover && (
-          <CoverImage
-            {...post.cover}
-            sizes="(max-width: 760px) 92vw, 700px"
-            priority={front}
-          />
-        )}
+        {post.cover && <CoverImage {...post.cover} priority={front} />}
         {failed ? (
           <a href={item.path + "?view=page"}>Open the full article</a>
         ) : !data ? (

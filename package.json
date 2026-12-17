@@ -85,6 +85,7 @@
     "remark-math": "^6.0.0",
     "remark-rehype": "^11.1.2",
     "schema-dts": "^2.0.0",
+    "sharp": "^0.35.5",
     "shiki": "^4.0.2",
     "tailwindcss": "^4.2.4",
     "typescript": "^6.0.3",

@@ -5,6 +5,7 @@ import path from "path";
 
 import matter from "gray-matter";
 import prettier from "prettier";
+import sharp from "sharp";
 
 const repoRoot = process.cwd();
 const postsDir = path.join(repoRoot, "content", "posts");
@@ -291,18 +292,8 @@ function getJpegDimensions(buffer) {
   return undefined;
 }
 
-function getImageDimensions(imagePath, { fromGitIndex = false } = {}) {
+function getImageDimensions(imagePath, buffer) {
   const extension = path.extname(imagePath).toLowerCase();
-  let buffer;
-  if (fromGitIndex) {
-    buffer = readFileFromGitIndex(imagePath);
-  } else if (fs.existsSync(imagePath)) {
-    buffer = fs.readFileSync(imagePath);
-  }
-
-  if (!buffer) {
-    return undefined;
-  }
 
   if (extension === ".webp") {
     return getWebpDimensions(buffer);
@@ -617,7 +608,7 @@ function createSourceVariantCandidates() {
   return sourceVariantCandidates;
 }
 
-function buildImageVariantManifest(generatedPaths = new Set()) {
+async function buildImageVariantManifest(generatedPaths) {
   const sourceVariantCandidates = createSourceVariantCandidates();
   const sources = {};
 
@@ -625,14 +616,31 @@ function buildImageVariantManifest(generatedPaths = new Set()) {
     ...sourceVariantCandidates.entries(),
   ].sort((a, b) => a[0].localeCompare(b[0]))) {
     const normalizedVariants = {};
+    let placeholder;
     for (const variant of variants) {
       const variantPath = toVariantPath(sourcePath, variant.name);
       const absoluteVariantPath = resolvePublicAbsolutePath(variantPath);
-      const dimensions = getImageDimensions(absoluteVariantPath, {
-        fromGitIndex: stagedOnly && !generatedPaths.has(absoluteVariantPath),
-      });
+      const fromIndex = stagedOnly && !generatedPaths.has(absoluteVariantPath);
+      if (!fromIndex && !fs.existsSync(absoluteVariantPath)) continue;
+      const buffer = fromIndex
+        ? readFileFromGitIndex(absoluteVariantPath)
+        : fs.readFileSync(absoluteVariantPath);
+      if (!buffer) continue;
+      const dimensions = getImageDimensions(absoluteVariantPath, buffer);
       if (!dimensions) {
         continue;
+      }
+
+      // Use the same bytes as the manifest, including during staged-only builds.
+      if (!placeholder && coverVariantProfiles.hero.includes(variant)) {
+        // A light tint keeps white diagrams visible against the page.
+        const preview = await sharp(buffer)
+          .resize(32)
+          .blur(0.65)
+          .modulate({ brightness: 0.92 })
+          .webp({ quality: 35 })
+          .toBuffer();
+        placeholder = `data:image/webp;base64,${preview.toString("base64")}`;
       }
 
       normalizedVariants[variant.name] = {
@@ -644,6 +652,7 @@ function buildImageVariantManifest(generatedPaths = new Set()) {
 
     if (Object.keys(normalizedVariants).length > 0) {
       sources[sourcePath] = {
+        placeholder,
         variants: Object.fromEntries(
           Object.entries(normalizedVariants).sort((a, b) =>
             a[0].localeCompare(b[0])
@@ -669,7 +678,7 @@ function buildImageVariantManifest(generatedPaths = new Set()) {
 }
 
 async function writeImageVariantManifest(generatedPaths) {
-  const manifest = buildImageVariantManifest(generatedPaths);
+  const manifest = await buildImageVariantManifest(generatedPaths);
   const serializedManifest = `${JSON.stringify(manifest, null, 2)}\n`;
   let output = serializedManifest;
 

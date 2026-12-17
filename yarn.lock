@@ -3108,6 +3108,7 @@ __metadata:
     remark-math: "npm:^6.0.0"
     remark-rehype: "npm:^11.1.2"
     schema-dts: "npm:^2.0.0"
+    sharp: "npm:^0.35.5"
     shiki: "npm:^4.0.2"
     tailwindcss: "npm:^4.2.4"
     typescript: "npm:^6.0.3"
