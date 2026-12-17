@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -150,6 +151,9 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
     write("prefs", next);
     notify("Can’t play desktop sounds in this browser.");
   });
+  const playWelcome = useEffectEvent((signal: AbortSignal) => {
+    if (prefs.boot && prefs.sound) void sounds.play("welcome", signal);
+  });
   function configure(options: Partial<Preferences>) {
     const next = { ...settings, ...options };
     if (options.floating !== undefined) setForceFloating(false);
@@ -187,9 +191,12 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
   function windowPath(win: Win) {
     return win.href ?? items.get(win.id)?.path;
   }
-  function reveal(list: Win[]) {
+  function visiblePath(list: Win[]) {
     const w = list.findLast((w) => !w.hidden && windowPath(w));
-    showAddress((w && windowPath(w)) ?? "/");
+    return w && windowPath(w);
+  }
+  function reveal(list: Win[]) {
+    showAddress(visiblePath(list) ?? "/");
   }
   function focus(id: string) {
     if (active === id) return;
@@ -222,7 +229,10 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
   function navigate(url: URL) {
     const id = destination(items, url);
     if (id === "home") {
-      home();
+      // Closing the last window with a URL can land on an existing "/" entry.
+      // Refresh the address and metadata without restoring hidden or closed windows.
+      if (visiblePath(windows)) home();
+      else setWindows((list) => [...list]);
       return;
     }
     const item = id && items.get(id);
@@ -264,7 +274,8 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
       write("recent", latest);
     } else
       setWindows((list) => openWindow(list, item, area, geometry.current[id]));
-    if (prefs.sound) void sounds.play("open");
+    if (prefs.sound && !windows.some((w) => w.id === id && !w.hidden))
+      void sounds.play("open");
   }
   function stepPhoto(id: string, nextId: string, playing: boolean) {
     const photo = items.get(nextId);
@@ -315,6 +326,7 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
         if (id) close(id);
         break;
       case "closeall":
+        if (prefs.sound && active) void sounds.play("close");
         setWindows([]);
         address("/", true);
         break;
@@ -431,6 +443,7 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
           const next = { ...marks, trash: [] };
           setMarks(next);
           write("bookmarks", next);
+          if (prefs.sound) void sounds.play("empty");
         }
         break;
       case "floating":
@@ -622,8 +635,13 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
   }, [veil]);
   useEffect(() => {
     if (veil === "boot") {
+      const controller = new AbortController();
+      playWelcome(controller.signal);
       const timer = setTimeout(() => setVeil(""), welcomeDuration);
-      return () => clearTimeout(timer);
+      return () => {
+        controller.abort();
+        clearTimeout(timer);
+      };
     }
     if (!prefs.sleep || veil) return;
     let timer: number;

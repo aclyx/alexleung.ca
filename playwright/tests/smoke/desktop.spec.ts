@@ -464,6 +464,58 @@ for (const action of ["close", "switch"]) {
   });
 }
 
+test("closing the last window leaves a clear desktop through history and reload", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("#desk")).toBeVisible();
+  const title = await page.title();
+  if (!isMobile) {
+    await page.getByRole("button", { name: "File", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Close All" }).click();
+  }
+  const now = page.locator('.deskitem[data-file="now"]');
+  if (isMobile) await now.click();
+  else await now.dblclick();
+  await expect(page).toHaveURL("/now/");
+  await page.locator(".app-now.front .closebox").click();
+  await expect(page).toHaveURL("/");
+  await expect(page).toHaveTitle(title);
+  await expect(page.locator("#desk .window")).toHaveCount(0);
+
+  await page.goForward();
+  await expect(page.locator(".app-now.front")).toBeVisible();
+  await page.keyboard.press("Alt+w");
+  await expect(page).toHaveURL("/");
+  await page.reload();
+  await expect(page.locator("#desk")).toBeVisible();
+  await expect(page.locator("#desk .window")).toHaveCount(0);
+  if (!isMobile) {
+    await page.getByRole("button", { name: "Window", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Restore Layout" }).click();
+    await expect(page.locator(".app-about")).toBeVisible();
+  }
+});
+
+test("closing About after Show Desktop keeps hidden windows hidden and Calculator open", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Switch", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Show Desktop" }).click();
+  const system = page.getByRole("button", { name: "System", exact: true });
+  await system.click();
+  await page.getByRole("menuitem", { name: "Calculator" }).click();
+  await system.click();
+  await page.getByRole("menuitem", { name: /About Alex/ }).click();
+  await expect(page).toHaveURL("/#about");
+  await page.locator(".app-about.front .closebox").click();
+  await expect(page).toHaveURL("/");
+  await expect(page.locator(".app-calc.front")).toBeVisible();
+  await expect(page.locator("#desk .window:not(.shelved)")).toHaveCount(1);
+});
+
 test("closing an accessory preserves the home address and shared article link", async ({
   page,
 }) => {
@@ -1057,4 +1109,65 @@ test("speaker toggles desktop sounds, confirms its state and remembers it", asyn
   await speaker.click();
   await expect(page.locator("#toast")).toHaveText("Desktop sounds off");
   await expect(speaker).toHaveAttribute("aria-pressed", "false");
+});
+
+test("the welcome chime requires both settings and expires if autoplay is blocked", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-01-01T12:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T12:01:00Z"));
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("alex.mac.1.prefs"))
+      localStorage.setItem("alex.mac.1.prefs", JSON.stringify({ boot: true }));
+    // Control when the browser grants playback without using a real speaker.
+    Object.defineProperty(window, "AudioContext", {
+      value: class extends OfflineAudioContext {
+        constructor() {
+          super(1, 44100, 44100);
+        }
+        resume() {
+          Object.assign(window, { audioRequested: true });
+          return new Promise<void>((resolve) =>
+            window.addEventListener("allowAudio", () => resolve(), {
+              once: true,
+            })
+          );
+        }
+        createOscillator() {
+          Object.assign(window, { audioPlayed: true });
+          return super.createOscillator();
+        }
+      },
+    });
+  });
+  const requested = () => page.evaluate(() => "audioRequested" in window);
+  const played = () => page.evaluate(() => "audioPlayed" in window);
+  const allow = () =>
+    page.evaluate(() => window.dispatchEvent(new Event("allowAudio")));
+  const welcome = page.locator("#veil");
+  await page.goto("/");
+  await expect(welcome).toBeFocused();
+  expect(await requested()).toBe(false);
+
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "alex.mac.1.prefs",
+      JSON.stringify({ boot: true, sound: true })
+    )
+  );
+  await page.goto("/now/");
+  await expect.poll(requested).toBe(true);
+  await allow();
+  expect(await played()).toBe(true);
+
+  await page.goto("/blog/");
+  await expect.poll(requested).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(welcome).toBeHidden();
+  await allow();
+  expect(await played()).toBe(false);
+  await expect(page.locator(".speaker")).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
 });
