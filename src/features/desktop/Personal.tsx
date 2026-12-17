@@ -178,7 +178,11 @@ export function Photos(props: ContentProps) {
             </select>
           </div>
         }
-        footer={<span>{list.length} photos</span>}
+        footer={
+          <span>
+            {list.length} {list.length === 1 ? "photo" : "photos"}
+          </span>
+        }
       >
         <div
           className="contactsheet"

@@ -60,6 +60,16 @@ test("a direct post reuses the exported article without fetching JSON", async ({
     page.locator('.front .bodytext [id$="-section-1"]')
   ).toBeInViewport();
   await expect(page.locator(".front .paper picture img").first()).toBeVisible();
+  const hero =
+    "https://alexleung.ca/assets/blog/ac-load-flow-newton-raphson/cover-hero.webp";
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    hero
+  );
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+    "content",
+    hero
+  );
   expect(requests).toBe(0);
 });
 
@@ -100,6 +110,50 @@ test("Writing shares a pending request, loads the cover in parallel and reuses t
   await open();
   await expect(page.locator(".front .bodytext")).toBeVisible();
   expect(requests).toBe(1);
+});
+
+test("Writing starts the responsive cover early and shows a stable preview while it loads", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/blog/");
+  const file = page.locator('.filelink[href="' + essay + '"]');
+  await file.waitFor();
+  const response = Promise.withResolvers<void>();
+  const requests: string[] = [];
+  await page.route(
+    "**/ac-load-flow-newton-raphson/cover-*.webp",
+    async (route) => {
+      requests.push(route.request().url());
+      await response.promise;
+      await route.continue();
+    }
+  );
+  const image = page.locator(".front .paper picture img").first();
+  let before;
+  try {
+    if (isMobile) await file.focus();
+    else await file.hover();
+    await expect.poll(() => requests.length).toBe(1);
+    if (isMobile) await file.click();
+    else await file.dblclick();
+    await expect(page.locator(".front .bodytext")).toBeVisible();
+    await expect(image).toHaveJSProperty("naturalWidth", 0);
+    await expect(image).toHaveCSS(
+      "background-image",
+      /data:image\/webp;base64,/
+    );
+    before = await image.boundingBox();
+  } finally {
+    response.resolve();
+  }
+  const src = await image.evaluate(async (img: HTMLImageElement) => {
+    await img.decode();
+    return img.currentSrc;
+  });
+  expect(requests).toEqual([src]);
+  await expect(image).toHaveCSS("background-image", "none");
+  expect(await image.boundingBox()).toEqual(before);
 });
 
 for (const { profile, prefs, property, value } of [
@@ -770,6 +824,7 @@ test("Photos includes both portraits with permanent links", async ({
   await portraits.first().click();
   const image = page.locator(".front .photograph img");
   await expect(page).toHaveURL("/#photo-art-studio");
+  await page.reload();
   await expect(image).toHaveAttribute("src", "/assets/alex_vibing.webp");
   await expect(image).toHaveAttribute("alt", /art studio/);
   await page.getByRole("button", { name: "Next photo" }).click();

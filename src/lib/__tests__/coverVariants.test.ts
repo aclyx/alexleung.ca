@@ -2,6 +2,7 @@ import {
   getCoverVariant,
   getCoverVariantPath,
   getCoverVariantSourceSet,
+  getReaderCover,
 } from "@/lib/coverVariants";
 
 describe("coverVariants", () => {
@@ -49,8 +50,25 @@ describe("coverVariants", () => {
         "hero"
       )
     ).toBe(
-      "/assets/blog/everyone-is-a-builder/cover-hero-sm.webp 640w, /assets/blog/everyone-is-a-builder/cover-hero.webp 1280w"
+      "/assets/blog/everyone-is-a-builder/cover-card-sm.webp 480w, /assets/blog/everyone-is-a-builder/cover-hero-sm.webp 640w, /assets/blog/everyone-is-a-builder/cover-card.webp 768w, /assets/blog/everyone-is-a-builder/cover-hero.webp 1280w"
     );
+  });
+
+  test("inlines a small preview without changing the full cover or its alt text", () => {
+    const cover = getReaderCover(
+      "/assets/blog/everyone-is-a-builder/cover.webp",
+      "Cover"
+    );
+    expect(cover?.src).toBe(
+      "/assets/blog/everyone-is-a-builder/cover-hero.webp"
+    );
+    expect(cover?.alt).toBe("Cover");
+    expect(cover?.placeholder).toMatch(/^data:image\/webp;base64,UklGR/);
+    expect(cover?.placeholder?.length).toBeLessThan(512);
+    expect(
+      getReaderCover("/missing.webp", "Cover")?.placeholder
+    ).toBeUndefined();
+    expect(getReaderCover(undefined, "Cover")).toBeNull();
   });
 
   test("normalizes relative source paths", () => {

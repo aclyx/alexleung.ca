@@ -5,6 +5,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { preload } from "react-dom";
 
 import { trackHomeSectionView } from "@/lib/analytics";
 import { formatIsoDateForDisplay } from "@/lib/date";
@@ -31,15 +32,30 @@ export function FileLink({
   selected?: boolean;
 }) {
   const { open, clickSelects } = useDesktop();
-  const hover = useRef<number | undefined>(undefined);
-  function cancelHover() {
-    window.clearTimeout(hover.current);
+  const timer = useRef<number | undefined>(undefined);
+  function cancelPrefetch() {
+    window.clearTimeout(timer.current);
   }
-  useEffect(() => cancelHover, []);
+  useEffect(() => cancelPrefetch, []);
+  function schedulePrefetch() {
+    cancelPrefetch();
+    if (item.post) timer.current = window.setTimeout(prefetch, 150);
+  }
   function prefetch() {
-    cancelHover();
+    cancelPrefetch();
+    if (!item.post || !item.path) return;
     // The reader retries on open if a speculative request failed.
-    if (item.post && item.path) void loadArticle(item.path).catch(() => {});
+    void loadArticle(item.path).catch(() => {});
+    const { cover } = item.post;
+    const { connection }: Navigator & { connection?: { saveData?: boolean } } =
+      navigator;
+    if (cover && !connection?.saveData)
+      preload(cover.src, {
+        as: "image",
+        imageSrcSet: cover.srcSet,
+        imageSizes: cover.sizes,
+        fetchPriority: "low",
+      });
   }
   function click(e: MouseEvent<HTMLElement>) {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0)
@@ -65,12 +81,15 @@ export function FileLink({
       href={item.path}
       {...attrs}
       draggable={false}
-      onFocus={prefetch}
-      onPointerEnter={(event) => {
-        if (item.post && event.pointerType === "mouse")
-          hover.current = window.setTimeout(prefetch, 150);
+      onFocus={schedulePrefetch}
+      onBlur={cancelPrefetch}
+      onMouseDown={(event) => {
+        if (event.button === 0) prefetch();
       }}
-      onPointerLeave={cancelHover}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") schedulePrefetch();
+      }}
+      onPointerLeave={cancelPrefetch}
     >
       {children ?? item.name}
     </a>
