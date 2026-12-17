@@ -36,6 +36,7 @@ export function MenuBar() {
     configure,
     command,
     bookmarks,
+    trash,
     recent,
   } = useDesktop();
   const [menu, setMenu] = useState<Menu>();
@@ -245,7 +246,7 @@ export function MenuBar() {
       case "Special":
         return [
           row("cleanup", "Clean Up Icons"),
-          row("empty", "Empty Trash…"),
+          row("empty", "Empty Trash"),
           null,
           row("boot", "Welcome Screen"),
           row("sleep", "Sleep"),
@@ -327,7 +328,9 @@ export function MenuBar() {
       onKeyDown={(e) => {
         if (!menu) return;
         const choices = Array.from(
-          popover.current?.querySelectorAll<HTMLElement>(".menuaction") ?? []
+          popover.current?.querySelectorAll<HTMLElement>(
+            ".menuaction:not(:disabled)"
+          ) ?? []
         );
         const i = choices.findIndex((el) => el === document.activeElement);
         if (e.key === "Escape" || e.key === "Tab") {
@@ -436,6 +439,7 @@ export function MenuBar() {
                 key={i}
                 role="menuitem"
                 className="menuaction"
+                disabled={entry.action === "empty" && !trash.length}
                 onClick={trigger}
               >
                 {label}

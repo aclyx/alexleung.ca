@@ -1521,7 +1521,7 @@ body:has(.classic) > a[href="#main-content"] {
     white-space: nowrap;
     padding-left: 15px;
   }
-  .dropdown .menuaction:hover,
+  .dropdown .menuaction:hover:not(:disabled),
   .dropdown .menuaction:focus-visible {
     background: var(--a);
     color: white;
