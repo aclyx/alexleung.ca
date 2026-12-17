@@ -11,11 +11,11 @@ import { PageShell } from "@/components/PageShell";
 import { ResponsiveContainer } from "@/components/ResponsiveContainer";
 import { WritingList } from "@/components/WritingList";
 import { getAllPosts } from "@/lib/blogApi";
+import { getCoverShareImages } from "@/lib/coverVariants";
 import {
   buildBlogCollectionPageSchema,
   buildBlogItemListSchema,
   buildPageMetadata,
-  toAbsoluteUrl,
 } from "@/lib/seo";
 import {
   getAllTags,
@@ -84,19 +84,13 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   }
 
   const posts = getPostsForTag(tag.name);
-  const firstCoverImage = posts.find((post) => post.coverImage)?.coverImage;
+  const firstCoverPost = posts.find((post) => post.coverImage);
   const description = getTagDescription(tag);
   const metadata = buildPageMetadata({
     title: `${tag.name} | Alex Leung`,
     description,
     path: getTagPath(tag.name),
-    images: firstCoverImage
-      ? [
-          {
-            url: toAbsoluteUrl(firstCoverImage),
-          },
-        ]
-      : undefined,
+    images: getCoverShareImages(firstCoverPost),
   });
 
   return isIndexableTag(tag)

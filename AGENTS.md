@@ -31,6 +31,7 @@ when local checks are blocked. Explain what CI still needs to verify.
 
 - Keep exported pages usable by direct URL. Use trailing slashes on page links and leave file URLs such as `/feed.xml` unchanged. Preserve [redirects for retired URLs](docs/architecture-seo-status.md#routes-and-search).
 - For blog posts use [blog-post-creator](.agents/skills/blog-post-creator/SKILL.md), including its editorial review before publication. Use [site-copy-editor](.agents/skills/site-copy-editor/SKILL.md) for other site copy, including metadata, and [site-taste-audit](.agents/skills/site-taste-audit/SKILL.md) for design or tone critique. Follow the [writing voice](docs/writing-voice.md) and [design system](docs/design-system.md).
+- Use the page’s hero or dedicated artwork for Open Graph and Twitter. While the default cards show the desktop, [refresh both screenshots](docs/architecture-seo-status.md#social-previews) whenever the first visit changes, including new writing that appears in Finder.
 - Follow the [image workflow](README.md#image-variant-automation) for blog images. Check that generation ran when sources changed. A successful exit can still mean `cwebp` was missing.
 
 ## Pull requests

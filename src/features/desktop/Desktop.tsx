@@ -561,6 +561,16 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
       window.removeEventListener("keydown", keyboard);
     };
   });
+  // SiteView replaces the exported main element when it mounts the desktop.
+  // Retain its structured data only while showing the original document.
+  const [entry] = useState(() => ({
+    path: location.pathname,
+    title: document.title,
+    schemas: Array.from(
+      document.querySelectorAll('main script[type="application/ld+json"]'),
+      (script) => script.textContent
+    ),
+  }));
   const href = location.href;
   useLayoutEffect(() => {
     const url = new URL(href);
@@ -573,12 +583,14 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
       .querySelector('meta[property="og:url"]')
       ?.setAttribute("content", canonical.href);
     document.title =
-      location.pathname === "/" && !location.hash
-        ? "Alex Leung | Software Engineer and Writer"
-        : title
-          ? title + " · Alex Leung"
-          : "Alex Leung";
-  }, [href, items]);
+      url.pathname === entry.path && !url.hash
+        ? entry.title
+        : url.pathname === "/" && !url.hash
+          ? "Alex Leung | Software Engineer and Writer"
+          : title
+            ? title + " · Alex Leung"
+            : "Alex Leung";
+  }, [entry, href, items]);
   useEffect(() => {
     write("icons", icons);
   }, [icons]);
@@ -694,6 +706,12 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
             setMessage(undefined);
         }}
       >
+        {location.pathname === entry.path &&
+          entry.schemas.map((schema, index) => (
+            <script key={index} type="application/ld+json">
+              {schema}
+            </script>
+          ))}
         <MenuBar />
         <div
           id="desk"
@@ -707,7 +725,7 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
           }}
         >
           {phone && !active && (
-            <div className="welcome">
+            <h1 className="welcome">
               <a href="/#about">
                 <span className="welcome-cats">
                   <Cats small />
@@ -716,7 +734,7 @@ export default function Desktop({ items }: { items: Map<string, Item> }) {
                   Alex Leung<small>alexleung.ca</small>
                 </span>
               </a>
-            </div>
+            </h1>
           )}
           {desktopIds.map((id, i) => {
             const item = items.get(id);

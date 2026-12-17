@@ -145,6 +145,30 @@ describe("Blog post page", () => {
     });
   });
 
+  it("uses the article hero for both share cards and falls back only without a cover", async () => {
+    const post = await generateMetadata({
+      params: Promise.resolve({ slug: "cover-alt-hero" }),
+    });
+    const hero = [
+      {
+        url: "https://alexleung.ca/assets/blog/cover.webp",
+        alt: "A laptop beside a notebook on a desk.",
+      },
+    ];
+    expect(post.openGraph?.images).toEqual(hero);
+    expect(post.twitter?.images).toEqual(hero);
+
+    const plain = await generateMetadata({
+      params: Promise.resolve({ slug: "no-cover" }),
+    });
+    expect(plain.openGraph?.images).toMatchObject([
+      { url: expect.stringContaining("/desktop/open-graph.png") },
+    ]);
+    expect(plain.twitter?.images).toMatchObject([
+      { url: expect.stringContaining("/desktop/twitter.png") },
+    ]);
+  });
+
   it("uses custom cover alt text for the hero image", async () => {
     const view = await Post({
       params: Promise.resolve({ slug: "cover-alt-hero" }),

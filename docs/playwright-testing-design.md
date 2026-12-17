@@ -3,6 +3,8 @@
 The [configuration](../playwright.config.ts) runs [smoke tests](../playwright/tests/smoke/)
 in Chromium and WebKit with desktop and phone profiles. [Visual tests](../playwright/tests/visual/)
 compare desktop and mobile Chromium screenshots against Linux baselines.
+The same suite checks the [public share images](architecture-seo-status.md#social-previews).
+Updating baselines can change those images too.
 
 ## Choose a target
 
