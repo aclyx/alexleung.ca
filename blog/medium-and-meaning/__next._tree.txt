@@ -1,7 +1,7 @@
 :HL["/_next/static/chunks/1v8t_re6jigrx.css","style"]
-:HL["/_next/static/chunks/2md84p67kz54r.css","style"]
+:HL["/_next/static/chunks/0435d3ej-30tn.css","style"]
 :HC["/",""]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"medium-and-meaning","s":["tags"]},"h":65632,"c":"$Q3"}]]
 1:[["children",{"s":"blog","h":131136,"c":"$Q2"}]]
-0:{"b":"2vehb1x1wdSScYmyjrIuM","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
+0:{"b":"HcGkNvww4it72oKl-jH_g","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
