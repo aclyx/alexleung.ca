@@ -7,6 +7,23 @@ import {
 
 type CoverVariant = "card" | "hero";
 
+export function getCoverShareImages(post?: {
+  title: string;
+  coverImage?: string;
+  coverAlt?: string;
+}) {
+  if (!post?.coverImage) return;
+  const hero = getCoverVariant(post.coverImage, "hero");
+  return [
+    {
+      url: hero?.path ?? post.coverImage,
+      alt: post.coverAlt || `Cover for ${post.title}`,
+      width: hero?.width,
+      height: hero?.height,
+    },
+  ];
+}
+
 export function getReaderCover(src: string | undefined, alt: string) {
   if (!src) return null;
   return {

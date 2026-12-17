@@ -185,6 +185,20 @@ describe("TagArchivePage", () => {
     );
   });
 
+  it("shares the topic’s first cover with its alt text on both platforms", async () => {
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ tag: "ai" }),
+    });
+    const images = [
+      {
+        url: "https://alexleung.ca/assets/blog/cover.webp",
+        alt: "Alex reviewing code at his desk.",
+      },
+    ];
+    expect(metadata.openGraph?.images).toEqual(images);
+    expect(metadata.twitter?.images).toEqual(images);
+  });
+
   it("marks single-post tag archives as noindex while preserving follow", async () => {
     const metadata = await generateMetadata({
       params: Promise.resolve({ tag: "ai" }),

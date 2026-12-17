@@ -15,7 +15,7 @@ import { ResponsiveContainer } from "@/components/ResponsiveContainer";
 import { Tag } from "@/components/Tag";
 import { WritingList } from "@/components/WritingList";
 import { getAllPosts, getSeriesSummaries } from "@/lib/blogApi";
-import { getCoverVariant } from "@/lib/coverVariants";
+import { getCoverShareImages } from "@/lib/coverVariants";
 import {
   buildBlogCollectionPageSchema,
   buildBlogItemListSchema,
@@ -60,28 +60,11 @@ export function generateMetadata(): Metadata {
   const firstCoverPost = getAllPosts(["coverImage", "coverAlt", "title"]).find(
     (post) => post.coverImage
   );
-  const metadataCoverImage = getCoverVariant(
-    firstCoverPost?.coverImage,
-    "hero"
-  );
-  const metadataImage = firstCoverPost?.coverImage
-    ? {
-        url: metadataCoverImage?.path || firstCoverPost.coverImage,
-        alt: firstCoverPost.coverAlt || `Cover for ${firstCoverPost.title}`,
-        ...(metadataCoverImage
-          ? {
-              width: metadataCoverImage.width,
-              height: metadataCoverImage.height,
-            }
-          : {}),
-      }
-    : undefined;
-
   return buildPageMetadata({
     title,
     description,
     path,
-    images: metadataImage ? [metadataImage] : undefined,
+    images: getCoverShareImages(firstCoverPost),
   });
 }
 

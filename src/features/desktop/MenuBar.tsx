@@ -275,6 +275,12 @@ export function MenuBar() {
               (id) => !windows.some((w) => w.id === id)
             )
           ),
+          null,
+          ...entries(
+            (items.get("apps")?.members ?? []).filter(
+              (id) => items.get(id)?.path && !windows.some((w) => w.id === id)
+            )
+          ),
         ];
     }
   }
@@ -381,64 +387,62 @@ export function MenuBar() {
         )}
       </header>
       <div id="menus">
-        {menu && (
-          <div
-            role="menu"
-            aria-label={menu.name}
-            className="dropdown"
-            ref={popover}
-          >
-            {entries(menu.name).map((entry, i) => {
-              if (!entry) return <hr key={i} />;
-              const link =
-                (entry.action === "open" || entry.action === "newtab") &&
-                entry.id
-                  ? items.get(entry.id)?.path
-                  : undefined;
-              const label = (
-                <>
-                  <i>{entry.checked ? "✓" : ""}</i>
-                  <span>{entry.label}</span>
-                </>
-              );
-              const trigger = () => {
-                setMenu(undefined);
-                command(entry.action, entry.id);
-              };
-              return link ? (
-                <a
-                  key={i}
-                  role="menuitem"
-                  className="menuaction"
-                  href={link}
-                  target={entry.action === "newtab" ? "_blank" : undefined}
-                  rel={entry.action === "newtab" ? "noopener" : undefined}
-                  onClick={(e) => {
-                    if (entry.action === "newtab") {
-                      setMenu(undefined);
-                      return;
-                    }
-                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
-                      return;
-                    e.preventDefault();
-                    trigger();
-                  }}
-                >
-                  {label}
-                </a>
-              ) : (
-                <button
-                  key={i}
-                  role="menuitem"
-                  className="menuaction"
-                  onClick={trigger}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-        )}
+        {/* Keep the application links available before the first interaction. */}
+        <div
+          hidden={!menu}
+          role="menu"
+          aria-label={menu?.name ?? "Switch"}
+          className="dropdown"
+          ref={popover}
+        >
+          {entries(menu?.name ?? "Switch").map((entry, i) => {
+            if (!entry) return <hr key={i} />;
+            const link =
+              (entry.action === "open" || entry.action === "newtab") && entry.id
+                ? items.get(entry.id)?.path
+                : undefined;
+            const label = (
+              <>
+                <i>{entry.checked ? "✓" : ""}</i>
+                <span>{entry.label}</span>
+              </>
+            );
+            const trigger = () => {
+              setMenu(undefined);
+              command(entry.action, entry.id);
+            };
+            return link ? (
+              <a
+                key={i}
+                role="menuitem"
+                className="menuaction"
+                href={link}
+                target={entry.action === "newtab" ? "_blank" : undefined}
+                rel={entry.action === "newtab" ? "noopener" : undefined}
+                onClick={(e) => {
+                  if (entry.action === "newtab") {
+                    setMenu(undefined);
+                    return;
+                  }
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  trigger();
+                }}
+              >
+                {label}
+              </a>
+            ) : (
+              <button
+                key={i}
+                role="menuitem"
+                className="menuaction"
+                onClick={trigger}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

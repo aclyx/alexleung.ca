@@ -12,6 +12,7 @@ import { LinkText } from "@/components/LinkText";
 import { ResponsiveContainer } from "@/components/ResponsiveContainer";
 import { ResponsiveImage } from "@/components/ResponsiveImage";
 import { WritingList } from "@/components/WritingList";
+import { BROWSER_GAMES } from "@/constants/games";
 import { selectedPostSlugs } from "@/constants/profile";
 import { getPostBySlug } from "@/lib/blogApi";
 import {
@@ -22,21 +23,15 @@ import { buildPageMetadata, buildProfilePageSchema } from "@/lib/seo";
 
 const title = "Alex Leung | Software Engineer and Writer";
 const description =
-  "Alex Leung works on ChatGPT at OpenAI. He writes about AI tools, software, and books, and builds small browser tools.";
+  "Alex Leung built his personal site to feel like a classic Macintosh desktop. Browse his writing and photos, or try his tools and games.";
 const path = "/";
 
 export const metadata: Metadata = buildPageMetadata({
   title,
   description,
+  socialTitle: "Alex Leung",
+  socialDescription: "A very personal computer.",
   path,
-  images: [
-    {
-      url: "/assets/alex_vibing.webp",
-      width: 1536,
-      height: 1024,
-      alt: "Alex Leung in an art studio",
-    },
-  ],
 });
 
 export default function Page() {
@@ -125,6 +120,21 @@ export default function Page() {
             Browser tools
           </h2>
           <BrowserToolGrid />
+        </section>
+        <section
+          aria-labelledby="games-heading"
+          className="border-t border-line py-8 md:py-10"
+        >
+          <h2 id="games-heading" className="text-editorial-label mb-2">
+            Games
+          </h2>
+          <div className="flex flex-wrap gap-x-5">
+            {BROWSER_GAMES.map((game) => (
+              <LinkText key={game.id} href={game.path} standalone>
+                {game.name}
+              </LinkText>
+            ))}
+          </div>
         </section>
       </ResponsiveContainer>
     </>
