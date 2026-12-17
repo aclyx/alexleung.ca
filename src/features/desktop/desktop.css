@@ -315,10 +315,6 @@ body:has(.classic) > a[href="#main-content"] {
   .deskitem .glyph {
     filter: drop-shadow(1px 1px #fff);
   }
-  .deskitem.moving {
-    opacity: 0.83;
-    z-index: 90000;
-  }
   .welcome {
     display: none;
   }
@@ -453,11 +449,6 @@ body:has(.classic) > a[href="#main-content"] {
   }
   .window.shade .titlebar {
     border-bottom: 0;
-  }
-  .dragging * {
-    cursor: grabbing !important;
-    user-select: none !important;
-    -webkit-user-select: none !important;
   }
   .toolstrip {
     flex: none;
@@ -990,17 +981,24 @@ body:has(.classic) > a[href="#main-content"] {
     padding: clamp(12px, 5cqw, 23px);
   }
   .aboutinside {
+    /* Let the picture give up space when the text wraps. */
+    height: 100%;
+    justify-content: safe center;
     gap: 10px;
     padding-block: 12px;
   }
   .etching {
+    position: relative;
     align-self: center;
     line-height: 0;
+    aspect-ratio: 3 / 2;
+    height: min(194px, 100cqh - 169px);
+    min-height: 85px;
     max-width: 100%;
     cursor: default;
   }
   .etching img {
-    height: clamp(85px, calc(100cqh - 169px), 194px);
+    height: 100%;
     width: 100%;
     object-fit: contain;
     pointer-events: none;
@@ -1013,7 +1011,6 @@ body:has(.classic) > a[href="#main-content"] {
   .snippet p,
   .infoinside p,
   .systeminfo p,
-  .confirm p,
   .contactsheet span,
   figcaption {
     font: 16px/1.4 var(--sans);
@@ -1037,7 +1034,6 @@ body:has(.classic) > a[href="#main-content"] {
   }
   .snippet h2,
   .infoinside h2,
-  .confirm h2,
   .settings h2 {
     font: 28px/1.02 var(--ui);
     margin-bottom: 9px;
@@ -1048,9 +1044,6 @@ body:has(.classic) > a[href="#main-content"] {
   }
   .snippetfoot small {
     font-size: 17px;
-  }
-  .smallhint {
-    font-size: 16px;
   }
   .infoinside {
     padding: 20px;
@@ -1081,13 +1074,6 @@ body:has(.classic) > a[href="#main-content"] {
     text-align: center;
     gap: 15px;
   }
-  .systeminfo h1 {
-    font: 36px/0.96 var(--ui);
-  }
-  .systeminfo hr {
-    width: 95%;
-    margin: 4px;
-  }
   @container inside (max-height:272px) {
     .aboutinside .past {
       display: none;
@@ -1102,8 +1088,9 @@ body:has(.classic) > a[href="#main-content"] {
     .aboutinside .inline {
       margin-top: 6px;
     }
-    .aboutinside img {
-      height: clamp(66px, calc(100cqh - 110px), 159px);
+    .etching {
+      height: min(159px, 100cqh - 110px);
+      min-height: 66px;
     }
     .snippet p,
     .aboutinside p {
@@ -1119,15 +1106,16 @@ body:has(.classic) > a[href="#main-content"] {
   }
   @container inside (max-height:178px) {
     .aboutinside {
+      height: auto;
       flex-direction: row;
       align-items: center;
     }
-    .aboutinside button {
+    .etching {
       width: 40%;
-      flex: none;
-    }
-    .aboutinside img {
       height: auto;
+      min-height: 0;
+      max-height: calc(100cqh - 20px);
+      flex: none;
     }
     .aboutinside h1 {
       font-size: 26px;
@@ -1274,15 +1262,6 @@ body:has(.classic) > a[href="#main-content"] {
     gap: 7px;
     grid-template-columns: repeat(2, 1fr);
   }
-  .docend {
-    margin-top: 28px;
-    padding-top: 10px;
-    border-top: 1px solid #777;
-    font-size: 0.9em;
-  }
-  mark.found {
-    background: #ffae6b;
-  }
   .reader .titlebar,
   .reader .footbar {
     display: none;
@@ -1337,9 +1316,6 @@ body:has(.classic) > a[href="#main-content"] {
     cursor: zoom-in;
     margin: 0 auto;
     background: #101010;
-  }
-  .enlarged figure img {
-    cursor: zoom-out;
   }
   figcaption {
     margin-top: 9px;
@@ -1420,6 +1396,15 @@ body:has(.classic) > a[href="#main-content"] {
   }
   .settings {
     padding: 18px;
+  }
+  .setting {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 12px;
+  }
+  .setting label {
+    flex: auto;
   }
   .appearances {
     display: grid;
@@ -1553,29 +1538,6 @@ body:has(.classic) > a[href="#main-content"] {
     border-top: 1px dotted black;
     margin: 5px 0;
   }
-  .confirm {
-    border: 2px solid;
-    border-radius: 0;
-    padding: 24px;
-    width: min(450px, 90vw);
-    box-shadow:
-      0 0 0 3px white,
-      0 0 0 5px black,
-      7px 7px black;
-  }
-  .confirm::backdrop {
-    background: #0003;
-  }
-  .confirm > div,
-  .confirm footer {
-    display: flex;
-    gap: 18px;
-    align-items: center;
-  }
-  .confirm footer {
-    justify-content: end;
-    margin-top: 18px;
-  }
   #toast {
     pointer-events: none;
     opacity: 0;
@@ -1603,57 +1565,57 @@ body:has(.classic) > a[href="#main-content"] {
     inset: 0;
     z-index: 130000;
     display: grid;
-    place-items: center;
+    place-items: safe center;
+    overflow: auto;
     cursor: pointer;
+  }
+  #veil > span {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
   }
   .asleep {
     background: #090909;
     color: white;
   }
-  .asleep > div {
-    display: grid;
-    justify-items: center;
-    gap: 12px;
+  .asleep > span {
     animation: mac-drift 21s infinite alternate linear;
   }
   .asleep svg {
     filter: invert(1);
   }
-  .asleep small {
-    position: absolute;
-    bottom: 28px;
-    color: #aaa;
-  }
-
-  .startup {
-    background: #999;
-  }
-  .startup > div {
+  .startup > span {
+    width: min(380px, 90vw);
     background: white;
     border: 2px solid;
-    box-shadow: 4px 4px;
-    display: grid;
-    justify-items: center;
-    padding: 28px;
-    gap: 18px;
+    box-shadow:
+      inset 0 0 0 3px white,
+      inset 0 0 0 4px,
+      4px 4px;
+    padding: clamp(16px, 4vmin, 28px);
+    text-align: center;
   }
   .startup strong {
-    font: 27px var(--ui);
+    font: clamp(22px, 6.8vw, 27px)/1.1 var(--ui);
+    text-wrap: balance;
   }
   .bootmeter {
     border: 2px solid;
-    height: 17px;
-    width: 90%;
+    height: 16px;
+    width: 80%;
+    padding: 1px;
   }
-  .bootmeter:before {
-    content: "";
+  .bootmeter > span {
     display: block;
-    background: #111;
+    background: var(--a);
     height: 100%;
-    animation: mac-loading 1.6s linear forwards;
+    animation: mac-loading linear forwards;
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .bootmeter {
+      display: none;
+    }
     *,
     *:before {
       animation: none !important;
@@ -1782,10 +1744,6 @@ body:has(.classic) > a[href="#main-content"] {
         font-size: 32px;
         justify-content: center;
       }
-      .welcome img {
-        object-fit: contain;
-        max-width: 43%;
-      }
       .welcome small {
         display: block;
         font-size: 20px;
@@ -1853,19 +1811,21 @@ body:has(.classic) > a[href="#main-content"] {
       .columnhead {
         padding: 0;
       }
-      .aboutinside {
-        padding: 8%;
-        gap: 22px;
-      }
-      .aboutinside img {
-        height: auto;
-        max-height: 260px;
-      }
-      .aboutinside h1 {
-        font-size: 45px;
-      }
-      .aboutinside .inline {
-        margin-top: 18px;
+      @container inside (min-height: 360px) {
+        .aboutinside {
+          padding: 8%;
+          gap: 22px;
+        }
+        .etching {
+          width: min(100%, 390px);
+          height: auto;
+        }
+        .aboutinside h1 {
+          font-size: 45px;
+        }
+        .aboutinside .inline {
+          margin-top: 18px;
+        }
       }
       .dropdown .menuaction {
         min-height: 39px;
@@ -1926,6 +1886,7 @@ body:has(.classic) > a[href="#main-content"] {
     .rail,
     .deskitem,
     .welcome,
+    #veil,
     #menus,
     #toast,
     .contents {
@@ -2056,21 +2017,16 @@ body:has(.classic) > a[href="#main-content"] {
     }
   }
 
-  .etching,
   .welcome-cats {
     position: relative;
-  }
-  .welcome-cats {
     display: block;
     width: 126px;
     max-width: 43%;
     flex: none;
   }
-  .welcome .welcome-cats img {
+  .welcome-cats img {
     width: 100%;
-    max-width: none;
     height: auto;
-    object-fit: contain;
   }
   .cat-ink {
     display: block;
@@ -2099,10 +2055,6 @@ body:has(.classic) > a[href="#main-content"] {
   }
   .titlebar span {
     font-weight: 400;
-  }
-  .aboutinside .etching img {
-    width: auto;
-    max-width: 100%;
   }
   .application {
     overflow: hidden;
@@ -2180,9 +2132,6 @@ body:has(.classic) > a[href="#main-content"] {
   .inline {
     display: flex;
   }
-  .welcome-cats img {
-    height: auto;
-  }
   .front .filelink:focus-visible {
     outline-color: #5487ff;
   }
@@ -2219,10 +2168,6 @@ body:has(.classic) > a[href="#main-content"] {
     text-overflow: ellipsis;
   }
   @media (max-width: 680px) {
-    &:not(.floating) .aboutinside .etching img {
-      height: auto;
-      width: 100%;
-    }
     &:not(.floating) .titlebar button,
     &:not(.floating) .app-document .foot button,
     &:not(.floating) .push,

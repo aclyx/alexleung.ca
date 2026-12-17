@@ -105,6 +105,72 @@ for (const { profile, prefs, property, value } of [
   });
 }
 
+test("Control Panels previews the welcome screen without changing startup", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-01-01T12:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T12:01:00Z"));
+  await page.goto("/");
+  const welcome = page.getByRole("button", {
+    name: "Welcome to Alex’s Desktop",
+  });
+  await expect(page.locator("#desk")).toBeVisible();
+  await expect(welcome).toBeHidden();
+  await page.getByRole("button", { name: "System", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Control Panels" }).click();
+  const startup = page.getByLabel("Welcome screen on startup");
+  const preview = page.getByRole("button", { name: "Preview welcome screen" });
+  await preview.press("Enter");
+  await expect(welcome).toBeFocused();
+  await expect(welcome).toHaveCSS("background-color", "rgb(137, 159, 196)");
+  await expect(welcome.locator(":scope > span")).toHaveCSS(
+    "background-color",
+    "rgb(255, 255, 255)"
+  );
+  await expect(welcome.locator(".bootmeter")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(preview).toBeFocused();
+  await expect(startup).not.toBeChecked();
+});
+
+test("the welcome screen plays on a fresh visit and skips a restored workspace", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "System", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Control Panels" }).click();
+  const startup = page.getByLabel("Welcome screen on startup");
+  const welcome = page.locator("#veil");
+  await startup.check();
+  await page.reload();
+  await expect(startup).toBeChecked();
+  await expect(welcome).toBeHidden();
+  await page.goto("/blog/", { waitUntil: "domcontentloaded" });
+  await expect(welcome).toBeVisible();
+  await expect(welcome).toBeHidden();
+});
+
+test("the welcome screen respects reduced motion and dismisses on first click", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-01-01T12:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T12:01:00Z"));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "alex.mac.1.prefs",
+      JSON.stringify({ theme: "platinum", boot: true })
+    );
+  });
+  await page.goto("/");
+  const welcome = page.locator("#veil");
+  await expect(welcome).toHaveCSS("background-color", "rgb(117, 165, 158)");
+  await expect(welcome.locator(".bootmeter")).toBeHidden();
+  await welcome.click({ position: { x: 20, y: 20 } });
+  await expect(welcome).toBeHidden();
+  await expect(page.getByRole("menu")).toBeHidden();
+});
+
 test("Control Panels switches appearances and remembers the choice", async ({
   page,
   isMobile,
@@ -589,6 +655,29 @@ test("direct articles start at the title, with optional resume and explicit sect
   await expect(
     page.getByRole("button", { name: "Resume reading" })
   ).toHaveCount(0);
+});
+
+test("About Alex fits when the work history wraps", async ({
+  page,
+  isMobile,
+}) => {
+  if (!isMobile) await page.setViewportSize({ width: 1000, height: 800 });
+  await page.goto("/#about");
+  const about = page.locator(".app-about");
+  await expect(about.locator(".past")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await expect(about.locator(".etching img")).toBeVisible();
+  const overflow = () =>
+    about
+      .locator(".scroll")
+      .evaluate((el) => el.scrollHeight - el.clientHeight);
+  await expect.poll(overflow).toBe(0);
+  await expect(about.locator(".thumb")).toBeHidden();
+  if (isMobile) {
+    await page.setViewportSize({ width: 640, height: 280 });
+    await expect(about.locator(".inline")).toBeInViewport();
+    await expect.poll(overflow).toBe(0);
+  }
 });
 
 test("desktop windows move and resize, and the cats open an article with motion disabled", async ({
