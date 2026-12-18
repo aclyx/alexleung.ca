@@ -30,6 +30,7 @@ export function MenuBar() {
     items,
     windows,
     active,
+    area,
     phone,
     prefs,
     pick,
@@ -216,7 +217,7 @@ export function MenuBar() {
         ];
       case "Window":
         return [
-          ...(innerWidth <= 680
+          ...(area.compact
             ? [
                 row(
                   "floating",

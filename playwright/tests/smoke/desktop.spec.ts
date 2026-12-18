@@ -3,6 +3,114 @@ import { expect, desktopTest as test } from "../../fixtures/stableRendering";
 const essay = "/blog/ac-load-flow-newton-raphson/";
 const tool = "/experimental/load-flow/";
 
+test("landscape phones keep the launcher and one window across rotation", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "Only short touch screens use the landscape launcher.");
+  const landscape = { width: 844, height: 390 };
+  await page.setViewportSize(landscape);
+  await page.goto("/");
+  await expect(page.locator(".welcome")).toBeInViewport();
+  await expect(page.locator(".window")).toHaveCount(0);
+  const icons = page.locator(".deskitem");
+  await expect(icons).toHaveCount(9);
+  for (const icon of await icons.all()) {
+    await expect(icon).toBeInViewport({ ratio: 1 });
+    await icon.tap({ trial: true });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.deskitem[data-file="writing"]').tap();
+  await page.locator(`.filelink[href="${essay}"]`).tap();
+  await expect(page.locator(".front .bodytext")).toBeVisible();
+  await page.setViewportSize(landscape);
+  await expect(page.locator(".window:visible")).toHaveCount(1);
+  // WebKit can report a fractional CSS pixel after rotation.
+  await expect
+    .poll(async () => (await page.locator(".front").boundingBox())?.width)
+    .toBeCloseTo(landscape.width, 0);
+  await expect(page.locator(".front .grip")).toBeHidden();
+  const menu = page.getByRole("button", { name: "Window", exact: true });
+  await menu.tap();
+  await page.getByRole("menuitem", { name: "Use Floating Windows" }).tap();
+  await expect(page.locator(".front .grip")).toBeVisible();
+  await menu.tap();
+  await page.getByRole("menuitem", { name: "Use One Window at a Time" }).tap();
+  await expect(page.locator(".window:visible")).toHaveCount(1);
+  await expect(page.locator(".front .bodytext")).toBeVisible();
+});
+
+test("keyboard focus skips the covered launcher and returns on close", async ({
+  page,
+  browserName,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const writing = page.locator('.deskitem[data-file="writing"]');
+  await writing.press("Enter");
+  const title = page.locator(".front .titlebar");
+  await expect(title).toBeFocused();
+  await page.locator(`.filelink[href="${essay}"]`).press("Enter");
+  await expect(page.locator(".front .bodytext")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Switch", exact: true })
+    .press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+  await expect(title).toBeFocused();
+  await page
+    .locator('.deskitem[data-file="contact"]')
+    .evaluate((icon) => icon.focus());
+  await expect(title).toBeFocused();
+  await page.keyboard.press("Alt+w");
+  await expect(
+    page.locator('.front[data-id="writing"] .titlebar')
+  ).toBeFocused();
+  await page.keyboard.press("Alt+w");
+  await expect(writing).toBeFocused();
+});
+
+test("scroll and resize controls respond beyond the painted squares", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "The touch layout uses native scrolling.");
+  await page.goto(essay);
+  const panel = page.locator(".front");
+  await expect(panel.locator(".bodytext")).toBeVisible();
+  const grip = panel.locator(".grip");
+  const up = panel.getByRole("button", { name: "Scroll up" });
+  const down = panel.getByRole("button", { name: "Scroll down" });
+  for (const control of [up, down, grip]) {
+    const box = (await control.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(24);
+    expect(box.height).toBeGreaterThanOrEqual(24);
+  }
+  const scroll = panel.locator(".scroll");
+  await down.click({ position: { x: 2, y: 2 } });
+  await expect(scroll).toHaveJSProperty("scrollTop", 72);
+  await up.click({ position: { x: 2, y: 22 } });
+  await expect(scroll).toHaveJSProperty("scrollTop", 0);
+  const before = (await panel.boundingBox())!;
+  const handle = (await grip.boundingBox())!;
+  await page.mouse.move(handle.x + 2, handle.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(
+    before.x + before.width - 50,
+    before.y + before.height - 50
+  );
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await panel.boundingBox())!.width)
+    .toBeLessThan(before.width);
+
+  // Short footers leave just enough space for the two adjacent targets.
+  await page.goto("/contact/");
+  await expect(grip).toBeVisible();
+  const arrow = (await down.boundingBox())!;
+  const corner = (await grip.boundingBox())!;
+  expect(corner.height).toBeGreaterThanOrEqual(24);
+  expect(corner.y).toBeGreaterThanOrEqual(arrow.y + arrow.height);
+});
+
 test("direct desktop visits retain the exported heading and structured data", async ({
   page,
 }) => {

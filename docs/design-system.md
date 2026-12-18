@@ -32,9 +32,14 @@ switcher. Match the Stickies icon to the pale yellow note paper.
 
 On wide screens, start with Writing, About Alex and Preview. A click selects a
 file and updates Preview. A double-click or Return opens it. Ordinary links
-open on one click. At 680px and below, use a touch launcher and one visible
-window by default. Keep Switch and Close reachable. Test both mouse and
-keyboard operation after changing the title bar, resize grip or menus.
+open on one click. Default to the launcher and one visible window on screens
+up to 680px wide and on touch screens up to 500px tall. In landscape, place
+the banner beside the icons when there is room. Keep Switch and Close
+reachable, and keep covered icons out of the tab order. The Window menu
+lets visitors opt into floating windows.
+
+Give scroll arrows and resize grips targets of at least 24 × 24 CSS pixels.
+Test both mouse and keyboard operation after changing window controls or menus.
 
 Keep the two cats in About Alex independent of any particular essay. The
 illustration opens a random listed post, including when reduced motion is on.
