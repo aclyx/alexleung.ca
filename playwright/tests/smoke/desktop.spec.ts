@@ -1114,7 +1114,7 @@ test("Trash tracks removed bookmarks across reloads and empties without a prompt
   await page.locator(".app-document .closebox").click();
   await expect(trash).toHaveAccessibleDescription("1 item");
   await expect(trash.locator(".trash-full")).toBeVisible();
-  if (isMobile) await trash.click();
+  if (isMobile) await trash.tap();
   else await trash.dblclick();
 
   const empty = page.getByRole("button", { name: "Empty Trash" });
@@ -1124,7 +1124,12 @@ test("Trash tracks removed bookmarks across reloads and empties without a prompt
     dialogs.push(dialog.type());
     await dialog.dismiss();
   });
-  await empty.click();
+  if (isMobile) {
+    const box = (await empty.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    // Tap above the label where the old text-sized button missed presses.
+    await empty.tap({ position: { x: box.width / 2, y: box.height / 2 - 14 } });
+  } else await empty.click();
   expect(dialogs).toEqual([]);
   await expect(empty).toBeDisabled();
   await expect(page.locator(".switcher .trash")).toBeVisible();
