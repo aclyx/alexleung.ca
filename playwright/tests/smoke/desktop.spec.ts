@@ -25,7 +25,10 @@ test("landscape phones keep the launcher and one window across rotation", async 
   await expect(page.locator(".front .bodytext")).toBeVisible();
   await page.setViewportSize(landscape);
   await expect(page.locator(".window:visible")).toHaveCount(1);
-  await expect(page.locator(".front")).toHaveCSS("width", "844px");
+  // WebKit can report a fractional CSS pixel after rotation.
+  await expect
+    .poll(async () => (await page.locator(".front").boundingBox())?.width)
+    .toBeCloseTo(landscape.width, 0);
   await expect(page.locator(".front .grip")).toBeHidden();
   const menu = page.getByRole("button", { name: "Window", exact: true });
   await menu.tap();
