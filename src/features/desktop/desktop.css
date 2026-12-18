@@ -2182,6 +2182,13 @@ body:has(.classic) > a[href="#main-content"] {
     &:not(.floating) .headrow a {
       padding-block: 10px;
     }
+    [data-id="trash"] .headrow {
+      padding-block: 0;
+      button {
+        min-height: 44px;
+        padding-inline: 8px;
+      }
+    }
   }
 
   /* Keep the original desktop and its optional color accents in Classic. */
