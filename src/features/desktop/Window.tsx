@@ -152,6 +152,8 @@ export function Window({
     remember(id, next);
   }
   function keys(e: KeyboardEvent, type: "move" | "grow") {
+    // A full-screen title bar can't move. Leave arrows to the photo viewer.
+    if (full) return;
     const amount = e.shiftKey ? 32 : 8;
     if (!e.key.startsWith("Arrow") || e.target !== e.currentTarget) return;
     e.preventDefault();

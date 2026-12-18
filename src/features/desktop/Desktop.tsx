@@ -45,9 +45,12 @@ const welcomeDuration = 1250;
 type Session = { url: string; windows: Win[]; pick: string };
 type Point = { left: number; top: number };
 function viewport() {
+  const coarse = matchMedia("(pointer: coarse)").matches;
   return {
     width: window.innerWidth,
     height: Math.max(1, window.innerHeight - 38),
+    coarse,
+    compact: window.innerWidth <= 680 || (coarse && window.innerHeight <= 500),
   };
 }
 export function restore(items: Map<string, Item>): Session | null {
@@ -115,8 +118,8 @@ export default function Desktop({
   const prefs = forceFloating ? { ...settings, floating: true } : settings;
   const wallpaper =
     prefs.theme === "classic" ? "pat" + prefs.pattern : prefs.theme;
-  const phone = area.width <= 680 && !prefs.floating;
-  const clickSelects = !phone && !matchMedia("(pointer:coarse)").matches;
+  const phone = area.compact && !prefs.floating;
+  const clickSelects = !phone && !area.coarse;
   const [marks, setMarks] = useState(() =>
     read<{ bookmarks: string[]; trash: string[] }>("bookmarks", {
       bookmarks: [],
@@ -315,6 +318,7 @@ export default function Desktop({
     setWindows(list);
     if (active === id && items.get(id)?.path) reveal(list);
     if (prefs.sound) void sounds.play("close");
+    if (phone) return;
     requestAnimationFrame(() => {
       const el =
         document.querySelector<HTMLElement>(".window.front .titlebar") ??
@@ -533,9 +537,33 @@ export default function Desktop({
   }
   useEffect(() => {
     const resize = () => setArea(viewport());
+    const pointer = matchMedia("(pointer: coarse)");
+    pointer.addEventListener("change", resize);
     window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
+    return () => {
+      pointer.removeEventListener("change", resize);
+      window.removeEventListener("resize", resize);
+    };
   }, []);
+  const previousActive = useRef(active);
+  useLayoutEffect(() => {
+    const previous = previousActive.current;
+    previousActive.current = active;
+    if (!phone || previous === active) return;
+    if (active) {
+      const panel = document.querySelector(".window.front");
+      if (!panel?.contains(document.activeElement))
+        panel
+          ?.querySelector<HTMLElement>(".titlebar")
+          ?.focus({ preventScroll: true });
+    } else {
+      const icon =
+        document.querySelector<HTMLElement>(
+          `.deskitem[data-file="${previous}"]`
+        ) ?? document.querySelector<HTMLElement>(".deskitem");
+      icon?.focus();
+    }
+  }, [active, phone]);
   useEffect(() => {
     const historyChanged = () => {
       setMessage(undefined);
@@ -727,6 +755,7 @@ export default function Desktop({
         className={
           "classic" +
           (active ? " has-front" : "") +
+          (area.compact ? " compact" : "") +
           (prefs.floating ? " floating" : "") +
           (prefs.theme === "classic" && prefs.color ? " color" : "")
         }
@@ -753,7 +782,7 @@ export default function Desktop({
             const file = moveInGrid(e, ".deskitem");
             if (file) setSelected(file);
           }}
-          className={wallpaper + (step < 64 ? " tight" : "")}
+          className={wallpaper + (!phone && step < 64 ? " tight" : "")}
           onPointerDown={(e) => {
             if (e.target === e.currentTarget) setSelected("");
           }}
@@ -787,6 +816,7 @@ export default function Desktop({
             });
             const start = limit(pos.left, pos.top);
             const attrs = {
+              inert: phone && !!active,
               "data-file": id,
               "aria-description":
                 id === "trash" ? itemCount(marks.trash.length) : undefined,

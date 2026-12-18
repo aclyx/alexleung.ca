@@ -491,33 +491,55 @@ body:has(.classic) > a[href="#main-content"] {
     background: #f7f7f7;
     flex: none;
   }
-  .rail button,
-  .grip {
-    display: grid;
-    place-items: center;
+  /* Leave the artwork at its original size inside larger pointer targets. */
+  .rail button {
+    position: relative;
+    z-index: 1;
+    align-self: flex-end;
     flex: none;
-    background: #f5f5f5;
+    width: 24px;
+    height: 24px;
     color: #111;
-    height: 18px;
     cursor: default;
   }
   .rail button:first-child {
-    border-bottom: 1px solid;
+    margin-bottom: -6px;
   }
   .rail button:last-child {
-    border-top: 1px solid;
+    /* Leave the bottom pixel for the grip in windows with a short footer. */
+    margin-top: -7px;
+    margin-bottom: 1px;
   }
   .rail button i {
+    position: absolute;
+    pointer-events: none;
+    right: 0;
+    width: 18px;
+    height: 18px;
+    display: grid;
+    place-items: center;
+    background: #f5f5f5;
+  }
+  .rail button:first-child i {
+    top: 0;
+    border-bottom: 1px solid;
+  }
+  .rail button:last-child i {
+    bottom: -1px;
+    border-top: 1px solid;
+  }
+  .rail button i:before {
+    content: "";
     width: 0;
     height: 0;
     border: 5px solid transparent;
     border-top: 0;
     border-bottom: 7px solid currentColor;
   }
-  .rail button:last-child i {
+  .rail button:last-child i:before {
     transform: rotate(180deg);
   }
-  .rail button:active {
+  .rail button:active i {
     background: #111;
     color: white;
   }
@@ -528,6 +550,8 @@ body:has(.classic) > a[href="#main-content"] {
   }
   .thumb {
     position: absolute;
+    /* The thumb must remain draggable at either end of the track. */
+    z-index: 2;
     width: 100%;
     border-block: 1px solid black;
     background: #fff;
@@ -579,22 +603,19 @@ body:has(.classic) > a[href="#main-content"] {
     justify-self: end;
   }
   .grip {
-    height: auto;
-    min-height: 20px;
-    width: 19px;
+    display: grid;
+    flex: none;
+    min-height: 24px;
+    width: 24px;
+    margin: -2px 0 0 -5px;
+    border-top: 2px solid transparent;
+    border-left: 5px solid transparent;
+    background: #f5f5f5 padding-box;
+    box-shadow: inset 1px 0 #111;
     cursor: nwse-resize;
-    border-left: 1px solid;
     align-items: end;
     justify-content: end;
     touch-action: none;
-  }
-  .grip:before {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    width: 24px;
-    height: 25px;
   }
   .grip i {
     display: block;
@@ -1270,6 +1291,9 @@ body:has(.classic) > a[href="#main-content"] {
   .reader .rail {
     width: 18px;
   }
+  .reader .rail button i {
+    width: 17px;
+  }
   .albumbar select {
     min-width: 0;
     flex: 1;
@@ -1356,9 +1380,6 @@ body:has(.classic) > a[href="#main-content"] {
   .app-calc .footbar,
   .app-calc .foot {
     min-height: 0;
-  }
-  .app-calc .grip {
-    min-height: 17px;
   }
   .sticky {
     display: block;
@@ -1658,7 +1679,7 @@ body:has(.classic) > a[href="#main-content"] {
       font-size: 18px;
     }
   }
-  @media (max-width: 680px) {
+  &:where(.compact) {
     &:not(.floating) {
       #top {
         height: 43px;
@@ -1740,6 +1761,28 @@ body:has(.classic) > a[href="#main-content"] {
         display: block;
         font-size: 20px;
         margin-top: 5px;
+      }
+      @media (orientation: landscape) and (min-width: 540px) {
+        #desk {
+          grid-template-columns: 2fr repeat(3, minmax(0, 1fr));
+          align-content: safe center;
+          row-gap: clamp(10px, 4dvh, 22px);
+          padding-block: 12px;
+        }
+        .welcome {
+          grid-column: 1;
+          grid-row: 1 / span 3;
+          align-self: center;
+          margin: 0 10px;
+        }
+        .welcome a {
+          flex-direction: column;
+          gap: 8px;
+          text-align: center;
+        }
+        .welcome-cats {
+          max-width: 100%;
+        }
       }
       .titlebar {
         height: 41px;
@@ -1970,7 +2013,7 @@ body:has(.classic) > a[href="#main-content"] {
       gap: 1px;
     }
   }
-  @media (max-width: 680px) {
+  &:where(.compact) {
     &.floating #top .speaker,
     &.floating #top time,
     &.floating #top .mnEdit,
@@ -2156,7 +2199,7 @@ body:has(.classic) > a[href="#main-content"] {
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  @media (max-width: 680px) {
+  &:where(.compact) {
     &:not(.floating) .titlebar button,
     &:not(.floating) .app-document .foot button,
     &:not(.floating) .push,
@@ -2225,7 +2268,7 @@ body:has(.classic) > a[href="#main-content"] {
     .titlebar .closebox i:after {
       transform: rotate(-45deg);
     }
-    @media (max-width: 680px) {
+    &:where(.compact) {
       &:not(.floating) .titlebar .closebox {
         width: 44px;
       }
@@ -2333,7 +2376,7 @@ body:has(.classic) > a[href="#main-content"] {
     .titlebar,
     .columnhead,
     .views button:not([aria-pressed="true"]),
-    .rail button:not(:active),
+    .rail button:not(:active) i,
     .titlebar button i,
     .push:not(.primary, [aria-pressed="true"], :active) {
       background-color: var(--chrome);

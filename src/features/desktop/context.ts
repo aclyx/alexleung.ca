@@ -60,7 +60,7 @@ type DesktopState = {
   items: Map<string, Item>;
   windows: Win[];
   active?: string;
-  area: Size;
+  area: Size & { compact: boolean };
   phone: boolean;
   clickSelects: boolean;
   pick: string;
