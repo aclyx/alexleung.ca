@@ -10,7 +10,7 @@ import markdownToHtml from "@/lib/markdownToHtml";
 export const dynamic = "force-static";
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return getAllPosts(["slug"]).map(({ slug }) => ({ slug }));
+  return getAllPosts(["slug"]);
 }
 
 export async function GET(
@@ -24,7 +24,7 @@ export async function GET(
   return Response.json({
     html: await markdownToHtml(post.content),
     cover: getReaderCover(post.coverImage, post.coverAlt || post.title),
-    related: getRelatedPosts(slug, { limit: 3 }).map(({ slug }) => slug),
+    related: getRelatedPosts(slug).map(({ slug }) => slug),
     previous: series?.previousPost?.slug,
     next: series?.nextPost?.slug,
   });

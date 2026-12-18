@@ -9,13 +9,14 @@ import {
 } from "@/lib/coverVariants";
 import { formatIsoDateForDisplay } from "@/lib/date";
 
-type WritingListPost = Pick<Post, "slug" | "title" | "date" | "excerpt"> &
-  Partial<Pick<Post, "coverImage">>;
+type WritingListPost = Pick<
+  Post,
+  "slug" | "title" | "date" | "excerpt" | "coverImage"
+>;
 
 type WritingListProps = {
   posts: WritingListPost[];
   headingLevel?: "h2" | "h3";
-  className?: string;
 };
 
 // One row shape for every post list: date, title, excerpt, and a small cover.
@@ -23,13 +24,10 @@ type WritingListProps = {
 // spanning the full row; md and up moves the date and cover into side columns.
 export function WritingList({
   posts,
-  headingLevel = "h2",
-  className = "",
+  headingLevel: Heading = "h2",
 }: WritingListProps) {
-  const Heading = headingLevel;
-
   return (
-    <div className={className}>
+    <div>
       {posts.map((post) => (
         <article
           key={post.slug}
@@ -47,7 +45,7 @@ export function WritingList({
               {formatIsoDateForDisplay(post.date)}
             </time>
             <Heading
-              className={`text-editorial-heading text-ink group-hover:underline group-hover:decoration-line group-hover:underline-offset-4 group-focus-visible:underline group-focus-visible:underline-offset-4 ${post.coverImage ? "" : "col-span-2 md:col-span-1"}`.trim()}
+              className={`text-editorial-heading group-hover:underline group-hover:decoration-line group-hover:underline-offset-4 group-focus-visible:underline group-focus-visible:underline-offset-4 ${post.coverImage ? "" : "col-span-2 md:col-span-1"}`.trim()}
             >
               {post.title}
             </Heading>

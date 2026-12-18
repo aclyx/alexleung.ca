@@ -12,44 +12,24 @@ type ResponsiveImageProps = {
   loading?: "eager" | "lazy";
   fetchPriority?: "high" | "low" | "auto";
   decoding?: "sync" | "async" | "auto";
-  priority?: boolean;
 };
 
+// GitHub Pages serves pre-generated variants, so the browser selects from srcSet.
 export function ResponsiveImage({
-  src,
-  srcSet,
-  alt,
-  width,
-  height,
-  sizes,
   placeholder,
   onComplete,
-  className,
   pictureClassName,
-  loading,
-  fetchPriority,
-  decoding,
-  priority,
+  ...image
 }: ResponsiveImageProps) {
   return (
     <picture className={pictureClassName}>
-      {/* Static export on GitHub Pages uses pre-generated image variants, so a native img with srcSet/sizes is simpler than next/image here. */}
       <img
-        src={src}
-        srcSet={srcSet}
-        alt={alt}
-        width={width}
-        height={height}
-        sizes={sizes}
+        {...image}
         style={
           placeholder ? { backgroundImage: `url(${placeholder})` } : undefined
         }
         onLoad={onComplete}
         onError={onComplete}
-        className={className}
-        loading={priority ? "eager" : loading}
-        fetchPriority={fetchPriority}
-        decoding={decoding}
       />
     </picture>
   );

@@ -90,8 +90,6 @@ body:has(.classic) > a[href="#main-content"] {
     --paper: #fff;
     --chrome: white;
     --h: #eee;
-    --field: white;
-    --line: #111;
     --tint: #e6e6e6;
   }
 
@@ -1835,9 +1833,6 @@ body:has(.classic) > a[href="#main-content"] {
         justify-content: center;
         gap: 28px;
         padding: 7%;
-      }
-      .contacts .filelink {
-        font-size: 19px;
       }
     }
   }

@@ -41,15 +41,14 @@ const seriesTitleClassName =
   "text-editorial-heading mt-1 block group-hover:underline group-hover:decoration-line group-hover:underline-offset-4";
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const params_awaited = await props.params;
-  const post = getPostBySlug(params_awaited.slug, [
+  const { slug } = await props.params;
+  const post = getPostBySlug(slug, [
     "title",
     "excerpt",
     "coverImage",
     "coverAlt",
     "date",
     "updated",
-    "tags",
     "unlisted",
   ]);
 
@@ -60,7 +59,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const title = `${post.title} | Alex Leung`;
   const description =
     post.excerpt || `Read ${post.title} on Alex Leung's blog.`;
-  const path = `/blog/${params_awaited.slug}`;
+  const path = `/blog/${slug}`;
 
   const metadata = buildPageMetadata({
     title,
@@ -75,13 +74,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     ...(post.unlisted ? { robots: { index: false, follow: true } } : {}),
     authors: [{ name: "Alex Leung", url: toCanonical("/") }],
     openGraph: {
+      ...metadata.openGraph,
       type: "article",
-      title,
-      description,
-      url: toCanonical(path),
-      images: metadata.openGraph?.images,
-      siteName: metadata.openGraph?.siteName,
-      locale: metadata.openGraph?.locale,
       publishedTime: new Date(post.date).toISOString(),
       modifiedTime: new Date(post.updated || post.date).toISOString(),
     },
@@ -89,10 +83,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export async function generateStaticParams() {
-  const posts = getAllPosts(["slug"], { includeUnlisted: true });
-
-  return posts.map((post) => ({
-    slug: post.slug,
+  return getAllPosts(["slug"], { includeUnlisted: true }).map(({ slug }) => ({
+    slug,
   }));
 }
 
@@ -103,8 +95,8 @@ type Props = {
 };
 
 export default async function Post({ params }: Props) {
-  const params_awaited = await params;
-  const post = getPostBySlug(params_awaited.slug, [
+  const { slug } = await params;
+  const post = getPostBySlug(slug, [
     "title",
     "date",
     "updated",
@@ -120,8 +112,8 @@ export default async function Post({ params }: Props) {
     return notFound();
   }
 
-  const content = await markdownToHtml(post.content || "");
-  const relatedPosts = getRelatedPosts(post.slug, { limit: 3 });
+  const content = await markdownToHtml(post.content);
+  const relatedPosts = getRelatedPosts(post.slug);
   const seriesNavigation = getSeriesNavigation(post.slug);
   const cover = getReaderCover(
     post.coverImage,

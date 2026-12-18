@@ -36,7 +36,6 @@ export function CoverImage({
         placeholder={loaded === src ? undefined : placeholder}
         onComplete={() => setLoaded(src)}
         pictureClassName="block w-full"
-        priority={priority}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : "auto"}
         decoding={priority ? "sync" : "async"}

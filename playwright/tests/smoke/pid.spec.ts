@@ -1,5 +1,20 @@
 import { expect, gotoAndStabilize, test } from "../../fixtures/stableRendering";
 
+test.describe("Static PID simulator", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("both diagrams have titles before hydration", async ({ page }) => {
+    await page.goto("/experimental/pid-controller/");
+    const simulator = page.getByRole("region", {
+      name: "Interactive PID simulator",
+    });
+    await expect(simulator.locator("svg title")).toHaveText([
+      "Physical view · Heated plate",
+      "PID step response · Heated plate",
+    ]);
+  });
+});
+
 test("PID presets, keyboard tuning, snapshots, and reset work", async ({
   page,
 }) => {

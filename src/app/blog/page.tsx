@@ -114,11 +114,7 @@ export default function BlogIndex() {
       <JsonLd<CollectionPage>
         item={buildBlogCollectionPageSchema({ path, title, description })}
       />
-      <JsonLd<ItemList>
-        item={buildBlogItemListSchema(
-          allPosts.map((post) => ({ slug: post.slug, title: post.title }))
-        )}
-      />
+      <JsonLd<ItemList> item={buildBlogItemListSchema(allPosts)} />
     </>
   );
 }

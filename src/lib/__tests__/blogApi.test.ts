@@ -251,6 +251,9 @@ describe("blogApi front matter validation", () => {
     expect(() =>
       invokeGetAllPostsWithRuntimeFields(["slug", "notAField"])
     ).toThrow(/Unsupported post field requested: notAField/);
+    expect(() => invokeGetAllPostsWithRuntimeFields([""])).toThrow(
+      /Unsupported post field/
+    );
   });
 
   test("throws when seriesOrder duplicates within the same series", async () => {

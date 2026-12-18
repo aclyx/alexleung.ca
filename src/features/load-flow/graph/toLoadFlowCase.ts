@@ -1,4 +1,4 @@
-import { Branch, Bus, LoadFlowCase } from "@/features/load-flow/model/types";
+import { Bus, LoadFlowCase } from "@/features/load-flow/model/types";
 import { LoadFlowEditorState } from "@/features/load-flow/state/loadFlowStore";
 
 export const toLoadFlowCase = (state: LoadFlowEditorState): LoadFlowCase => {
@@ -16,26 +16,10 @@ export const toLoadFlowCase = (state: LoadFlowEditorState): LoadFlowCase => {
     };
   });
 
-  const branches: Branch[] = state.branchOrder.map((branchId) => {
-    const branch = state.branchesById[branchId];
-    return {
-      id: branch.id,
-      fromBusId: branch.fromBusId,
-      toBusId: branch.toBusId,
-      r: branch.r,
-      x: branch.x,
-      bHalf: branch.bHalf,
-      tapRatio: branch.tapRatio,
-      phaseShiftDeg: branch.phaseShiftDeg,
-      thermalLimitMVA: branch.thermalLimitMVA,
-      status: branch.status,
-    };
-  });
-
   return {
     baseMVA: state.baseMVA,
     buses,
-    branches,
+    branches: state.branchOrder.map((id) => ({ ...state.branchesById[id] })),
     generators: state.generators.map((generator) => ({ ...generator })),
     loads: state.loads.map((load) => ({ ...load })),
     shunts: state.shunts.map((shunt) => ({ ...shunt })),

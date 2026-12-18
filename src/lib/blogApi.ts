@@ -11,52 +11,12 @@ const usePersistentCache = process.env.NODE_ENV !== "development";
 
 let allPostsCache: Post[] | null = null;
 
-const defineLiteralArray = <const T extends readonly string[]>(values: T) =>
-  values;
-
-const POST_FIELDS = defineLiteralArray([
-  "slug",
-  "title",
-  "date",
-  "updated",
-  "excerpt",
-  "coverImage",
-  "coverAlt",
-  "tags",
-  "series",
-  "seriesOrder",
-  "readingTimeMinutes",
-  "draft",
-  "unlisted",
-  "content",
-]);
-const POST_FIELD_SET: ReadonlySet<string> = new Set(POST_FIELDS);
-
-type PostField = (typeof POST_FIELDS)[number];
-
 type PostQueryOptions = {
   includeDrafts?: boolean;
 };
 
 type PostListQueryOptions = PostQueryOptions & {
   includeUnlisted?: boolean;
-};
-
-export type Post = {
-  slug: string;
-  title: string;
-  date: string;
-  updated?: string;
-  excerpt?: string;
-  coverImage?: string;
-  coverAlt?: string;
-  tags: string[];
-  series?: string;
-  seriesOrder?: number;
-  readingTimeMinutes?: number;
-  draft: boolean;
-  unlisted: boolean;
-  content: string;
 };
 
 const PostFrontMatterSchema = z
@@ -75,6 +35,18 @@ const PostFrontMatterSchema = z
     unlisted: z.boolean().default(false),
   })
   .strict();
+
+export type Post = z.infer<typeof PostFrontMatterSchema> & {
+  slug: string;
+  content: string;
+};
+
+type PostField = keyof Post;
+const POST_FIELD_SET = new Set([
+  ...Object.keys(PostFrontMatterSchema.shape),
+  "slug",
+  "content",
+]);
 
 const isoDatePattern = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -110,16 +82,13 @@ function resolvePostQuery(
     };
   }
 
-  const invalidField = fieldsOrOptions.find((field) => !isPostField(field));
-
-  if (invalidField) {
-    throw new Error(`Unsupported post field requested: ${invalidField}`);
-  }
-
-  return {
-    fields: fieldsOrOptions.filter(isPostField),
-    options: maybeOptions,
-  };
+  const fields = fieldsOrOptions.map((field) => {
+    if (!isPostField(field)) {
+      throw new Error(`Unsupported post field requested: ${field}`);
+    }
+    return field;
+  });
+  return { fields, options: maybeOptions };
 }
 
 function parseFrontMatter(
@@ -151,12 +120,11 @@ function parseFrontMatter(
 }
 
 function parsePostBySlug(slug: string): Post | null {
-  const realSlug = slug.replace(/\.md$/, "");
-  if (!postSlugPattern.test(realSlug)) {
+  if (!postSlugPattern.test(slug)) {
     return null;
   }
 
-  const fullPath = resolve(postsDirectory, `${realSlug}.md`);
+  const fullPath = resolve(postsDirectory, `${slug}.md`);
   const relativePath = relative(postsDirectory, fullPath);
 
   if (relativePath.startsWith("..") || /[\\/]/.test(relativePath)) {
@@ -177,30 +145,21 @@ function parsePostBySlug(slug: string): Post | null {
 
   const fileContents = fs.readFileSync(fullPath, "utf8");
   const { data, content } = matter(fileContents);
-  const frontMatter = parseFrontMatter(data, realSlug);
+  const frontMatter = parseFrontMatter(data, slug);
 
-  assertValidDate(frontMatter.date, realSlug, "date");
+  assertValidDate(frontMatter.date, slug, "date");
 
   if (frontMatter.updated) {
-    assertValidDate(frontMatter.updated, realSlug, "updated");
+    assertValidDate(frontMatter.updated, slug, "updated");
   }
 
   return {
-    slug: realSlug,
-    title: frontMatter.title,
+    ...frontMatter,
+    slug,
     date: new Date(frontMatter.date).toISOString(),
     updated: frontMatter.updated
       ? new Date(frontMatter.updated).toISOString()
       : undefined,
-    excerpt: frontMatter.excerpt,
-    coverImage: frontMatter.coverImage,
-    coverAlt: frontMatter.coverAlt,
-    tags: frontMatter.tags,
-    series: frontMatter.series,
-    seriesOrder: frontMatter.seriesOrder,
-    readingTimeMinutes: frontMatter.readingTimeMinutes,
-    draft: frontMatter.draft,
-    unlisted: frontMatter.unlisted,
     content,
   };
 }
@@ -228,7 +187,8 @@ function getCachedAllPosts(): Post[] {
     return allPostsCache;
   }
 
-  const posts = getPostSlugs()
+  const posts = fs
+    .readdirSync(postsDirectory)
     .map((slug) => getCachedPostBySlug(slug))
     .filter((post): post is Post => post !== null)
     .sort(
@@ -268,10 +228,10 @@ function assertUniqueSeriesOrder(posts: readonly Post[]) {
 
 type RelatedPost = Pick<
   Post,
-  "slug" | "title" | "date" | "excerpt" | "coverImage" | "coverAlt" | "tags"
+  "slug" | "title" | "date" | "excerpt" | "coverImage"
 >;
 
-type SeriesPost = Pick<Post, "slug" | "title" | "seriesOrder">;
+type SeriesPost = Required<Pick<Post, "slug" | "title" | "seriesOrder">>;
 
 type SeriesNavigation = {
   name: string;
@@ -287,16 +247,14 @@ type SeriesSummary = {
   firstPost: SeriesPost;
 };
 
-type GetRelatedPostsOptions = {
+type GetRelatedPostsOptions = PostQueryOptions & {
   limit?: number;
-  includeDrafts?: boolean;
 };
 
 const NON_TOPIC_TAGS = new Set(["Reflection", "Book Notes"]);
 
 function getRelatedScore(target: Post, candidate: Post): number {
-  const targetTags = new Set(target.tags);
-  const sharedTags = candidate.tags.filter((tag) => targetTags.has(tag));
+  const sharedTags = candidate.tags.filter((tag) => target.tags.includes(tag));
   const tagScore = sharedTags.length * 4;
   const seriesScore =
     target.series && candidate.series && target.series === candidate.series
@@ -325,27 +283,20 @@ function pickPostFields<T extends PostField>(post: Post, fields: readonly T[]) {
   return Object.fromEntries(fields.map((field) => [field, post[field]]));
 }
 
-function getOrderedSeriesPosts(
-  series: string,
-  options?: PostQueryOptions
-): SeriesPost[] {
-  return getAllPosts({
-    includeDrafts: options?.includeDrafts ?? false,
-  })
-    .filter(
-      (post): post is Post & { seriesOrder: number } =>
-        post.series === series && Boolean(post.seriesOrder)
-    )
-    .sort((post1, post2) => post1.seriesOrder - post2.seriesOrder)
-    .map((post) => ({
-      slug: post.slug,
-      title: post.title,
-      seriesOrder: post.seriesOrder,
-    }));
-}
-
-function getPostSlugs() {
-  return fs.readdirSync(postsDirectory);
+function getSeriesPosts({ includeDrafts }: PostQueryOptions = {}) {
+  const bySeries = new Map<string, SeriesPost[]>();
+  for (const { series, seriesOrder, slug, title } of getAllPosts({
+    includeDrafts,
+  })) {
+    if (!series || !seriesOrder) continue;
+    const parts = bySeries.get(series) ?? [];
+    parts.push({ slug, title, seriesOrder });
+    bySeries.set(series, parts);
+  }
+  for (const parts of bySeries.values()) {
+    parts.sort((a, b) => a.seriesOrder - b.seriesOrder);
+  }
+  return bySeries;
 }
 
 export function getPostBySlug(
@@ -406,17 +357,15 @@ export function getSeriesNavigation(
   slug: string,
   options?: PostQueryOptions
 ): SeriesNavigation | null {
-  const post = getPostBySlug(slug, {
-    includeDrafts: options?.includeDrafts ?? false,
-  });
+  const post = getPostBySlug(slug, options);
 
   if (!post?.series || !post.seriesOrder) {
     return null;
   }
 
-  const seriesPosts = getOrderedSeriesPosts(post.series, options);
+  const seriesPosts = getSeriesPosts(options).get(post.series);
 
-  if (seriesPosts.length <= 1) {
+  if (!seriesPosts || seriesPosts.length <= 1) {
     return null;
   }
 
@@ -440,30 +389,14 @@ export function getSeriesNavigation(
 export function getSeriesSummaries(
   options?: PostQueryOptions
 ): SeriesSummary[] {
-  const posts = getAllPosts({
-    includeDrafts: options?.includeDrafts ?? false,
-  });
-  const seriesNames = new Set(
-    posts.flatMap((post) =>
-      post.series && post.seriesOrder ? [post.series] : []
-    )
-  );
-
-  return [...seriesNames]
-    .map((series) => {
-      const seriesPosts = getOrderedSeriesPosts(series, options);
-
-      return {
-        name: series,
-        count: seriesPosts.length,
-        firstPost: seriesPosts[0],
-      };
-    })
-    .filter(
-      (summary): summary is SeriesSummary =>
-        summary.count > 1 && Boolean(summary.firstPost)
-    )
-    .sort((summary1, summary2) => summary1.name.localeCompare(summary2.name));
+  return [...getSeriesPosts(options)]
+    .filter(([, parts]) => parts.length > 1)
+    .map(([name, parts]) => ({
+      name,
+      count: parts.length,
+      firstPost: parts[0],
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export function getRelatedPosts(
@@ -513,7 +446,5 @@ export function getRelatedPosts(
     date: post.date,
     excerpt: post.excerpt,
     coverImage: post.coverImage,
-    coverAlt: post.coverAlt,
-    tags: post.tags,
   }));
 }

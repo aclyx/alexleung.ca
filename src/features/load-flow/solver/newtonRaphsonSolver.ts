@@ -9,7 +9,6 @@ import {
   multiplyComplex,
   polarToComplex,
 } from "./complex";
-import { buildInitialization } from "./initialization";
 import {
   BranchFlowSolution,
   BusSolution,
@@ -446,36 +445,15 @@ const buildBranchFlows = (
     });
 };
 
-const getInitialState = (
-  loadFlowCase: LoadFlowCase,
-  options: SolveOptions
-): SolveState => {
-  const initialization = buildInitialization(
-    loadFlowCase,
-    options.initialization
-  );
-
-  const voltageMagnitudes = loadFlowCase.buses.map((bus) => {
-    if (bus.type === "SLACK" || bus.type === "PV") {
-      return (
-        bus.voltageMagnitudeSetpoint ??
-        initialization.voltageMagnitudeByBusId[bus.id]
-      );
-    }
-
-    return initialization.voltageMagnitudeByBusId[bus.id];
-  });
-
-  const voltageAnglesRad = loadFlowCase.buses.map((bus) => {
-    if (bus.type === "SLACK") {
-      return toRadians(bus.voltageAngleSetpointDeg ?? 0);
-    }
-
-    return toRadians(initialization.voltageAngleDegByBusId[bus.id]);
-  });
-
-  return { voltageMagnitudes, voltageAnglesRad };
-};
+// Flat start: 1 pu and zero angle except where the bus fixes a value.
+const getInitialState = ({ buses }: LoadFlowCase): SolveState => ({
+  voltageMagnitudes: buses.map((bus) =>
+    bus.type === "PQ" ? 1 : (bus.voltageMagnitudeSetpoint ?? 1)
+  ),
+  voltageAnglesRad: buses.map((bus) =>
+    bus.type === "SLACK" ? toRadians(bus.voltageAngleSetpointDeg ?? 0) : 0
+  ),
+});
 
 const findIslands = (yBus: Complex[][], busTypes: BusType[]): boolean => {
   const slackIndex = busTypes.findIndex((busType) => busType === "SLACK");
@@ -541,19 +519,15 @@ export const solveWithNewtonRaphson = (
     };
   }
 
-  const state = getInitialState(loadFlowCase, options);
+  const state = getInitialState(loadFlowCase);
   const specified = computeSpecifiedInjections(loadFlowCase, busIndexById);
   const partitions = getBusPartitions(loadFlowCase.buses);
 
   let maxMismatchPu = Number.POSITIVE_INFINITY;
   const iterationMaxMismatchPu: number[] = [];
-  let pCalculated: number[] = [];
-  let qCalculated: number[] = [];
 
   for (let iteration = 0; iteration < options.maxIterations; iteration += 1) {
-    const calculated = calculatePowerInjections(yBus, state);
-    pCalculated = calculated.pCalculated;
-    qCalculated = calculated.qCalculated;
+    const { pCalculated, qCalculated } = calculatePowerInjections(yBus, state);
 
     const mismatch = buildMismatchVector(
       partitions,

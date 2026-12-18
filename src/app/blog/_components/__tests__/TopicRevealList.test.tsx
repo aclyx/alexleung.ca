@@ -2,20 +2,6 @@ import { fireEvent, render, screen } from "@testing-library/react";
 
 import { TopicRevealList, type TopicLink } from "../TopicRevealList";
 
-jest.mock("next/link", () => {
-  return function MockLink({
-    href,
-    children,
-    ...props
-  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
-    return (
-      <a href={href} {...props}>
-        {children}
-      </a>
-    );
-  };
-});
-
 const topics: TopicLink[] = [
   "AI",
   "Reflection",
@@ -44,7 +30,10 @@ describe("TopicRevealList", () => {
       screen.queryByRole("link", { name: "Review" })
     ).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "View 4 more" }));
+    const reveal = screen.getByRole("button", { name: "View 4 more" });
+    expect(reveal).toHaveClass("rounded-full", "focus-visible:ring-2");
+    expect(reveal).toHaveAttribute("aria-controls", "blog-topic-list");
+    fireEvent.click(reveal);
 
     expect(screen.getByRole("link", { name: "Review" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Review" })).toHaveFocus();
@@ -77,8 +66,9 @@ describe("TopicRevealList", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("uses a logical section heading by default", () => {
+  it("shows just the topic links and heading when all topics fit", () => {
     render(<TopicRevealList topics={topics.slice(0, 2)} />);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
 
     expect(
       screen.getByRole("heading", { level: 2, name: "Topics" })

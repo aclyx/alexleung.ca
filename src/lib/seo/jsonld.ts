@@ -23,7 +23,6 @@ const SITE_ROOT = toAbsoluteUrl("/").replace(/\/$/, "");
 const SCHEMA_CONTEXT: "https://schema.org" = "https://schema.org";
 const PERSON_TYPE: "Person" = "Person";
 const WEBSITE_TYPE: "WebSite" = "WebSite";
-const WEBPAGE_TYPE: "WebPage" = "WebPage";
 const SITE_NAVIGATION_ELEMENT_TYPE: "SiteNavigationElement" =
   "SiteNavigationElement";
 const PERSON_DESCRIPTION =
@@ -58,21 +57,10 @@ type BasePageSchema<TPageType extends string> = {
   isPartOf: Pick<WebSite, "@type" | "@id">;
 };
 
-type BasePostSchema = {
-  canonicalPostUrl: string;
-  schema: {
-    url: string;
-    headline: string;
-    description?: string;
-    keywords?: string;
-    image?: string[];
-    datePublished: string;
-    dateModified: string;
-    author: PersonReference;
-    publisher: PersonReference;
-    inLanguage: string;
-    mainEntityOfPage: Pick<WebPage, "@type" | "@id">;
-  };
+type PageSchemaInput = {
+  description: string;
+  path: string;
+  title: string;
 };
 
 const PERSON_REFERENCE: PersonReference = {
@@ -99,12 +87,7 @@ function buildBasePageSchema<TPageType extends string>({
   pageType,
   path,
   title,
-}: {
-  description: string;
-  pageType: TPageType;
-  path: string;
-  title: string;
-}): BasePageSchema<TPageType> {
+}: PageSchemaInput & { pageType: TPageType }): BasePageSchema<TPageType> {
   return {
     "@context": SCHEMA_CONTEXT,
     "@type": pageType,
@@ -140,35 +123,9 @@ function buildPostImageUrls(
   );
 }
 
-function buildBasePostSchema(input: PostSchemaInput): BasePostSchema {
-  const canonicalPostUrl = toCanonical(`/blog/${input.slug}`);
-
-  return {
-    canonicalPostUrl,
-    schema: {
-      url: canonicalPostUrl,
-      headline: input.title,
-      description: input.description,
-      keywords: input.tags.length > 0 ? input.tags.join(", ") : undefined,
-      image: buildPostImageUrls(input.coverImage),
-      datePublished: new Date(input.date).toISOString(),
-      dateModified: new Date(input.updated ?? input.date).toISOString(),
-      author: PERSON_REFERENCE,
-      publisher: PERSON_REFERENCE,
-      inLanguage: "en-CA",
-      mainEntityOfPage: {
-        "@type": WEBPAGE_TYPE,
-        "@id": canonicalPostUrl,
-      },
-    },
-  };
-}
-
-export function buildProfilePageSchema(input: {
-  description: string;
-  path: string;
-  title: string;
-}): WithContext<ProfilePage> {
+export function buildProfilePageSchema(
+  input: PageSchemaInput
+): WithContext<ProfilePage> {
   return {
     ...buildBasePageSchema({ ...input, pageType: "ProfilePage" }),
     mainEntity: {
@@ -178,11 +135,9 @@ export function buildProfilePageSchema(input: {
   };
 }
 
-export function buildContactPageSchema(input: {
-  description: string;
-  path: string;
-  title: string;
-}): WithContext<ContactPage> {
+export function buildContactPageSchema(
+  input: PageSchemaInput
+): WithContext<ContactPage> {
   return {
     ...buildBasePageSchema({ ...input, pageType: "ContactPage" }),
     mainEntity: {
@@ -192,31 +147,17 @@ export function buildContactPageSchema(input: {
   };
 }
 
-export function buildWebPageSchema(input: {
-  description: string;
-  path: string;
-  title: string;
-}): WithContext<WebPage> {
+export function buildWebPageSchema(
+  input: PageSchemaInput
+): WithContext<WebPage> {
   return buildBasePageSchema({ ...input, pageType: "WebPage" });
 }
 
-export function buildCollectionPageSchema(input: {
-  description: string;
-  path: string;
-  title: string;
-}): WithContext<CollectionPage> {
+export function buildBlogCollectionPageSchema(
+  input: PageSchemaInput
+): WithContext<CollectionPage> {
   return {
     ...buildBasePageSchema({ ...input, pageType: "CollectionPage" }),
-  };
-}
-
-export function buildBlogCollectionPageSchema(input: {
-  description: string;
-  path: string;
-  title: string;
-}): WithContext<CollectionPage> {
-  return {
-    ...buildCollectionPageSchema(input),
     mainEntity: {
       "@type": "Blog",
       "@id": toAbsoluteUrl("/blog/#blog"),
@@ -250,13 +191,26 @@ export function buildBlogItemListSchema(
 export function buildBlogPostingSchema(
   input: PostSchemaInput
 ): WithContext<BlogPosting> {
-  const { canonicalPostUrl, schema } = buildBasePostSchema(input);
+  const canonicalPostUrl = toCanonical(`/blog/${input.slug}`);
 
   return {
     "@context": SCHEMA_CONTEXT,
     "@type": "BlogPosting",
     "@id": `${canonicalPostUrl}#blogposting`,
-    ...schema,
+    url: canonicalPostUrl,
+    headline: input.title,
+    description: input.description,
+    keywords: input.tags.length > 0 ? input.tags.join(", ") : undefined,
+    image: buildPostImageUrls(input.coverImage),
+    datePublished: new Date(input.date).toISOString(),
+    dateModified: new Date(input.updated ?? input.date).toISOString(),
+    author: PERSON_REFERENCE,
+    publisher: PERSON_REFERENCE,
+    inLanguage: "en-CA",
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": canonicalPostUrl,
+    },
     isPartOf: {
       "@type": "Blog",
       "@id": toAbsoluteUrl("/blog/#blog"),

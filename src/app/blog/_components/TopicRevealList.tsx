@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 
-import { chipClassName } from "@/components/Chip";
+import { chipClassName } from "@/components/controlStyles";
 import { Tag } from "@/components/Tag";
 
+const TOPIC_LIST_ID = "blog-topic-list";
 const INITIAL_VISIBLE_TOPIC_COUNT = 5;
 const TOPIC_REVEAL_INCREMENT = 4;
 
@@ -13,41 +14,28 @@ export type TopicLink = {
   name: string;
 };
 
-type TopicRevealListProps = {
-  heading?: string;
-  headingLevel?: "h2" | "h3";
-  listId?: string;
-  topics: TopicLink[];
-};
-
-export function TopicRevealList({
-  heading = "Topics",
-  headingLevel = "h2",
-  listId = "blog-topic-list",
-  topics,
-}: TopicRevealListProps) {
-  const initialVisibleCount = Math.min(
-    INITIAL_VISIBLE_TOPIC_COUNT,
-    topics.length
-  );
-  const [visibleCount, setVisibleCount] = useState(initialVisibleCount);
+export function TopicRevealList({ topics }: { topics: TopicLink[] }) {
   const [revealStartIndex, setRevealStartIndex] = useState<number | null>(null);
-  const [focusIndex, setFocusIndex] = useState<number | null>(null);
+  const visibleCount =
+    revealStartIndex === null
+      ? INITIAL_VISIBLE_TOPIC_COUNT
+      : revealStartIndex + TOPIC_REVEAL_INCREMENT;
   const visibleTopics = topics.slice(0, visibleCount);
-  const hiddenCount = topics.length - visibleCount;
-  const revealCount = Math.min(TOPIC_REVEAL_INCREMENT, hiddenCount);
-  const Heading = headingLevel === "h2" ? "h2" : "h3";
+  const revealCount = Math.min(
+    TOPIC_REVEAL_INCREMENT,
+    topics.length - visibleTopics.length
+  );
 
   useEffect(() => {
-    if (focusIndex === null) {
+    if (revealStartIndex === null) {
       return;
     }
 
     const links = document
-      .getElementById(listId)
+      .getElementById(TOPIC_LIST_ID)
       ?.querySelectorAll<HTMLAnchorElement>("a");
-    links?.[focusIndex]?.focus();
-  }, [focusIndex, listId, visibleCount]);
+    links?.[revealStartIndex]?.focus();
+  }, [revealStartIndex]);
 
   if (topics.length === 0) {
     return null;
@@ -55,8 +43,8 @@ export function TopicRevealList({
 
   return (
     <div>
-      <Heading className="text-editorial-label mb-2">{heading}</Heading>
-      <div id={listId} className="flex flex-wrap gap-2">
+      <h2 className="text-editorial-label mb-2">Topics</h2>
+      <div id={TOPIC_LIST_ID} className="flex flex-wrap gap-2">
         {visibleTopics.map((topic, index) => {
           const isNewlyRevealed =
             revealStartIndex !== null && index >= revealStartIndex;
@@ -78,23 +66,14 @@ export function TopicRevealList({
             </Tag>
           );
         })}
-        {hiddenCount > 0 ? (
+        {revealCount > 0 ? (
           <button
             type="button"
-            aria-controls={listId}
+            aria-controls={TOPIC_LIST_ID}
             className={chipClassName(
-              "border-control-border bg-surface text-muted transition-[background-color,border-color,color,translate] duration-200 ease-expo-out hover:border-accent-link/50 hover:bg-accent-secondary-soft hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-link focus-visible:ring-offset-2 focus-visible:ring-offset-paper active:translate-y-px"
+              "border-control-border bg-surface text-muted transition-[background-color,border-color,color,translate] duration-200 ease-expo-out hover:border-accent-link/50 hover:bg-accent-secondary-soft hover:text-ink active:translate-y-px"
             )}
-            onClick={() => {
-              const nextVisibleCount = Math.min(
-                visibleCount + TOPIC_REVEAL_INCREMENT,
-                topics.length
-              );
-
-              setRevealStartIndex(visibleCount);
-              setVisibleCount(nextVisibleCount);
-              setFocusIndex(visibleCount);
-            }}
+            onClick={() => setRevealStartIndex(visibleCount)}
           >
             View {revealCount} more
           </button>

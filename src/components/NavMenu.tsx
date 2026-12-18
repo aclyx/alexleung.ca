@@ -17,7 +17,7 @@ export function NavMenu({ isActive }: NavMenuProps) {
             <Link
               href={link.href}
               aria-current={active ? "page" : undefined}
-              className={`nav-link ${active ? "nav-link--active" : "nav-link--inactive"}`}
+              className="nav-link"
             >
               {link.label}
             </Link>

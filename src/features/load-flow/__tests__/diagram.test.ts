@@ -110,6 +110,7 @@ test("layout handles empty, single-bus and disconnected networks deterministical
       [2, 3],
     ])
   );
+  expect(new Set(disconnected.map(({ x, y }) => `${x},${y}`)).size).toBe(6);
   expect(
     disconnected.every(({ x, y }) => Number.isFinite(x) && Number.isFinite(y))
   ).toBe(true);

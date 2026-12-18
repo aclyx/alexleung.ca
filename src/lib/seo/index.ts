@@ -1,7 +1,6 @@
 export { buildPageMetadata } from "./metadata";
 export {
   buildBlogCollectionPageSchema,
-  buildCollectionPageSchema,
   buildBlogItemListSchema,
   buildBlogPostingSchema,
   buildContactPageSchema,

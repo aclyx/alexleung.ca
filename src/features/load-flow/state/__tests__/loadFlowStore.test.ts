@@ -2,7 +2,6 @@ import { toLoadFlowCase } from "@/features/load-flow/graph/toLoadFlowCase";
 import {
   addBranch,
   addBus,
-  autoLayoutBuses,
   createInitialLoadFlowEditorState,
   replaceEditorStateFromLoadFlowCase,
   updateBus,
@@ -72,39 +71,6 @@ describe("loadFlowStore", () => {
     expect(state.branchesById["line-1"].r).toBe(0.01);
   });
 
-  it("applies auto-layout by connectivity levels", () => {
-    let state = createInitialLoadFlowEditorState();
-    state = addBus(state);
-    state = addBus(state);
-    state = addBus(state);
-    state = addBranch(state, "bus-1", "bus-2");
-    state = addBranch(state, "bus-2", "bus-3");
-
-    const laidOut = autoLayoutBuses(state);
-    expect(laidOut.busesById["bus-1"].x).toBe(120);
-    expect(laidOut.busesById["bus-2"].x).toBe(300);
-    expect(laidOut.busesById["bus-3"].x).toBe(480);
-  });
-
-  it("keeps auto-layout bus positions non-overlapping", () => {
-    let state = createInitialLoadFlowEditorState();
-    state = addBus(state);
-    state = addBus(state);
-    state = addBus(state);
-    state = addBus(state);
-    state = addBranch(state, "bus-1", "bus-2");
-    state = addBranch(state, "bus-3", "bus-4");
-
-    const laidOut = autoLayoutBuses(state);
-    const positions = laidOut.busOrder.map((busId) => laidOut.busesById[busId]);
-
-    const uniquePositionCount = new Set(
-      positions.map((bus) => `${bus.x}-${bus.y}`)
-    ).size;
-
-    expect(uniquePositionCount).toBe(positions.length);
-  });
-
   it("replaces editor state from a reference case including device data", () => {
     const replaced = replaceEditorStateFromLoadFlowCase({
       baseMVA: 100,
@@ -146,6 +112,8 @@ describe("loadFlowStore", () => {
       shunts: [],
     });
 
+    expect(replaced.busesById["bus-a"]).toMatchObject({ x: 140, y: 200 });
+    expect(replaced.busesById["bus-b"]).toMatchObject({ x: 640, y: 200 });
     const snapshot = toLoadFlowCase(replaced);
     expect(replaced.selectedElementId).toBe("bus-a");
     expect(replaced.selectedElementType).toBe("BUS");
