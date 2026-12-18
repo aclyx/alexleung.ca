@@ -1,5 +1,6 @@
 import { arrangeNetwork } from "./layout";
-import { LoadFlowEditorState } from "./state/loadFlowStore";
+import type { Bus } from "./model/types";
+import type { LoadFlowEditorState } from "./state/loadFlowStore";
 
 export type FlowMode = "both" | "p" | "q";
 export type Point = { x: number; y: number };
@@ -37,7 +38,11 @@ export function flowAnimationDuration(value: number) {
   return 52 / Math.abs(value);
 }
 
-export function layoutDiagram(state: LoadFlowEditorState): LoadFlowEditorState {
+type Network = Omit<LoadFlowEditorState, "busesById"> & {
+  busesById: Record<string, Bus>;
+};
+
+export function layoutDiagram(state: Network): LoadFlowEditorState {
   const count = state.busOrder.length;
   const indices = new Map(state.busOrder.map((id, index) => [id, index]));
   const edges = new Map<string, readonly [number, number]>();

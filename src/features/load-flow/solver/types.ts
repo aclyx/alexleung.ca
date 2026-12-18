@@ -1,23 +1,10 @@
-/**
- * Keep the public surface area intentionally narrow until the first
- * numerical kernel is production-ready.
- */
-export type SolverAlgorithm = "NEWTON_RAPHSON";
-export type InitializationMode = "FLAT_START";
-
 export interface SolveOptions {
   tolerance: number;
   maxIterations: number;
   damping: number;
   enforceReactiveLimits: boolean;
-  algorithm: SolverAlgorithm;
-  initialization: InitializationMode;
-}
-
-export interface SolverInitialization {
-  voltageMagnitudeByBusId: Record<string, number>;
-  voltageAngleDegByBusId: Record<string, number>;
-  source: InitializationMode;
+  algorithm: "NEWTON_RAPHSON";
+  initialization: "FLAT_START";
 }
 
 export interface BusSolution {
@@ -40,10 +27,11 @@ export interface BranchFlowSolution {
   qLossMVar: number;
 }
 
-interface LoadFlowDiagnostics {
+interface LoadFlowDiagnostics extends Pick<
+  SolveOptions,
+  "algorithm" | "initialization"
+> {
   converged: boolean;
-  algorithm: SolverAlgorithm;
-  initialization: InitializationMode;
   message: string;
   iterationsCompleted: number;
   maxMismatchPu: number | null;

@@ -4,19 +4,7 @@ import { BROWSER_TOOLS } from "@/constants/browserTools";
 
 import { BrowserToolGrid } from "../BrowserToolGrid";
 
-jest.mock("next/link", () => {
-  return function MockLink({
-    href,
-    children,
-    ...props
-  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
-    return (
-      <a href={href} {...props}>
-        {children}
-      </a>
-    );
-  };
-});
+jest.mock("next/link", () => "a");
 
 describe("BrowserToolGrid", () => {
   it("links each tool card by name to its route", () => {
@@ -26,6 +14,7 @@ describe("BrowserToolGrid", () => {
     expect(items).toHaveLength(BROWSER_TOOLS.length);
     BROWSER_TOOLS.forEach((tool, index) => {
       const link = within(items[index]).getByRole("link");
+      expect(link).toHaveClass("surface-interactive");
       expect(link).toHaveAccessibleName(tool.title);
       expect(link).toHaveAttribute("href", tool.href);
       expect(within(link).getByText(tool.description)).toBeInTheDocument();

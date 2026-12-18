@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { ResponsiveImage } from "@/components/ResponsiveImage";
-import { surfaceClassNames } from "@/components/Surface";
 import { BROWSER_TOOLS } from "@/constants/browserTools";
 
 export function BrowserToolGrid() {
@@ -15,10 +14,7 @@ export function BrowserToolGrid() {
           <Link
             href={tool.href}
             aria-label={tool.title}
-            className={surfaceClassNames({
-              interactive: true,
-              className: "flex h-full flex-col overflow-hidden",
-            })}
+            className="surface-interactive flex h-full flex-col overflow-hidden"
           >
             <ResponsiveImage
               src={tool.image.src}

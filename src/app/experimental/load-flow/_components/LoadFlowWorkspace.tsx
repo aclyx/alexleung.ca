@@ -79,11 +79,9 @@ function NumberField({
 
 function initialState(id: string) {
   const scenario = getReferenceScenarioById(id);
-  return layoutDiagram(
-    scenario
-      ? replaceEditorStateFromLoadFlowCase(scenario.loadFlowCase)
-      : createInitialLoadFlowEditorState()
-  );
+  return scenario
+    ? replaceEditorStateFromLoadFlowCase(scenario.loadFlowCase)
+    : createInitialLoadFlowEditorState();
 }
 
 export function LoadFlowWorkspace() {

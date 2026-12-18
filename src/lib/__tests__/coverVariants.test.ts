@@ -1,4 +1,5 @@
 import {
+  getCoverShareImages,
   getCoverVariant,
   getCoverVariantPath,
   getCoverVariantSourceSet,
@@ -6,6 +7,29 @@ import {
 } from "@/lib/coverVariants";
 
 describe("coverVariants", () => {
+  test("uses hero dimensions for shares and falls back to the original cover", () => {
+    const post = {
+      title: "A post",
+      coverImage: "/assets/blog/everyone-is-a-builder/cover.webp",
+    };
+    expect(getCoverShareImages(post)).toEqual([
+      {
+        url: "/assets/blog/everyone-is-a-builder/cover-hero.webp",
+        width: 1280,
+        height: 854,
+        alt: "Cover for A post",
+      },
+    ]);
+    expect(
+      getCoverShareImages({
+        ...post,
+        coverImage: "/other.webp",
+        coverAlt: "A desk",
+      })
+    ).toEqual([{ url: "/other.webp", alt: "A desk" }]);
+    expect(getCoverShareImages({ title: "No cover" })).toBeUndefined();
+  });
+
   test("returns undefined when source is missing", () => {
     expect(getCoverVariantPath(undefined, "card")).toBeUndefined();
   });

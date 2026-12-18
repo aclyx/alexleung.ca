@@ -9,19 +9,7 @@ jest.mock("@/lib/analytics", () => ({
   trackContactLinkClick: jest.fn(),
 }));
 
-jest.mock("next/link", () => {
-  return function MockLink({
-    href,
-    children,
-    ...props
-  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
-    return (
-      <a href={href} {...props}>
-        {children}
-      </a>
-    );
-  };
-});
+jest.mock("next/link", () => "a");
 
 describe("Footer", () => {
   it("renders Alex's name and five direct text links in the intended order", () => {

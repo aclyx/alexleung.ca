@@ -15,7 +15,7 @@ export function Hero({ aside }: HeroProps) {
         className={`border-b border-line py-8 md:py-11 ${aside ? "grid gap-8 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:items-center md:gap-14" : ""}`.trim()}
       >
         <div>
-          <h1 id="home-title" className="text-hero-title text-ink">
+          <h1 id="home-title" className="text-page-title">
             Alex Leung
           </h1>
           <p className="text-hero-description mt-5 max-w-xl leading-relaxed text-ink">

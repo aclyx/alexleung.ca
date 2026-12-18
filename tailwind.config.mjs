@@ -24,9 +24,6 @@ const config = {
           link: "#285296",
           "link-hover": "#1d3d72",
           "secondary-soft": "#e8edf4",
-          success: "#39714c",
-          warning: "#80571d",
-          info: "#315f70",
         },
       },
       maxWidth: {

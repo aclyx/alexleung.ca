@@ -18,6 +18,22 @@ describe("runLoadFlow", () => {
     expect(result.buses).toBeUndefined();
   });
 
+  it("starts the Newton-Raphson solve flat and honors fixed bus voltages", () => {
+    const scenario = LOAD_FLOW_REFERENCE_SCENARIOS.find(
+      (item) => item.id === "three-bus-with-pv"
+    )!;
+    const result = runLoadFlow(scenario.loadFlowCase, { maxIterations: 0 });
+    expect(result.diagnostics).toMatchObject({
+      algorithm: "NEWTON_RAPHSON",
+      initialization: "FLAT_START",
+      iterationsCompleted: 0,
+    });
+    expect(result.buses?.map((bus) => bus.voltageMagnitudePu)).toEqual([
+      1.04, 1.025, 1,
+    ]);
+    expect(result.buses?.map((bus) => bus.voltageAngleDeg)).toEqual([0, 0, 0]);
+  });
+
   it("solves the two-bus radial reference scenario", () => {
     const scenario = LOAD_FLOW_REFERENCE_SCENARIOS.find(
       (item) => item.id === "two-bus-radial"

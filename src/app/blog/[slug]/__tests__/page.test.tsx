@@ -8,19 +8,7 @@ import {
 
 import Post, { generateMetadata, generateStaticParams } from "../page";
 
-jest.mock("next/link", () => {
-  return function MockLink({
-    href,
-    children,
-    ...props
-  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
-    return (
-      <a href={href} {...props}>
-        {children}
-      </a>
-    );
-  };
-});
+jest.mock("next/link", () => "a");
 
 jest.mock("@/lib/markdownToHtml", () => ({
   __esModule: true,

@@ -55,12 +55,8 @@
     @apply focus-visible:ring-accent-link focus-visible:ring-offset-paper focus-visible:ring-2 focus-visible:ring-offset-4 focus-visible:outline-none;
   }
 
-  .nav-link--active {
+  .nav-link[aria-current="page"] {
     @apply border-ink text-ink font-medium;
-  }
-
-  .nav-link--inactive {
-    @apply text-muted;
   }
 
   .text-body-sm {
@@ -71,16 +67,9 @@
     @apply text-base;
   }
 
-  .text-body-lg {
-    @apply text-lg md:text-xl;
-  }
-
+  .text-body-lg,
   .text-heading-sm {
     @apply text-lg md:text-xl;
-  }
-
-  .text-hero-title {
-    @apply font-serif text-[42px] leading-[1.05] font-normal tracking-[-0.035em] md:text-[52px];
   }
 
   .text-hero-description {

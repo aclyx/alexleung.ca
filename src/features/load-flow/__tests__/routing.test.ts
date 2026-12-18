@@ -1,4 +1,4 @@
-import { layoutDiagram, Point } from "../diagram";
+import type { Point } from "../diagram";
 import { flowSegments, pathData, routeBranches } from "../routing";
 import { getReferenceScenarioById } from "../solver/referenceScenarios";
 import {
@@ -161,10 +161,8 @@ function expectParallelTracks(
 test.each([9, 14, 30, 57, 118])(
   "IEEE %i routes use right angles and avoid unrelated bus cards",
   (count) => {
-    const state = layoutDiagram(
-      replaceEditorStateFromLoadFlowCase(
-        getReferenceScenarioById(`ieee-${count}-bus`)!.loadFlowCase
-      )
+    const state = replaceEditorStateFromLoadFlowCase(
+      getReferenceScenarioById(`ieee-${count}-bus`)!.loadFlowCase
     );
     const buses = Object.values(state.busesById);
     const lines = Object.values(state.branchesById);
@@ -234,10 +232,8 @@ test.each([9, 14, 30, 57, 118])(
 test.each([9, 14, 30, 57, 118])(
   "IEEE %i terminal arrows stay outside cards and devices",
   (count) => {
-    const state = layoutDiagram(
-      replaceEditorStateFromLoadFlowCase(
-        getReferenceScenarioById(`ieee-${count}-bus`)!.loadFlowCase
-      )
+    const state = replaceEditorStateFromLoadFlowCase(
+      getReferenceScenarioById(`ieee-${count}-bus`)!.loadFlowCase
     );
     const buses = Object.values(state.busesById);
     const lines = Object.values(state.branchesById);

@@ -43,7 +43,6 @@ export default function Page() {
         "date",
         "excerpt",
         "coverImage",
-        "coverAlt",
         "unlisted",
       ])
     )

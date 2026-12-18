@@ -76,9 +76,6 @@ The interface is light-only: warm paper, cool slate text, and one blue accent.
 | `accent.link`           | `#285296` | Links, active states, and restrained emphasis |
 | `accent.link-hover`     | `#1d3d72` | Link and primary-action hover states          |
 | `accent.secondary-soft` | `#e8edf4` | Selected, hover, and chip backgrounds         |
-| `accent.success`        | `#39714c` | Success badges                                |
-| `accent.warning`        | `#80571d` | Warning badges                                |
-| `accent.info`           | `#315f70` | Informational badges                          |
 
 Use semantic tokens instead of raw color values. Accent colors should help with
 orientation and interaction; they should not become large decorative fields.
@@ -101,14 +98,13 @@ defined in `globals.css` for recurring roles:
 - `text-editorial-heading`: Georgia, 24px, normal weight, for writing titles
   and reading sections
 - `text-editorial-label`: 14px medium-weight sans-serif for short section labels
-- `text-hero-title`: the same Georgia sizing and weight as `text-page-title`
 - `text-hero-description`: `text-lg md:text-xl lg:text-2xl`
 
-`Title` is the page-title `h1`. `PageHeader` composes it with optional eyebrow,
-description, and metadata content on either content or prose rails. `PageShell`
-uses that header when its `title` prop is present. Sections and filter groups
-are labeled with `text-editorial-label`; dates and tool fields use
-`font-mono text-xs text-muted`. Reserve `text-eyebrow` for page-level context,
+`PageShell` renders the page title as an `h1` with optional eyebrow,
+description, and metadata. The homepage hero uses the same `text-page-title`
+style. Label sections and filter groups with `text-editorial-label`. Use
+`font-mono text-xs text-muted` for dates and tool fields. Reserve
+`text-eyebrow` for page-level context,
 such as the 404 status and topic pages. `text-heading-sm` titles panels inside
 the browser tools; titles of posts and tools elsewhere use
 `text-editorial-heading`.
@@ -136,9 +132,8 @@ and `paper` text, while inline code stays on the light surface.
   gutters. There is no separate `wide` variant.
 - `PageShell` supplies two rem of top padding on mobile and 2.75rem at `md`,
   with four rem of bottom space on mobile and six rem at `md`.
-- When `PageShell` renders a title, it delegates to `PageHeader` and applies the
-  standard gap before the body. Use `headerRail="prose"` for article-shaped
-  pages and the default content rail elsewhere.
+- Use `headerRail="prose"` on `PageShell` for article-shaped pages and the
+  default content rail elsewhere.
 - The homepage introduction pairs the name, a short line, the reading note, and
   a "Previously at" line with one photograph that links to its post. From `md`
   the photo sits beside the text; on mobile it follows the text. Selected
@@ -176,18 +171,16 @@ stylesheet resolves on the feed's own origin so local previews match production.
 
 ## Surfaces And Controls
 
-`Surface` is the shared card primitive:
+Use the shared card classes in `globals.css` on the appropriate HTML element.
 
-- Static surfaces use `border-line bg-surface rounded-xl border shadow-sm`.
-- Interactive surfaces add a restrained border, background, shadow, and
+- `surface-static` uses `border-line bg-surface rounded-xl border shadow-sm`.
+- `surface-interactive` adds a restrained border, background, shadow, and
   `-translate-y-0.5` hover response plus an accent focus ring.
 - On coarse pointers, full-card links may use a one-pixel pressed response.
   Keep this feedback off inline links and other reading surfaces.
-- Padding belongs in the component's `padding` prop when one of the standard
-  `sm`, `md`, or `lg` options fits. Use `responsive` for `p-5 sm:p-6 md:p-8` on
-  content surfaces that need to breathe more as the viewport grows.
+- Apply padding to the card or its content with Tailwind utilities.
 
-Homepage browser tools use interactive `Surface` cards from
+Homepage browser tools use `surface-interactive` links from
 `BROWSER_TOOLS` in [`src/constants/browserTools.ts`](../src/constants/browserTools.ts):
 a preview image, a monospace field label, the tool name, and one line of
 description. The featured tool spans two columns from `sm`. Preview images are
@@ -222,9 +215,9 @@ Put the label first and the indicator after it, and add `group` to the
 `details` element so the indicator can rotate. The writing archive shows its
 topics and series directly in the page header rather than behind a disclosure.
 
-Use `Chip` for pill-shaped labels, `Tag` for topic links, and `Badge` for
-semantic status. Cards that look clickable must make the full surface keyboard
-and pointer accessible. Hover, focus, pressed, loading, and feedback states must
+Use `Tag` for topic and series links. The links and the topic reveal button
+share `chipClassName`. Make the full surface of each clickable card accessible
+by keyboard and pointer. Hover, focus, pressed, loading, and feedback states must
 not resize controls or reflow nearby content.
 
 Radii should reflect scale: `rounded-md` for compact controls, `rounded-lg` for

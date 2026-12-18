@@ -129,12 +129,7 @@ export default async function TagArchivePage({ params }: Props) {
           description,
         })}
       />
-      <JsonLd<ItemList>
-        item={buildBlogItemListSchema(
-          posts.map((post) => ({ slug: post.slug, title: post.title })),
-          path
-        )}
-      />
+      <JsonLd<ItemList> item={buildBlogItemListSchema(posts, path)} />
 
       <PageShell
         title={tag.name}

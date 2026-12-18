@@ -9,7 +9,6 @@ import {
 } from "@/components/Disclosure";
 import { LinkText } from "@/components/LinkText";
 import { ResponsiveContainer } from "@/components/ResponsiveContainer";
-import { Surface } from "@/components/Surface";
 import {
   formatMagnification,
   formatPreciseDecimal,
@@ -268,11 +267,7 @@ export function MandelbrotExplorer() {
         />
 
         <div className="grid gap-3 md:grid-cols-2 md:items-start">
-          <Surface
-            element="details"
-            padding="none"
-            className="group overflow-hidden"
-          >
+          <details className="surface-static group overflow-hidden">
             <summary className={disclosureSummaryClassNames()}>
               <span>Render settings</span>
               <DisclosureIndicator />
@@ -327,13 +322,9 @@ export function MandelbrotExplorer() {
                 </p>
               </div>
             </div>
-          </Surface>
+          </details>
 
-          <Surface
-            element="details"
-            padding="none"
-            className="group overflow-hidden"
-          >
+          <details className="surface-static group overflow-hidden">
             <summary className={disclosureSummaryClassNames()}>
               <span>Coordinates</span>
               <DisclosureIndicator />
@@ -412,7 +403,7 @@ export function MandelbrotExplorer() {
                 </div>
               </dl>
             </div>
-          </Surface>
+          </details>
         </div>
       </div>
     </ResponsiveContainer>

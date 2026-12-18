@@ -2,7 +2,6 @@ import {
   buildBlogCollectionPageSchema,
   buildBlogItemListSchema,
   buildBlogPostingSchema,
-  buildCollectionPageSchema,
   buildContactPageSchema,
   buildPersonSchema,
   buildProfilePageSchema,
@@ -55,11 +54,6 @@ describe("seo jsonld builders", () => {
   });
 
   it("builds blog collection and item list schemas", () => {
-    const archive = buildCollectionPageSchema({
-      path: "/archive",
-      title: "Archive | Alex Leung",
-      description: "Archive description",
-    });
     const collection = buildBlogCollectionPageSchema({
       path: "/blog",
       title: "Blog | Alex Leung",
@@ -74,8 +68,8 @@ describe("seo jsonld builders", () => {
       "/blog/tags/ai/"
     );
 
-    expect(archive["@type"]).toBe("CollectionPage");
-    expect(archive["@id"]).toBe("https://alexleung.ca/archive/");
+    expect(collection["@type"]).toBe("CollectionPage");
+    expect(collection["@id"]).toBe("https://alexleung.ca/blog/");
     expect(collection.mainEntity).toBeDefined();
     expect(itemList["@id"]).toBe("https://alexleung.ca/blog/#itemlist");
     expect(tagItemList["@id"]).toBe(
