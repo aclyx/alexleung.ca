@@ -6,6 +6,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { RADIO } from "@/constants/radio";
+
 import { useDesktop } from "./context";
 import { Icon } from "./Icon";
 import { desktopIds } from "./items";
@@ -47,7 +49,9 @@ export function MenuBar() {
     current = windows.find((w) => w.id === active);
   const app =
     item?.kind === "tool" || item?.kind === "game"
-      ? "Applications"
+      ? item.id === RADIO.id
+        ? item.name
+        : "Applications"
       : item?.kind === "photo" || active === "photos"
         ? "Photos"
         : item?.kind === "accessory"

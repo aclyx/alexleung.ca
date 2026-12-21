@@ -14,6 +14,7 @@ import {
   PID_CONTROLLER_LAST_MODIFIED_ISO,
   PID_CONTROLLER_PATH,
 } from "@/constants/pidController";
+import { RADIO } from "@/constants/radio";
 import { getAllPosts } from "@/lib/blogApi";
 import { toCanonical } from "@/lib/seo/url";
 import { getAllTags, getTagPath, isIndexableTag } from "@/lib/tags";
@@ -124,7 +125,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: YEARLY,
       priority: 0.5,
     },
-    ...BROWSER_GAMES.map(({ path }) => ({
+    ...[...BROWSER_GAMES, RADIO].map(({ path }) => ({
       url: toCanonical(path),
       changeFrequency: YEARLY,
       priority: 0.5,

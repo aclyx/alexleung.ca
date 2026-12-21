@@ -1,5 +1,6 @@
 import { BROWSER_GAMES } from "@/constants/games";
 import { selectedPostSlugs } from "@/constants/profile";
+import { RADIO } from "@/constants/radio";
 
 import type { Catalog } from "./catalog";
 
@@ -200,6 +201,7 @@ export function makeItems({ posts, tags, tools, extraPhotos }: Catalog) {
         })
       ),
       ...BROWSER_GAMES.map((game) => add({ ...game, kind: "game" })),
+      add({ ...RADIO, kind: "tool" }),
       ...accessories,
     ],
     "/#tools",
