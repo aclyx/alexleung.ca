@@ -14,6 +14,7 @@ import { ResponsiveImage } from "@/components/ResponsiveImage";
 import { WritingList } from "@/components/WritingList";
 import { BROWSER_GAMES } from "@/constants/games";
 import { selectedPostSlugs } from "@/constants/profile";
+import { RADIO } from "@/constants/radio";
 import { getPostBySlug } from "@/lib/blogApi";
 import {
   getStaticImageFallback,
@@ -125,7 +126,7 @@ export default function Page() {
           className="border-t border-line py-8 md:py-10"
         >
           <h2 id="games-heading" className="text-editorial-label mb-2">
-            Games
+            Games and radio
           </h2>
           <div className="flex flex-wrap gap-x-5">
             {BROWSER_GAMES.map((game) => (
@@ -133,6 +134,9 @@ export default function Page() {
                 {game.name}
               </LinkText>
             ))}
+            <LinkText href={RADIO.path} standalone>
+              {RADIO.name}
+            </LinkText>
           </div>
         </section>
       </ResponsiveContainer>

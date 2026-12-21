@@ -71,6 +71,7 @@ it.each([area, { width: 856, height: 713 }])(
 it("resolves public addresses and aliases without inventing content", () => {
   for (const [path, id] of [
     ["/#tools", "apps"],
+    ["/experimental/aclyx-fm/", "aclyx-fm"],
     ["/#about", "about"],
     ["/blog/#topics", "topics"],
     ["/blog/fixture/#part", "fixture"],

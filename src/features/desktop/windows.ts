@@ -54,6 +54,7 @@ const sizes: Record<string, [number, number]> = {
   photos: [713, 565],
   disk: [625, 458],
   apps: [645, 465],
+  "aclyx-fm": [814, 688],
   post: [745, 820],
   tool: [960, 760],
   game: [1000, 775],
