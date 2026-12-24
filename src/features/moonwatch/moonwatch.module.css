@@ -58,7 +58,6 @@
 }
 .head nav,
 .pair,
-.speed,
 .spec,
 .eyebrow,
 .status,
@@ -193,7 +192,7 @@
   border-left: 1px solid #485364;
 }
 .hints {
-  right: 77px;
+  right: 170px;
   bottom: 29px;
   font-size: 12px;
 }
@@ -262,16 +261,65 @@
 .link {
   color: var(--blue);
 }
-.speed {
-  gap: 4px;
-  font: 13px var(--mono);
+.stage .play select {
+  min-height: 42px;
+  cursor: pointer;
+  padding: 0 7px;
+  border-right: 1px solid #485364;
+  font: 14px var(--mono);
+  background: #101928;
+  color: #f6f8ff;
+  color-scheme: dark;
 }
-.speed button {
-  padding: 0 12px;
-  min-height: 34px;
-  border: 1px solid transparent;
+.stage .endRun {
+  width: auto;
+  padding-inline: 10px;
 }
-.speed button[aria-pressed="true"],
+.stage .play :focus-visible {
+  outline-offset: -3px;
+}
+.under .switch {
+  width: auto;
+  color: var(--muted);
+}
+.under .views {
+  flex: 1;
+  max-width: 420px;
+  margin: 0;
+}
+.under .views button {
+  padding-inline: 8px;
+}
+.under .layerLink {
+  white-space: nowrap;
+}
+.under .switch span {
+  flex-shrink: 0;
+}
+.more summary,
+.rates summary {
+  color: var(--blue);
+  justify-content: flex-start;
+}
+.more summary::after,
+.rates summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  margin-left: auto;
+  margin-right: 8px;
+}
+.more[open] > summary::after,
+.rates[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.more summary::-webkit-details-marker,
+.rates summary::-webkit-details-marker {
+  display: none;
+}
 .pair button[aria-pressed="true"] {
   background: var(--pale);
   color: var(--blue);
@@ -468,28 +516,6 @@
   width: 14px;
   fill: currentColor;
 }
-.lessons button {
-  width: 100%;
-  border-top: 1px solid var(--line);
-  gap: 16px;
-  justify-content: start;
-  min-height: 52px;
-  text-align: left;
-}
-.lessons button span {
-  font: 12px var(--mono);
-  color: var(--muted);
-}
-.lessons button[aria-pressed="true"] {
-  color: var(--blue);
-  font-weight: 600;
-}
-.lessons button svg {
-  margin-left: auto;
-}
-.lessons .link {
-  margin-top: 10px;
-}
 .side .link {
   justify-content: flex-start;
 }
@@ -644,10 +670,6 @@
   .under {
     padding-top: 5px;
   }
-  .speed button {
-    min-width: 44px;
-    padding: 0 8px;
-  }
   .notes summary span {
     font-size: 10px;
   }
@@ -665,9 +687,6 @@
   }
   .notes summary span {
     font-size: 9px;
-  }
-  .speed button {
-    padding: 0 5px;
   }
   .time {
     font-size: 31px;
@@ -801,23 +820,12 @@
     width: 28px;
     height: 28px;
   }
-  .modelHint {
-    font-size: 10px;
-    left: auto;
-    transform: none;
-    right: 62px;
-    bottom: 15px;
-    padding: 7px;
-  }
 }
 @media (max-width: 365px) {
   .indicator {
     font-size: 11px;
     gap: 4px;
     padding: 9px 6px;
-  }
-  .modelHint {
-    display: none;
   }
 }
 
@@ -939,15 +947,10 @@
   font-size: 13px;
   color: var(--muted);
 }
-.crystals,
 .handList {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px 16px;
-}
-.crystals .switch {
-  font-size: 13px;
-  gap: 4px;
 }
 .views {
   display: flex;
@@ -981,24 +984,6 @@
   background: var(--pale);
   box-shadow: inset 0 0 0 1px var(--blue);
 }
-.route {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 12px;
-}
-.route button {
-  padding: 0 9px;
-  min-height: 38px;
-  border: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 13px;
-  border-radius: 5px;
-}
-.route span {
-  font: 12px var(--mono);
-}
-.route button[aria-pressed="true"],
 .replay .pair button[aria-pressed="true"] {
   color: var(--blue);
   background: var(--pale);
@@ -1016,20 +1001,6 @@
   font-size: 13px;
   margin-top: 14px;
 }
-@media (max-width: 365px) {
-  .views button,
-  .crystals .switch {
-    font-size: 12px;
-  }
-  .crystals {
-    gap: 8px;
-  }
-
-  .crystals .switch span {
-    flex-shrink: 0;
-  }
-}
-
 .info p.stepText {
   font-size: 14px;
   line-height: 1.5;
@@ -1187,7 +1158,7 @@
 
 .chronoViews {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: 1fr 0.85fr 0.88fr 1.27fr;
 }
 .chronoViews button {
   padding-inline: 1px;
@@ -1238,7 +1209,7 @@
   padding-block: 4px;
 }
 .chronoViews button {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.1;
 }
 
@@ -1315,6 +1286,7 @@
 }
 .rates th:first-child {
   text-align: left;
+  width: 41%;
 }
 .rates small {
   color: var(--muted);
@@ -1326,11 +1298,55 @@
   background: var(--pale);
 }
 .rates button {
-  min-height: 28px;
   text-align: left;
   padding: 0;
   color: var(--blue);
+  justify-content: flex-start;
+  width: 100%;
 }
+.rates label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 44px;
+  cursor: pointer;
+}
+.rates tr:has(button):hover {
+  background: var(--pale);
+}
+.rates tr:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+.rates button:focus-visible {
+  outline: none;
+}
+.rates [data-current] th,
+.rates [data-current] td {
+  padding-block: 3px;
+}
+.rates [data-current] td:last-child {
+  white-space: nowrap;
+}
+.rates .stepNote td {
+  text-align: left;
+  color: var(--ink);
+  padding: 0 8px 10px;
+  border-top: none;
+  background: var(--pale);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.stepNote strong {
+  color: var(--blue);
+  font: 13px var(--mono);
+  margin-right: 3px;
+}
+.rates td,
+.rates th {
+  overflow-wrap: anywhere;
+}
+
 .app .rates p,
 .app .study > p {
   font-size: 14px;
@@ -1357,40 +1373,32 @@
   }
 }
 @media (max-width: 669px) {
+  .app .head nav svg {
+    display: none;
+  }
+  .app .head nav button {
+    justify-content: center;
+    min-width: 44px;
+  }
+  .app .head nav {
+    gap: 4px;
+  }
+}
+@media (max-width: 379px) {
   .app {
     --tabs-height: 88px;
   }
   .app .head nav {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: 0 4px;
   }
   .app .head nav button {
-    justify-content: center;
-    font-size: 14px;
+    grid-column: span 2;
   }
-  .app .head nav svg {
-    display: none;
+  .app .head nav button:nth-child(n + 4) {
+    grid-column: span 3;
   }
-}
-
-.activeRate {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--blue);
-  border-top: 1px solid var(--line);
-  padding: 12px 0;
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
-}
-.activeRate div:last-child {
-  text-align: right;
-}
-.activeRate span {
-  display: block;
-  font-size: 13px;
-  color: var(--muted);
 }
 @media (min-width: 1201px) {
   .app .head h1 {
@@ -1409,12 +1417,11 @@
 @media (max-width: 860px) {
   .app .clutchViews button,
   .app .views button,
-  .app .handList button,
-  .app .route button {
+  .app .handList button {
     font-size: 14px;
     line-height: 1.25;
   }
-  .clutchViews:not(.chronoViews) {
+  .clutchViews:not(.chronoViews, .regulatorViews) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1425,14 +1432,25 @@
     gap: 4px 10px;
     flex-wrap: wrap;
   }
-  .app .speed {
-    margin-left: auto;
+  .app .under .views button {
+    padding-inline: 4px;
+  }
+  .app .under .switch {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .app .play select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .app .stage .modelHint {
+    display: none;
+  }
+  .app .grid .stage :is(button, select) {
+    scroll-margin-top: var(--tabs-height);
   }
 }
 @media (max-width: 374px) {
-  .app .head nav button {
-    font-size: 13px;
-  }
   .views button {
     flex-basis: 28%;
   }

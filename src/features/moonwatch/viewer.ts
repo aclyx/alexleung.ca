@@ -36,7 +36,6 @@ import {
   explosion,
   hourDriveView,
   isHand,
-  lessons,
   regulatorView,
   tracePath,
   type Fitting,
@@ -622,11 +621,11 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
   const inputPath = (v: View) => pushers(v) && v.selected === "upperLever";
   const winding = (v: View) =>
     !v.dial &&
+    v.section !== "mainspring" &&
     (v.mode === "Crown" || v.section === "keyless" || v.section === "hack");
   const hearts = (v: View) =>
     v.mode === "Chronograph" && !v.dial && v.clutchView === "Hearts";
-  const springLesson = (v: View) =>
-    v.mode === "Power flow" && v.section !== "hands" && v.lesson === 0;
+  const springLesson = (v: View) => v.section === "mainspring" && !v.dial;
   const hourReset = (v: View) => hearts(v) && v.hourSide;
   const hourLive = (v: View) => hourDriveView(v) && v.mode === "Chronograph";
   const braking = (v: View) =>
@@ -1017,8 +1016,8 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
     ) {
       resizeCamera(canvas.clientWidth || 1, canvas.clientHeight || 1, v);
     }
-    const lesson = v.mode === "Power flow" && v.section !== "hands" && !v.dial;
-    const show = lesson ? lessons[v.lesson].show : [];
+    const lesson = springLesson(v) || v.section === "goingTrain";
+    const show = lesson ? cutaways[v.section].tags : [];
     const path = tracePath(v);
     const follower = pushers(v) && v.selected === "switchTail";
     scales.visible =
@@ -1338,14 +1337,12 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
         ).includes(name);
       else if (springLesson(v))
         o.visible = name === "coil" || name === "arbor" || name === "barrel";
-      else if (lesson)
-        o.visible = layer < 1 && layer > -2 && name !== "upperPusherRod";
       else if (v.dial) o.visible = true;
       else if (v.section === "plate")
         o.visible = name === "plate" || name === "dialPlate";
       else if (v.section === "motion")
         o.visible = layer <= -2 && layer > -2.58 && o.userData.part !== "dial";
-      else if (v.section === "train")
+      else if (v.section === "train" || v.section === "goingTrain")
         o.visible = layer < 1 && layer > -2 && name !== "upperPusherRod";
       else if (v.section === "index")
         o.visible = [
@@ -1616,7 +1613,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
     const active: Callout[] = [];
     const width = canvas.clientWidth,
       height = canvas.clientHeight;
-    const guide = v.mode === "Power flow" && v.section !== "hands";
+    const guide = springLesson(v) || v.section === "goingTrain";
     const follower = pushers(v) && v.selected === "switchTail";
     const names: readonly string[] =
       braking(v) && v.clutchView === "First start"
@@ -1644,7 +1641,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
                             : hack(v)
                               ? ["balance", "balanceStop"]
                               : guide
-                                ? lessons[v.lesson].show
+                                ? cutaways[v.section].tags
                                 : winding(v)
                                   ? lastSetting
                                     ? [

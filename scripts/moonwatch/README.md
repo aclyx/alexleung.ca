@@ -1,6 +1,6 @@
 # Moonwatch movement study
 
-The [explorer](../../src/app/experimental/moonwatch/page.tsx) uses the revision 71 model. Revision 72 separates the going train in Power flow from the six hand drives in Hands. Escapement shows how the balance regulates the train. To check the geometry of the committed movement, run `yarn moonwatch:verify` from the repository root.
+The [explorer](../../src/app/experimental/moonwatch/page.tsx) uses the revision 71 model. Open **Crown → Mainspring** to wind or run down the barrel. **Escapement → Gear train** shows how power reaches the escape wheel. **Hands** traces the drive and rate of each hand. See the [controls guide](CONTROLS.md) for direct links and the chronograph sequences. To check the geometry of the committed movement, run `yarn moonwatch:verify` from the repository root.
 
 The model reconstructs the 3861 from photographs and video. Of 288 reference points, 22 fall outside the 20-pixel tolerance. Multiple points can belong to the same part. A passing geometry test checks the reconstruction against its recorded targets. The references leave some depths, clearances and contact surfaces uncertain.
 
@@ -129,7 +129,7 @@ The [service review](SERVICE-REVIEW.md) compares an 861 service with photographs
 
 ## What is under the bridges?
 
-Choose **Explore → Cutaway**. The sections reveal different layers, including winding and setting, the balance stop and the train. The mainplate view shows the proposed pivot seats. The exploded groups separate assemblies for teaching and do not represent the service order.
+Choose **Explore → Inspect**. The sections reveal different layers, including winding and setting, the balance stop and the train. The mainplate view shows the proposed pivot seats. The exploded groups separate assemblies for teaching and do not represent the service order.
 
 | Assembly        | Evidence                                                                                                                               | Reconstruction                                                                                                                                                                                                                                                                   |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import {
   FiActivity,
   FiArrowRight,
   FiBox,
   FiCheck,
-  FiChevronRight,
   FiClock,
   FiInfo,
   FiLayers,
@@ -24,7 +23,6 @@ import {
   FiSquare,
   FiWatch,
   FiX,
-  FiZap,
 } from "react-icons/fi";
 
 import {
@@ -109,7 +107,6 @@ import {
   hourDriveView,
   initialView,
   isHand,
-  lessons,
   parts,
   rateRows,
   regulatorView,
@@ -161,71 +158,103 @@ function RateTable({
   timing = false,
   current,
   choose,
+  noteForStep,
 }: {
   path: { route: readonly string[]; wheels: readonly string[] };
   timing?: boolean;
   current?: number;
   choose?: (i: number) => void;
+  noteForStep?: string;
 }) {
+  const tableId = useId();
   const rows = rateRows(path.wheels, timing);
+  const table = (
+    <table aria-label="Running gear rates">
+      <thead>
+        <tr>
+          <th scope="col">Component</th>
+          <th scope="col">Ratio</th>
+          <th scope="col">One turn</th>
+        </tr>
+      </thead>
+      <tbody>
+        {path.route.map((name, i) => {
+          // The spring stores energy but has no fixed rotation period.
+          const rate = rows.find((row) => row.i === i);
+          const target = tableId + "-" + i;
+          const ratio = rate?.ratio ?? "Source";
+          const period = (rate?.time ?? "—") + (rate?.indexed ? "*" : "");
+          return (
+            <Fragment key={path.wheels[i]}>
+              <tr data-current={i === current}>
+                <th scope="row">
+                  {choose ? (
+                    <button
+                      id={target}
+                      aria-describedby={
+                        current === i ? target + "-note" : undefined
+                      }
+                      onClick={() => choose(i)}
+                      aria-pressed={i === current}
+                      aria-label={
+                        i === path.route.length - 1 ? "Trace to " + name : name
+                      }
+                    >
+                      {name}
+                    </button>
+                  ) : (
+                    name
+                  )}
+                </th>
+                <td>
+                  {choose ? <label htmlFor={target}>{ratio}</label> : ratio}
+                </td>
+                <td>
+                  {choose ? <label htmlFor={target}>{period}</label> : period}
+                  {!choose && rate && <small>{rate.hz} Hz</small>}
+                </td>
+              </tr>
+              {i === current && (
+                <tr className={s.stepNote}>
+                  <td colSpan={3} id={target + "-note"}>
+                    {rate && <strong>{rate.hz} Hz </strong>}
+                    {noteForStep}
+                  </td>
+                </tr>
+              )}
+            </Fragment>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+  const note = (
+    <p>
+      Some tooth counts are estimates.
+      {rows.some((r) => r.indexed) &&
+        " * Average over a lap. The counter advances once per elapsed minute."}
+    </p>
+  );
+  if (!choose)
+    return (
+      <details className={s.rates}>
+        <summary>Gear ratios and rates</summary>
+        {table}
+        {note}
+      </details>
+    );
   return (
-    <details className={s.rates} open={timing || undefined}>
-      <summary>Gear ratios and rates</summary>
-      <p>
-        {timing
-          ? "Read back from the escape wheel to the branch, then forward to the hand. "
-          : "Follow the torque from the barrel. "}
-        Multiply the previous speed by each ratio. Hz here means turns per
-        second at 1×. Some tooth counts are estimates.
-      </p>
-      <table aria-label="Running gear rates">
-        <thead>
-          <tr>
-            <th>Wheel · ratio</th>
-            <th>One turn</th>
-            <th>Hz</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(({ id, i, ratio, time, hz, indexed }) => (
-            <tr key={id} data-current={i === current}>
-              <th scope="row">
-                {choose ? (
-                  <button
-                    onClick={() => choose(i)}
-                    aria-pressed={i === current}
-                  >
-                    {path.route[i]}
-                  </button>
-                ) : (
-                  path.route[i]
-                )}
-                <small>{ratio}</small>
-              </th>
-              <td>{time}</td>
-              <td>
-                {hz}
-                {indexed ? "*" : ""}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {rows.some((r) => r.indexed) && (
-        <p>
-          * Average over a lap. The finger advances the transfer and counter one
-          tooth per elapsed minute.
-        </p>
-      )}
-    </details>
+    <div className={s.rates} role="group" aria-label="Follow the drive">
+      {table}
+      {note}
+    </div>
   );
 }
-const tabs: [Mode | "Escapement", typeof FiBox][] = [
+const tabs: [Mode, typeof FiBox][] = [
   ["Explore", FiBox],
-  ["Power flow", FiZap],
+  ["Crown", FiSettings],
   ["Escapement", FiActivity],
   ["Hands", FiWatch],
-  ["Crown", FiSettings],
   ["Chronograph", FiClock],
 ];
 const callouts: Record<string, string> = {
@@ -279,15 +308,16 @@ const callouts: Record<string, string> = {
   hours: "12 hours",
   minutes: "30 minutes",
 };
-const clutchViews: View["clutchView"][] = [
-  "Pushers",
-  "First start",
-  "Clutch",
-  "Teeth",
-  "Brakes",
-  "Hours",
-  "Hearts",
-  "Movement",
+const regulatorSections: readonly Section[] = [
+  "goingTrain",
+  "regulator",
+  "hairspring",
+];
+const chronoGroups: readonly (readonly View["clutchView"][])[] = [
+  ["Pushers", "First start"],
+  ["Clutch", "Teeth", "Movement"],
+  ["Brakes", "Hours"],
+  ["Hearts"],
 ];
 const chronoText = {
   Ready:
@@ -1152,7 +1182,6 @@ export function Moonwatch() {
     const previous = state.current;
     if (
       previous.mode !== view.mode ||
-      previous.lesson !== view.lesson ||
       previous.clutchView !== view.clutchView ||
       previous.section !== view.section ||
       previous.study?.runner !== view.study?.runner ||
@@ -1164,6 +1193,8 @@ export function Moonwatch() {
     const c = clock.current;
     if (
       (c.speed === 900 && !hourDriveView(view)) ||
+      (c.speed === 60 &&
+        (regulatorView(view) || view.section === "hairspring")) ||
       (c.speed === 0.01 &&
         !regulatorView(view) &&
         view.section !== "hairspring")
@@ -1205,7 +1236,7 @@ export function Moonwatch() {
   }
   function pick(id: Part | null, fitting?: Fitting) {
     const v = state.current;
-    if (regulatorView(v) || (v.mode === "Power flow" && v.lesson === 0)) return;
+    if (regulatorView(v) || (v.section === "mainspring" && !v.dial)) return;
     if (
       v.mode === "Chronograph" &&
       !v.dial &&
@@ -1337,6 +1368,7 @@ export function Moonwatch() {
             if (
               detail === "rates" ||
               detail === "train" ||
+              detail === "mainspring" ||
               detail === "chronograph" ||
               detail === "crown"
             ) {
@@ -1345,16 +1377,22 @@ export function Moonwatch() {
                 mode:
                   detail === "chronograph"
                     ? "Chronograph"
-                    : detail === "crown"
+                    : detail === "crown" || detail === "mainspring"
                       ? "Crown"
                       : detail === "rates"
                         ? "Hands"
-                        : "Power flow",
-                section: detail === "rates" ? "hands" : "full",
+                        : "Escapement",
+                section:
+                  detail === "rates"
+                    ? "hands"
+                    : detail === "train"
+                      ? "goingTrain"
+                      : detail === "mainspring"
+                        ? "mainspring"
+                        : "full",
                 dial: false,
                 traceStep: 0,
                 timing: detail === "rates",
-                lesson: detail === "train" ? 1 : 0,
               }));
             }
             if (detail === "runner")
@@ -1423,14 +1461,14 @@ export function Moonwatch() {
               setView((v) => ({
                 ...v,
                 section: "hairspring",
-                mode: "Explore",
+                mode: "Escapement",
                 dial: false,
               }));
             if (detail === "escapement")
               setView((v) => ({
                 ...v,
                 section: "regulator",
-                mode: "Explore",
+                mode: "Escapement",
                 dial: false,
               }));
             setLoad("ready");
@@ -1460,20 +1498,18 @@ export function Moonwatch() {
       document.removeEventListener("keydown", close);
     };
   }, [large]);
-  const { mode, dial, spread, selected, lesson, section } = view;
+  const { mode, dial, spread, selected, section } = view;
   const cutaway = cutaways[section];
   const tracing = section === "hands";
   const runner = view.study?.runner;
   const cover = view.study?.cover;
   const path = tracePath(view);
-  const activeRate = tracing
-    ? rateRows(path.wheels, !!view.timing).find(
-        (row) => row.i === view.traceStep
-      )
-    : undefined;
   const flank = view.angle === "Crown side" || view.angle === "Left side";
   const explorerCrown =
     mode === "Explore" && (section === "keyless" || section === "hack");
+  const chronoGroup =
+    chronoGroups.find((group) => group.includes(view.clutchView)) ??
+    chronoGroups[0];
   const priming =
     mode === "Chronograph" && !dial && view.clutchView === "First start";
   const explaining =
@@ -1562,7 +1598,14 @@ export function Moonwatch() {
       ...changes,
     }));
   }
-  function change(mode: Mode | "Escapement") {
+  function change(
+    mode: Mode,
+    section: Section = mode === "Escapement"
+      ? "regulator"
+      : mode === "Hands"
+        ? "hands"
+        : "full"
+  ) {
     // A pinned tab can be used from the middle of a long gear table.
     if (grid.current && grid.current.getBoundingClientRect().top < 0)
       grid.current.scrollIntoView({ block: "start" });
@@ -1573,19 +1616,20 @@ export function Moonwatch() {
       hand: view.hand,
       frontGlass: view.frontGlass,
       rearGlass: view.rearGlass,
-      mode: mode === "Escapement" ? "Explore" : mode,
-      section:
-        mode === "Escapement"
-          ? "regulator"
-          : mode === "Hands"
-            ? "hands"
-            : "full",
+      mode,
+      section,
       timing: mode === "Hands",
       reset: view.reset + 1,
     });
   }
-  function step(i: number) {
-    update({ lesson: i, selected: null, reset: view.reset + 1 });
+  function chronoView(clutchView: View["clutchView"]) {
+    update({
+      clutchView,
+      hourSide: false,
+      resetPhase: 0,
+      selected: null,
+      reset: view.reset + 1,
+    });
   }
   function turn(amount: number) {
     turnCrown(clock.current, amount, performance.now());
@@ -1598,6 +1642,9 @@ export function Moonwatch() {
   }
   function press(action: "toggle" | "reset") {
     if (clock.current.setting) return;
+    // A live pusher leaves the demonstration and acts on the saved reading.
+    if (explaining)
+      chronoView(priming ? "Pushers" : view.hourSide ? "Hours" : "Brakes");
     push(clock.current, action, performance.now());
     show({ ...clock.current });
   }
@@ -1627,27 +1674,57 @@ export function Moonwatch() {
   const partLabels = (
     <button
       className={s.switch}
+      aria-label="Show part labels"
       onClick={() => update({ labels: !view.labels })}
       role="switch"
       aria-checked={view.labels}
     >
-      Show part labels <span>{view.labels && <FiCheck />}</span>
+      Labels <span>{view.labels && <FiCheck />}</span>
     </button>
   );
-  const cameraButtons = (views: View["angle"][]) => (
-    <div className={s.views} role="group" aria-label="Case views">
-      {views.map((angle) => (
+  const cameraMenu = (views: View["angle"][]) => (
+    <label className={s.row}>
+      Camera
+      <select
+        value={view.angle}
+        onChange={(e) =>
+          update({
+            angle: views[e.target.selectedIndex],
+            selected: null,
+            reset: view.reset + 1,
+          })
+        }
+      >
+        {views.map((angle) => (
+          <option key={angle}>{angle}</option>
+        ))}
+      </select>
+    </label>
+  );
+  const crystalSettings = (
+    <details className={s.more}>
+      <summary>Display settings</summary>
+      {lenses.map((id) => (
         <button
-          key={angle}
-          aria-pressed={angle === view.angle}
+          key={id}
+          className={s.switch}
+          role="switch"
+          aria-checked={view[id]}
           onClick={() =>
-            update({ angle, selected: null, reset: view.reset + 1 })
+            update({
+              [id]: !view[id],
+              ...(view.spaceAround ===
+              (id === "frontGlass" ? "Front crystal" : "Rear crystal")
+                ? { spaceAround: "" }
+                : {}),
+            })
           }
         >
-          {angle}
+          {id === "frontGlass" ? "Front crystal" : "Rear crystal"}
+          <span>{view[id] && <FiCheck />}</span>
         </button>
       ))}
-    </div>
+    </details>
   );
   const running = display.status === "Running";
   const driving = transmitting(display);
@@ -1661,7 +1738,10 @@ export function Moonwatch() {
   const brakes = closeUp && view.clutchView === "Brakes";
   const hair = section === "hairspring";
   const regulator = regulatorView(view) || hair;
-  const activeTab = mode === "Explore" && regulator ? "Escapement" : mode;
+  const mainspring = section === "mainspring" && !dial;
+  const goingTrain = section === "goingTrain";
+  const speedOptions: Speed[] =
+    display.speed === 900 ? [...speeds, 900] : regulator ? beatSpeeds : speeds;
   const impulse = escapementPhase(display);
   const phaseName = hair
     ? Math.abs(balanceAngle(display.releases)) < 0.01
@@ -1677,9 +1757,14 @@ export function Moonwatch() {
           ? "Direct impulse"
           : "Lever impulse";
   const operating = closeUp && view.clutchView === "Pushers";
+  const estimatedTravel =
+    closeUp &&
+    !operating &&
+    !explaining &&
+    !hoursLive &&
+    view.clutchView !== "Movement";
   const reserveHours = reserveSeconds(display) / 3600;
   const full = fullyWound(display);
-  const lessonMode = mode === "Power flow";
   const shot = cover
     ? cover === "seated"
       ? "Setting spring"
@@ -1688,7 +1773,7 @@ export function Moonwatch() {
       ? runnerAngles[runner]
       : tracing
         ? path.title
-        : lessonMode && lesson === 0
+        : mainspring
           ? "Mainspring"
           : view.angle !== "Straight"
             ? view.angle
@@ -1702,15 +1787,15 @@ export function Moonwatch() {
                   : "Winding"
                 : spread
                   ? "Exploded"
-                  : lessonMode
+                  : goingTrain
                     ? "Going train"
                     : mode === "Chronograph"
                       ? "Clutch"
                       : cutaway.label;
   const timer = (
-    <div className={s.timer}>
+    <div className={s.timer} role="group" aria-label="Live chronograph">
       <div className={s.row}>
-        <strong>Chronograph</strong>
+        <strong>{explaining ? "Live chronograph" : "Chronograph"}</strong>
         <span
           role="status"
           className={s.status}
@@ -1869,22 +1954,25 @@ export function Moonwatch() {
         </button>
       )}
       {!display.setting && (
-        <p className={s.fastNote}>
-          {reserveHours > 0 ? (
-            <>
-              At this wind, about{" "}
-              {Math.round(
-                (100 * energy(display).load) / energy(display).torque
-              )}
-              % of spring torque goes to the train and{" "}
-              {driving ? "running recorder" : "slipping drive"} in the model.
-              The rest reaches the escapement.{" "}
-            </>
-          ) : (
-            "The drum has stopped. Wind the crown to restart it. "
-          )}
-          Run down advances five hours per second.
-        </p>
+        <details className={s.more}>
+          <summary>Power reserve and torque</summary>
+          <p className={s.fastNote}>
+            {reserveHours > 0 ? (
+              <>
+                At this wind, about{" "}
+                {Math.round(
+                  (100 * energy(display).load) / energy(display).torque
+                )}
+                % of spring torque goes to the train and{" "}
+                {driving ? "running recorder" : "slipping drive"} in the model.
+                The rest reaches the escapement.{" "}
+              </>
+            ) : (
+              "The drum has stopped. Wind the crown to restart it. "
+            )}
+            Run down advances five hours per second.
+          </p>
+        </details>
       )}
     </>
   );
@@ -1896,7 +1984,7 @@ export function Moonwatch() {
           {tabs.map(([name, Icon]) => (
             <button
               key={name}
-              aria-pressed={activeTab === name}
+              aria-pressed={mode === name}
               onClick={() => change(name)}
             >
               <Icon />
@@ -2070,6 +2158,30 @@ export function Moonwatch() {
             </div>
             {!display.setting && !explaining && (
               <div className={s.play}>
+                {display.draining ? (
+                  <button
+                    className={s.endRun}
+                    onClick={() => playback(display.speed)}
+                  >
+                    End fast run
+                  </button>
+                ) : (
+                  <select
+                    aria-label="Playback speed"
+                    title="Playback speed"
+                    value={display.speed}
+                    onChange={(e) =>
+                      playback(speedOptions[e.currentTarget.selectedIndex])
+                    }
+                  >
+                    {speedOptions.map((x) => (
+                      <option key={x} value={x}>
+                        {x}×
+                      </option>
+                    ))}
+                  </select>
+                )}
+
                 <button
                   aria-label={
                     !reserveHours
@@ -2097,7 +2209,7 @@ export function Moonwatch() {
                 </button>
               </div>
             )}
-            {explaining || operating || (crownMode && !dial) ? (
+            {explaining || operating || (crownMode && !dial && !mainspring) ? (
               <span className={s.modelHint}>
                 {priming
                   ? "Hammer lift"
@@ -2124,13 +2236,9 @@ export function Moonwatch() {
                             : "Rim free"}
               </span>
             ) : hourDrive ? (
-              <span className={s.modelHint}>
-                {display.speed === 900 ? "900×" : "Hour drive"}
-              </span>
-            ) : regulator ? (
-              <span className={s.modelHint}>{display.speed}×</span>
-            ) : closeUp && view.clutchView !== "Movement" ? (
-              <span className={s.modelHint}>Estimated travel</span>
+              <span className={s.modelHint}>Hour drive</span>
+            ) : estimatedTravel ? (
+              large && <span className={s.modelHint}>Estimated travel</span>
             ) : (
               <span className={s.hints}>
                 Drag to rotate &nbsp; · &nbsp; Scroll to zoom
@@ -2161,122 +2269,132 @@ export function Moonwatch() {
               </div>
             )}
           </div>
-          <div className={s.under}>
-            {explaining ? (
-              <span>
-                {priming ? "First start" : "Reset study"} ·{" "}
-                {stages[stepIndex][0]}
-              </span>
-            ) : runner ? (
-              <button onClick={() => update({ study: undefined })}>
-                <FiRefreshCw /> Back to the finger
-              </button>
-            ) : tracing ? (
-              <span>{view.timing ? "Hand rates" : "Hand drive"}</span>
-            ) : lessonMode ? (
-              <span>
-                Step {lesson + 1} of {lessons.length}
-              </span>
-            ) : (
-              <button onClick={flip}>
-                <FiRefreshCw />
-                {dial ? "Show movement" : "Show dial"}
-              </button>
-            )}
-            {dial && mode === "Explore" && (
-              <button
-                className={s.layerLink}
-                aria-pressed={!!spread}
-                onClick={() =>
-                  update({
-                    spread: spread ? 0 : 1,
-                    selected: null,
-                    reset: view.reset + 1,
-                  })
-                }
-              >
-                <FiLayers />
-                {spread ? "Join dial" : "Separate dial"}
-              </button>
-            )}
-            {display.draining ? (
-              <button
-                className={s.layerLink}
-                onClick={() => playback(display.speed)}
-              >
-                Return to {display.speed}×
-              </button>
-            ) : explaining ? (
-              <span className={s.status}>Slow replay</span>
-            ) : display.setting ? (
-              <span className={s.status}>
-                {display.lift === 1 ? "Balance stopped" : "Stopping balance"}
-              </span>
-            ) : (
-              <div className={s.speed} role="group" aria-label="Playback speed">
-                {(regulator ? beatSpeeds : speeds).map((x) => (
-                  <button
-                    key={x}
-                    onClick={() => playback(x)}
-                    aria-pressed={display.speed === x}
-                  >
-                    {x}×
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          {activeRate && !runner && (
-            <div
-              className={s.activeRate}
-              aria-label="Selected wheel rate"
-              aria-live="polite"
-            >
-              <div>
-                <strong>{path.route[view.traceStep]}</strong>
-                <span>{activeRate.ratio}</span>
-              </div>
-              <div>
-                <strong>{activeRate.hz} Hz</strong>
-                <span>
-                  {activeRate.indexed ? "Average" : "Running"} · 1 turn in{" "}
-                  {activeRate.time}
+          {(runner ||
+            mode === "Chronograph" ||
+            mode === "Crown" ||
+            mode === "Explore") && (
+            <div className={s.under}>
+              {runner ? (
+                <button onClick={() => update({ study: undefined })}>
+                  <FiRefreshCw /> Back to the finger
+                </button>
+              ) : mode === "Explore" ? (
+                <>
+                  <div className={s.views} role="group" aria-label="Watch view">
+                    <button
+                      aria-pressed={dial}
+                      onClick={() =>
+                        update({
+                          section: "full",
+                          dial: true,
+                          spread: 0,
+                          selected: null,
+                          reset: view.reset + 1,
+                        })
+                      }
+                    >
+                      Dial
+                    </button>
+                    <button
+                      aria-pressed={!dial && !spread}
+                      onClick={() =>
+                        update({
+                          section: "full",
+                          dial: false,
+                          spread: 0,
+                          selected: null,
+                          reset: view.reset + 1,
+                        })
+                      }
+                    >
+                      Movement
+                    </button>
+                    <button
+                      aria-pressed={!dial && !!spread}
+                      onClick={() =>
+                        update({
+                          section: explorerCrown ? "keyless" : "full",
+                          dial: false,
+                          spread: 1,
+                          selected: null,
+                          reset: view.reset + 1,
+                        })
+                      }
+                    >
+                      Exploded
+                    </button>
+                  </div>
+                  {dial ? (
+                    <button
+                      className={s.layerLink}
+                      aria-pressed={!!spread}
+                      onClick={() =>
+                        update({
+                          spread: spread ? 0 : 1,
+                          selected: null,
+                          reset: view.reset + 1,
+                        })
+                      }
+                    >
+                      <FiLayers />
+                      {spread ? "Join dial" : "Separate dial"}
+                    </button>
+                  ) : (
+                    partLabels
+                  )}
+                </>
+              ) : explaining ? (
+                <span>Slow replay · {stages[stepIndex][0]}</span>
+              ) : (
+                <button onClick={flip}>
+                  <FiRefreshCw />
+                  {dial ? "Show movement" : "Show dial"}
+                </button>
+              )}
+              {estimatedTravel && !large && <span>Estimated travel</span>}
+              {display.setting && (
+                <span className={s.status}>
+                  {display.lift === 1 ? "Balance stopped" : "Stopping balance"}
                 </span>
-              </div>
+              )}
             </div>
+          )}
+          {tracing && !reserveHours && (
+            <button className={s.link} onClick={() => change("Crown")}>
+              Wind the crown <FiArrowRight />
+            </button>
           )}
           {tracing && <DriveMap hand={view.hand} onTrace={trace} />}
         </div>
         <aside className={s.side}>
-          {lessonMode && (
-            <div className={s.lessons}>
-              {lessons.map((l, i) => (
+          {mode === "Escapement" && (
+            <div
+              className={s.clutchViews + " " + s.regulatorViews}
+              role="group"
+              aria-label="Escapement views"
+            >
+              {regulatorSections.map((id) => (
                 <button
-                  key={l.name}
-                  aria-pressed={i === lesson}
-                  onClick={() => step(i)}
+                  key={id}
+                  aria-pressed={section === id}
+                  onClick={() =>
+                    update({
+                      section: id,
+                      selected: null,
+                      reset: view.reset + 1,
+                    })
+                  }
                 >
-                  <span aria-hidden="true">0{i + 1}</span>
-                  {l.name}
-                  {i === lesson && <FiChevronRight />}
+                  {id === "regulator" ? "Impulse" : cutaways[id].label}
                 </button>
               ))}
-              {lesson === lessons.length - 1 && (
-                <button className={s.link} onClick={() => change("Escapement")}>
-                  Inspect the escapement <FiArrowRight />
-                </button>
-              )}
             </div>
           )}
           {tracing && handList}
-          {crownMode && !dial && (
-            <div
-              className={s.clutchViews}
-              role="group"
-              aria-label="Crown views"
-            >
+          {mode === "Crown" && !dial && (
+            <div className={s.views} role="group" aria-label="Crown views">
               <button
-                aria-pressed={!hacking && !handSetting && !cover}
+                aria-pressed={!hacking && !handSetting && !cover && !mainspring}
                 onClick={() =>
                   update({
                     section: "keyless",
@@ -2287,6 +2405,18 @@ export function Moonwatch() {
                 }
               >
                 Crown and stem
+              </button>
+              <button
+                aria-pressed={mainspring}
+                onClick={() =>
+                  update({
+                    section: "mainspring",
+                    selected: null,
+                    reset: view.reset + 1,
+                  })
+                }
+              >
+                Mainspring
               </button>
               <button
                 aria-pressed={!!cover}
@@ -2382,43 +2512,37 @@ export function Moonwatch() {
               </p>
             </section>
           )}
-          {crownMode && !spread && !dial && !cover && (
+          {crownMode && !spread && !dial && !cover && !mainspring && (
             <p className={s.stepText}>
               {display.setting
                 ? "The yoke slides the pinion away from the winding pinion and into the setting wheel. A stop touches the balance rim. The going train stays meshed while the cannon pinion slips on the stationary center arbor."
                 : "The sliding pinion engages the winding pinion. The crown wheel turns the ratchet and winds the arbor. The stop is clear of the balance rim."}
             </p>
           )}
-          {crownMode && !cover && !hacking && !spread && (
-            <CannonFit clock={display} />
-          )}
-          {((mode === "Chronograph" && !explaining) ||
-            (tracing &&
-              (hourDrive ||
-                view.hand === "sweep" ||
-                view.hand === "minutes"))) &&
+          {crownMode &&
+            !cover &&
+            !hacking &&
+            !spread &&
+            !mainspring &&
+            (handSetting ? (
+              <CannonFit clock={display} />
+            ) : (
+              <details className={s.more}>
+                <summary>How the hands engage</summary>
+                <CannonFit clock={display} />
+              </details>
+            ))}
+          {(mode === "Chronograph" ||
+            (mode === "Explore" &&
+              !spread &&
+              (section === "chronograph" ||
+                section === "index" ||
+                section === "motion" ||
+                (section === "full" && display.status !== "Ready"))) ||
+            (tracing && ["hours", "sweep", "minutes"].includes(view.hand))) &&
             timer}
-          {regulator && (
+          {mode === "Escapement" && regulator && (
             <section aria-label="Inspect a beat" className={s.study}>
-              <button
-                className={s.link}
-                onClick={() =>
-                  update({
-                    mode: "Explore",
-                    selected: null,
-                    section: hair ? "regulator" : "hairspring",
-                    spread: 0,
-                    reset: view.reset + 1,
-                  })
-                }
-              >
-                {hair ? "Inspect escapement" : "Inspect balance spring"}{" "}
-                <FiArrowRight />
-              </button>
-              <div className={s.row}>
-                <strong>Inspect a beat</strong>
-                <span>{phaseName}</span>
-              </div>
               <div
                 className={s.clutchViews}
                 role="group"
@@ -2451,71 +2575,80 @@ export function Moonwatch() {
                         ? "The lever unlocks the wheel. A long gold tooth pushes a jewel on the balance roller."
                         : "The smaller star pushes the middle jewel. The fork passes the impulse to the balance roller."}
               </p>
-              <button
-                className={s.accelerate}
-                onClick={() => playback(0.01)}
-                disabled={!reserveHours}
-              >
-                Play at 0.01×
-              </button>
-              <p>
-                Choose a phase to advance the watch to that point and pause. One
-                beat takes about 17 seconds at 0.01×.
-              </p>
-              <p>
-                The hairspring pulls the balance back toward center. Its
-                stiffness and the balance’s inertia set the frequency. At 3 Hz
-                the balance makes three full swings back and forth per second.
-                Each half swing unlocks the escapement once.
-              </p>
-              <p>
-                Six releases per second advance the eight-tooth star by three
-                teeth. A full turn takes 16 beats, about 2.67 seconds. Each
-                impulse replaces energy lost to friction. The model sets the
-                beat rate explicitly.
-              </p>
+              <details className={s.more}>
+                <summary>How the watch keeps time</summary>
+                <p>
+                  Choose a phase to pause there. At 0.01×, one beat takes about
+                  17 seconds.
+                </p>
+                <p>
+                  The hairspring pulls the balance back toward center. Its
+                  stiffness and the balance’s inertia set the frequency. At 3 Hz
+                  the balance makes three full swings back and forth per second.
+                  Each half swing unlocks the escapement once.
+                </p>
+                <p>
+                  Six releases per second advance the eight-tooth star by three
+                  teeth. A full turn takes 16 beats, about 2.67 seconds. Each
+                  impulse replaces energy lost to friction. The model sets the
+                  beat rate explicitly.
+                </p>
+              </details>
             </section>
           )}
           {closeUp && (
-            <div
-              className={s.clutchViews + " " + s.chronoViews}
-              role="group"
-              aria-label="Clutch view"
-            >
-              {clutchViews.map((item) => (
-                <button
-                  key={item}
-                  aria-pressed={view.clutchView === item}
-                  onClick={() =>
-                    update({
-                      clutchView: item,
-                      hourSide: false,
-                      resetPhase: 0,
-                      selected: null,
-                      reset: view.reset + 1,
-                    })
-                  }
+            <div>
+              <div
+                className={s.clutchViews + " " + s.chronoViews}
+                role="group"
+                aria-label="Chronograph views"
+              >
+                {chronoGroups.map((group) => {
+                  const primary = group[0];
+                  return (
+                    <button
+                      key={primary}
+                      aria-pressed={group === chronoGroup}
+                      onClick={() => chronoView(primary)}
+                    >
+                      {primary === "Hearts" ? "Reset cams" : primary}
+                    </button>
+                  );
+                })}
+              </div>
+              {chronoGroup.length > 1 && (
+                <div
+                  className={s.views}
+                  role="group"
+                  aria-label="Mechanism detail"
                 >
-                  {item}
-                </button>
-              ))}
+                  {chronoGroup.map((item) => (
+                    <button
+                      key={item}
+                      aria-pressed={item === view.clutchView}
+                      onClick={() => chronoView(item)}
+                    >
+                      {item === "Pushers"
+                        ? "Linkage"
+                        : item === "Clutch"
+                          ? "Coupling"
+                          : item === "Brakes"
+                            ? "Seconds"
+                            : item === "Movement"
+                              ? "Full movement"
+                              : item}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
-          {closeUp &&
-            view.clutchView === "Movement" &&
-            cameraButtons(["Straight", "Macro", "Oblique"])}
           {closeUp && view.clutchView === "Movement" && (
-            <div className={s.crystals}>
-              <button
-                className={s.switch}
-                role="switch"
-                aria-checked={view.rearGlass}
-                onClick={() => update({ rearGlass: !view.rearGlass })}
-              >
-                Rear crystal <span>{view.rearGlass && <FiCheck />}</span>
-              </button>
+            <>
+              {cameraMenu(["Straight", "Macro", "Oblique"])}
+              {crystalSettings}
               {partLabels}
-            </div>
+            </>
           )}
           {explaining && (
             <div className={s.replay}>
@@ -2581,6 +2714,11 @@ export function Moonwatch() {
                 {stages.map(([name, t], i) => (
                   <button
                     key={name}
+                    aria-label={
+                      priming && (name === "Stop" || name === "Reset")
+                        ? name + " phase"
+                        : undefined
+                    }
                     aria-pressed={stepIndex === i}
                     onClick={() => {
                       playReset(false);
@@ -2634,7 +2772,8 @@ export function Moonwatch() {
                   : view.hourSide
                     ? "The 3861 teardown shows the folded slide and hammer pin. The gap and timing are estimates. "
                     : "The third heart sits under the dial. Choose Elapsed hours to see it. "}
-                The replay leaves your reading unchanged.
+                The replay leaves your reading unchanged. Use the live controls
+                to return to the watch.
               </p>
               {priming ? (
                 <button
@@ -2669,24 +2808,6 @@ export function Moonwatch() {
                   </button>
                 </>
               )}
-            </div>
-          )}
-          {operating && !selected && (
-            <div className={s.pair}>
-              <button
-                onClick={() =>
-                  update({ clutchView: "Brakes", reset: view.reset + 1 })
-                }
-              >
-                Seconds brake
-              </button>
-              <button
-                onClick={() =>
-                  update({ clutchView: "Hours", reset: view.reset + 1 })
-                }
-              >
-                Hour lock &amp; reset
-              </button>
             </div>
           )}
           {operating && !selected && (
@@ -2751,32 +2872,6 @@ export function Moonwatch() {
                 brake on the rim. Reset lifts the brake so the blue hammer can
                 turn both hearts to zero.
               </p>
-              <button
-                className={s.link}
-                onClick={() =>
-                  update({
-                    clutchView: "Hours",
-                    selected: null,
-                    reset: view.reset + 1,
-                  })
-                }
-              >
-                See the hour lock <FiArrowRight />
-              </button>
-              <button
-                className={s.link}
-                onClick={() =>
-                  update({
-                    clutchView: "Hearts",
-                    hourSide: false,
-                    resetPhase: 0,
-                    selected: null,
-                    reset: view.reset + 1,
-                  })
-                }
-              >
-                See the rear reset <FiArrowRight />
-              </button>
             </section>
           ) : tracing ? (
             <section className={s.info} aria-label={path.title + " power flow"}>
@@ -2800,33 +2895,22 @@ export function Moonwatch() {
                       update({ timing, traceStep: 0, reset: view.reset + 1 })
                     }
                   >
-                    {timing ? "From escapement" : "From mainspring"}
+                    {timing ? "What sets its speed?" : "What drives it?"}
                   </button>
                 ))}
               </div>
-              <div
-                className={s.route}
-                role="group"
-                aria-label="Follow the drive"
-              >
-                {path.route.map((part, i) => (
-                  <button
-                    key={part}
-                    aria-pressed={view.traceStep === i}
-                    onClick={() => update({ traceStep: i })}
-                  >
-                    <span>{i + 1}</span>
-                    {part}
-                  </button>
-                ))}
-              </div>
-              <p className={s.stepText} aria-live="polite">
-                <strong>{path.route[view.traceStep]}</strong>{" "}
-                {view.hand === "hours" &&
-                path.wheels[view.traceStep] === "barrel"
-                  ? "The barrel also supplies the hour recorder through its own friction drive."
-                  : driveNotes[path.wheels[view.traceStep]]}
-              </p>
+              <RateTable
+                path={path}
+                timing={view.timing}
+                current={view.traceStep}
+                choose={(traceStep) => update({ traceStep })}
+                noteForStep={
+                  view.hand === "hours" &&
+                  path.wheels[view.traceStep] === "barrel"
+                    ? "The barrel also supplies the hour recorder through its own friction drive."
+                    : (driveNotes[path.wheels[view.traceStep]] ?? path.note)
+                }
+              />
               {["sweep", "minutes", "hours"].includes(view.hand) && (
                 <p className={s.footnote}>
                   {running
@@ -2935,28 +3019,20 @@ export function Moonwatch() {
                 </button>
               )}
               {hourDrive && study}
-              {view.timing && (
-                <p>
-                  Count back from six beats a second to the{" "}
-                  {view.hand === "hours"
-                    ? "barrel"
-                    : view.hand === "minute" || view.hand === "hour"
-                      ? "center wheel"
-                      : "fourth wheel"}
-                  . That gives the speed at the branch where this hand takes
-                  power.
+              <details className={s.more}>
+                <summary>How this hand moves</summary>
+                {view.timing && (
+                  <p>
+                    Start with six beats a second and work back through the
+                    gears to the wheel that drives this hand. The mainspring
+                    supplies the power.
+                  </p>
+                )}
+                <p>{path.note}</p>
+                <p className={s.footnote}>
+                  {path.rate} · Hz measures turns per second at normal speed.
                 </p>
-              )}
-              <p>{path.note}</p>
-              <p className={s.footnote}>
-                {path.rate} · Select a step to light up its part.
-              </p>
-              <RateTable
-                path={path}
-                timing={view.timing}
-                current={view.traceStep}
-                choose={(traceStep) => update({ traceStep })}
-              />
+              </details>
             </section>
           ) : explaining ? null : selected ? (
             <div className={s.info}>
@@ -2979,13 +3055,16 @@ export function Moonwatch() {
                 <p className={s.footnote}>{gearNotes[selected]}</p>
               )}
               {selected === "upperLever" && operating && (
-                <p className={s.footnote}>
-                  Watch the blade slide under the two screws before the cam
-                  turns. In the footage, the blade has moved about halfway on
-                  Start and a quarter of the way on Stop when the cam begins to
-                  turn. The hammer hides where the pawl bears on the cam. The
-                  model estimates that contact.
-                </p>
+                <details className={s.more}>
+                  <summary>How the pawl moves</summary>
+                  <p className={s.footnote}>
+                    Watch the blade slide under the two screws before the cam
+                    turns. In the footage, the blade has moved about halfway on
+                    Start and a quarter of the way on Stop when the cam begins
+                    to turn. The hammer hides where the pawl bears on the cam.
+                    The model estimates that contact.
+                  </p>
+                </details>
               )}
               {(selected === "switchTail" || selected === "upperLever") &&
                 operating && (
@@ -3015,8 +3094,8 @@ export function Moonwatch() {
           ) : (
             <div className={s.info}>
               <div className={s.eyebrow}>
-                {lessonMode
-                  ? "Power flow  /  0" + (lesson + 1)
+                {mainspring || mode === "Escapement"
+                  ? mode
                   : mode === "Explore"
                     ? section === "full"
                       ? "Omega Speedmaster"
@@ -3028,34 +3107,34 @@ export function Moonwatch() {
                       : "Elapsed time"}
               </div>
               <h2>
-                {flank
-                  ? view.angle
-                  : cover
-                    ? "What holds the crown in place?"
-                    : hacking
-                      ? "Stopping the balance"
-                      : handSetting
-                        ? "Inside the motion works"
-                        : crownMode
-                          ? display.setting
-                            ? "Set the hands"
-                            : "Wind the watch"
-                          : dial && mode === "Explore"
-                            ? "Two dial plates"
-                            : operating
-                              ? display.pusher === "lower"
-                                ? display.stroke > 0
-                                  ? display.hammer > 0
-                                    ? "Reset hammer"
-                                    : "Reset at zero"
-                                  : "Hands at zero"
-                                : display.status === "Running"
-                                  ? "Cam engaged"
-                                  : display.status === "Stopped"
-                                    ? "Brake applied"
-                                    : "The two pushers"
-                              : lessonMode
-                                ? lessons[lesson].name
+                {mainspring || mode === "Escapement"
+                  ? cutaway.title
+                  : flank
+                    ? view.angle
+                    : cover
+                      ? "What holds the crown in place?"
+                      : hacking
+                        ? "Stopping the balance"
+                        : handSetting
+                          ? "Inside the motion works"
+                          : crownMode
+                            ? display.setting
+                              ? "Set the hands"
+                              : "Wind the watch"
+                            : dial && mode === "Explore"
+                              ? "Two dial plates"
+                              : operating
+                                ? display.pusher === "lower"
+                                  ? display.stroke > 0
+                                    ? display.hammer > 0
+                                      ? "Reset hammer"
+                                      : "Reset at zero"
+                                    : "Hands at zero"
+                                  : display.status === "Running"
+                                    ? "Cam engaged"
+                                    : display.status === "Stopped"
+                                      ? "Brake applied"
+                                      : "The two pushers"
                                 : mode === "Explore"
                                   ? cutaway.title
                                   : clutch === "Engaging"
@@ -3069,40 +3148,40 @@ export function Moonwatch() {
                                           : "Runner at rest"}
               </h2>
               <p>
-                {flank
-                  ? view.angle === "Crown side"
-                    ? "The Ω stands proud of the polished crown face. Drag the watch slightly sideways to catch the light on the beveled edge."
-                    : "The polished bevel twists into the brushed face of each lug. The flanks are brushed along the length of the case. Turn the front crystal off to see how far the dome rises above the bezel."
-                  : cover
-                    ? display.setting
-                      ? "The pin is in the setting notch. The balance stop holds the gear train still while the crown turns the hands through the cannon pinion."
-                      : "The pin is in the winding notch. The sliding pinion drives the winding pinion, which turns the crown wheel and ratchet."
-                    : hacking
+                {mainspring || mode === "Escapement"
+                  ? cutaway.text
+                  : flank
+                    ? view.angle === "Crown side"
+                      ? "The Ω stands proud of the polished crown face. Drag the watch slightly sideways to catch the light on the beveled edge."
+                      : "The polished bevel twists into the brushed face of each lug. The flanks are brushed along the length of the case. Turn the front crystal off to see how far the dome rises above the bezel."
+                    : cover
                       ? display.setting
-                        ? "The stop spring presses against the gold rim. The balance cannot swing, so the escapement holds the gear train still. Push the crown in to see the gap reopen."
-                        : "Pull the crown and watch the end of the spring rise against the lower edge of the balance. Stopping the chronograph alone leaves the balance running."
-                      : handSetting
+                        ? "The pin is in the setting notch. The balance stop holds the gear train still while the crown turns the hands through the cannon pinion."
+                        : "The pin is in the winding notch. The sliding pinion drives the winding pinion, which turns the crown wheel and ratchet."
+                      : hacking
                         ? display.setting
-                          ? "The setting wheels turn the minute wheel. Its teeth turn the cannon pinion and minute hand. Its smaller pinion turns the hour wheel. The hour hand moves one twelfth as far."
-                          : "The center arbor drives the cannon pinion and minute hand. The minute wheel reduces that motion for the hour hand. Pull the crown to see the setting wheels take over."
-                        : crownMode
+                          ? "The stop spring presses against the gold rim. The balance cannot swing, so the escapement holds the gear train still. Push the crown in to see the gap reopen."
+                          : "Pull the crown and watch the end of the spring rise against the lower edge of the balance. Stopping the chronograph alone leaves the balance running."
+                        : handSetting
                           ? display.setting
-                            ? "The setting lever moves the yoke, which slides the pinion from winding to setting. The stop spring holds the balance. Turn the crown to move both hands through the minute wheel while the small seconds hand stays still."
-                            : `The stem drives the crown wheel and the ratchet on the barrel arbor. Each full turn adds ${minutesPerWind} simulated minutes. On release, the click holds the last complete tooth. The reserve can settle just below 50 hours.`
-                          : dial && mode === "Explore"
-                            ? "Tilt the dial to see the raised metal Ω above the printed lettering. The black plate has three openings. The white plate below carries the scales for small seconds, elapsed minutes and elapsed hours."
-                            : operating
-                              ? display.pusher === "lower"
-                                ? display.hammer > 0
-                                  ? "The brake lifts. The rear hammer drops onto the seconds and minute hearts. The hour hammer follows under the dial."
-                                  : "Press Reset again to move the bolt and the hour hammer. The rear hammer holds both hearts at zero until you press Start. Choose Hearts for a slower look."
-                                : display.status === "Stopped"
-                                  ? "The upper pusher opened the clutch and applied the brake. Press Reset to see the pusher release the hammer and return the hands to zero."
-                                  : display.status === "Running"
-                                    ? "The lower cam turned away and the spring brought the coupling wheel into mesh. Press Stop to withdraw it and apply the brake."
-                                    : "The upper pusher slides the lever on the left. The model shows the pawl at the cam. The exact driving face on Start is uncertain. The upper lobe lifts the hammer off both hearts. Choose First start to see the catch move in."
-                              : lessonMode
-                                ? lessons[lesson].text
+                            ? "The setting wheels turn the minute wheel. Its teeth turn the cannon pinion and minute hand. Its smaller pinion turns the hour wheel. The hour hand moves one twelfth as far."
+                            : "The center arbor drives the cannon pinion and minute hand. The minute wheel reduces that motion for the hour hand. Pull the crown to see the setting wheels take over."
+                          : crownMode
+                            ? display.setting
+                              ? "The setting lever moves the yoke, which slides the pinion from winding to setting. The stop spring holds the balance. Turn the crown to move both hands through the minute wheel while the small seconds hand stays still."
+                              : `The stem drives the crown wheel and the ratchet on the barrel arbor. Each full turn adds ${minutesPerWind} simulated minutes. On release, the click holds the last complete tooth. The reserve can settle just below 50 hours.`
+                            : dial && mode === "Explore"
+                              ? "Tilt the dial to see the raised metal Ω above the printed lettering. The black plate has three openings. The white plate below carries the scales for small seconds, elapsed minutes and elapsed hours."
+                              : operating
+                                ? display.pusher === "lower"
+                                  ? display.hammer > 0
+                                    ? "The brake lifts. The rear hammer drops onto the seconds and minute hearts. The hour hammer follows under the dial."
+                                    : "Press Reset again to move the bolt and the hour hammer. The rear hammer holds both hearts at zero until you press Start. Choose Reset cams for a slower look."
+                                  : display.status === "Stopped"
+                                    ? "The upper pusher opened the clutch and applied the brake. Press Reset to see the pusher release the hammer and return the hands to zero."
+                                    : display.status === "Running"
+                                      ? "The lower cam turned away and the spring brought the coupling wheel into mesh. Press Stop to withdraw it and apply the brake."
+                                      : "The upper pusher slides the lever on the left. The model shows the pawl at the cam. The exact driving face on Start is uncertain. The upper lobe lifts the hammer off both hearts. Choose First start to see the catch move in."
                                 : mode === "Explore"
                                   ? cutaway.text
                                   : clutch === "Engaging" ||
@@ -3135,21 +3214,6 @@ export function Moonwatch() {
                   Inspect cam follower <FiArrowRight />
                 </button>
               )}
-              {operating && (
-                <button
-                  className={s.link}
-                  onClick={() =>
-                    update({
-                      clutchView: "Hearts",
-                      hourSide: false,
-                      resetPhase: 0,
-                      reset: view.reset + 1,
-                    })
-                  }
-                >
-                  See how reset works <FiArrowRight />
-                </button>
-              )}
               {mode === "Explore" && section === "full" && !dial && (
                 <div className={s.spec}>
                   <span>{calibre.jewels} jewels</span>
@@ -3160,290 +3224,235 @@ export function Moonwatch() {
             </div>
           )}
           {mode === "Explore" && (
-            <>
-              <div className={s.controls} data-first={!selected}>
-                <label className={s.row}>
-                  <strong>Cutaway</strong>
-                  <select
-                    aria-label="Cutaway"
-                    value={section}
-                    onChange={(e) => {
-                      const id = e.target.value;
-                      if (!isSection(id)) return;
-                      if (id === "hands") {
-                        change("Hands");
-                        return;
-                      }
-                      update({
-                        section: id,
-                        spread: 0,
-                        dial: false,
-                        selected: null,
-                        reset: view.reset + 1,
-                      });
-                    }}
-                  >
-                    {Object.entries(cutaways).map(([key, item]) => (
-                      <option key={key} value={key}>
-                        {key === "full" ? "Choose a layer" : item.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <div className={s.pair}>
-                  <button
-                    onClick={() =>
-                      update({
-                        spread: 0,
-                        dial: false,
-                        section: "full",
-                        selected: null,
-                        reset: view.reset + 1,
-                      })
-                    }
-                    aria-pressed={!spread && !dial && section === "full"}
-                  >
-                    <FiBox />
-                    Assembled
-                  </button>
-                  <button
-                    onClick={() =>
-                      update({
-                        spread: 1,
-                        dial: false,
-                        section: explorerCrown ? "keyless" : "full",
-                        selected: null,
-                        reset: view.reset + 1,
-                      })
-                    }
-                    aria-pressed={!!spread}
-                  >
-                    <FiLayers />
-                    Exploded
-                  </button>
-                </div>
-                {section === "full" && !(dial && spread) && (
-                  <>
-                    {!spread &&
-                      cameraButtons(
-                        dial
-                          ? caseViews.filter((angle) => angle !== "Macro")
-                          : caseViews
-                      )}
-                    <div className={s.crystals}>
-                      {lenses.map((id) => (
-                        <button
-                          key={id}
-                          className={s.switch}
-                          role="switch"
-                          aria-checked={view[id]}
-                          onClick={() =>
-                            update({
-                              [id]: !view[id],
-                              ...(view.spaceAround ===
-                              (id === "frontGlass"
-                                ? "Front crystal"
-                                : "Rear crystal")
-                                ? { spaceAround: "" }
-                                : {}),
-                            })
-                          }
-                        >
-                          {id === "frontGlass"
-                            ? "Front crystal"
-                            : "Rear crystal"}
-                          <span>{view[id] && <FiCheck />}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </>
+            <div className={s.controls} data-first={!selected}>
+              {section === "full" &&
+                !spread &&
+                cameraMenu(
+                  dial ? caseViews.filter((a) => a !== "Macro") : caseViews
                 )}
-                {!!spread && (
-                  <div className={s.separation}>
+              {!!spread && (
+                <div className={s.separation}>
+                  <label className={s.row}>
+                    Separation
+                    <input
+                      aria-label="Layer separation"
+                      type="range"
+                      min={1}
+                      max={300}
+                      value={Math.round(spread * 100)}
+                      aria-valuetext={Math.round(spread * 100) + "%"}
+                      onChange={(e) =>
+                        update({ spread: Number(e.target.value) / 100 })
+                      }
+                    />
+                    <output>{Math.round(spread * 100)}%</output>
+                  </label>
+                  <label className={s.row}>
+                    Space around
+                    <select
+                      aria-label="Space around"
+                      value={view.spaceAround}
+                      onChange={(e) =>
+                        update({
+                          spaceAround: e.target.value,
+                          selected: null,
+                        })
+                      }
+                    >
+                      <option value="">All layers</option>
+                      {layers.map((a) => (
+                        <option key={a.name}>{a.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  {layerIndex >= 0 && (
                     <label className={s.row}>
-                      Separation
+                      Extra gap
                       <input
-                        aria-label="Layer separation"
                         type="range"
-                        min={1}
-                        max={300}
-                        value={Math.round(spread * 100)}
-                        aria-valuetext={Math.round(spread * 100) + "%"}
+                        aria-label="Extra gap"
+                        min={0}
+                        max={24}
+                        step={0.5}
+                        value={view.extraSpace}
+                        aria-valuetext={view.extraSpace + " mm"}
                         onChange={(e) =>
-                          update({ spread: Number(e.target.value) / 100 })
+                          update({ extraSpace: Number(e.target.value) })
                         }
                       />
-                      <output>{Math.round(spread * 100)}%</output>
+                      <output>{view.extraSpace} mm</output>
                     </label>
-                    <label className={s.row}>
-                      Space around
-                      <select
-                        aria-label="Space around"
-                        value={view.spaceAround}
-                        onChange={(e) =>
-                          update({
-                            spaceAround: e.target.value,
-                            selected: null,
-                          })
-                        }
-                      >
-                        <option value="">All layers</option>
-                        {layers.map((a) => (
-                          <option key={a.name}>{a.name}</option>
-                        ))}
-                      </select>
-                    </label>
-                    {layerIndex >= 0 && (
-                      <label className={s.row}>
-                        Extra gap
-                        <input
-                          type="range"
-                          aria-label="Extra gap"
-                          min={0}
-                          max={24}
-                          step={0.5}
-                          value={view.extraSpace}
-                          aria-valuetext={view.extraSpace + " mm"}
-                          onChange={(e) =>
-                            update({ extraSpace: Number(e.target.value) })
-                          }
-                        />
-                        <output>{view.extraSpace} mm</output>
-                      </label>
+                  )}
+                  <div className={s.layerGuide} aria-live="polite">
+                    {layerIndex < 0 ? (
+                      <>
+                        The {layers.length} layers run from dial to caseback.
+                        Choose a layer to highlight it and open a gap on either
+                        side.
+                      </>
+                    ) : (
+                      <>
+                        <strong>
+                          {layerIndex + 1} of {layers.length} ·{" "}
+                          {view.spaceAround}
+                        </strong>
+                        {[-1, 1].map((direction) => {
+                          const next = layers[layerIndex + direction];
+                          return (
+                            next && (
+                              <button
+                                key={direction}
+                                onClick={() =>
+                                  update({
+                                    spaceAround: next.name,
+                                    selected: null,
+                                  })
+                                }
+                              >
+                                {direction < 0
+                                  ? "Toward the dial"
+                                  : "Toward the caseback"}{" "}
+                                · {next.name}
+                              </button>
+                            )
+                          );
+                        })}
+                        {view.spaceAround === "Cam and clutch" && (
+                          <span>
+                            The drive and coupling wheel stay in mesh as they
+                            lift with the carrier.
+                          </span>
+                        )}
+                        {view.spaceAround === "Barrel and hour clutch" && (
+                          <span>
+                            The spring under the barrel presses against the hour
+                            recorder drive. The two lift together.
+                          </span>
+                        )}
+                        {view.spaceAround === "Crown wheel" && (
+                          <span>
+                            One rim meets the stem pinion and the ratchet. The
+                            minute recorder shaft passes through an offset hole
+                            in the fixed center disc.
+                          </span>
+                        )}
+                        {view.spaceAround === "Ratchet and center wheel" && (
+                          <span>
+                            The ratchet sits between the center wheel and its
+                            pinion. The three lift together.
+                          </span>
+                        )}
+                        {view.spaceAround === "Operating lever" && (
+                          <span>
+                            The pusher shoe and lower web stay with the bridge.
+                            The blade lifts off its pin. Both guide screws lift
+                            with the next layer.
+                          </span>
+                        )}
+                        {view.spaceAround === "Balance assembly" &&
+                          !explorerCrown && (
+                            <span>
+                              The rim, hairspring and roller lift together. The
+                              cock holds the upper end of the balance staff.
+                            </span>
+                          )}
+                      </>
                     )}
-                    <div className={s.layerGuide} aria-live="polite">
-                      {layerIndex < 0 ? (
-                        <>
-                          The {layers.length} layers run from dial to caseback.
-                          Choose a layer to highlight it and open a gap on
-                          either side.
-                        </>
-                      ) : (
-                        <>
-                          <strong>
-                            {layerIndex + 1} of {layers.length} ·{" "}
-                            {view.spaceAround}
-                          </strong>
-                          {[-1, 1].map((direction) => {
-                            const next = layers[layerIndex + direction];
-                            return (
-                              next && (
-                                <button
-                                  key={direction}
-                                  onClick={() =>
-                                    update({
-                                      spaceAround: next.name,
-                                      selected: null,
-                                    })
-                                  }
-                                >
-                                  {direction < 0
-                                    ? "Toward the dial"
-                                    : "Toward the caseback"}{" "}
-                                  · {next.name}
-                                </button>
-                              )
-                            );
-                          })}
-                          {view.spaceAround === "Cam and clutch" && (
-                            <span>
-                              The drive and coupling wheel stay in mesh as they
-                              lift with the carrier.
-                            </span>
-                          )}
-                          {view.spaceAround === "Barrel and hour clutch" && (
-                            <span>
-                              The spring under the barrel presses against the
-                              hour recorder drive. The two lift together.
-                            </span>
-                          )}
-                          {view.spaceAround === "Crown wheel" && (
-                            <span>
-                              One rim meets the stem pinion and the ratchet. The
-                              minute recorder shaft passes through an offset
-                              hole in the fixed center disc.
-                            </span>
-                          )}
-                          {view.spaceAround === "Ratchet and center wheel" && (
-                            <span>
-                              The ratchet sits between the center wheel and its
-                              pinion. The three lift together.
-                            </span>
-                          )}
-                          {view.spaceAround === "Operating lever" && (
-                            <span>
-                              The pusher shoe and lower web stay with the
-                              bridge. The blade lifts off its pin. Both guide
-                              screws lift with the next layer.
-                            </span>
-                          )}
-                          {view.spaceAround === "Balance assembly" &&
-                            !explorerCrown && (
-                              <span>
-                                The rim, hairspring and roller lift together.
-                                The cock holds the upper end of the balance
-                                staff.
-                              </span>
-                            )}
-                        </>
-                      )}
-                    </div>
                   </div>
-                )}
-                {partLabels}
-                <label className={s.row}>
-                  Inspect
-                  <select
-                    aria-label="Inspect component"
-                    value={selected ?? ""}
-                    onChange={(e) => {
-                      const id = e.target.value;
-                      if (id === "switchTail" || id === "upperLever") {
-                        pick(id);
-                        return;
-                      }
-                      if (id === "upperPusher" || id === "lowerPusher") {
+                </div>
+              )}
+              <label className={s.row}>
+                Inspect
+                <select
+                  aria-label="Inspect"
+                  value={
+                    selected ?? (section === "full" ? "" : "section:" + section)
+                  }
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    if (id.startsWith("section:")) {
+                      const next = id.slice(8);
+                      if (isSection(next))
                         update({
-                          ...initialView,
-                          frontGlass: view.frontGlass,
-                          rearGlass: view.rearGlass,
-                          mode: "Chronograph",
-                          selected: id,
+                          section: next,
+                          spread: 0,
+                          dial: false,
+                          selected: null,
                           reset: view.reset + 1,
                         });
-                        return;
-                      }
+                      return;
+                    }
+                    if (id === "switchTail" || id === "upperLever") {
+                      pick(id);
+                      return;
+                    }
+                    if (id === "upperPusher" || id === "lowerPusher") {
                       update({
-                        selected: isPart(id) ? id : null,
-                        section: sectionForPart(isPart(id) ? id : null),
-                        dial: id === "dial",
-                        spread: 0,
+                        ...initialView,
+                        frontGlass: view.frontGlass,
+                        rearGlass: view.rearGlass,
+                        mode: "Chronograph",
+                        selected: id,
                         reset: view.reset + 1,
                       });
-                    }}
-                  >
-                    <option value="">Choose a part</option>
+                      return;
+                    }
+                    update({
+                      selected: isPart(id) ? id : null,
+                      section: sectionForPart(isPart(id) ? id : null),
+                      dial: id === "dial",
+                      spread: 0,
+                      reset: view.reset + 1,
+                    });
+                  }}
+                >
+                  <option value="">Choose a view or part</option>
+                  <optgroup label="Cutaways">
+                    {Object.entries(cutaways)
+                      .filter(
+                        ([id]) =>
+                          ![
+                            "full",
+                            "hands",
+                            "mainspring",
+                            "goingTrain",
+                          ].includes(id)
+                      )
+                      .map(([id, item]) => (
+                        <option key={id} value={"section:" + id}>
+                          {item.label}
+                        </option>
+                      ))}
+                  </optgroup>
+                  <optgroup label="Components">
                     {Object.entries(parts).map(([id, [name]]) => (
                       <option key={id} value={id}>
                         {name}
                       </option>
                     ))}
-                  </select>
-                </label>
-              </div>
-              {!crownMode && !hourDrive && timer}
-            </>
-          )}
-          {lessonMode && lesson === 1 && <RateTable path={trainRoute} />}
-          {(lessonMode || tracing) && (
-            <div className={s.crownPanel}>
-              <div className={s.row}>
-                <strong>Watch time</strong>
-                <output aria-label="Watch time">{dialReading(display)}</output>
-              </div>
-              {charge}
+                  </optgroup>
+                </select>
+              </label>
+              {section === "full" && !(dial && spread) && crystalSettings}
             </div>
           )}
+          {mode === "Explore" && regulator && (
+            <button
+              className={s.link}
+              onClick={() => change("Escapement", section)}
+            >
+              Inspect a beat <FiArrowRight />
+            </button>
+          )}
+          {mainspring && (
+            <button
+              className={s.link}
+              onClick={() => change("Escapement", "goingTrain")}
+            >
+              Follow the gears <FiArrowRight />
+            </button>
+          )}
+          {goingTrain && <RateTable path={trainRoute} />}
         </aside>
       </div>
       <details className={s.notes}>

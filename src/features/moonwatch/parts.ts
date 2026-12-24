@@ -165,26 +165,7 @@ export const gearNotes: Partial<Record<Part, string>> = {
   ratchet: `Photo count · ${keyless.windingPair.leaves} teeth on the ratchet`,
   settingGear: `Estimated · ${keyless.slidingLeaves} → ${keyless.settingPair.teeth} → ${keyless.settingPair.leaves} → ${motionWorks[0].teeth} → ${motionWorks[0].leaves} teeth from stem to cannon pinion`,
 };
-export type Mode = "Explore" | "Power flow" | "Hands" | "Chronograph" | "Crown";
-export const lessons: readonly {
-  name: string;
-  focus: Part;
-  text: string;
-  show: readonly Part[];
-}[] = [
-  {
-    name: "Release the spring",
-    focus: "barrel",
-    text: "Wind the spring and the mint end turns with the arbor, drawing coils inward. Run it down and the arbor stays put. The spring opens against the wall, turning the barrel and the orange end. The teeth drive the center wheel.",
-    show: ["barrel"],
-  },
-  {
-    name: "Follow the gears",
-    focus: "center",
-    text: "The barrel drives the center wheel once an hour. The next two pairs multiply the speed by 8 and 7½. The fourth wheel turns once a minute. The intermediate wheel drives the escape wheel, which advances half a tooth per beat.",
-    show: ["center", "third", "fourth", "intermediate", "escape"],
-  },
-];
+export type Mode = "Explore" | "Crown" | "Escapement" | "Hands" | "Chronograph";
 // Name the actual GLB groups for each route, in power-flow order.
 export const handPaths = {
   minute: {
@@ -528,6 +509,18 @@ export function isHand(id: string): id is Hand {
   return Object.hasOwn(handPaths, id);
 }
 export const cutaways = {
+  mainspring: {
+    label: "Mainspring",
+    title: "Inside the barrel",
+    text: "Wind the crown and the inner end of the spring turns with the arbor, drawing the coils inward. As the watch runs, the arbor stays put. The spring opens against the wall and turns the barrel, which drives the center wheel.",
+    tags: ["barrel"],
+  },
+  goingTrain: {
+    label: "Gear train",
+    title: "From barrel to escapement",
+    text: "The barrel turns the center wheel once an hour. The next two pairs multiply the speed by 8 and 7½, so the fourth wheel turns once a minute. The intermediate wheel drives the escape wheel, which advances half a tooth per beat.",
+    tags: ["center", "third", "fourth", "intermediate", "escape"],
+  },
   full: {
     label: "Caseback",
     title: "Calibre 3861",
@@ -774,7 +767,6 @@ export type View = {
   extraSpace: number;
   labels: boolean;
   dial: boolean;
-  lesson: number;
   selected: Part | null;
   fitting?: Fitting;
   focus: number;
@@ -807,7 +799,6 @@ export const initialView: View = {
   extraSpace: 8,
   labels: false,
   dial: false,
-  lesson: 0,
   selected: null,
   focus: 0,
   reset: 0,
