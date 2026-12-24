@@ -4,6 +4,10 @@ import { expect, test } from "../../fixtures/stableRendering";
 
 const watchTabs = ["Explore", "Escapement", "Hands", "Crown", "Chronograph"];
 
+// Keep the mobile viewport and touch input. Rendering the 3D scene at
+// phone pixel density on software WebGL can block the next input in CI.
+test.use({ deviceScaleFactor: 1 });
+
 // Loading the movement can take up to 45 seconds before the first interaction.
 // On software WebGL, a new camera or hand position may take several frames.
 test.describe.configure({ timeout: 90_000 });
@@ -477,6 +481,9 @@ test("winds and sets the Moonwatch from a known initial reserve", async ({
   await expect(
     controls.getByRole("button", { name: "Wind fully" })
   ).toBeInViewport();
+  await button("Show movement").click();
+  await button("Mainspring").click();
+  await expect(button("Mainspring")).toHaveAttribute("aria-pressed", "true");
   await button("Wind fully").click();
   await expectFrame(button("Pause movement")).toBeVisible();
   await expectFrame(
