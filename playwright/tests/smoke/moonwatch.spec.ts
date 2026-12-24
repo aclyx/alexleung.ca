@@ -360,7 +360,7 @@ test("operates the Moonwatch chronograph and traces its reset", async ({
   await expect(tags).toHaveAttribute("aria-checked", "false");
   await expect(page.locator('[data-part="runner"]')).toBeHidden();
   await tags.click();
-  await expect(page.locator('[data-part="runner"]')).toBeVisible();
+  await expectFrame(page.locator('[data-part="runner"]')).toBeVisible();
   await tags.click();
   await settings.click();
   await glass("Rear crystal").click();
@@ -438,6 +438,10 @@ test("winds and sets the Moonwatch from a known initial reserve", async ({
   await expect(page.getByLabel("Power reserve", { exact: true })).toContainText(
     "37.8"
   );
+  // Hold the going train between winds. Pushing the crown back in would
+  // otherwise restart the entire dial before the next click on software WebGL.
+  await button("Pause movement").click();
+  await expect(button("Play movement")).toBeVisible();
   await button("Setting spring").click();
   const spring = page.getByRole("region", { name: "Setting spring detail" });
   await expect(spring).toContainText("gold pin");
@@ -470,12 +474,15 @@ test("winds and sets the Moonwatch from a known initial reserve", async ({
   await button("Back 15 minutes").click();
   await expectFrame(watchTime).toHaveText(prev!);
   await button("Push crown in").click();
+  await expect(
+    controls.getByRole("button", { name: "Wind fully" })
+  ).toBeInViewport();
   await button("Wind fully").click();
-  await expect(page.getByLabel("Power reserve", { exact: true })).toContainText(
-    "49.9 / 50 h",
-    { timeout: 12000 }
-  );
-  await expect(button("Wind fully")).toBeDisabled();
+  await expectFrame(button("Pause movement")).toBeVisible();
+  await expectFrame(
+    page.getByLabel("Power reserve", { exact: true })
+  ).toContainText("49.9 / 50 h");
+  await expectFrame(button("Wind fully")).toBeDisabled();
   expect(errors).toEqual([]);
 });
 
