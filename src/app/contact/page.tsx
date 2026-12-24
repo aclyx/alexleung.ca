@@ -14,8 +14,7 @@ import { EmailMe } from "./_components/EmailMe";
 import { SocialMediaList } from "./_components/SocialMediaList";
 
 const title = "Contact | Alex Leung";
-const description =
-  "Email Alex Leung about a software project or something he wrote, or follow new writing by email or RSS.";
+const description = "Email Alex Leung or follow new writing by email or RSS.";
 const path = "/contact";
 
 export const metadata: Metadata = buildPageMetadata({
