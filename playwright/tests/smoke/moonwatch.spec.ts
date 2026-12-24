@@ -63,8 +63,8 @@ test("inspects the Moonwatch and operates its chronograph", async ({
   await expect(glass("Rear crystal")).toHaveAttribute("aria-checked", "false");
   await glass("Front crystal").click();
   await glass("Rear crystal").click();
-  await button("Trace hands").click();
   const views = page.getByRole("navigation", { name: "Movement views" });
+  await views.getByRole("button", { name: "Hands", exact: true }).click();
   const activeView = views.locator('[aria-pressed="true"]');
   const picker = page.getByRole("group", { name: "Choose a hand" });
   await expect(activeView).toHaveText("Hands");
@@ -612,10 +612,17 @@ test("reads gear rates from the escapement and switches to torque", async ({
     "aria-pressed",
     "true"
   );
+  await expect(button("Use desktop view")).toHaveCount(0);
   await expect(rates).toContainText("0.375");
   await expect(rates).toContainText("43 ÷ 72");
   await expect(page.locator('[data-part="escape"]')).toBeVisible();
   await rates.getByRole("button", { name: "Slipping drive" }).click();
+  if (await page.evaluate(() => innerWidth <= 860)) {
+    const canvas = page.locator('[data-state="ready"] canvas').first();
+    await expect(canvas).toBeInViewport({ ratio: 0.98 });
+    const tap = await button("Elapsed hours").first().boundingBox();
+    expect(tap?.height).toBeGreaterThanOrEqual(44);
+  }
   await expect(page.locator('[data-part="hourClutch"]')).toBeVisible();
   await button("From mainspring").click();
   await expect(nav.locator('[aria-pressed="true"]')).toHaveText("Hands");

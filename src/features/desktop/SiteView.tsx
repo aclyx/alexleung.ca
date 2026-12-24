@@ -71,6 +71,8 @@ export function SiteView({
   catalog,
   children,
 }: PropsWithChildren<{ catalog: Catalog }>) {
+  const canSwitchToDesktop =
+    usePathname().replace(/\/$/, "") !== "/experimental/moonwatch";
   const items = useMemo(() => makeItems(catalog), [catalog]);
   const [view, setView] = useState<View>("document");
   useEffect(() => {
@@ -154,7 +156,7 @@ export function SiteView({
           }
         </style>
       )}
-      {view === "standard" && (
+      {view === "standard" && canSwitchToDesktop && (
         <div className="section-center pb-4">
           <button
             className="text-body-sm min-h-11 underline"

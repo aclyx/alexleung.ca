@@ -1142,6 +1142,7 @@ export function Moonwatch() {
   const [large, setLarge] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [display, show] = useState(openingClock);
+  const grid = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
   const model = useRef<ReturnType<typeof mount> | null>(null);
@@ -1562,6 +1563,9 @@ export function Moonwatch() {
     }));
   }
   function change(mode: Mode | "Escapement") {
+    // A pinned tab can be used from the middle of a long gear table.
+    if (grid.current && grid.current.getBoundingClientRect().top < 0)
+      grid.current.scrollIntoView({ block: "start" });
     if (mode !== "Crown" && clock.current.setting) position(false);
     playReset(false);
     update({
@@ -1901,7 +1905,7 @@ export function Moonwatch() {
           ))}
         </nav>
       </div>
-      <div className={s.grid}>
+      <div ref={grid} className={s.grid}>
         <div className={s.left}>
           <div className={s.stage} data-large={large} data-state={load}>
             <canvas
@@ -2179,11 +2183,6 @@ export function Moonwatch() {
                 {dial ? "Show movement" : "Show dial"}
               </button>
             )}
-            {mode === "Explore" && section === "full" && !spread && !dial && (
-              <button onClick={() => change("Hands")} className={s.layerLink}>
-                <FiZap /> Trace hands
-              </button>
-            )}
             {dial && mode === "Explore" && (
               <button
                 className={s.layerLink}
@@ -2249,32 +2248,27 @@ export function Moonwatch() {
           {tracing && <DriveMap hand={view.hand} onTrace={trace} />}
         </div>
         <aside className={s.side}>
-          {tracing && handList}
-          {crownMode && (
-            <div className={s.crownPanel}>
-              <div className={s.row}>
-                <strong>Watch time</strong>
-                <span
-                  className={s.status}
-                  data-live={!display.setting && !display.paused}
-                >
-                  {display.setting ? "Crown out" : "Crown in"}
-                </span>
-              </div>
-              <div className={s.time} aria-label="Watch time">
-                {dialReading(display)}
-              </div>
-              {charge}
-              <div className={s.pair}>
+          {lessonMode && (
+            <div className={s.lessons}>
+              {lessons.map((l, i) => (
                 <button
-                  className={display.setting ? s.primary : undefined}
-                  onClick={() => position(!display.setting)}
+                  key={l.name}
+                  aria-pressed={i === lesson}
+                  onClick={() => step(i)}
                 >
-                  {display.setting ? "Push crown in" : "Pull crown to set time"}
+                  <span aria-hidden="true">0{i + 1}</span>
+                  {l.name}
+                  {i === lesson && <FiChevronRight />}
                 </button>
-              </div>
+              ))}
+              {lesson === lessons.length - 1 && (
+                <button className={s.link} onClick={() => change("Escapement")}>
+                  Inspect the escapement <FiArrowRight />
+                </button>
+              )}
             </div>
           )}
+          {tracing && handList}
           {crownMode && !dial && (
             <div
               className={s.clutchViews}
@@ -2338,6 +2332,31 @@ export function Moonwatch() {
               </button>
             </div>
           )}
+          {crownMode && (
+            <div className={s.crownPanel}>
+              <div className={s.row}>
+                <strong>Watch time</strong>
+                <span
+                  className={s.status}
+                  data-live={!display.setting && !display.paused}
+                >
+                  {display.setting ? "Crown out" : "Crown in"}
+                </span>
+              </div>
+              <div className={s.time} aria-label="Watch time">
+                {dialReading(display)}
+              </div>
+              <div className={s.pair}>
+                <button
+                  className={display.setting ? s.primary : undefined}
+                  onClick={() => position(!display.setting)}
+                >
+                  {display.setting ? "Push crown in" : "Pull crown to set time"}
+                </button>
+              </div>
+              {charge}
+            </div>
+          )}
           {cover && (
             <section className={s.study} aria-label="Setting spring detail">
               <button
@@ -2374,22 +2393,13 @@ export function Moonwatch() {
             <CannonFit clock={display} />
           )}
           {((mode === "Chronograph" && !explaining) ||
-            (tracing && hourDrive)) &&
+            (tracing &&
+              (hourDrive ||
+                view.hand === "sweep" ||
+                view.hand === "minutes"))) &&
             timer}
           {regulator && (
             <section aria-label="Inspect a beat" className={s.study}>
-              <p>
-                The hairspring pulls the balance back toward center. Its
-                stiffness and the balance’s inertia set the frequency. At 3 Hz
-                the balance makes three full swings back and forth per second.
-                Each half swing unlocks the escapement once.
-              </p>
-              <p>
-                Six releases per second advance the eight-tooth star by three
-                teeth. A full turn takes 16 beats, about 2.67 seconds. Each
-                impulse replaces energy lost to friction. The model sets the
-                beat rate explicitly.
-              </p>
               <button
                 className={s.link}
                 onClick={() =>
@@ -2451,6 +2461,18 @@ export function Moonwatch() {
               <p>
                 Choose a phase to advance the watch to that point and pause. One
                 beat takes about 17 seconds at 0.01×.
+              </p>
+              <p>
+                The hairspring pulls the balance back toward center. Its
+                stiffness and the balance’s inertia set the frequency. At 3 Hz
+                the balance makes three full swings back and forth per second.
+                Each half swing unlocks the escapement once.
+              </p>
+              <p>
+                Six releases per second advance the eight-tooth star by three
+                teeth. A full turn takes 16 beats, about 2.67 seconds. Each
+                impulse replaces energy lost to friction. The model sets the
+                beat rate explicitly.
               </p>
             </section>
           )}
@@ -2765,7 +2787,6 @@ export function Moonwatch() {
                 </div>
                 <HandInset hand={view.hand} clock={display} />
               </div>
-              {hourDrive && study}
               <div
                 className={s.views}
                 role="group"
@@ -2783,22 +2804,6 @@ export function Moonwatch() {
                   </button>
                 ))}
               </div>
-              {view.timing && (
-                <p>
-                  Count back from six beats a second to the{" "}
-                  {view.hand === "hours"
-                    ? "barrel"
-                    : view.hand === "minute" || view.hand === "hour"
-                      ? "center wheel"
-                      : "fourth wheel"}
-                  . That gives the speed at the branch where this hand takes
-                  power.
-                </p>
-              )}
-              <p>{path.note}</p>
-              <p className={s.footnote}>
-                {path.rate} · Select a step to light up its part.
-              </p>
               <div
                 className={s.route}
                 role="group"
@@ -2835,12 +2840,6 @@ export function Moonwatch() {
                         : "The coupling spins clear of the runner. The hand is stationary."}
                 </p>
               )}
-              <RateTable
-                path={path}
-                timing={view.timing}
-                current={view.traceStep}
-                choose={(traceStep) => update({ traceStep })}
-              />
               {view.hand === "minutes" && (
                 <>
                   {runner ? (
@@ -2935,6 +2934,29 @@ export function Moonwatch() {
                   See how reset works <FiArrowRight />
                 </button>
               )}
+              {hourDrive && study}
+              {view.timing && (
+                <p>
+                  Count back from six beats a second to the{" "}
+                  {view.hand === "hours"
+                    ? "barrel"
+                    : view.hand === "minute" || view.hand === "hour"
+                      ? "center wheel"
+                      : "fourth wheel"}
+                  . That gives the speed at the branch where this hand takes
+                  power.
+                </p>
+              )}
+              <p>{path.note}</p>
+              <p className={s.footnote}>
+                {path.rate} · Select a step to light up its part.
+              </p>
+              <RateTable
+                path={path}
+                timing={view.timing}
+                current={view.traceStep}
+                choose={(traceStep) => update({ traceStep })}
+              />
             </section>
           ) : explaining ? null : selected ? (
             <div className={s.info}>
@@ -3126,11 +3148,6 @@ export function Moonwatch() {
                   }
                 >
                   See how reset works <FiArrowRight />
-                </button>
-              )}
-              {dial && mode === "Explore" && !spread && (
-                <button className={s.link} onClick={() => change("Hands")}>
-                  Trace hands <FiArrowRight />
                 </button>
               )}
               {mode === "Explore" && section === "full" && !dial && (
@@ -3417,28 +3434,7 @@ export function Moonwatch() {
               {!crownMode && !hourDrive && timer}
             </>
           )}
-          {tracing && ["sweep", "minutes"].includes(view.hand) && timer}
           {lessonMode && lesson === 1 && <RateTable path={trainRoute} />}
-          {lessonMode && (
-            <div className={s.lessons}>
-              {lessons.map((l, i) => (
-                <button
-                  key={l.name}
-                  aria-pressed={i === lesson}
-                  onClick={() => step(i)}
-                >
-                  <span aria-hidden="true">0{i + 1}</span>
-                  {l.name}
-                  {i === lesson && <FiChevronRight />}
-                </button>
-              ))}
-              {lesson === lessons.length - 1 && (
-                <button className={s.link} onClick={() => change("Escapement")}>
-                  Inspect the escapement <FiArrowRight />
-                </button>
-              )}
-            </div>
-          )}
           {(lessonMode || tracing) && (
             <div className={s.crownPanel}>
               <div className={s.row}>
@@ -3447,22 +3443,6 @@ export function Moonwatch() {
               </div>
               {charge}
             </div>
-          )}
-          {crownMode && (
-            <button className={s.link} onClick={flip}>
-              {dial ? "Watch the gears" : "Watch the hands"}
-              <FiArrowRight />
-            </button>
-          )}
-          {mode === "Chronograph" && !selected && !explaining && (
-            <button className={s.link} onClick={flip}>
-              {dial
-                ? view.clutchView === "Pushers"
-                  ? "Watch the pushers"
-                  : "Watch the clutch"
-                : "Watch the hands"}
-              <FiArrowRight />
-            </button>
           )}
         </aside>
       </div>
