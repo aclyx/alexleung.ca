@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import Link from "next/link";
+
 const watch = "/experimental/moonwatch/";
 
 export function BackToWatch() {
@@ -19,8 +21,8 @@ export function BackToWatch() {
       setHref(watch + "?view=page");
   }, []);
   return href ? (
-    <a className="underline" href={href}>
+    <Link className="underline" href={href} prefetch={false}>
       Back to watch
-    </a>
+    </Link>
   ) : null;
 }

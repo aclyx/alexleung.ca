@@ -833,7 +833,12 @@ test("shares a hand and its trace without leaving the full page", async ({
   await expect(
     page.getByRole("heading", { name: "Model notes" })
   ).toBeInViewport();
-  await page.getByRole("link", { name: "Back to watch" }).click();
+  const back = page.getByRole("link", { name: "Back to watch" });
+  const handUrl =
+    /\/moonwatch\/\?view=page&detail=hands&hand=hour&from=mainspring$/;
+  await expect(back).toHaveAttribute("href", handUrl);
+  await back.click();
+  await expect(page).toHaveURL(handUrl);
   await expect(button("Hour hand")).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);
 });
