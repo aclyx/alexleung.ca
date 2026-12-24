@@ -654,6 +654,7 @@
 .title {
   justify-content: space-between;
   width: 100%;
+  padding-inline: 12px;
   gap: 16px;
 }
 .title h1 {
@@ -1481,8 +1482,12 @@
   flex: 1 1 auto;
   justify-content: space-between;
   gap: 8px;
+  padding-inline: clamp(0px, 10vw - 30px, 12px);
 }
 @media (max-width: 669px) {
+  .title {
+    padding-inline: 3px;
+  }
   .app .head nav svg {
     display: none;
   }
@@ -1502,8 +1507,7 @@
     font-size: calc((100vw - 64px) / 14);
   }
   .app .head nav {
-    gap: 2px;
-    margin-inline: -4px;
+    gap: 1px;
   }
   .app .head nav button {
     font-size: clamp(12px, 3.85vw, 13px);

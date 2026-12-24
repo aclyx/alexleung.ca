@@ -869,6 +869,17 @@ test("keeps the watch heading and all five tabs on single lines at 314 pixels", 
     els.map((el) => el.getBoundingClientRect().top)
   );
   expect(new Set(positions).size).toBe(1);
+  const [left, right] = await tabs.evaluateAll((buttons) => {
+    const viewer = document
+      .querySelector("[data-state]")!
+      .getBoundingClientRect();
+    return [
+      buttons[0].getBoundingClientRect().left - viewer.left,
+      viewer.right - buttons[buttons.length - 1].getBoundingClientRect().right,
+    ];
+  });
+  expect(left).toBeGreaterThan(0);
+  expect(right).toBeCloseTo(left, 0);
   for (const tab of await tabs.all()) {
     await expect(tab).toBeInViewport({ ratio: 1 });
     await expect(tab.locator("span")).toBeVisible();
