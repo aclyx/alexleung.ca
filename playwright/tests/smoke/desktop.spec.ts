@@ -1394,8 +1394,19 @@ test("shares Moonwatch tabs and opens notes above the running watch", async ({
   }
   await expect(canvas).toBeVisible({ timeout: 45000 });
   await canvas.evaluate((el) => (el.dataset.original = "true"));
-  await nav.getByText("Crown").click();
+  // In the default caseback view the crown is on the left at nine o’clock.
+  const position = await canvas.evaluate(
+    ({ clientWidth: w, clientHeight: h }) => ({
+      x: w / 2 - Math.min(w, h) * 0.405,
+      y: h / 2,
+    })
+  );
+  await canvas.click({ position });
   await expect(page).toHaveURL(path + "?detail=crown");
+  await expect(nav.locator("[aria-pressed=true]")).toHaveText("Crown");
+  await expect(
+    watch.getByRole("group", { name: "Crown controls" })
+  ).toBeVisible();
   await nav.getByText("Hands").click();
   await expect(page).toHaveURL(path + "?detail=hands&hand=second&from=escape");
   await page.goBack();

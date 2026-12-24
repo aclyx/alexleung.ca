@@ -129,7 +129,7 @@ export const parts = {
   ],
   upperLever: [
     "Operating lever",
-    "The copper rod pushes the teal lever. Watch the lever slide and turn slightly under the two screws. The model tips the gold pawl toward a different cam tooth on each press. Its post rocks the blue yoke against the curved return spring. The yoke hides the contact in the footage.",
+    "The copper rod pushes the teal lever, which slides and pivots under two screws. In the model the gold pawl tips toward a different cam tooth on each press. Its post rocks the blue yoke against the return spring.",
   ],
   upperPusher: [
     "Start and stop pusher",
@@ -165,7 +165,7 @@ export const gearNotes: Partial<Record<Part, string>> = {
   ratchet: `Photo count · ${keyless.windingPair.leaves} teeth on the ratchet`,
   settingGear: `Estimated · ${keyless.slidingLeaves} → ${keyless.settingPair.teeth} → ${keyless.settingPair.leaves} → ${motionWorks[0].teeth} → ${motionWorks[0].leaves} teeth from stem to cannon pinion`,
 };
-export type Mode = "Explore" | "Crown" | "Escapement" | "Hands" | "Chronograph";
+export type Mode = "Explore" | "Escapement" | "Hands" | "Crown" | "Chronograph";
 // Name the actual GLB groups for each route, in power-flow order.
 export const handPaths = {
   minute: {
@@ -756,7 +756,7 @@ export type View = {
     | "Teeth"
     | "Pushers"
     | "Hearts"
-    | "First start"
+    | "Hammer lift"
     | "Brakes"
     | "Hours";
   resetPhase: number;

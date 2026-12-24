@@ -632,7 +632,8 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
   const braking = (v: View) =>
     v.mode === "Chronograph" &&
     !v.dial &&
-    (v.clutchView === "Brakes" || v.clutchView === "First start");
+    (v.clutchView === "Brakes" || v.clutchView === "Hammer lift");
+  const lifting = (v: View) => braking(v) && v.clutchView === "Hammer lift";
   const settingView = (v: View) =>
     v.mode === "Crown" && !v.dial && v.section === "motion";
   const hack = (v: View) => winding(v) && v.section === "hack";
@@ -708,7 +709,9 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       else to.set(4.17, 7.77, escapeLevels.short);
     }
     if (hourDriveView(v)) to.set(hourLive(v) ? 0.46 : -2.33, -5.07, -2.7);
-    if (braking(v)) to.set(0.72, -3.48, 2.5);
+    // The catch is left of the minute heart, outside the seconds brake close-up.
+    if (lifting(v)) to.set(-4.45, -4.25, 2.5);
+    else if (braking(v)) to.set(0.72, -3.48, 2.5);
     if (!focus && detail(v)) {
       if (v.clutchView === "Teeth") to.set(...meshPoint(1), 2.65);
       else to.set(4.08, -3.2, 2.65);
@@ -745,7 +748,9 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
               : hourDriveView(v)
                 ? 1.95
                 : braking(v)
-                  ? 1.85
+                  ? lifting(v)
+                    ? 1.62
+                    : 1.85
                   : springLesson(v)
                     ? 2.25
                     : preset === "Macro"
@@ -1052,6 +1057,23 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
           "roller",
           "fork",
           "plate",
+        ].includes(name);
+      else if (lifting(v))
+        o.visible = [
+          "hammer",
+          "hammerFeet",
+          "hammerSpring",
+          "hammerBolt",
+          "boltSpring",
+          "boltGuide",
+          "lowerLever",
+          "cam",
+          "camPivot",
+          "camJumper",
+          "runner",
+          "heart",
+          "counter",
+          "minuteHeart",
         ].includes(name);
       else if (braking(v))
         o.visible = [
@@ -1389,7 +1411,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
         // The removed 3861 hearts look silver. Reserve gold for the lesson.
         if (m.material.name === "brushed")
           m.material.uniforms.finish.value = finishes.indexOf(
-            hearts(v) ? "gold" : "brushed"
+            hearts(v) || lifting(v) ? "gold" : "brushed"
           );
         if (["lume", "dark"].includes(m.material.name))
           m.visible = hearts(v) || pushers(v) || v.section === "chronograph";
@@ -1402,6 +1424,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       const timing =
         !v.dial &&
         !hearts(v) &&
+        !lifting(v) &&
         ((v.mode === "Chronograph" && v.clutchView !== "Movement") ||
           (v.section === "chronograph" && !v.spread));
       const active =
@@ -1496,14 +1519,12 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
         if (group === "spring" && m.material.name === "steel")
           u.highlight.value.set(0.06, 0.26, 0.4);
       }
-      if (braking(v)) {
-        if (group === "cam" && v.clutchView === "First start")
-          u.highlight.value.set(0.44, 0.19, -0.07);
-        if (
-          (group === "hammerBolt" || group === "boltSpring") &&
-          v.clutchView === "First start"
-        )
+      if (lifting(v)) {
+        if (group === "cam") u.highlight.value.set(0.44, 0.19, -0.07);
+        if (group === "hammerBolt" || group === "boltSpring")
           u.highlight.value.set(0.62, 0.026, -0.04);
+      }
+      if (braking(v)) {
         if (group === "brake") u.highlight.value.set(0.76, 0.05, -0.1);
         if (group === "hammer" || group === "hammerFeet")
           u.highlight.value.set(-0.1, 0.27, 0.53);
@@ -1616,78 +1637,77 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       height = canvas.clientHeight;
     const guide = springLesson(v) || v.section === "goingTrain";
     const follower = pushers(v) && v.selected === "switchTail";
-    const names: readonly string[] =
-      braking(v) && v.clutchView === "First start"
-        ? ["cam", "hammer", "heart"]
-        : regulatorView(v)
-          ? ["roller", "fork", "escape"]
-          : braking(v)
-            ? ["brake", "runner", "hammer"]
-            : hourLive(v)
-              ? ["hourLock", "hourClutch", "hourHammer"]
-              : inputPath(v)
-                ? ["upperPusher", "upperLever", "pawl", "cam"]
-                : follower
-                  ? ["cam", "switchTail", "nose"]
-                  : v.section === "hands"
-                    ? [tracePath(v).wheels[v.traceStep]]
-                    : v.dial
-                      ? ["second", "hours", "minutes"]
-                      : hourReset(v)
-                        ? ["hourHammer", "hourSlide", "hourLock"]
-                        : hearts(v)
-                          ? ["heart", "minuteHeart", "hammer"]
-                          : settingView(v)
-                            ? ["slidingPinion", "motion", "cannon", "hourWheel"]
-                            : hack(v)
-                              ? ["balance", "balanceStop"]
-                              : guide
-                                ? cutaways[v.section].tags
-                                : winding(v)
-                                  ? lastSetting
-                                    ? [
-                                        "crown",
-                                        "slidingPinion",
-                                        "settingGear",
-                                        "balanceStop",
-                                      ]
-                                    : [
-                                        "crown",
-                                        "slidingPinion",
-                                        "ratchet",
-                                        "windingWheel",
-                                      ]
-                                  : pushers(v)
-                                    ? [
-                                        "upperPusher",
-                                        "lowerPusher",
-                                        "cam",
-                                        "hammer",
-                                        "coupling",
-                                        "brake",
-                                      ]
-                                    : v.mode === "Chronograph"
-                                      ? v.clutchView === "Teeth"
-                                        ? []
-                                        : detail(v)
-                                          ? ["drive", "coupling", "runner"]
-                                          : [
-                                              "drive",
-                                              "coupling",
-                                              "runner",
-                                              "cam",
-                                              "brake",
-                                            ]
-                                      : v.spread
-                                        ? [
-                                            "crown",
-                                            "plate",
-                                            "barrel",
-                                            "balance",
+    const names: readonly string[] = lifting(v)
+      ? ["cam", "hammer", "hammerBolt"]
+      : regulatorView(v)
+        ? ["roller", "fork", "escape"]
+        : braking(v)
+          ? ["brake", "runner", "hammer"]
+          : hourLive(v)
+            ? ["hourLock", "hourClutch", "hourHammer"]
+            : inputPath(v)
+              ? ["upperPusher", "upperLever", "pawl", "cam"]
+              : follower
+                ? ["cam", "switchTail", "nose"]
+                : v.section === "hands"
+                  ? [tracePath(v).wheels[v.traceStep]]
+                  : v.dial
+                    ? ["second", "hours", "minutes"]
+                    : hourReset(v)
+                      ? ["hourHammer", "hourSlide", "hourLock"]
+                      : hearts(v)
+                        ? ["heart", "minuteHeart", "hammer"]
+                        : settingView(v)
+                          ? ["slidingPinion", "motion", "cannon", "hourWheel"]
+                          : hack(v)
+                            ? ["balance", "balanceStop"]
+                            : guide
+                              ? cutaways[v.section].tags
+                              : winding(v)
+                                ? lastSetting
+                                  ? [
+                                      "crown",
+                                      "slidingPinion",
+                                      "settingGear",
+                                      "balanceStop",
+                                    ]
+                                  : [
+                                      "crown",
+                                      "slidingPinion",
+                                      "ratchet",
+                                      "windingWheel",
+                                    ]
+                                : pushers(v)
+                                  ? [
+                                      "upperPusher",
+                                      "lowerPusher",
+                                      "cam",
+                                      "hammer",
+                                      "coupling",
+                                      "brake",
+                                    ]
+                                  : v.mode === "Chronograph"
+                                    ? v.clutchView === "Teeth"
+                                      ? []
+                                      : detail(v)
+                                        ? ["drive", "coupling", "runner"]
+                                        : [
                                             "drive",
-                                            "bridge",
+                                            "coupling",
+                                            "runner",
+                                            "cam",
+                                            "brake",
                                           ]
-                                        : cutaways[v.section].tags;
+                                    : v.spread
+                                      ? [
+                                          "crown",
+                                          "plate",
+                                          "barrel",
+                                          "balance",
+                                          "drive",
+                                          "bridge",
+                                        ]
+                                      : cutaways[v.section].tags;
     for (const tag of tags) {
       const id = tag.dataset.part!;
       const node = nodes[id === "nose" ? "switchTail" : id];
@@ -1823,7 +1843,8 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
           id === "hourLock" ? "left" : id === "hourHammer" ? "right" : "up";
       if (regulatorView(v))
         side = id === "roller" ? "up" : id === "fork" ? "left" : "up";
-      if (braking(v))
+      if (lifting(v)) side = id === "cam" ? "up" : "left";
+      else if (braking(v))
         side =
           id === "runner" || id === "hammer"
             ? "up"
@@ -1863,8 +1884,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
     // A below-the-fold control can change a cutaway while the canvas is
     // offscreen. Update its projected buttons once, then suspend rendering.
     if (!loaded || (!inFrame && previous === v && !transition)) return;
-    if (braking(v) && v.clutchView === "First start")
-      c = primerClock(v.resetPhase);
+    if (lifting(v)) c = primerClock(v.resetPhase);
     const engaged = c.engaged === 1;
     if (previous !== v || lastContact !== engaged || lastSetting !== c.setting)
       configure(v, engaged, c.setting);

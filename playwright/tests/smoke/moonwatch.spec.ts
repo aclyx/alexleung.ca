@@ -2,6 +2,8 @@ import type { Page } from "@playwright/test";
 
 import { expect, test } from "../../fixtures/stableRendering";
 
+const watchTabs = ["Explore", "Escapement", "Hands", "Crown", "Chronograph"];
+
 async function openWatch(page: Page, query = "") {
   page.setDefaultTimeout(20000);
   const errors: string[] = [];
@@ -75,13 +77,7 @@ test("inspects the Moonwatch and operates its chronograph", async ({
   await glass("Front crystal").click();
   await glass("Rear crystal").click();
   const views = page.getByRole("navigation", { name: "Movement views" });
-  await expect(views.getByRole("button")).toHaveText([
-    "Explore",
-    "Crown",
-    "Escapement",
-    "Hands",
-    "Chronograph",
-  ]);
+  await expect(views.getByRole("button")).toHaveText(watchTabs);
   await views.getByRole("button", { name: "Hands", exact: true }).click();
   const activeView = views.locator('[aria-pressed="true"]');
   const picker = page.getByRole("group", { name: "Choose a hand" });
@@ -529,6 +525,51 @@ test("shares the reserve across the crown and hand sections", async ({
   expect(errors).toEqual([]);
 });
 
+test("plays hammer lift in place without operating the live chronograph", async ({
+  page,
+}) => {
+  const viewer = await openWatch(page, "?view=page&detail=chronograph");
+  if (!viewer) return;
+  const { button, errors } = viewer;
+  await button("Follow upper pusher").click();
+  await expect(button("Watch at 0.1×")).toHaveCount(0);
+  const speed = page.getByRole("combobox", { name: "Playback speed" });
+  await speed.selectOption("60");
+  await button("Start").click();
+  const reading = page.getByLabel("Elapsed time");
+  await expect(reading).not.toHaveText("00:00:00 + 0/6 s");
+  await button("Stop").click();
+  await expect(button("Reset")).toBeEnabled();
+  const saved = await reading.textContent();
+  await button("Hammer lift").click();
+  await expect(page).toHaveURL(/detail=start$/);
+  await expect(button("Start")).toHaveCount(0);
+  const progress = page.getByRole("slider", { name: "Hammer lift progress" });
+  await expect(progress).toHaveValue("0");
+  for (const part of ["cam", "hammer", "hammerBolt"]) {
+    await expect(page.locator(`[data-part="${part}"]`)).toBeInViewport();
+  }
+  await button("Enlarge view").click();
+  await button("Zoom in").click();
+  const zoom = page.getByText(/^\d+%$/);
+  const magnification = await zoom.textContent();
+  await button("Play start").click();
+  await expect(progress).toHaveValue("270", { timeout: 10000 });
+  await expect(page.getByText("Cam support", { exact: true })).toBeVisible();
+  await button("Play stop").click();
+  await expect(progress).toHaveValue("680", { timeout: 10000 });
+  await expect(page.getByText("Holding face", { exact: true })).toBeVisible();
+  await button("Play reset").click();
+  await expect(button("Replay start")).toBeVisible({ timeout: 10000 });
+  await expect(zoom).toHaveText(magnification!);
+  await expect(page).toHaveURL(/detail=start$/);
+  await button("Exit enlarged view").click();
+  await button("Linkage").click();
+  await expect(reading).toHaveText(saved!);
+  await expect(speed).toHaveValue("60");
+  expect(errors).toEqual([]);
+});
+
 test("follows the cam, both brakes, the slipping spring and the escapement", async ({
   page,
 }) => {
@@ -597,7 +638,9 @@ test("follows the cam, both brakes, the slipping spring and the escapement", asy
       })
     )
     .toBe(true);
-  await button("Watch 1 hour in 4 seconds").click();
+  await page
+    .getByRole("combobox", { name: "Playback speed" })
+    .selectOption("900");
   const drive = page.locator('[data-motion="spring"]');
   await expect(drive.locator(":scope > path")).toHaveAttribute(
     "fill-rule",
@@ -752,4 +795,42 @@ test("shares a hand and its trace without leaving the full page", async ({
   await page.getByRole("link", { name: "Back to watch" }).click();
   await expect(button("Hour hand")).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);
+});
+
+test("keeps the watch heading and all five tabs on single lines at 314 pixels", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 314, height: 760 });
+  await page.goto(
+    "/experimental/moonwatch/?view=page&detail=hands&hand=second&from=escape"
+  );
+  const nav = page.getByRole("navigation", { name: "Movement views" });
+  await expect(nav).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const heading = page.getByRole("heading", {
+    name: "Omega Speedmaster Professional",
+  });
+  expect(
+    await heading.evaluate(
+      (el) =>
+        el.getBoundingClientRect().height /
+        parseFloat(getComputedStyle(el).fontSize)
+    )
+  ).toBeLessThan(1.5);
+  const tabs = nav.getByRole("button");
+  await expect(tabs).toHaveText(watchTabs);
+  const positions = await tabs.evaluateAll((els) =>
+    els.map((el) => el.getBoundingClientRect().top)
+  );
+  expect(new Set(positions).size).toBe(1);
+  for (const tab of await tabs.all()) {
+    await expect(tab).toBeInViewport({ ratio: 1 });
+    await expect(tab.locator("span")).toBeVisible();
+  }
+  await expect(page.getByRole("link", { name: "Model notes" })).toBeInViewport({
+    ratio: 1,
+  });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth)
+  ).toBeLessThanOrEqual(314);
 });

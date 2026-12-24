@@ -72,7 +72,7 @@ The notes record the evidence available at each step. Later measurements superse
 
 [Revision 13](REVISION-13.md) identifies the two stacked spring feet, their common screw and the hour yoke above them. It adds working-face checks and two separation levels.
 
-[Revision 12](REVISION-12.md) follows the inclined pin, the working faces of the hook and the lower shoe. Compare the four service photographs with the earlier two-anchor measurement. In First start, pause at Lift, Stop and Reset.
+[Revision 12](REVISION-12.md) follows the inclined pin, the working faces of the hook and the lower shoe. Compare the four service photographs with the earlier two-anchor measurement. In Hammer lift, pause at Lift, Stop and Reset.
 
 [Revision 11](REVISION-11.md) separates the upper return yoke, the hammer catch and the minute jumper. It supersedes earlier descriptions of the wire at 1:50 and documents the remaining registration errors.
 

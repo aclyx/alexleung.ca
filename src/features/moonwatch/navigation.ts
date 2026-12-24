@@ -9,7 +9,7 @@ import {
 } from "./parts";
 
 const chronograph: [string, View["clutchView"]][] = [
-  ["start", "First start"],
+  ["start", "Hammer lift"],
   ["brakes", "Brakes"],
   ["hearts", "Hearts"],
   ["hours", "Hours"],

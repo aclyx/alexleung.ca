@@ -163,6 +163,16 @@
   background: rgb(10 22 38 / 85%);
   border-radius: 4px;
 }
+.figureNumber {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+}
+@container (max-width: 380px) {
+  .figureNumber {
+    display: none;
+  }
+}
 .figure i {
   width: 19px;
   height: 1px;
@@ -303,6 +313,12 @@
   border-radius: 50%;
   background: #285296;
   box-shadow: 0 0 0 3px #0005;
+}
+/* Keep the moving pin visible inside the marker. */
+.tag[data-part="hammerBolt"]::before {
+  background: transparent;
+  border-color: #ffada4;
+  box-shadow: 0 0 0 1px #471e23;
 }
 .tag[data-side="left"] {
   transform: translate(calc(-100% - 13px), -50%);
@@ -632,7 +648,7 @@
   gap: 16px;
 }
 .title h1 {
-  text-wrap: balance;
+  white-space: nowrap;
 }
 .notesLink {
   flex: none;
@@ -643,14 +659,6 @@
 }
 .notesLink:hover {
   text-decoration: underline;
-}
-@media (max-width: 540px) {
-  .notesLink {
-    font-size: 13px;
-  }
-  .notesLink svg {
-    display: none;
-  }
 }
 @media (max-width: 1050px) {
   .head h1 {
@@ -687,7 +695,7 @@
     margin-bottom: 6px;
   }
   .head h1 {
-    font-size: clamp(22px, 6.5vw, 35px);
+    font-size: min(35px, (100vw - 160px) / 14);
   }
   .head nav {
     position: sticky;
@@ -784,14 +792,27 @@
     top: 62px;
   }
 }
+@media (max-width: 510px) {
+  .title {
+    gap: 4px;
+  }
+  .head h1 {
+    font-size: min(30px, (100vw - 74px) / 14);
+  }
+  .notesLink {
+    width: 44px;
+    margin-right: -8px;
+    justify-content: center;
+  }
+  .notesLink span {
+    display: none;
+  }
+  .notesLink svg {
+    width: 19px;
+    height: 19px;
+  }
+}
 @media (max-width: 385px) {
-  .head nav button {
-    font-size: 13px;
-    gap: 3px;
-  }
-  .head nav svg {
-    width: 14px;
-  }
   .time {
     font-size: 31px;
   }
@@ -800,12 +821,6 @@
     margin-left: 7px;
   }
 }
-@media (max-width: 342px) {
-  .head nav svg {
-    display: none;
-  }
-}
-
 .tag[data-side="up"] {
   transform: translate(calc(-50% + var(--shift)), calc(-100% - var(--reach)));
 }
@@ -980,7 +995,6 @@
   }
 }
 @media (max-width: 460px) {
-  .head nav svg,
   .layerLink svg {
     display: none;
   }
@@ -1022,20 +1036,14 @@
   display: grid;
   gap: 16px;
 }
-.replay input {
-  width: 100%;
-  accent-color: var(--blue);
+.actionBar input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  max-width: 360px;
+  height: 44px;
+  color-scheme: dark;
+  accent-color: #b2d4ff;
   cursor: ew-resize;
-}
-.replay > .primary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  border-radius: 5px;
-  min-height: 44px;
-  background: var(--blue);
-  color: white;
 }
 .replay .steps button {
   font-size: 13px;
@@ -1290,16 +1298,6 @@
   color: var(--muted);
   margin: 0;
 }
-.study .accelerate {
-  background: var(--pale);
-  border-radius: 6px;
-  color: var(--blue);
-  font-size: 14px;
-}
-.study .accelerate[aria-pressed="true"] {
-  box-shadow: inset 0 0 0 1px var(--blue);
-}
-
 .steps[data-prime="true"] {
   grid-template-columns: repeat(5, 1fr);
 }
@@ -1482,20 +1480,33 @@
     gap: 4px;
   }
 }
-@media (max-width: 379px) {
+@media (max-width: 385px) {
   .app {
-    --tabs-height: 88px;
+    width: calc(100% - 22px);
+  }
+  .head h1 {
+    font-size: calc((100vw - 64px) / 14);
   }
   .app .head nav {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 0 4px;
+    gap: 2px;
+    margin-inline: -4px;
   }
   .app .head nav button {
-    grid-column: span 2;
+    font-size: clamp(12px, 3.85vw, 13px);
+    letter-spacing: -0.02em;
   }
-  .app .head nav button:nth-child(n + 4) {
-    grid-column: span 3;
+}
+@media (max-width: 319px) {
+  .app .handPicker .views button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 299px) {
+  .app .head nav button span {
+    display: none;
+  }
+  .app .head nav button svg {
+    display: block;
   }
 }
 @media (min-width: 1201px) {
@@ -1552,6 +1563,11 @@
   .views button {
     flex-basis: 28%;
   }
+  .app .chronoViews button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 299px) {
   .chronoViews,
   .steps[data-prime="true"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));

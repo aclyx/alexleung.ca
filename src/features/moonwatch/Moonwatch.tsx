@@ -254,9 +254,9 @@ function RateTable({
 }
 const tabs: [Mode, typeof FiBox][] = [
   ["Explore", FiBox],
-  ["Crown", FiSettings],
   ["Escapement", FiActivity],
   ["Hands", FiWatch],
+  ["Crown", FiSettings],
   ["Chronograph", FiClock],
 ];
 const callouts: Record<string, string> = {
@@ -265,6 +265,7 @@ const callouts: Record<string, string> = {
   heart: "Seconds",
   minuteHeart: "Minutes",
   hammer: "Hammer",
+  hammerBolt: "Catch",
   slidingPinion: "Sliding pinion",
   ratchet: "Ratchet",
   windingWheel: "Crown wheel",
@@ -316,7 +317,7 @@ const regulatorSections: readonly Section[] = [
   "hairspring",
 ];
 const chronoGroups: readonly (readonly View["clutchView"][])[] = [
-  ["Pushers", "First start"],
+  ["Pushers", "Hammer lift"],
   ["Clutch", "Teeth", "Movement"],
   ["Brakes", "Hours"],
   ["Hearts"],
@@ -674,7 +675,7 @@ const cannonOutline = gearPath(
   pinionPhase(motionWorks[0])
 );
 
-function HourDrive({ clock, fast }: { clock: Clock; fast: () => void }) {
+function HourDrive({ clock }: { clock: Clock }) {
   const { rotation: r } = pose(clock);
   const degrees = 360 / tau;
   const held = Math.abs(r.hourLock) < 0.001;
@@ -841,37 +842,32 @@ function HourDrive({ clock, fast }: { clock: Clock; fast: () => void }) {
                 ? "Start lifts the red lock against the blue spring. Friction carries the green pinion along with the gold spring. The two white dots keep the same angle."
                 : "The blue spring pushes the red lock against the steel wheel. That holds the green pinion still. The gold spring turns with the barrel, sliding over the pinion’s flange. Watch the two white dots drift apart."}
       </p>
-      <button
-        className={s.accelerate}
-        aria-pressed={clock.speed === 900}
-        disabled={!reserveSeconds(clock)}
-        onClick={fast}
-      >
-        {clock.speed === 900 ? "Return to 1×" : "Watch 1 hour in 4 seconds"}
-      </button>
     </section>
   );
 }
 
+// Stop at the same poses as the Primed and Stop buttons.
+const primedPhase = 0.27;
+const stoppedPhase = 0.68;
 const primeStages: readonly [string, number, string][] = [
   [
     "Zero",
     0,
-    "Follow the long turquoise spring to the pin on the blue hammer. It holds the hammer against both hearts. The shorter amber spring beneath it rests on the cam.",
+    "After reset, the turquoise spring holds the blue hammer against both hearts. On the first start the cam lifts the hammer so both counters can turn.",
   ],
   [
     "Lift",
     0.16,
-    "The operating lever slides under two screws. The pawl tips against the cam and turns it. The upper lobe lifts the blue hammer. The sloping hook pushes the red catch aside.",
+    "The gold cam raises the blue hammer. As the hook rises it pushes the red catch aside. The two tips of the hammer lift clear of the hearts.",
   ],
   [
     "Primed",
-    0.27,
-    "The cam has lifted the hammer about 15° from zero, just past the catch. The bent wire slides the red pin behind the hook. The cam still carries the load.",
+    primedPhase,
+    "The cam holds the blue hammer clear of both hearts. The red pin has slipped behind the hook. When the cam turns back at Stop, the hook will rest on that pin.",
   ],
   [
     "Stop",
-    0.68,
+    stoppedPhase,
     "The cam turns back. The blue hammer settles about one degree onto the red catch. Both faces stay clear of the hearts while the brake holds the seconds reading.",
   ],
   [
@@ -989,7 +985,7 @@ function HammerInset({ phase }: { phase: number }) {
   return (
     <div className={s.study}>
       <svg
-        viewBox="0 0 308 172"
+        viewBox="0 -18 308 190"
         role="img"
         aria-label="The upper cam lifts the hammer past the red catch. On Stop the hammer settles on the catch. Reset withdraws it."
       >
@@ -1039,7 +1035,7 @@ function HammerInset({ phase }: { phase: number }) {
           <text x="83" y="14">
             Spring
           </text>
-          <text x="244" y="16">
+          <text x="244" y="-2">
             Hammer
           </text>
           <text x="76" y="164">
@@ -1160,7 +1156,7 @@ function CannonFit({ clock }: { clock: Clock }) {
               ? "The outer mark moves around the stopped arbor. The minute hand turns with the sleeve."
               : adjusted
                 ? "The cannon pinion slipped on the arbor. Push the crown in and the two marks will keep this new spacing."
-                : "The balance has stopped. Try +15 min. The outer sleeve will turn around the still center arbor."}
+                : "The balance has stopped. Turning the crown rotates the outer sleeve around the stationary center arbor."}
       </p>
     </section>
   );
@@ -1169,7 +1165,7 @@ function CannonFit({ clock }: { clock: Clock }) {
 export function Moonwatch() {
   const [view, setView] = useState(initialView);
   const [load, setLoad] = useState<"loading" | "ready" | "error">("loading");
-  const [playingReset, playReset] = useState(false);
+  const [playingReplay, setPlayingReplay] = useState(false);
   const [zoom, setZoom] = useState(100);
   const [large, setLarge] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -1197,7 +1193,7 @@ export function Moonwatch() {
         selectCrown(c, false, performance.now());
         show({ ...c });
       }
-      playReset(false);
+      setPlayingReplay(false);
       setView((v) => ({
         ...next,
         hand: next.mode === "Hands" ? next.hand : v.hand,
@@ -1282,7 +1278,7 @@ export function Moonwatch() {
   }, [view.focus, view.angle]);
   function trace(hand: Hand, timing = state.current.timing ?? true) {
     if (clock.current.setting) position(false);
-    playReset(false);
+    setPlayingReplay(false);
     setView((v) => ({
       ...v,
       section: "hands",
@@ -1307,44 +1303,16 @@ export function Moonwatch() {
     if (
       v.mode === "Chronograph" &&
       !v.dial &&
-      ["Hours", "Brakes", "Hearts", "First start"].includes(v.clutchView)
+      ["Hours", "Brakes", "Hearts", "Hammer lift"].includes(v.clutchView)
     )
       return;
     if (id === "upperPusher" || id === "lowerPusher") {
       press(id === "upperPusher" ? "toggle" : "reset");
       return;
     }
-    if (
-      id === "crown" &&
-      v.mode === "Explore" &&
-      v.section !== "keyless" &&
-      v.section !== "hack"
-    ) {
-      setView({
-        ...initialView,
-        frontGlass: v.frontGlass,
-        rearGlass: v.rearGlass,
-        hand: v.hand,
-        timing: v.timing,
-        section: "keyless",
-        reset: v.reset + 1,
-      });
-      return;
-    }
-    if (id === "crown" && v.mode !== "Crown" && v.mode !== "Explore") {
-      setView({
-        ...initialView,
-        frontGlass: v.frontGlass,
-        rearGlass: v.rearGlass,
-        hand: v.hand,
-        timing: v.timing,
-        mode: "Crown",
-        reset: v.reset + 1,
-      });
-      return;
-    }
     if (id === "crown") {
-      turn(clock.current.setting ? 5 : 1);
+      if (v.mode === "Crown") turn(clock.current.setting ? 5 : 1);
+      else change("Crown");
       return;
     }
     if (id === "switchTail" || id === "upperLever") {
@@ -1458,7 +1426,7 @@ export function Moonwatch() {
     chronoGroups.find((group) => group.includes(view.clutchView)) ??
     chronoGroups[0];
   const priming =
-    mode === "Chronograph" && !dial && view.clutchView === "First start";
+    mode === "Chronograph" && !dial && view.clutchView === "Hammer lift";
   const explaining =
     priming ||
     (mode === "Chronograph" && !dial && view.clutchView === "Hearts");
@@ -1494,22 +1462,31 @@ export function Moonwatch() {
             ? 2
             : 3;
   const returned = phase > 0.84;
+  const stroke =
+    priming && (phase >= 1 || phase < primedPhase)
+      ? { action: "start", end: primedPhase }
+      : priming && phase < stoppedPhase
+        ? { action: "stop", end: stoppedPhase }
+        : { action: "reset", end: 1 };
   useEffect(() => {
-    if (!explaining || !playingReset) return;
-    const start = performance.now() - state.current.resetPhase * 7000;
+    if (!explaining || !playingReplay || load !== "ready") return;
+    // A stroke advances only the replay. The camera and live clock stay independent.
+    const from = state.current.resetPhase;
+    const end = stroke.end;
+    const start = performance.now() - from * 7000;
     let frame = 0;
     function run(now: number) {
-      const progress = Math.max(0, Math.min(1, (now - start) / 7000));
+      const progress = Math.max(from, Math.min(end, (now - start) / 7000));
       setView((v) => ({ ...v, resetPhase: progress }));
-      if (progress < 1) frame = requestAnimationFrame(run);
-      else playReset(false);
+      if (progress < end) frame = requestAnimationFrame(run);
+      else setPlayingReplay(false);
     }
     frame = requestAnimationFrame(run);
     return () => cancelAnimationFrame(frame);
-  }, [explaining, playingReset]);
+  }, [explaining, playingReplay, stroke.end, load]);
   function update(changes: Partial<View>) {
     if (changes.mode || changes.clutchView || changes.dial !== undefined)
-      playReset(false);
+      setPlayingReplay(false);
     if (
       explorerCrown &&
       changes.mode !== "Crown" &&
@@ -1557,19 +1534,23 @@ export function Moonwatch() {
     if (grid.current && grid.current.getBoundingClientRect().top < 0)
       grid.current.scrollIntoView({ block: "start" });
     if (mode !== "Crown" && clock.current.setting) position(false);
-    playReset(false);
+    setPlayingReplay(false);
+    // The canvas keeps its original pick callback for the life of the model.
+    // Read the current settings whether a part or a tab triggered this change.
+    const current = state.current;
     update({
       ...initialView,
-      hand: view.hand,
-      frontGlass: view.frontGlass,
-      rearGlass: view.rearGlass,
+      hand: current.hand,
+      frontGlass: current.frontGlass,
+      rearGlass: current.rearGlass,
       mode,
       section,
-      timing: view.timing ?? true,
-      reset: view.reset + 1,
+      timing: current.timing ?? true,
+      reset: current.reset + 1,
     });
   }
   function chronoView(clutchView: View["clutchView"]) {
+    if (clutchView === view.clutchView && explaining) return;
     update({
       clutchView,
       hourSide: false,
@@ -1577,6 +1558,11 @@ export function Moonwatch() {
       selected: null,
       reset: view.reset + 1,
     });
+    if (
+      clutchView === "Hammer lift" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      setPlayingReplay(true);
   }
   function turn(amount: number) {
     turnCrown(clock.current, amount, performance.now());
@@ -1589,9 +1575,6 @@ export function Moonwatch() {
   }
   function press(action: "toggle" | "reset") {
     if (clock.current.setting) return;
-    // A live pusher leaves the demonstration and acts on the saved reading.
-    if (explaining)
-      chronoView(priming ? "Pushers" : view.hourSide ? "Hours" : "Brakes");
     push(clock.current, action, performance.now());
     show({ ...clock.current });
   }
@@ -1687,8 +1670,11 @@ export function Moonwatch() {
   const regulator = regulatorView(view) || hair;
   const mainspring = section === "mainspring" && !dial;
   const goingTrain = section === "goingTrain";
-  const speedOptions: Speed[] =
-    display.speed === 900 ? [...speeds, 900] : regulator ? beatSpeeds : speeds;
+  const speedOptions: Speed[] = hourDrive
+    ? [...speeds, 900]
+    : regulator
+      ? beatSpeeds
+      : speeds;
   const impulse = escapementPhase(display);
   const phaseName = hair
     ? Math.abs(balanceAngle(display.releases)) < 0.01
@@ -1771,7 +1757,7 @@ export function Moonwatch() {
   const timer = (
     <div className={s.timer} role="group" aria-label="Live chronograph">
       <div className={s.row}>
-        <strong>{explaining ? "Live chronograph" : "Chronograph"}</strong>
+        <strong>Chronograph</strong>
         <span
           role="status"
           className={s.status}
@@ -1798,12 +1784,7 @@ export function Moonwatch() {
       {!showPushers && pushers}
     </div>
   );
-  const study = (
-    <HourDrive
-      clock={display}
-      fast={() => playback(display.speed === 900 ? 1 : 900)}
-    />
-  );
+  const study = <HourDrive clock={display} />;
   const hourResetButton = (
     <button
       className={s.link}
@@ -1915,7 +1896,7 @@ export function Moonwatch() {
           />
         </div>
       </div>
-      {!display.setting && (
+      {!display.setting && !display.draining && (
         <button
           className={s.link}
           disabled={!reserveHours}
@@ -1924,7 +1905,7 @@ export function Moonwatch() {
             show({ ...clock.current });
           }}
         >
-          {display.draining ? "End fast run" : "Run down"}
+          Run down
           <FiArrowRight />
         </button>
       )}
@@ -1959,19 +1940,26 @@ export function Moonwatch() {
       <div className={s.head}>
         <div className={s.title}>
           <h1 className="text-page-title">Omega Speedmaster Professional</h1>
-          <a href={notesHref} className={s.notesLink}>
-            <FiInfo aria-hidden="true" /> Model notes
+          <a
+            href={notesHref}
+            className={s.notesLink}
+            aria-label="Model notes"
+            title="Model notes"
+          >
+            <FiInfo aria-hidden="true" /> <span>Model notes</span>
           </a>
         </div>
         <nav aria-label="Movement views">
           {tabs.map(([name, Icon]) => (
             <button
               key={name}
+              title={name}
+              aria-label={name}
               aria-pressed={mode === name}
               onClick={() => change(name)}
             >
-              <Icon />
-              {name}
+              <Icon aria-hidden="true" />
+              <span>{name}</span>
             </button>
           ))}
         </nav>
@@ -2054,9 +2042,13 @@ export function Moonwatch() {
                 </button>
               ))}
               {explaining ? (
-                <span className={s.figure}>
-                  {priming ? "First start" : "Reset"} <i />{" "}
-                  {priming ? stages[stepIndex][0] : "3 h 08 min 18 s"}
+                <span className={s.figure} data-macro="">
+                  Replay <i />{" "}
+                  {priming
+                    ? phase >= 1
+                      ? "Zero"
+                      : stages[stepIndex][0]
+                    : "3:08:18"}
                 </span>
               ) : hourDrive ? (
                 <div className={s.indicator} role="status">
@@ -2099,8 +2091,10 @@ export function Moonwatch() {
                 </div>
               ) : (
                 <span className={s.figure} data-macro={cover ? "" : undefined}>
-                  Fig. 0{dial ? 4 : spread ? 2 : mode === "Explore" ? 1 : 3}{" "}
-                  <i />{" "}
+                  <span className={s.figureNumber}>
+                    Fig. 0{dial ? 4 : spread ? 2 : mode === "Explore" ? 1 : 3}
+                    <i />
+                  </span>
                   {layerIndex >= 0
                     ? "Layer " + (layerIndex + 1) + " / " + layers.length
                     : hacking
@@ -2208,29 +2202,29 @@ export function Moonwatch() {
               operating ||
               (crownMode && !dial && !mainspring) ? (
                 <span className={s.modelHint}>
-                  {priming
-                    ? "Hammer lift"
-                    : explaining
-                      ? view.hourSide
+                  {explaining
+                    ? priming
+                      ? "Hammer lift"
+                      : view.hourSide
                         ? "Zero is at twelve"
                         : "Red marks zero"
-                      : operating
-                        ? display.status === "Running"
-                          ? "Cam · run"
-                          : "Cam · stop"
-                        : cover
+                    : operating
+                      ? display.status === "Running"
+                        ? "Cam · run"
+                        : "Cam · stop"
+                      : cover
+                        ? display.lift === 1
+                          ? "Setting"
+                          : display.lift === 0
+                            ? "Winding"
+                            : "Shifting"
+                        : handSetting
                           ? display.lift === 1
-                            ? "Setting"
-                            : display.lift === 0
-                              ? "Winding"
-                              : "Shifting"
-                          : handSetting
-                            ? display.lift === 1
-                              ? "Train held"
-                              : "Friction drive"
-                            : display.lift === 1
-                              ? "Rim held"
-                              : "Rim free"}
+                            ? "Train held"
+                            : "Friction drive"
+                          : display.lift === 1
+                            ? "Rim held"
+                            : "Rim free"}
                 </span>
               ) : hourDrive ? (
                 <span className={s.modelHint}>Hour drive</span>
@@ -2267,6 +2261,42 @@ export function Moonwatch() {
               )}
             </div>
             {crownMode && crownActions}
+            {explaining && (
+              <div
+                className={s.actionBar}
+                role="group"
+                aria-label="Slow replay"
+              >
+                <button
+                  className={s.primary}
+                  onClick={() => {
+                    if (phase >= 1) update({ resetPhase: 0 });
+                    setPlayingReplay(!playingReplay);
+                  }}
+                >
+                  {playingReplay ? <FiPause /> : <FiPlay />}
+                  {playingReplay
+                    ? "Pause"
+                    : phase >= 1
+                      ? "Replay"
+                      : "Play"}{" "}
+                  {stroke.action}
+                </button>
+                <input
+                  type="range"
+                  min="0"
+                  max="1000"
+                  aria-label={
+                    priming ? "Hammer lift progress" : "Reset progress"
+                  }
+                  value={Math.round(phase * 1000)}
+                  onChange={(e) => {
+                    setPlayingReplay(false);
+                    update({ resetPhase: Number(e.target.value) / 1000 });
+                  }}
+                />
+              </div>
+            )}
             {showPushers && (
               <div
                 className={s.actionBar}
@@ -2281,7 +2311,7 @@ export function Moonwatch() {
             )}
           </div>
           {(runner ||
-            mode === "Chronograph" ||
+            showPushers ||
             mode === "Crown" ||
             mode === "Explore") && (
             <div className={s.under}>
@@ -2354,8 +2384,6 @@ export function Moonwatch() {
                     partLabels
                   )}
                 </>
-              ) : explaining ? (
-                <span>Slow replay · {stages[stepIndex][0]}</span>
               ) : (
                 <button onClick={flip}>
                   <FiRefreshCw />
@@ -2557,7 +2585,7 @@ export function Moonwatch() {
                 <CannonFit clock={display} />
               </details>
             ))}
-          {(mode === "Chronograph" ||
+          {(showPushers ||
             (mode === "Explore" &&
               !spread &&
               (section === "chronograph" ||
@@ -2677,15 +2705,7 @@ export function Moonwatch() {
           )}
           {explaining && (
             <div className={s.replay}>
-              <div className={s.row}>
-                <strong>
-                  {priming ? "How the hammer lifts" : "Reset all three hands"}
-                </strong>
-                <span className={s.status}>Demo</span>
-              </div>
-              {priming ? (
-                <HammerInset phase={phase} />
-              ) : (
+              {!priming && (
                 <div
                   className={s.pair}
                   role="group"
@@ -2704,37 +2724,6 @@ export function Moonwatch() {
                   ))}
                 </div>
               )}
-              <button
-                className={s.primary}
-                onClick={() => {
-                  if (phase >= 1) update({ resetPhase: 0 });
-                  playReset(!playingReset);
-                }}
-              >
-                {playingReset ? <FiPause /> : <FiPlay />}
-                {priming
-                  ? playingReset
-                    ? "Pause sequence"
-                    : phase >= 1
-                      ? "Replay sequence"
-                      : "Play sequence"
-                  : playingReset
-                    ? "Pause reset"
-                    : phase >= 1
-                      ? "Replay reset"
-                      : "Play reset"}
-              </button>
-              <input
-                type="range"
-                min="0"
-                max="1000"
-                aria-label={priming ? "First start progress" : "Reset progress"}
-                value={Math.round(phase * 1000)}
-                onChange={(e) => {
-                  playReset(false);
-                  update({ resetPhase: Number(e.target.value) / 1000 });
-                }}
-              />
               <div className={s.steps} data-prime={priming}>
                 {stages.map(([name, t], i) => (
                   <button
@@ -2746,7 +2735,7 @@ export function Moonwatch() {
                     }
                     aria-pressed={stepIndex === i}
                     onClick={() => {
-                      playReset(false);
+                      setPlayingReplay(false);
                       update({ resetPhase: t });
                     }}
                   >
@@ -2762,7 +2751,7 @@ export function Moonwatch() {
                         "The cam lifts",
                         "The catch slips in",
                         "The catch holds",
-                        "The spring takes over",
+                        phase >= 1 ? "Back at zero" : "The spring takes over",
                       ][stepIndex]
                     : returned
                       ? "Back at zero"
@@ -2782,7 +2771,9 @@ export function Moonwatch() {
                 </h2>
                 <p>
                   {priming
-                    ? stages[stepIndex][2]
+                    ? phase >= 1
+                      ? "The spring holds the hammer against the two hearts again. Both hands are back at zero."
+                      : stages[stepIndex][2]
                     : returned
                       ? view.hourSide
                         ? "The hour hammer withdraws and its heel pushes the slide back. The rod continues outward on its own. The lock holds the recorder at zero until Start. The bridge hides what finishes lifting the hammer."
@@ -2790,37 +2781,25 @@ export function Moonwatch() {
                       : stages[stepIndex][2]}
                 </p>
               </div>
-              {!priming && view.hourSide && <HeelContact phase={phase} />}
+              {priming ? (
+                <HammerInset phase={phase} />
+              ) : (
+                view.hourSide && <HeelContact phase={phase} />
+              )}
               <p className={s.footnote}>
                 {priming
                   ? "The inset exaggerates the lift and shows one heart. Footage shows the small drop at Stop. The hidden cam face and pin travel are estimates. "
                   : view.hourSide
                     ? "The 3861 teardown shows the folded slide and hammer pin. The gap and timing are estimates. "
                     : "The third heart sits under the dial. Choose Elapsed hours to see it. "}
-                The replay leaves your reading unchanged. Use the live controls
-                to return to the watch.
+                The replay leaves the live chronograph unchanged.
               </p>
-              {priming ? (
-                <button
-                  className={s.link}
-                  onClick={() =>
-                    update({ clutchView: "Brakes", reset: view.reset + 1 })
-                  }
-                >
-                  Try the seconds brake <FiArrowRight />
-                </button>
-              ) : (
+              {!priming && (
                 <>
                   {!view.hourSide && (
                     <button
                       className={s.link}
-                      onClick={() =>
-                        update({
-                          clutchView: "First start",
-                          resetPhase: 0,
-                          reset: view.reset + 1,
-                        })
-                      }
+                      onClick={() => chronoView("Hammer lift")}
                     >
                       What lifts the hammer? <FiArrowRight />
                     </button>
@@ -3066,20 +3045,13 @@ export function Moonwatch() {
                 <details className={s.more}>
                   <summary>How the pawl moves</summary>
                   <p className={s.footnote}>
-                    Watch the blade slide under the two screws before the cam
-                    turns. In the footage, the blade has moved about halfway on
-                    Start and a quarter of the way on Stop when the cam begins
-                    to turn. The hammer hides where the pawl bears on the cam.
-                    The model estimates that contact.
+                    In the footage the cam starts turning halfway through the
+                    lever’s travel on Start and a quarter of the way through on
+                    Stop. The exact contact between the pawl and cam is an
+                    estimate.
                   </p>
                 </details>
               )}
-              {(selected === "switchTail" || selected === "upperLever") &&
-                operating && (
-                  <button className={s.link} onClick={() => playback(0.1)}>
-                    Watch at 0.1× <FiArrowRight />
-                  </button>
-                )}
               {selected === "cam" && operating && (
                 <button className={s.link} onClick={() => pick("switchTail")}>
                   Follow the lever <FiArrowRight />
@@ -3189,7 +3161,7 @@ export function Moonwatch() {
                                     ? "The upper pusher opened the clutch and applied the brake. Press Reset to see the pusher release the hammer and return the hands to zero."
                                     : display.status === "Running"
                                       ? "The lower cam turned away and the spring brought the coupling wheel into mesh. Press Stop to withdraw it and apply the brake."
-                                      : "The upper pusher slides the lever on the left. The model shows the pawl at the cam. The exact driving face on Start is uncertain. The upper lobe lifts the hammer off both hearts. Choose First start to see the catch move in."
+                                      : "The upper pusher slides the lever on the left. Its pawl turns the cam, which lifts the hammer off both hearts. The footage hides the exact contact between the pawl and cam."
                                 : mode === "Explore"
                                   ? cutaway.text
                                   : clutch === "Engaging" ||
