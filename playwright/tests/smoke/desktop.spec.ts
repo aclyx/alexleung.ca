@@ -1372,3 +1372,47 @@ test("the welcome chime requires both settings and expires if autoplay is blocke
     "true"
   );
 });
+
+test("shares Moonwatch tabs and opens notes above the running watch", async ({
+  page,
+}) => {
+  const path = "/experimental/moonwatch/";
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(path);
+  const watch = page.frameLocator(
+    'iframe[title="Omega Speedmaster Professional"]'
+  );
+  const nav = watch.getByRole("navigation", { name: "Movement views" });
+  const canvas = watch.locator("[data-state=ready] canvas");
+  if (
+    !(await page.evaluate(
+      () => !!document.createElement("canvas").getContext("webgl2")
+    ))
+  ) {
+    await expect(watch.getByText("Try again")).toBeVisible();
+    return;
+  }
+  await expect(canvas).toBeVisible({ timeout: 45000 });
+  await canvas.evaluate((el) => (el.dataset.original = "true"));
+  await nav.getByText("Crown").click();
+  await expect(page).toHaveURL(path + "?detail=crown");
+  await nav.getByText("Hands").click();
+  await expect(page).toHaveURL(path + "?detail=hands&hand=second&from=escape");
+  await page.goBack();
+  await expect(page).toHaveURL(path + "?detail=crown");
+  await expect(nav.locator("[aria-pressed=true]")).toHaveText("Crown");
+  await page.goForward();
+  await expect(nav.locator("[aria-pressed=true]")).toHaveText("Hands");
+  await watch.getByRole("link", { name: "Model notes" }).click();
+  await expect(page).toHaveURL(path + "notes/");
+  const notes = page.frameLocator(
+    'iframe[title="Speedmaster Professional model notes"]'
+  );
+  await expect(
+    notes.getByRole("heading", { name: "Model notes" })
+  ).toBeInViewport();
+  await page.getByRole("link", { name: "Back to watch" }).click();
+  await expect(page).toHaveURL(path + "?detail=hands&hand=second&from=escape");
+  await expect(canvas).toHaveAttribute("data-original", "true");
+  await expect(nav.locator("[aria-pressed=true]")).toHaveText("Hands");
+});

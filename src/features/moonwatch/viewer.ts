@@ -89,7 +89,8 @@ function placeCallouts(active: Callout[], width: number, height: number) {
     reach: number;
   }[] = [];
   const margin = 7;
-  const controls = Math.min(64, height * 0.18);
+  // Even a short viewport has a full-height camera and playback row.
+  const controls = Math.min(64, Math.max(56, height * 0.18));
   // A later caption may need the only free side of a previous one.
   // Bound backtracking for arbitrary camera rotations and dense exploded stacks.
   let attempts = 0;
@@ -713,7 +714,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       else to.set(4.08, -3.2, 2.65);
     }
     if (!focus && pushers(v) && !inputPath(v)) to.set(-6.7, -0.65, 2);
-    if (!focus && winding(v) && !exploded) to.set(-8.45, 3.5, -1);
+    if (!focus && winding(v) && !exploded) to.set(-8.45, 1.15, -1);
     if (!focus && settingView(v)) to.set(-3.87, 1.12, -2.1);
     if (!focus && hack(v)) to.set(0.18, 6.17, 1.5);
     if (!focus && hourReset(v)) to.set(-7.52, -7.18, -2.9);

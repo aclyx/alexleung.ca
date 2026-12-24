@@ -91,6 +91,9 @@
   min-width: 0;
 }
 .stage {
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -112,6 +115,12 @@
   width: 100%;
   height: 100dvh;
   border-radius: 0;
+}
+.viewport {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
 }
 .stage canvas {
   width: 100%;
@@ -183,6 +192,78 @@
 .stage button {
   width: 42px;
   color: #f6f8ff;
+}
+.actionBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-top: 1px solid #35445a;
+  background: #101928;
+}
+.actionBar .pair {
+  display: contents;
+}
+.stage .actionBar button {
+  width: auto;
+  min-width: 44px;
+  flex: 0 1 auto;
+  gap: 0;
+  padding: 0 14px;
+  border: 1px solid #52657a;
+  border-radius: 6px;
+  font-size: 14px;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+.actionBar button svg {
+  margin-right: 7px;
+}
+.stage .actionBar .primary {
+  background: #e8edf4;
+  border-color: #e8edf4;
+  color: #142d51;
+}
+.actionBar .elapsed {
+  font: 16px var(--mono);
+  margin-right: 10px;
+}
+@container (max-width: 510px) {
+  .stage .actionBar button {
+    padding: 0 9px;
+  }
+  .actionBar .unit,
+  .actionBar .windIcon {
+    display: none;
+  }
+}
+@container (max-width: 380px) {
+  .actionBar {
+    padding-inline: 4px;
+    gap: 4px;
+  }
+  .stage .actionBar button {
+    padding: 0 6px;
+    font-size: 13px;
+  }
+  .actionBar .elapsed {
+    margin-right: 3px;
+    font-size: 14px;
+  }
+}
+@container (max-width: 285px) {
+  .actionBar {
+    gap: 2px;
+    padding-inline: 0;
+    flex-wrap: wrap;
+  }
+  .actionBar .crownWord {
+    display: none;
+  }
+  .stage .actionBar button {
+    padding-inline: 2px;
+  }
 }
 .stage button:hover:not(:disabled) {
   background: #314157;
@@ -261,10 +342,23 @@
 .link {
   color: var(--blue);
 }
+.speed {
+  position: relative;
+  display: flex;
+}
+.speed svg {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #f6f8ff;
+}
 .stage .play select {
+  appearance: none;
   min-height: 42px;
   cursor: pointer;
-  padding: 0 7px;
+  padding: 0 32px 0 10px;
   border-right: 1px solid #485364;
   font: 14px var(--mono);
   background: #101928;
@@ -297,6 +391,11 @@
   flex-shrink: 0;
 }
 .more summary,
+.info .rates {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
+}
 .rates summary {
   color: var(--blue);
   justify-content: flex-start;
@@ -516,33 +615,42 @@
   width: 14px;
   fill: currentColor;
 }
+.primary .windIcon {
+  fill: none;
+}
 .side .link {
   justify-content: flex-start;
 }
-.notes {
-  border-top: 1px solid var(--line);
-  margin-top: 16px;
-  padding-top: 6px;
-  color: var(--muted);
-  font-size: 13px;
+.title,
+.notesLink {
+  display: flex;
+  align-items: center;
 }
-.notes summary {
-  justify-content: start;
-  list-style: none;
+.title {
+  justify-content: space-between;
+  width: 100%;
+  gap: 16px;
 }
-.notes summary span {
-  margin-left: auto;
-  font: 12px var(--mono);
+.title h1 {
+  text-wrap: balance;
 }
-.notes p {
-  max-width: 76ch;
-  margin: 12px 0;
-  font-size: 15px;
-  line-height: 1.6;
-}
-.notes a {
+.notesLink {
+  flex: none;
+  gap: 6px;
+  min-height: 44px;
   color: var(--blue);
+  font-size: 14px;
+}
+.notesLink:hover {
   text-decoration: underline;
+}
+@media (max-width: 540px) {
+  .notesLink {
+    font-size: 13px;
+  }
+  .notesLink svg {
+    display: none;
+  }
 }
 @media (max-width: 1050px) {
   .head h1 {
@@ -575,9 +683,11 @@
   .head {
     display: contents;
   }
+  .title {
+    margin-bottom: 6px;
+  }
   .head h1 {
-    margin-bottom: 12px;
-    font-size: clamp(29px, 7.75vw, 43px);
+    font-size: clamp(22px, 6.5vw, 35px);
   }
   .head nav {
     position: sticky;
@@ -670,9 +780,6 @@
   .under {
     padding-top: 5px;
   }
-  .notes summary span {
-    font-size: 10px;
-  }
   .caption {
     top: 62px;
   }
@@ -684,9 +791,6 @@
   }
   .head nav svg {
     width: 14px;
-  }
-  .notes summary span {
-    font-size: 9px;
   }
   .time {
     font-size: 31px;
@@ -950,7 +1054,7 @@
 .handList {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 16px;
+  gap: 6px;
 }
 .views {
   display: flex;
@@ -971,9 +1075,8 @@
   min-height: 36px;
   padding: 0 3px;
 }
-.handList {
-  gap: 6px;
-  margin: 12px 0;
+.handPicker .views {
+  margin: 0 0 8px;
 }
 .handList button {
   border: 1px solid var(--line);
@@ -1267,6 +1370,11 @@
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
+.info .rates {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
+}
 .rates summary {
   color: var(--blue);
   cursor: pointer;
@@ -1354,23 +1462,13 @@
   margin: 8px 0;
 }
 .app .head {
-  column-gap: 32px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
 }
 .app .head nav {
   flex: 1 1 auto;
   justify-content: space-between;
   gap: 8px;
-}
-@media (max-width: 1200px) {
-  .app .head nav {
-    flex-basis: 100%;
-  }
-}
-@media (max-width: 860px) {
-  .app .head nav {
-    flex-basis: auto;
-  }
 }
 @media (max-width: 669px) {
   .app .head nav svg {
@@ -1466,6 +1564,12 @@
   }
   .app .head nav {
     position: static;
+  }
+}
+/* Leave room for the action row without taking it all from the model. */
+@media (max-width: 639px) {
+  .app:has(.actionBar) {
+    --watch-height: min(calc(100vw + 56px), 56svh, 540px);
   }
 }
 @media (min-width: 640px) and (max-width: 860px) and (max-height: 660px) {

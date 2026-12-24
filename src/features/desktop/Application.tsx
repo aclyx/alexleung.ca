@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useDesktop, type ContentProps } from "./context";
 import { destination } from "./items";
@@ -8,13 +8,30 @@ import { Window } from "./Window";
 // handlers, WebAssembly and audio independent of other open windows.
 export function Application(props: ContentProps) {
   const { item, win } = props;
-  const { active, focus, items, open } = useDesktop();
+  const { active, focus, items, open, windows } = useDesktop();
   const frame = useRef<HTMLIFrameElement>(null);
   const foreground = active === item.id && !win.shade && !win.hidden;
   const article = item.parent && items.get(item.parent);
   const url =
     item.source ??
     item.path + (win.href ? new URL(win.href, location.href).search : "");
+  // The watch owns its live simulation. Navigating its views must not
+  // replace the iframe and restart the clock.
+  const [entry] = useState(url);
+  const live = item.id === "moonwatch";
+  useEffect(() => {
+    if (!live) return;
+    const child = frame.current;
+    function sync() {
+      child?.contentWindow?.postMessage(
+        { type: "desktop:navigate", path: url },
+        location.origin
+      );
+    }
+    sync();
+    child?.addEventListener("load", sync);
+    return () => child?.removeEventListener("load", sync);
+  }, [live, url, win.visit]);
   const activate = useEffectEvent(() => focus(item.id));
   useEffect(() => {
     if (foreground) return;
@@ -61,7 +78,13 @@ export function Application(props: ContentProps) {
       footer={
         <>
           {article ? (
-            <a href={article.path}>Article</a>
+            <a
+              href={
+                windows.find((w) => w.id === article.id)?.href ?? article.path
+              }
+            >
+              {article.kind === "tool" ? "Back to watch" : "Article"}
+            </a>
           ) : (
             <a href="/#tools">Applications</a>
           )}
@@ -80,7 +103,7 @@ export function Application(props: ContentProps) {
       <iframe
         data-desktop-application=""
         ref={frame}
-        src={url}
+        src={live ? entry : url}
         title={item.name}
         allow="fullscreen"
         tabIndex={foreground ? 0 : -1}

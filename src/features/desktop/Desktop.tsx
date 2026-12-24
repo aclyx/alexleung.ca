@@ -248,7 +248,7 @@ export default function Desktop({
       })),
     ]);
   }
-  function navigate(url: URL) {
+  function navigate(url: URL, fromHistory = false) {
     const id = destination(items, url);
     if (id === "home") {
       // Closing the last window with a URL can land on an existing "/" entry.
@@ -263,6 +263,13 @@ export default function Desktop({
       return;
     }
     setWindows((list) => {
+      // A quick Back can arrive before the previous navigation has rendered.
+      // Check the queued windows to preserve a reader already at this address.
+      if (fromHistory) {
+        const front = list.findLast((w) => !w.hidden);
+        if (front?.href === url.pathname + url.search + url.hash)
+          return raise(list, front.id);
+      }
       let next = list;
       const companion = items.get(url.searchParams.get("with") ?? "");
       if (item.post && companion?.kind === "tool") {
@@ -564,20 +571,21 @@ export default function Desktop({
       icon?.focus();
     }
   }, [active, phone]);
+  // A route update can render the desktop while the browser is dispatching
+  // popstate. Keep the listener attached across renders.
+  const historyChanged = useEffectEvent(() => {
+    setMessage(undefined);
+    navigate(new URL(location.href), true);
+  });
   useEffect(() => {
-    const historyChanged = () => {
-      setMessage(undefined);
-      // showAddress may have raised this exact window before going Back.
-      // Keep its scroll position and don't reopen a companion we just closed.
-      if (
-        current?.href ===
-        location.pathname + location.search + location.hash
-      ) {
-        setWindows((list) => raise(list, current.id));
-        return;
-      }
-      navigate(new URL(location.href));
+    window.addEventListener("popstate", historyChanged);
+    window.addEventListener("hashchange", historyChanged);
+    return () => {
+      window.removeEventListener("popstate", historyChanged);
+      window.removeEventListener("hashchange", historyChanged);
     };
+  }, []);
+  useEffect(() => {
     const save = () => {
       snapshot(windows, pick);
       write("geometry", geometry.current);
@@ -606,14 +614,10 @@ export default function Desktop({
         open("help");
       }
     };
-    window.addEventListener("popstate", historyChanged);
-    window.addEventListener("hashchange", historyChanged);
     window.addEventListener("pagehide", save);
     window.addEventListener("keydown", keyboard);
     return () => {
       clearTimeout(timeout);
-      window.removeEventListener("popstate", historyChanged);
-      window.removeEventListener("hashchange", historyChanged);
       window.removeEventListener("pagehide", save);
       window.removeEventListener("keydown", keyboard);
     };

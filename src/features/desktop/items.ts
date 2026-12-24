@@ -207,6 +207,15 @@ export function makeItems({ posts, tags, tools, extraPhotos }: Catalog) {
     "/#tools",
     "apps"
   );
+  if (items.has("moonwatch"))
+    add({
+      id: "moonwatch-notes",
+      name: "Speedmaster Professional model notes",
+      kind: "reference",
+      path: "/experimental/moonwatch/notes/",
+      parent: "moonwatch",
+      icon: "book",
+    });
   return items;
 }
 

@@ -15,7 +15,7 @@ async function openWatch(page: Page, query = "") {
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   await expect(
-    page.getByRole("heading", { name: "Inside the Moonwatch" })
+    page.getByRole("heading", { name: "Omega Speedmaster Professional" })
   ).toBeVisible();
   const webgl = await page.evaluate(
     () => !!document.createElement("canvas").getContext("webgl2")
@@ -87,7 +87,7 @@ test("inspects the Moonwatch and operates its chronograph", async ({
   const picker = page.getByRole("group", { name: "Choose a hand" });
   await expect(activeView).toHaveText("Hands");
   await expect(picker.getByRole("button")).toHaveCount(6);
-  await expect(button("What sets its speed?")).toHaveAttribute(
+  await expect(button("Rate from escape wheel")).toHaveAttribute(
     "aria-pressed",
     "true"
   );
@@ -276,7 +276,7 @@ test("inspects the Moonwatch and operates its chronograph", async ({
   await expect(page.getByText(/hammer stays on both hearts/)).toBeVisible();
   await button("Trace the hour recorder").click();
   await expect(activeView).toHaveText("Hands");
-  await expect(button("What drives it?")).toHaveAttribute(
+  await expect(button("Power from mainspring")).toHaveAttribute(
     "aria-pressed",
     "true"
   );
@@ -393,6 +393,17 @@ test("winds and sets the Moonwatch from a known initial reserve", async ({
   if (!viewer) return;
   const { button, errors } = viewer;
   await button("Crown").click();
+  const controls = page
+    .locator("[data-state=ready]")
+    .getByRole("group", { name: "Crown controls" });
+  await expect(
+    controls.getByRole("button", { name: "Wind crown" })
+  ).toBeInViewport();
+  await button("Enlarge view").click();
+  await expect(
+    controls.getByRole("button", { name: "Pull crown to set time" })
+  ).toBeInViewport();
+  await button("Exit enlarged view").click();
   await expect(page.getByLabel("Power reserve", { exact: true })).toContainText(
     "36.0"
   );
@@ -419,7 +430,7 @@ test("winds and sets the Moonwatch from a known initial reserve", async ({
   const inner = drive.locator('[data-drive="arbor"]');
   const start = await inner.getAttribute("transform");
   const prev = await watchTime.textContent();
-  await button("Forward 15 minutes").click();
+  await controls.getByRole("button", { name: "Forward 15 minutes" }).click();
   await expect(watchTime).not.toHaveText(prev!);
   await expect(drive.getByText("Minute +90°")).toBeVisible();
   await expect(drive.getByText("Hour +7.5°")).toBeVisible();
@@ -445,7 +456,7 @@ test("shares the reserve across the crown and hand sections", async ({
   if (!viewer) return;
   const { button, errors } = viewer;
   await expect(button("Hands")).toHaveAttribute("aria-pressed", "true");
-  await expect(button("What drives it?")).toHaveAttribute(
+  await expect(button("Power from mainspring")).toHaveAttribute(
     "aria-pressed",
     "true"
   );
@@ -476,7 +487,7 @@ test("shares the reserve across the crown and hand sections", async ({
   );
   await button("Hands").click();
   await button("Elapsed hours").click();
-  await button("What drives it?").click();
+  await button("Power from mainspring").click();
   await expect(page.getByLabel("Elapsed time")).toContainText("36:00:00");
   await button("Wind the crown").click();
   await expect(reserve).toHaveText("0.0 / 50 h");
@@ -667,11 +678,11 @@ test("reads gear rates from the escapement and switches to torque", async ({
     expect(tap?.height).toBeGreaterThanOrEqual(44);
   }
   await expect(page.locator('[data-part="hourClutch"]')).toBeVisible();
-  await button("What drives it?").click();
+  await button("Power from mainspring").click();
   await expect(nav.locator('[aria-pressed="true"]')).toHaveText("Hands");
   await expect(button("Elapsed hours")).toHaveAttribute("aria-pressed", "true");
   await expect(route.getByRole("button").first()).toContainText("Mainspring");
-  await button("What sets its speed?").click();
+  await button("Rate from escape wheel").click();
   await expect(nav.locator('[aria-pressed="true"]')).toHaveText("Hands");
   await expect(route.getByRole("button").first()).toContainText("Escape wheel");
   await nav.getByRole("button", { name: "Escapement" }).click();
@@ -701,4 +712,44 @@ test("opens both rear hearts at zero and scrubs the hammer back to held", async 
   await progress.press("End");
   await expect(progress).toHaveValue("1000");
   expect(viewer.errors).toEqual([]);
+});
+
+test("shares a hand and its trace without leaving the full page", async ({
+  page,
+}) => {
+  const viewer = await openWatch(page, "?view=page&detail=crown");
+  if (!viewer) return;
+  const { button, errors } = viewer;
+  await button("Hands").click();
+  await button("Power from mainspring").click();
+  await button("Minute hand").click();
+  await expect(page).toHaveURL(
+    /\?view=page&detail=hands&hand=minute&from=mainspring$/
+  );
+  await button("Hour hand").click();
+  await expect(button("Power from mainspring")).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+  await page.goBack();
+  await expect(button("Minute hand")).toHaveAttribute("aria-pressed", "true");
+  await page.goForward();
+  await expect(button("Hour hand")).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(page.locator('[data-state="ready"] canvas')).toBeVisible({
+    timeout: 45000,
+  });
+  await expect(button("Hour hand")).toHaveAttribute("aria-pressed", "true");
+  await expect(button("Power from mainspring")).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+  await page.getByRole("link", { name: "Model notes" }).click();
+  await expect(page).toHaveURL(/\/moonwatch\/notes\/\?view=page$/);
+  await expect(
+    page.getByRole("heading", { name: "Model notes" })
+  ).toBeInViewport();
+  await page.getByRole("link", { name: "Back to watch" }).click();
+  await expect(button("Hour hand")).toHaveAttribute("aria-pressed", "true");
+  expect(errors).toEqual([]);
 });

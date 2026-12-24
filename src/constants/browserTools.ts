@@ -63,7 +63,7 @@ export const BROWSER_TOOLS: readonly BrowserTool[] = [
   {
     id: "moonwatch",
     href: "/experimental/moonwatch/",
-    title: "Inside the Moonwatch",
+    title: "Omega Speedmaster Professional",
     field: "Mechanical watches",
     description:
       "Separate the layers of a watch movement and see how the chronograph works.",
