@@ -1,0 +1,38 @@
+source,feature,pair,x1,y1,x2,y2
+154,cover width,0,261,251,685,251
+154,cover height,0,470,51,470,454
+154,mount centers,0,445,183,496,322
+154,cover bore,0,449,251,491,251
+154,cover boss,0,440,251,500,251
+154,socket diameter,0,436,183,454,183
+154,socket diameter,1,487,322,506,322
+155,cover width,0,211,267,630,267
+155,cover height,0,420,70,420,470
+155,mount centers,0,394,199,445,337
+155,cover bore,0,399,267,440,267
+155,cover boss,0,390,267,449,267
+155,socket diameter,0,385,199,403,199
+155,socket diameter,1,436,337,454,337
+157,mount centers,0,590,244,543,375
+157,socket diameter,0,580,244,600,244
+157,socket diameter,1,533,375,552,375
+157,pinion flange,0,243,298,343,298
+157,pinion bore,0,270,298,315,298
+157,tips,0,529,295,605,322
+157,left tongue width,0,531,290,526,302
+157,right tongue width,0,608,316,603,327
+158,mount centers,0,618,186,571,316
+158,socket diameter,0,608,186,628,186
+158,socket diameter,1,561,316,580,316
+158,pinion flange,0,271,239,370,239
+158,pinion bore,0,297,239,342,239
+158,tips,0,557,237,633,264
+DTK513631,cover width,0,67,293,486,293
+DTK513631,cover height,0,275,95,275,494
+DTK513631,mount centers,0,219,235,353,322
+DTK513631,head,0,203,235,236,235
+DTK513631,head,1,336,322,370,322
+DTK513631,teeth,0,243,269,338,269
+DTK513631,pinion flange,0,227,283,341,283
+DTK513631,slot,0,211,246,227,224
+DTK513631,slot,1,345,334,362,313

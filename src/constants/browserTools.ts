@@ -60,6 +60,15 @@ export const BROWSER_TOOLS: readonly BrowserTool[] = [
     description: "Compare three ways to narrow a photograph.",
     image: { src: "/assets/tools/seam-carving.webp", width: 640, height: 320 },
   },
+  {
+    id: "moonwatch",
+    href: "/experimental/moonwatch/",
+    title: "Inside the Moonwatch",
+    field: "Mechanical watches",
+    description:
+      "Separate the layers of a watch movement and see how the chronograph works.",
+    image: { src: "/assets/tools/moonwatch.webp", width: 1440, height: 720 },
+  },
 ];
 
 export function getBrowserToolShareImages(id: string) {

@@ -1,0 +1,136 @@
+"""Measure gaps between the construction pieces exported in each rigid group.
+
+For every piece find the smallest maximum joint gap needed to get back to
+the largest piece of the same group. This only measures proximity. A true
+load path may be via other groups and containing geometry can be missed.
+"""
+
+from collections import defaultdict
+import csv
+import sys
+
+import fcl
+import numpy as np
+import trimesh
+
+from assembly import MODEL, shape
+
+
+def pieces(scene):
+    groups = defaultdict(list)
+    for child in scene.graph.nodes_geometry:
+        parent = scene.graph.transforms.parents[child]
+        matrix, key = scene.graph[child]
+        meta = scene.graph.transforms.edge_data[parent, child]["metadata"]
+        mesh = scene.geometry[key].copy().apply_transform(matrix)
+        start = 0
+        for count in meta["solidFaces"]:
+            triangles = mesh.triangles[start : start + count]
+            xyz = triangles.reshape(-1, 3)
+            low, high = xyz.min(0), xyz.max(0)
+            body = fcl.CollisionObject(shape(xyz, np.arange(len(xyz)).reshape(-1, 3)))
+            groups[parent].append((key, start, body, low, high))
+            start += count
+        assert start == len(mesh.faces)
+    return groups
+
+
+def links(items):
+    # Prim tree with an axis-aligned box lower bound for pruning.
+    lo = np.array([q[3] for q in items])
+    hi = np.array([q[4] for q in items])
+    best = np.full(len(items), np.inf)
+    parent = np.full(len(items), -1)
+    chain = np.zeros(len(items))
+    root = np.prod(hi - lo, axis=1).argmax()
+    best[root] = 0
+    pending = np.ones(len(items), bool)
+    request = fcl.DistanceRequest()
+    for _ in items:
+        k = np.argmin(np.where(pending, best, np.inf))
+        pending[k] = False
+        p = parent[k]
+        row = list(items[k][:2])
+        if p >= 0:
+            chain[k] = max(best[k], chain[p])
+        yield [
+            *row,
+            *(items[p][:2] if p >= 0 else ("", "")),
+            round(best[k], 6),
+            round(chain[k], 6),
+            *np.round((lo[k] + hi[k]) / 2, 4),
+        ]
+        lower = np.linalg.norm(
+            np.maximum(0, np.maximum(lo[k] - hi, lo - hi[k])), axis=1
+        )
+        for j in np.flatnonzero(pending & (lower < best)):
+            gap = max(
+                0, fcl.distance(items[k][2], items[j][2], request, fcl.DistanceResult())
+            )
+            if gap < best[j]:
+                best[j] = gap
+                parent[j] = k
+
+
+if __name__ == "__main__":
+    output = csv.writer(sys.stdout)
+    output.writerow(
+        [
+            "assembly",
+            "mesh",
+            "piece",
+            "neighbor",
+            "start",
+            "joint",
+            "path_max",
+            "x",
+            "y",
+            "z",
+        ]
+    )
+    # These nodes collect several separate stationary details or pads.
+    # Verify each fixed post separately from the moving part on it.
+    exceptions = {"resetScale", "startPivot", "hammerFeet", "levers"}
+    scene = trimesh.load_scene(MODEL, process=False)
+    bearings = {"windingWheel": (0.01, 0.017), "click": (0.015, 0.016), "clickSpring": (0.009, 0.011)}
+    fixed = {
+        scene.graph[node][1]
+        for node in scene.graph.nodes_geometry
+        if scene.graph.transforms.parents[node] in bearings
+        and scene.graph.transforms.edge_data[scene.graph.transforms.parents[node], node]["metadata"].get("fixed")
+    }
+    groups = pieces(scene)
+    # The slot lining sits in the hole and the fixed leg ends on the
+    # floor beside it. They share a selection but have different seats.
+    guide = groups.pop("boltGuide")
+    lining = [p for p in guide if p[4][2] < 1.37]
+    wire = [p for p in guide if p[3][2] > 1.37]
+    assert len(lining) == 1 and len(wire) == 3 and len(guide) == 4
+    groups["boltGuide.lining"] = lining
+    groups["boltGuide.wire"] = wire
+    for name, items in groups.items():
+        if name.startswith("boltGuide."):
+            # Check each stationary piece against the actual plate,
+            # then check continuity throughout the bent leg below.
+            gap = min(
+                fcl.distance(a[2], b[2], fcl.DistanceRequest(), fcl.DistanceResult())
+                for a in items for b in groups["bridge"]
+            )
+            assert 0 < gap <= 0.006, (name, gap)
+            print(name, "to bridge", round(gap, 6), file=sys.stderr)
+        transitions = 0
+        for record in links(items):
+            output.writerow([name, *record])
+            if name in bearings:
+                mesh, _, neighbor, _, joint = record[:5]
+                if neighbor and (mesh in fixed) != (neighbor in fixed):
+                    transitions += 1
+                    low, high = bearings[name]
+                    assert low <= joint <= high, (name, record)
+                else:
+                    limit = 0.0041 if name == "windingWheel" and mesh in fixed else 1e-5
+                    assert joint <= limit, (name, record)
+            elif name not in exceptions:
+                assert record[5] <= 1e-5, (name, record)
+        if name in bearings:
+            assert transitions == 1, (name, "Expected exactly one running gap", transitions)

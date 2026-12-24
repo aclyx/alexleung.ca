@@ -1,0 +1,28 @@
+id,head_x,head_y,tip_x,tip_y,stations,basis
+1.5,493,140,473,179,dialSupport.1 dialSupport.2 dialSupport.3,three support screws
+1.6,431,213,389,198,dialSupport.1 dialSupport.2 dialSupport.3,three support screws
+1.7,493,235,537,238,dialSupport.1 dialSupport.2 dialSupport.3,three support screws
+1.9,835,247,886,265,,spring and screw removed between 0 and 2
+3.6,558,111,614,163,hourSwitch.2 hourLock.1 lockSpring.1,three possible stations on the removed parts
+3.7,374,269,423,322,hourSwitch.2 hourLock.1 lockSpring.1,three possible stations on the removed parts
+3.8,218,422,258,465,hourSwitch.2 hourLock.1 lockSpring.1,three possible stations on the removed parts
+8.5,387,225,444,255,supports.1 levers.5,yoke and spring removed together
+8.6,623,377,680,399,supports.1 levers.5,yoke and spring removed together
+10.3,491,191,512,269,hammerSpring.1,screw beside spring and hammer
+13.11,600,142,604,216,camPivot.1 brakePivot.1 buttonScrews.1,three possible control posts
+13.12,883,214,918,234,camPivot.1 brakePivot.1 buttonScrews.1,three possible control posts
+13.13,255,289,285,330,camPivot.1 brakePivot.1 buttonScrews.1,three possible control posts
+16.5,854,405,704,373,works.1,engraved bridge removed
+20.7,446,348,502,442,levers.1,retaining screw candidate as the small cock screw remains installed
+22.8,769,349,875,413,balanceCock.2,cock and balance removed together
+24.5,470,456,519,529,escapeBridge.1 escapeBridge.2,short pair beside detached bridge
+24.6,594,386,676,405,escapeBridge.1 escapeBridge.2,short pair beside detached bridge
+29.7,555,446,621,468,bridge.3 bridge.5 bridge.6,three perimeter screws
+29.8,660,499,719,538,bridge.3 bridge.5 bridge.6,three perimeter screws
+29.9,500,513,567,537,bridge.3 bridge.5 bridge.6,three perimeter screws
+30.6,948,399,919,453,,reverse of bridge still carries click and wheel
+30.7,912,502,846,471,,unthreaded pin or screw with indistinct thread
+38.5,883,51,838,112,hourBridge.1 hourBridge.2,pair beside hour bridge
+38.6,849,200,927,193,hourBridge.1 hourBridge.2,pair beside hour bridge
+41.4,676,50,735,104,settingBridge.1 settingBridge.2,pair beside setting spring
+41.5,709,251,786,285,settingBridge.1 settingBridge.2,pair beside setting spring

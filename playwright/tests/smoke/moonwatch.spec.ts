@@ -1,0 +1,653 @@
+import type { Page } from "@playwright/test";
+
+import { expect, test } from "../../fixtures/stableRendering";
+
+async function openWatch(page: Page, query = "") {
+  page.setDefaultTimeout(20000);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error" && message.text().includes("Shader Error"))
+      errors.push(message.text());
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/experimental/moonwatch/" + query);
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await expect(
+    page.getByRole("heading", { name: "Inside the Moonwatch" })
+  ).toBeVisible();
+  const webgl = await page.evaluate(
+    () => !!document.createElement("canvas").getContext("webgl2")
+  );
+  if (!webgl) {
+    await expect(button("Try again")).toBeVisible();
+    return null;
+  }
+  await expect(page.locator('[data-state="ready"] canvas')).toBeVisible({
+    timeout: 45000,
+  });
+  await expect(
+    button(
+      query.includes("detail=start")
+        ? "Lift"
+        : query.includes("detail=hearts")
+          ? "Replay reset"
+          : "Play movement"
+    )
+  ).toBeVisible();
+  return { button, errors };
+}
+
+test("inspects the Moonwatch and operates its chronograph", async ({
+  page,
+}) => {
+  test.setTimeout(360000);
+  const viewer = await openWatch(page);
+  if (!viewer) return;
+  const { button, errors } = viewer;
+  const glass = (name: string) => page.getByRole("switch", { name });
+  await button("Macro").click();
+  await expect(button("Macro")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("144%", { exact: true })).toBeVisible();
+  await button("Left side").click();
+  await expect(button("Left side")).toHaveAttribute("aria-pressed", "true");
+  await button("Crown side").click();
+  await expect(button("Crown side")).toHaveAttribute("aria-pressed", "true");
+  await glass("Front crystal").click();
+  await expect(glass("Rear crystal")).toHaveAttribute("aria-checked", "true");
+  await button("Show dial").click();
+  await expect(glass("Front crystal")).toHaveAttribute("aria-checked", "false");
+  await glass("Rear crystal").click();
+  await button("Show movement").click();
+  await expect(glass("Rear crystal")).toHaveAttribute("aria-checked", "false");
+  await glass("Front crystal").click();
+  await glass("Rear crystal").click();
+  await button("Trace hands").click();
+  const views = page.getByRole("navigation", { name: "Movement views" });
+  const activeView = views.locator('[aria-pressed="true"]');
+  const picker = page.getByRole("group", { name: "Choose a hand" });
+  await expect(activeView).toHaveText("Hands");
+  await expect(picker.getByRole("button")).toHaveCount(6);
+  await expect(button("From escapement")).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+  for (const name of [
+    "Minute hand",
+    "Hour hand",
+    "Small seconds",
+    "Chronograph seconds",
+    "Elapsed minutes",
+    "Elapsed hours",
+  ]) {
+    await picker.getByRole("button", { name, exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name, exact: true })
+    ).toBeVisible();
+  }
+  await page.getByText("Compare all six hand drives").click();
+  await button("Trace Minute hand").click();
+  await expect(
+    picker.getByRole("button", { name: "Minute hand", exact: true })
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(activeView).toHaveText("Hands");
+  await button("Explore").click();
+  for (const [value, title] of [
+    ["chronograph", "Minute counter"],
+    ["index", "One step per minute"],
+    ["motion", "Two ways to count hours"],
+    ["train", "From spring to seconds"],
+    ["regulator", "Between impulses"],
+    ["plate", "Pivot locations"],
+    ["full", "Calibre 3861"],
+  ]) {
+    await page.getByLabel("Cutaway", { exact: true }).selectOption(value);
+    await expect(
+      page.getByRole("heading", { name: title, exact: true })
+    ).toBeVisible();
+  }
+  await page.getByLabel("Inspect component").selectOption("intermediate");
+  await expect(page.getByLabel("Cutaway", { exact: true })).toHaveValue(
+    "regulator"
+  );
+  await expect(
+    page.getByText("Photo estimate · 16 pinion leaves and 78 wheel teeth", {
+      exact: false,
+    })
+  ).toBeVisible();
+  await button("Look closer").click();
+  await expect(page.locator('[data-state="ready"] canvas')).toBeInViewport();
+  await expect(page.getByText("410%", { exact: true })).toBeVisible();
+  await page.getByLabel("Inspect component").selectOption("hourRecorder");
+  await expect(page.getByLabel("Cutaway", { exact: true })).toHaveValue(
+    "motion"
+  );
+  await expect(
+    page.getByRole("heading", { name: "Hour recorder", exact: true })
+  ).toBeVisible();
+  await button("Assembled").click();
+  await button("Exploded").click();
+  await expect(page.getByLabel("Layer separation")).toHaveValue("100");
+  await page.getByLabel("Layer separation").press("ArrowLeft");
+  await expect(page.getByLabel("Layer separation")).toHaveValue("99");
+  await page.getByLabel("Layer separation").press("End");
+  await expect(page.getByLabel("Layer separation")).toHaveValue("300");
+  await page.getByLabel("Space around").selectOption("Mainspring");
+  await page.getByLabel("Extra gap").press("End");
+  await expect(page.getByLabel("Extra gap")).toHaveValue("24");
+  await page.getByLabel("Space around").selectOption("Balance assembly");
+  await expect(
+    page.getByText("Toward the dial · Escapement bridge")
+  ).toBeVisible();
+  await expect(
+    page.getByText("Toward the caseback · Center wheel")
+  ).toBeVisible();
+  await button("Toward the caseback · Center wheel").click();
+  await expect(page.getByLabel("Space around")).toHaveValue("Center wheel");
+  await button("Toward the caseback · Train bridge").click();
+  await expect(page.getByLabel("Space around")).toHaveValue("Train bridge");
+  await expect(button("Toward the dial · Center wheel")).toBeVisible();
+  await button("Toward the caseback · Intermediate wheel bridge").click();
+  await button("Toward the caseback · Balance cock").click();
+  await expect(page.getByLabel("Space around")).toHaveValue("Balance cock");
+  await page.getByLabel("Space around").selectOption("Center wheel");
+  await button("Toward the dial · Balance assembly").click();
+  await expect(page.getByLabel("Space around")).toHaveValue("Balance assembly");
+  await page.getByLabel("Space around").selectOption("");
+  await expect(page.getByLabel("Extra gap")).toHaveCount(0);
+  await button("Assembled").click();
+  await page.getByLabel("Inspect component").selectOption("balance");
+  await expect(
+    page.getByRole("heading", { name: "Balance wheel" })
+  ).toBeVisible();
+  await button("Look closer").click();
+  await expect(page.getByText("365%", { exact: true })).toBeVisible();
+  await button("Power flow").click();
+  await expect(page.getByText("225%", { exact: true })).toBeVisible();
+  const reserve = page.getByLabel("Power reserve", { exact: true });
+  await expect(activeView).toHaveText("Power flow");
+  await expect(picker).toHaveCount(0);
+  await expect(button("Trace hands")).toHaveCount(0);
+  await expect(page.getByText("Step 1 of 2")).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: "Live mainspring" })
+  ).toBeVisible();
+  const before = await reserve.textContent();
+  await button("Wind crown").click();
+  await expect(reserve).not.toHaveText(before!);
+  await button("Follow the gears").click();
+  await expect(page.getByText("Step 2 of 2")).toBeVisible();
+  await expect(activeView).toHaveText("Power flow");
+  await expect(picker).toHaveCount(0);
+  await expect(
+    page.getByRole("group", { name: "Follow the drive" })
+  ).toHaveCount(0);
+  await expect(page.getByText("Compare all six hand drives")).toHaveCount(0);
+  await button("Inspect the escapement").click();
+  await expect(activeView).toHaveText("Escapement");
+  await expect(
+    page.getByRole("region", { name: "Inspect a beat" })
+  ).toBeVisible();
+  await views.getByRole("button", { name: "Chronograph" }).click();
+  const status = page.locator('[role="status"][data-clutch]');
+  await expect(status).toHaveText("Clutch disengaged");
+  await expect(button("Pushers")).toHaveAttribute("aria-pressed", "true");
+  await expect(button("Lower pusher")).toBeEnabled();
+  await expect(button("Reset")).toBeEnabled();
+  await button("Follow upper pusher").click();
+  await expect(
+    page.getByRole("heading", { name: "Operating lever" })
+  ).toBeVisible();
+  await expect(button("Pawl")).toBeVisible();
+  await button("Upper pusher").click();
+  await expect(status).toHaveText("Clutch engaged");
+  await expect(button("Reset")).toBeDisabled();
+  await button("Upper pusher").click();
+  await expect(status).toHaveText("Clutch disengaged");
+  await expect(
+    page.getByRole("heading", { name: "Operating lever" })
+  ).toBeVisible();
+  await button("Close component").click();
+  await button("Lower pusher").click();
+  await expect(button("Reset")).toBeEnabled();
+  await expect(button("Lower pusher")).toBeEnabled();
+  await expect(
+    page.getByRole("heading", { name: "Hands at zero" })
+  ).toBeVisible();
+  await button("Lower pusher").click();
+  await expect(
+    page.getByText(/Press Reset again to move the bolt/)
+  ).toBeVisible();
+  await expect(page.getByLabel("Elapsed time")).toHaveText("00:00:00 + 0/6 s");
+  // The elapsed hand is at zero, but the going train still runs. Pause
+  // it while inspecting the stationary parts and the independent replay.
+  await button("Pause movement").click();
+  await button("Inspect switching cam").click();
+  await expect(
+    page.getByRole("heading", { name: "Switching cam" })
+  ).toBeVisible();
+  await button("Close component").click();
+  await button("Inspect cam follower").click();
+  await expect(
+    page.getByRole("heading", { name: "Cam follower" })
+  ).toBeVisible();
+  await expect(button("Contact")).toBeVisible();
+  await button("Close component").click();
+  await button("See how reset works").click();
+  await expect(
+    page.getByRole("heading", { name: "Two heart cams" })
+  ).toBeVisible();
+  await button("Turn").click();
+  await expect(
+    page.getByRole("heading", { name: "Turn the hearts" })
+  ).toBeVisible();
+  await button("Zero").click();
+  await expect(
+    page.getByRole("heading", { name: "Seat the hammer" })
+  ).toBeVisible();
+  await page.getByRole("slider", { name: "Reset progress" }).press("End");
+  await expect(
+    page.getByRole("heading", { name: "Back at zero" })
+  ).toBeVisible();
+  await expect(button("Replay reset")).toBeVisible();
+  await expect(page.getByText(/hammer stays on both hearts/)).toBeVisible();
+  await button("Trace the hour recorder").click();
+  await expect(activeView).toHaveText("Hands");
+  await expect(button("From mainspring")).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+  await expect(button("Elapsed hours")).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("heading", { name: "Elapsed hours" })
+  ).toBeVisible();
+  const route = page
+    .getByRole("group", { name: "Follow the drive" })
+    .getByRole("button");
+  await expect(route).toHaveCount(5);
+  await route.nth(2).click();
+  await expect(page.locator('[data-part="hourClutch"]')).toBeVisible();
+  await button("Next drive step").click();
+  await expect(route.nth(3)).toHaveAttribute("aria-pressed", "true");
+  await button("Elapsed minutes").click();
+  await expect(route).toHaveCount(12);
+  await route.nth(8).click();
+  await expect(page.locator('[data-part="finger"]')).toBeVisible();
+  await button("Elapsed hours").click();
+  await button("See the hour reset").click();
+  await button("Trip").click();
+  const contact = page.getByRole("region", { name: "Hour reset contact" });
+  await expect(contact).toContainText("First contact");
+  await expect(contact.getByRole("img")).toHaveAccessibleName(
+    /Rod to slide clearance 0\.00/
+  );
+  await expect(
+    page.getByRole("heading", { name: "Hours still held" })
+  ).toBeVisible();
+  await button("Seconds + minutes").click();
+  await expect(
+    page.getByRole("slider", { name: "Reset progress" })
+  ).toHaveValue("610");
+  await button("Elapsed hours").click();
+  await button("Zero").click();
+  await expect(
+    page.getByRole("heading", { name: "Hour hand at zero" })
+  ).toBeVisible();
+  await expect(contact).toContainText("Heart seated");
+  await page.getByRole("slider", { name: "Reset progress" }).press("End");
+  await expect(page.getByText(/hour hammer withdraws/)).toBeVisible();
+  await expect(contact).toContainText("Released");
+  await expect(contact.getByRole("img")).toHaveAccessibleName(
+    /Rod to slide clearance 0\.57/
+  );
+  await button("Chronograph").click();
+  await button("Movement").click();
+  await expect(button("Movement")).toHaveAttribute("aria-pressed", "true");
+  await button("Macro").click();
+  await expect(page.getByText("144%", { exact: true })).toBeVisible();
+  const tags = glass("Show part labels");
+  await expect(tags).toHaveAttribute("aria-checked", "false");
+  await expect(page.locator('[data-part="runner"]')).toBeHidden();
+  await tags.click();
+  await expect(page.locator('[data-part="runner"]')).toBeVisible();
+  await tags.click();
+  await glass("Rear crystal").click();
+  await expect(glass("Rear crystal")).toHaveAttribute("aria-checked", "false");
+  await glass("Rear crystal").click();
+  await button("Clutch").click();
+  await button("Teeth").click();
+  await expect(page.getByText("1350%", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Estimated travel", { exact: true })
+  ).toBeVisible();
+  await button("Start").click();
+  await expect(status).toHaveText("Clutch engaged");
+  await expect(button("Reset")).toBeDisabled();
+  const readout = page.getByLabel("Elapsed time");
+  await expect(readout).not.toHaveText("00:00:00 + 0/6 s");
+  await button("Stop").click();
+  await expect(status).toHaveText("Clutch disengaged");
+  const elapsed = await readout.textContent();
+  await button("Show dial").click();
+  await expect(button("Show movement")).toBeVisible();
+  expect(await readout.textContent()).toBe(elapsed);
+  await button("Reset").click();
+  await expect(readout).toHaveText("00:00:00 + 0/6 s");
+  await expect(button("Reset")).toBeEnabled();
+  await button("Reset").click();
+  await expect(button("Reset")).toBeEnabled();
+  await expect(readout).toHaveText("00:00:00 + 0/6 s");
+  await button("Pause movement").click();
+  await button("Explore").click();
+  await button("Show dial").click();
+  await button("Separate dial").click();
+  await expect(button("Join dial")).toHaveAttribute("aria-pressed", "true");
+  await button("Join dial").click();
+  await page.getByLabel("Cutaway", { exact: true }).selectOption("keyless");
+  await expect(button("Explore")).toHaveAttribute("aria-pressed", "true");
+  await button("Exploded").click();
+  await expect(page.getByLabel("Layer separation")).toHaveValue("100");
+  await button("Balance stop").click();
+  await expect(
+    page.getByRole("heading", { name: "Stopping the balance" })
+  ).toBeVisible();
+  await button("Crown").click();
+  expect(errors).toEqual([]);
+});
+
+// The estimated winding mesh adds 107.5 minutes to the *current* reserve. The chronograph test
+// spends a variable amount of it while running, especially on software WebGL.
+test("winds and sets the Moonwatch from a known initial reserve", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  const viewer = await openWatch(page);
+  if (!viewer) return;
+  const { button, errors } = viewer;
+  await button("Crown").click();
+  await expect(page.getByLabel("Power reserve", { exact: true })).toContainText(
+    "36.0"
+  );
+  await button("Wind crown").click();
+  await expect(page.getByLabel("Power reserve", { exact: true })).toContainText(
+    "37.8"
+  );
+  await button("Setting spring").click();
+  const spring = page.getByRole("region", { name: "Setting spring detail" });
+  await expect(spring).toContainText("gold pin");
+  await button("Pull crown to set time").click();
+  await expect(page.getByText(/pin is in the setting notch/)).toBeVisible();
+  await button("Lift the spring").click();
+  await expect(spring).toContainText("fixed posts");
+  await button("Replace the spring").click();
+  await expect(spring).toContainText("gold pin");
+  await button("Crown and stem").click();
+  await expect(spring).toHaveCount(0);
+  await expect(page.getByText("Balance stopped")).toBeVisible();
+  const watchTime = page.getByLabel("Watch time", { exact: true });
+  await button("Hand setting").click();
+  const drive = page.getByRole("region", { name: "Hand drive" });
+  await expect(drive.getByText("Arbor held")).toBeVisible();
+  const inner = drive.locator('[data-drive="arbor"]');
+  const start = await inner.getAttribute("transform");
+  const prev = await watchTime.textContent();
+  await button("Forward 15 minutes").click();
+  await expect(watchTime).not.toHaveText(prev!);
+  await expect(drive.getByText("Minute +90°")).toBeVisible();
+  await expect(drive.getByText("Hour +7.5°")).toBeVisible();
+  await expect(inner).toHaveAttribute("transform", start!);
+  await button("Show dial").click();
+  await button("Back 15 minutes").click();
+  await expect(watchTime).toHaveText(prev!);
+  await button("Push crown in").click();
+  await button("Wind fully").click();
+  await expect(page.getByLabel("Power reserve", { exact: true })).toContainText(
+    "49.9 / 50 h",
+    { timeout: 12000 }
+  );
+  await expect(button("Wind fully")).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
+test("winds the same watch from the crown and the hand sections", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  const viewer = await openWatch(page, "?view=page&hand=hours");
+  if (!viewer) return;
+  const { button, errors } = viewer;
+  await expect(button("Hands")).toHaveAttribute("aria-pressed", "true");
+  await expect(button("From mainspring")).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+  await expect(
+    page.getByRole("region", { name: "Elapsed hours power flow" })
+  ).toBeVisible();
+  const route = page
+    .getByRole("group", { name: "Follow the drive" })
+    .getByRole("button");
+  await expect(page.locator('[data-part="hourClutch"]')).toBeVisible();
+  await route.first().click();
+  await expect(page.locator('[data-part="coil"]')).toBeVisible();
+  await route.last().click();
+  await expect(page.locator('[data-part="hours"]')).toBeVisible();
+  await button("Start").click();
+  // Begin the 18,000× run only once the clutch has crossed the gap.
+  await expect(
+    page.getByText("Driving together", { exact: true })
+  ).toBeVisible();
+  await button("Run down").click();
+  await expect(button("Wind movement")).toBeVisible({ timeout: 20000 });
+  const reserve = page.getByLabel("Power reserve", { exact: true });
+  await expect(reserve).toContainText("0.0 / 50 h");
+  await expect(page.getByLabel("Watch time", { exact: true })).toHaveText(
+    "22:08:36"
+  );
+  await expect(page.getByLabel("Elapsed time")).toContainText("36:00:00");
+  await button("Crown").click();
+  await expect(reserve).toHaveText("0.0 / 50 h");
+  await button("Wind crown").click();
+  await expect(reserve).toContainText("1.8 / 50 h");
+  await button("Hands").click();
+  await button("Small seconds").click();
+  await expect(page.getByLabel("Watch time", { exact: true })).not.toHaveText(
+    "22:08:36"
+  );
+  await expect(
+    page.getByRole("img", { name: "Live Small seconds" })
+  ).toBeVisible();
+  await button("Elapsed minutes").click();
+  await expect(page.getByLabel("Elapsed time")).not.toContainText("36:00:00");
+  await button("Pause on the next minute step").click();
+  await expect(page.getByText(/The tooth has lifted the jumper/)).toBeVisible();
+  await expect(page.locator('[data-part="counter"]')).toBeVisible();
+  const elapsed = page.getByLabel("Elapsed time");
+  const halfStep = await elapsed.innerText();
+  await button("Look under the runner").click();
+  await expect(button("Underneath")).toHaveAttribute("aria-pressed", "true");
+  await button("Caseback").click();
+  await expect(page.getByText(/hides the finger from the back/)).toBeVisible();
+  await button("Runner lifted").click();
+  await expect(page.getByText(/finger stays on its shaft/)).toBeVisible();
+  await expect(elapsed).toHaveText(halfStep);
+  await button("Underneath").click();
+  await button("Finish the step").click();
+  await expect(button("Underneath")).toHaveAttribute("aria-pressed", "true");
+  await button("Back to the finger").click();
+  await expect(page.locator('[data-part="finger"]')).toBeVisible();
+  await button("Look under the runner").click();
+  await button("Elapsed hours").click();
+  await expect(button("Runner lifted")).toHaveCount(0);
+  await button("Elapsed minutes").click();
+  await expect(button("Pause on the next minute step")).toBeVisible();
+  await expect(page.getByLabel("Elapsed time")).toContainText("36:01:00");
+  expect(errors).toEqual([]);
+});
+
+test("follows the cam, both brakes, the slipping spring and the escapement", async ({
+  page,
+}) => {
+  test.setTimeout(140000);
+  const viewer = await openWatch(page, "?view=page&detail=start");
+  if (!viewer) return;
+  const { button, errors } = viewer;
+  const turn = (id: string) =>
+    page.locator('[data-motion="' + id + '"]').getAttribute("transform");
+  const pin = page.locator('[data-motion="pin"]');
+  const bolt = async () => [
+    Number(await pin.getAttribute("cx")),
+    Number(await pin.getAttribute("cy")),
+  ];
+  const home = await bolt();
+  await button("Lift").click();
+  await expect(page.getByText("Entry ramp", { exact: true })).toBeVisible();
+  const pushed = await bolt();
+  expect(pushed[0]).toBeLessThan(home[0]);
+  expect(pushed[1]).toBeGreaterThan(home[1]);
+  const lift = await turn("hammer");
+  await button("Primed").click();
+  const raised = await turn("hammer");
+  expect(await bolt()).toEqual(home);
+  expect(lift).not.toEqual(raised);
+  await expect(page.getByText("Cam support", { exact: true })).toBeVisible();
+  await button("Stop").click();
+  const settled = await turn("hammer");
+  const rotation = (value: string | null) =>
+    Number(value?.match(/rotate\(([-.0-9]+)/)?.[1]);
+  expect(rotation(settled)).toBeGreaterThan(rotation(raised));
+  expect(rotation(settled)).toBeLessThan(0);
+  expect(await bolt()).toEqual(home);
+  await expect(page.getByText("Holding face", { exact: true })).toBeVisible();
+  await button("Reset").click();
+  expect(await turn("hammer")).not.toEqual(raised);
+  await expect(page.getByText("Reset stem", { exact: true })).toBeVisible();
+  expect((await bolt())[1]).toBeGreaterThan(pushed[1]);
+  await button("Brakes").click();
+  await expect(page.locator('[data-part="brake"]')).toBeVisible();
+  await button("Hours").click();
+  await expect(page.locator('[data-part="hourLock"]')).toBeVisible();
+  const hourLabels = page.locator("[data-part]:visible");
+  await expect(hourLabels).toHaveCount(3);
+  await expect
+    .poll(() =>
+      hourLabels.evaluateAll((tags) => {
+        const bounds = tags[0].parentElement!.getBoundingClientRect();
+        const boxes = tags.map((tag) => tag.getBoundingClientRect());
+        return boxes.every(
+          (box, i) =>
+            box.left >= bounds.left &&
+            box.right <= bounds.right &&
+            box.top >= bounds.top &&
+            box.bottom <= bounds.bottom &&
+            boxes
+              .slice(i + 1)
+              .every(
+                (b) =>
+                  b.left >= box.right ||
+                  b.right <= box.left ||
+                  b.top >= box.bottom ||
+                  b.bottom <= box.top
+              )
+        );
+      })
+    )
+    .toBe(true);
+  await button("Watch 1 hour in 4 seconds").click();
+  const drive = page.locator('[data-motion="spring"]');
+  await expect(drive.locator(":scope > path")).toHaveAttribute(
+    "fill-rule",
+    "evenodd"
+  );
+  const screws = drive.locator("g circle");
+  await expect(screws).toHaveCount(2);
+  const spacing = await screws.evaluateAll((heads) => {
+    const [first, second] = heads.map((head) => {
+      const group = head.parentNode;
+      if (!(group instanceof SVGGElement))
+        throw Error("Missing rotating screw seat");
+      return group.transform.baseVal.getItem(0).matrix.f;
+    });
+    return second - first;
+  });
+  // The two service frames at 2:34–35 put the screw centers about
+  // 0.366 cover diameters apart. Check the drawing independently.
+  expect(spacing).toBeCloseTo(3.8, 4);
+  expect(spacing / (2 * 5.18)).toBeCloseTo(0.366, 2);
+  const held = await turn("pinion");
+  const spring = await turn("spring");
+  await expect.poll(() => turn("spring")).not.toEqual(spring);
+  expect(await turn("pinion")).toEqual(held);
+  await button("Start").click();
+  await expect(page.getByText("Lock clear", { exact: true })).toBeVisible();
+  await expect.poll(() => turn("pinion")).not.toEqual(held);
+  await button("Stop").click();
+  await expect(page.getByText("Lock on", { exact: true })).toBeVisible();
+  await button("Reset").click();
+  await button("Explore").click();
+  await page.getByLabel("Cutaway", { exact: true }).selectOption("regulator");
+  for (const name of ["Lock", "Unlock", "Direct", "Via lever", "Lock"]) {
+    await button(name).click();
+    await expect(button(name)).toHaveAttribute("aria-pressed", "true");
+  }
+  await button("Inspect balance spring").click();
+  for (const name of ["Tight", "Center", "Open"]) {
+    await button(name).click();
+    await expect(button(name)).toHaveAttribute("aria-pressed", "true");
+  }
+  expect(errors).toEqual([]);
+});
+
+test("reads gear rates from the escapement and switches to torque", async ({
+  page,
+}) => {
+  const viewer = await openWatch(page, "?view=page&detail=rates&hand=hours");
+  if (!viewer) return;
+  const { button, errors } = viewer;
+  const nav = page.getByRole("navigation", { name: "Movement views" });
+  const rates = page.getByRole("table", { name: "Running gear rates" });
+  const route = page.getByRole("group", { name: "Follow the drive" });
+  await expect(nav.getByRole("button", { name: "Hands" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+  await expect(rates).toContainText("0.375");
+  await expect(rates).toContainText("43 ÷ 72");
+  await expect(page.locator('[data-part="escape"]')).toBeVisible();
+  await rates.getByRole("button", { name: "Slipping drive" }).click();
+  await expect(page.locator('[data-part="hourClutch"]')).toBeVisible();
+  await button("From mainspring").click();
+  await expect(nav.locator('[aria-pressed="true"]')).toHaveText("Hands");
+  await expect(button("Elapsed hours")).toHaveAttribute("aria-pressed", "true");
+  await expect(route.getByRole("button").first()).toContainText("Mainspring");
+  await button("From escapement").click();
+  await expect(nav.locator('[aria-pressed="true"]')).toHaveText("Hands");
+  await expect(route.getByRole("button").first()).toContainText("Escape wheel");
+  await nav.getByRole("button", { name: "Escapement" }).click();
+  await expect(
+    page.getByRole("region", { name: "Inspect a beat" })
+  ).toContainText("16 beats");
+  await nav.getByRole("button", { name: "Hands" }).click();
+  await expect(rates).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth
+    )
+  ).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("opens both rear hearts at zero and scrubs the hammer back to held", async ({
+  page,
+}) => {
+  const viewer = await openWatch(page, "?view=page&detail=hearts");
+  if (!viewer) return;
+  const progress = page.getByRole("slider", { name: "Reset progress" });
+  await expect(progress).toHaveValue("1000");
+  await progress.press("Home");
+  await expect(progress).toHaveValue("0");
+  await progress.press("End");
+  await expect(progress).toHaveValue("1000");
+  expect(viewer.errors).toEqual([]);
+});

@@ -1,0 +1,15 @@
+feature,role,x18,y18,x21,y21,x23,y23
+left bridge screw,control,226,199,219,192,201,204
+upper train jewel,control,488,193,485,194,464,189
+post above drive,control,440,266,434,270,417,265
+right bridge screw,control,842,324,832,345,820,315
+left lower screw,control,228,625,218,626,217,628
+left bearing,control,201,451,192,453,184,456
+upper right screw,control,693,67,698,74,670,63
+slot end,control,222,343,215,341,204,343
+center,held out,551,363,538,396,528,383
+drive,held out,377,511,365,520,361,515
+small bridge bearing,held out,452,612,435,618,437,612
+small bridge screw,held out,437,749,418,756,427,751
+upper escape screw,held out,596,549,580,557,581,546
+lower escape screw,held out,690,744,665,755,679,741

@@ -196,7 +196,7 @@ export function makeItems({ posts, tags, tools, extraPhotos }: Catalog) {
           name: title,
           path: href,
           detail: description,
-          icon: ["grid", "graph", "fractal", "sphere", "resize"][i],
+          icon: ["grid", "graph", "fractal", "sphere", "resize", "watch"][i],
           kind: "tool",
         })
       ),

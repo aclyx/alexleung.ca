@@ -1,0 +1,302 @@
+source,feature,x,y,role
+23,left screw,201.0,204.0,check
+23,right screw,820.0,315.0,check
+23,side screw,216.0,630.0,check
+23,top screw,670.0,63.0,check
+23,pivot,580.0,251.0,check
+23,brake,417.0,265.0,check
+23,cam,351.0,177.0,check
+23,reset,490.0,94.0,check
+23,inner,583.0,155.0,check
+23,outer,760.0,137.0,check
+23,moving,787.0,188.0,control
+23,hammer,410.0,101.0,check
+23,clutch,372.0,667.0,check
+23,yoke,267.0,428.0,check
+23,boss,184.0,455.0,check
+23,pin,302.0,245.0,check
+23,side bore,265.0,673.0,control
+23,hole,678.0,442.0,control
+23,socket,751.0,396.0,control
+23,edge,926.0,335.0,check
+23,edge2,846.0,182.0,control
+23,curve,246.0,231.0,check
+23,curve2,264.0,188.0,check
+23,long outer,208.0,349.0,check
+23,long inner,366.0,294.0,check
+23,mouth,273.0,324.0,check
+23,short outer,673.0,110.0,check
+23,short inner,623.0,198.0,check
+23,shoulder,877.0,383.0,check
+23,heel,285.0,222.0,check
+23,edge bore,124.0,450.0,check
+23,drill a,153.0,372.0,control
+23,drill b,133.0,336.0,control
+23,drill c,185.0,410.0,control
+23,drill d,681.0,203.0,control
+23,drill e,731.0,209.0,control
+23,drill f,731.0,252.0,check
+23,drill g,545.0,243.0,control
+23,center,528.0,383.0,control
+23,third,395.0,415.0,check
+23,fourth,361.0,515.0,check
+23,arbor,463.0,190.0,check
+23,transfer,647.0,357.0,check
+28,left screw,230.0,195.0,check
+28,right screw,842.0,332.0,check
+28,side screw,220.0,622.0,check
+28,top screw,705.0,68.0,check
+28,pivot,600.0,258.0,check
+28,brake,439.0,265.0,check
+28,cam,380.0,178.0,check
+28,reset,525.0,91.0,check
+28,inner,611.0,160.0,check
+28,outer,793.0,149.0,check
+28,moving,816.0,202.0,control
+28,hammer,442.0,100.0,check
+28,clutch,370.0,664.0,check
+28,yoke,281.0,420.0,check
+28,boss,195.0,447.0,check
+28,pin,326.0,245.0,check
+28,side bore,265.0,663.0,control
+28,hole,690.0,452.0,control
+28,socket,769.0,409.0,control
+28,edge,949.0,354.0,check
+28,edge2,875.0,197.0,control
+28,curve,274.0,227.0,check
+28,curve2,290.0,181.0,check
+28,long outer,228.0,336.0,check
+28,long inner,389.0,298.0,check
+28,mouth,293.0,329.0,check
+28,short outer,704.0,118.0,check
+28,short inner,650.0,207.0,check
+28,shoulder,894.0,401.0,check
+28,heel,311.0,217.0,check
+28,edge bore,142.0,437.0,check
+28,drill a,175.0,360.0,control
+28,drill b,155.0,322.0,control
+28,drill c,204.0,398.0,control
+28,drill d,709.0,212.0,control
+28,drill e,759.0,219.0,control
+28,drill f,757.0,265.0,check
+28,drill g,568.0,247.0,control
+28,center,543.0,387.0,control
+28,third,407.0,416.0,check
+28,fourth,372.0,522.0,check
+28,arbor,490.0,190.0,check
+28,transfer,663.0,365.0,check
+29,left screw,297.0,134.0,check
+29,right screw,781.0,269.0,check
+29,side screw,259.0,473.0,check
+29,top screw,672.0,72.0,check
+29,pivot,593.0,201.0,check
+29,brake,463.0,195.0,check
+29,cam,419.0,128.0,check
+29,reset,536.0,75.0,check
+29,inner,601.0,132.0,check
+29,outer,741.0,132.0,check
+29,moving,760.0,170.0,control
+29,hammer,471.0,83.0,check
+29,clutch,388.0,519.0,check
+29,yoke,324.0,307.0,check
+29,boss,247.0,318.0,check
+29,pin,373.0,172.0,check
+29,side bore,295.0,516.0,control
+29,hole,664.0,351.0,control
+29,socket,727.0,322.0,control
+29,edge,867.0,289.0,check
+29,edge2,806.0,170.0,control
+29,curve,330.0,162.0,check
+29,curve2,350.0,128.0,check
+29,long outer,284.0,238.0,check
+29,long inner,419.0,218.0,check
+29,mouth,342.0,230.0,check
+29,short outer,674.0,105.0,check
+29,short inner,629.0,165.0,check
+29,shoulder,828.0,324.0,check
+29,heel,361.0,152.0,check
+29,edge bore,202.0,319.0,check
+29,drill a,238.0,254.0,control
+29,drill b,226.0,224.0,control
+29,drill c,261.0,283.0,control
+29,drill d,676.0,171.0,control
+29,drill e,715.0,179.0,control
+29,drill f,714.0,210.0,check
+29,drill g,564.0,191.0,control
+29,center,544.0,296.0,control
+29,third,431.0,312.0,check
+29,fourth,397.0,396.0,check
+29,arbor,506.0,149.0,check
+29,transfer,642.0,284.0,check
+25,left screw,237,189,check
+25,right screw,844,338,check
+25,side screw,216,608,check
+25,top screw,712,74,check
+25,pivot,605,262,check
+25,brake,442,266,check
+25,cam,385,175,check
+25,reset,533,94,check
+25,inner,617,163,check
+25,outer,800,157,check
+25,moving,820,208,control
+25,hammer,448,95,check
+25,clutch,362,658,uncertain
+25,yoke,281,416,check
+25,boss,191,437,check
+25,pin,329,244,check
+25,side bore,262,656,control
+25,hole,688,454,control
+25,socket,766,415,control
+25,edge,948,362,check
+25,edge2,881,207,control
+25,curve,282,218,check
+25,curve2,300,179,check
+25,long outer,231,330,check
+25,long inner,392,295,check
+25,mouth,299,317,check
+25,short outer,713,125,check
+25,short inner,650,212,check
+25,shoulder,894,409,check
+25,heel,317,210,check
+25,edge bore,141,423,check
+25,drill a,179,348,control
+25,drill b,159,314,control
+25,drill c,204,385,control
+25,drill d,712,217,control
+25,drill e,762,225,control
+25,drill f,759,269,check
+25,drill g,573,249,control
+25,center,543,388,control
+25,third,407,411,check
+25,fourth,362,504,check
+25,arbor,496,191,check
+25,transfer,663,368,check
+141,left screw,319,146,check
+141,right screw,568,429,check
+141,side screw,150,345,check
+141,top screw,610,250,check
+141,pivot,475,305,check
+141,brake,391,245,partial or raised
+141,cam,398,189,partial or raised
+141,reset,506,197,partial or raised
+141,inner,522,263,check
+141,outer,619,323,check
+141,moving,609,356,control
+141,hammer,462,166,partial or raised
+141,clutch,202,416,partial or raised
+141,yoke,253,271,partial or raised
+141,boss,202,255,partial or raised
+141,pin,,,covered
+141,side bore,152,378,control
+141,hole,440,431,control
+141,socket,497,438,control
+141,edge,614,481,check
+141,edge2,644,376,control
+141,curve,331,178,partial or raised
+141,curve2,354,156,partial or raised
+141,long outer,262,218,partial or raised
+141,long inner,,,covered
+141,mouth,,,covered
+141,short outer,588,276,partial or raised
+141,short inner,520,299,partial or raised
+141,shoulder,563,481,check
+141,heel,,,covered
+141,edge bore,183,232,check
+141,drill a,228,206,control
+141,drill b,233,183,control
+141,drill c,228,233,control
+141,drill d,549,322,control
+141,drill e,573,342,control
+141,drill f,552,365,check
+141,drill g,463,289,control
+141,center,393,350,control
+141,third,,,covered
+141,fourth,254,338,partial or raised
+141,arbor,449,234,check
+141,transfer,462,380,check
+142,left screw,381,142,check
+142,right screw,568,349,check
+142,side screw,256,286,check
+142,top screw,599,218,check
+142,pivot,498,259,check
+142,brake,436,212,partial or raised
+142,cam,441,175,partial or raised
+142,reset,524,177,partial or raised
+142,inner,532,228,check
+142,outer,606,271,check
+142,moving,598,296,control
+142,hammer,490,158,partial or raised
+142,clutch,295,334,partial or raised
+142,yoke,334,228,partial or raised
+142,boss,294,217,partial or raised
+142,pin,,,covered
+142,side bore,258,310,control
+142,hole,473,349,control
+142,socket,515,355,control
+142,edge,602,388,check
+142,edge2,624,311,control
+142,curve,391,162,partial or raised
+142,curve2,409,151,partial or raised
+142,long outer,340,193,partial or raised
+142,long inner,,,covered
+142,mouth,,,covered
+142,short outer,585,239,partial or raised
+142,short inner,534,257,partial or raised
+142,shoulder,564,387,check
+142,heel,,,covered
+142,edge bore,279,205,check
+142,drill a,312,185,control
+142,drill b,316,168,control
+142,drill c,313,205,control
+142,drill d,554,270,control
+142,drill e,571,285,control
+142,drill f,556,301,check
+142,drill g,489,248,control
+142,center,437,290,control
+142,third,,,covered
+142,fourth,334,282,partial or raised
+142,arbor,479,206,check
+142,transfer,488,312,check
+340,left screw,,,outside or covered
+340,right screw,577,451,check
+340,side screw,,,outside or covered
+340,top screw,480,106,check
+340,pivot,315,309,control
+340,brake,126,275,check
+340,cam,66,150,check
+340,reset,265,84,check
+340,inner,353,194,control
+340,outer,563,223,check
+340,moving,578,295,control
+340,hammer,160,57,check
+340,clutch,,,outside or covered
+340,yoke,,,outside or covered
+340,boss,,,outside or covered
+340,pin,,,outside or covered
+340,side bore,,,outside or covered
+340,hole,,,outside or covered
+340,socket,,,outside or covered
+340,edge,,,outside or covered
+340,edge2,648,299,control
+340,curve,,,outside or covered
+340,curve2,,,outside or covered
+340,long outer,,,outside or covered
+340,long inner,,,outside or covered
+340,mouth,,,outside or covered
+340,short outer,476,161,check
+340,short inner,389,256,check
+340,shoulder,,,outside or covered
+340,heel,,,outside or covered
+340,edge bore,,,outside or covered
+340,drill a,,,outside or covered
+340,drill b,,,outside or covered
+340,drill c,,,outside or covered
+340,drill d,451,281,control
+340,drill e,506,297,control
+340,drill f,494,352,check
+340,drill g,282,291,control
+340,center,219,450,control
+340,third,,,outside or covered
+340,fourth,,,outside or covered
+340,arbor,202,202,control
+340,transfer,362,449,control

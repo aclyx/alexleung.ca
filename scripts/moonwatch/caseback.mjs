@@ -1,0 +1,2410 @@
+import { difference, intersection, union } from "polyclip-ts";
+import {
+  BufferGeometry,
+  ExtrudeGeometry,
+  Float32BufferAttribute,
+  Path,
+  Shape,
+  ShapeUtils,
+  Vector2,
+} from "three";
+
+import {
+  addendum,
+  backOffset,
+  balanceRadius,
+  bladeStud,
+  bladeSwing,
+  brakeSwing,
+  camOutline,
+  camTeeth,
+  chronoTeeth,
+  chronoTip,
+  chronoTooth,
+  clickArm,
+  clutchAngle,
+  clutchPivot,
+  clutchSpringRoot,
+  clutchSpringToe,
+  clutchTravel,
+  counterPhase,
+  couplingCenter,
+  couplingRadius,
+  driveRadius,
+  hairspring,
+  hammerLift,
+  hammerSwing,
+  rearSeat as heartSeat,
+  heelRadius,
+  hook,
+  innerGuide,
+  jumper,
+  jumperTip,
+  latch,
+  leverPad,
+  lowerCam,
+  matePhase,
+  minuteIndex,
+  minuteSeatAngle,
+  minutesEdge,
+  notchRadius,
+  onBack,
+  operatingOffset,
+  pivots as p,
+  pawlPivot,
+  plunger,
+  rearLeaves,
+  rearSeatAngle,
+  returnShape,
+  returnStudRadius,
+  secondsEdge,
+  socketRadius,
+  stopPin,
+  stopTip,
+  swingRadius,
+  switchArc,
+  tau,
+  toeRadius,
+  train,
+  tripAnchor,
+  tripPost,
+  windowScale as unit,
+  yokeEdge,
+  yokeFace,
+  yokePin,
+  yokeStudRadius,
+  yokeTravel,
+} from "../../src/features/moonwatch/mechanism.ts";
+import { balanceFoot, palletBridge, supportFixing } from "./balance-well.mjs";
+import { brakeLever, brakeNose, brakeRadius } from "./brake.mjs";
+import {
+  add,
+  bar,
+  bearing,
+  cockMount,
+  disc,
+  fitting,
+  fixedHead,
+  gear,
+  part,
+  registerPostRadius,
+  ring,
+  rotatePart,
+  screw,
+  seatWith,
+  slab,
+  slabGeometry,
+  slottedHead,
+  contact as tagMesh,
+  wheelWindows,
+} from "./geometry.mjs";
+import {
+  bridgeBlank,
+  slot as bridgeSlot,
+  roundHole as circle,
+  ledgeSeat,
+  outerSeat,
+  rimInsert,
+} from "./train-bridge.mjs";
+import { trainScrew, trainSeats } from "./train-fasteners.mjs";
+
+// The uncovered seats remain visible in DTK 14 and 18 and at 340 s
+// in the second service. Keep each pilot concentric with its screw.
+// The small running clearances and the concealed depths are inferred.
+const seats = {
+  cam: { at: p.cam, bore: 0.43, floor: 2.296 },
+  brake: { at: p.brake, bore: 0.358, floor: 2.635 },
+  outer: { at: p.operating, bore: 0.329, floor: 1.811 },
+  inner: { at: innerGuide, bore: 0.294, floor: 1.805 },
+  reset: { at: p.resetTrip, bore: 0.256, floor: 2.088 },
+};
+// DTK 30, two independent circle fits to the visible underside walls.
+// Use the same curves to leave a land around each recess on the next level.
+function trainRecesses(margin) {
+  return [
+    circle([-0.09, -0.026], 4.301 + margin),
+    circle([3.7735, -1.8725], 1.634 + margin),
+  ];
+}
+function pilot({ bore, floor }, x = 0, y = 0) {
+  disc(x, y, 1.084, bore - 0.019, floor - 1.074, "steel", 0.006);
+}
+
+// Outlines are measured in the rectified window plane (see README).
+// Segments contain an endpoint or two cubic control points and an endpoint.
+// Use local coordinates so that moving pieces turn about their own arbors.
+function profile(
+  points,
+  z,
+  h,
+  metal = "silver",
+  origin = [0, 0],
+  edge = 0.055,
+  deck = false,
+  holes = []
+) {
+  const path = new Shape();
+  const at = (x, y) => {
+    const [u, v] = onBack(x, y);
+    return [u - origin[0], v - origin[1]];
+  };
+  for (const [i, [x, y, u, v, w, t]] of points.entries()) {
+    if (!i) path.moveTo(...at(x, y));
+    else if (w === undefined) path.lineTo(...at(x, y));
+    else path.bezierCurveTo(...at(x, y), ...at(u, v), ...at(w, t));
+  }
+  path.closePath();
+  if (!deck) {
+    path.holes.push(...holes);
+    slab(path, z, h, metal, edge);
+    return;
+  }
+  const outer = intersection(
+    [path.getPoints(12).map((q) => [q.x, q.y])],
+    circle(p.center, 13.35)
+  );
+  const footprint =
+    trainDeck === "broad" ? intersection(outer, bridgeBlank(z)) : outer;
+  machineDeck(footprint, z, h, metal, edge);
+}
+function machineDeck(
+  outer,
+  z,
+  h,
+  metal,
+  edge,
+  blank = false,
+  draw = plateSolids
+) {
+  // The bore positions use the same axes as their moving assemblies.
+  // Hidden depths and working clearances are model dimensions.
+  const cuts = [];
+  if (z === 2.21 || z === 2.215) cuts.push(circle(cockMount.screw, 0.563));
+  // The coarse arc between the balance and runner is visible on three
+  // photographs. Open the bed over the center wheel's rim. Its assignment
+  // to that wheel is an inference, documented in TOOTH-COUNTS.md.
+  if (z < 2.19 && !blank) {
+    const relief = intersection(circle(p.center, 3.712), [
+      [
+        [-0.91, 1.125],
+        [3.82, 1.125],
+        [3.82, 3.89],
+        [-0.91, 3.89],
+      ],
+    ]);
+    cuts.push(...relief);
+  }
+  const clear = (xy, r, bottom, top) => {
+    if (z < top && z + h > bottom) cuts.push(circle(xy, r + edge + 0.028));
+  };
+  // Mill the slot swept by the input stud. Its bright wall borders
+  // the dark opening just to the right of the operating blade.
+  if (z < 2.53 && z + h > 0.58) {
+    for (const x of [74, 83, 92, 101])
+      clear(photoPoint(x, 243), 0.611, 0.58, 2.53);
+  }
+  // Cut the balance stop slot along the actual setting lever travel.
+  const end = stopPin(1);
+  for (let i = 0; i <= 8; i++) {
+    const pin = stopPin(i / 8);
+    clear(
+      [pin[0] + stopTip[0] - end[0], pin[1] + stopTip[1] - end[1]],
+      0.223,
+      -0.925,
+      1.73
+    );
+  }
+  clear(p.balance, trainDeck ? 0.72 : 0.26, 0, 2.57);
+  // The stepped hole continues through every ledge over the seat.
+  // The two bridge layers overlap by .002 at the bearing floor.
+  if (trainDeck === "intermediate") {
+    // Continue the clearance through the lower support and the milled
+    // upper face. The head and bearing land are separate from the shank.
+    cuts.push(
+      circle(supportFixing, (z < 2 ? 0.395 : 0.865) + Math.min(edge, 0.028))
+    );
+  }
+  if (trainDeck === "broad") {
+    // The screw beside the bolt stays on the loose train bridge in DTK 29.
+    // The blind depth and radial clearance are estimates.
+    if (z >= 1.368) cuts.push(circle(boltScrew, 0.302 + Math.min(edge, 0.028)));
+    for (const { at, radius } of Object.values(trainSeats)) {
+      const r = z < 1.368 ? 0.515 : radius + 0.038;
+      cuts.push(circle(at, r + Math.min(edge, 0.028)));
+    }
+  }
+  // The post seen from below in DTK 30 lines up with the small
+  // opening above the long channel in 23, 28 and 29. The shoulder
+  // below the visible mouth and the depth of the post are inferred.
+  if (trainDeck === "broad") {
+    const anchor = clickArm.axis.map((v, i) => v + clickArm.anchor[i]);
+    cuts.push(
+      circle(anchor, (z < 1.752 ? 0.178 : 0.287) + Math.min(edge, 0.028))
+    );
+  }
+  // DTK 30, underside of the detached train bridge. See bridge_under.py.
+  // Both pockets open toward the wheels. Their depths and the margin
+  // around the balance rim provide clearance in the axial display.
+  if (trainDeck === "broad" && (blank || z === 1.752) && z < 2.066) {
+    // The visible arcs in DTK 30 belong to the recess walls. Their
+    // fitted centres differ from the pivots. Leave both bores on axis.
+    cuts.push(...trainRecesses(edge));
+    if (z < 1.36) cuts.push(circle(p.balance, balanceRadius + 0.09 + edge));
+    if (z > 1.36)
+      cuts.push(circle(p.barrel, 0.864), circle(runnerSpringEye, 0.708));
+    if (!blank) cuts.push(circle(p.transfer, 0.6));
+  }
+  // Cut the actual deck and the thin lands below the exposed collars.
+  if (trainDeck && z < 1.8) {
+    for (const seat of Object.values(seats)) {
+      const radius = seat.bore;
+      cuts.push(circle(seat.at, radius + Math.min(edge, 0.028) + 0.005));
+    }
+  }
+  // DTK 7, 14 and 18 expose this socket when the head is absent.
+  // Let the recessed lip meet the lower deck under the top bridge.
+  if (z < 2.47 && z + h > 1.361) {
+    // The outer support has a 0.601 wall and a wider 0.607 lip.
+    // Retain its seat below the face of the train bridge.
+    const rim = trainDeck === "broad" && z >= 1.752 ? 0.622 : 0.591;
+    cuts.push(circle(outerSeat, rim));
+  }
+  clear(innerGuide, 0.366, 1.81, 3.023);
+  clear(p.operating, 0.424, 1.81, 2.78);
+  clear(p.balance, balanceRadius + (trainDeck ? 0.09 : 0.03), 1.43, 1.87);
+  clear(p.balance, 3.94, 1.88, 2.14);
+  clear(p.balance, 1.01, 0.91, 1.411);
+  clear(p.fork, 2.47, 0.913, 1.408);
+  // Stepped staff ends pass into the two seats beneath the balance.
+  for (const pivot of [p.fork, p.escape]) clear(pivot, 0.074, 1.408, 1.434);
+  clear(p.escape, 1.9, 0.9, 1.405);
+  // Follow the addendum of the intermediate wheel as the ratio changes.
+  const stage = train[4];
+  clear(
+    p.intermediate,
+    stage.wheel * (1 + addendum / stage.teeth),
+    0.92,
+    1.105
+  );
+  clear(p.intermediate, 0.24, 1.1, 2.42);
+  if (trainDeck) {
+    // Allow both pinions to pass the lower deck during axial separation.
+    clear(p.third, 0.58, 0.9, 2.055);
+    clear(p.center, 1.015, 0.9, 1.876);
+    clear(p.center, 4.008, 1.876, 2.055);
+  }
+  clear(p.center, 0.35, 0, 1.38);
+  clear(p.center, 0.34, 1.38, 3.5);
+  // The underside setting in DTK 30 fills about half the width
+  // of the circular seat. Leave the staff bore unchanged.
+  clear(p.fourth, trainDeck === "broad" ? 0.592 : 0.34, 0, 1.38);
+  clear(p.fourth, 0.66, 1.38, 2.56);
+  clear(p.counter, 0.17, -0.6, 1.54);
+  clear(p.counter, 0.31, 1.52, 3.48);
+  clear(p.counter, minuteIndex.wheel + 0.14, 2.27, 2.47);
+  clear([11.96, 1.34], 0.39, -2.64, 2.74);
+  clear(p.transfer, 0.27, 1.4, 3.36);
+  // The longer pivots continue through the chronograph bridge. Use
+  // the actual deck bores rather than covering the holes with discs.
+  clear(p.transfer, 0.075, 3.36, 4.01);
+  clear(p.center, 0.102, 3.5, 4.04);
+  clear(p.counter, 0.102, 3.48, 4.04);
+  if (trainDeck && z < 1.39 && z + h > 1.03) {
+    cuts.push(circle(p.barrel, 0.715), circle(p.transfer, 0.482));
+  }
+  // Both straight and oblique views show a through-hole beside the
+  // runner. The brass below it changes with the wheel orientation.
+  clear(onBack(434, 458), 0.515, 3.38, 3.8);
+  const deck = cuts.length ? difference(outer, ...cuts) : outer;
+  draw(deck, z, h, metal, edge);
+}
+// On the loose bridge in DTK 30 a curved step runs around the
+// barrel and across the fourth-wheel shoulder. Keep the lower land
+// beside the centre and third. All depths are illustrative.
+function underside(deck, z, h, metal, edge) {
+  const shoulder = new Shape();
+  shoulder.moveTo(1.78, -5.29);
+  shoulder.bezierCurveTo(2.89, -6.09, 5.13, -5.15, 5.94, -4.68);
+  shoulder.bezierCurveTo(6.85, -5.54, 7.94, -4.38, 7.67, -3.62);
+  shoulder.bezierCurveTo(9.56, -3, 10.63, -2, 10.8, -0.04);
+  shoulder.lineTo(11.22, 3.09);
+  shoulder.lineTo(3.81, 1.44);
+  shoulder.closePath();
+  const preserve = [
+    ...trainRecesses(0.2),
+    ...Object.values(trainSeats).map(({ at }) => circle(at, 0.86)),
+  ];
+  const recess = difference(
+    union(circle(p.barrel, 4.79), [
+      shoulder.getPoints(24).map(({ x, y }) => [x, y]),
+    ]),
+    ...preserve
+  );
+  const seats = [
+    circle(p.barrel, 1.11),
+    circle(p.fourth, 1.06),
+    // This bore straddles the fourth-wheel step. Carry its lip
+    // down to the same level as the jewel recess on the low side.
+    circle([7.155, -4.32], 0.536),
+    ...difference(circle(p.barrel, 3.39), circle(p.barrel, 3.04), ...preserve),
+  ];
+  // On the back of the plate the three adjacent mouths share a
+  // curved relief. The narrow channel near the click is distinct
+  // from the opening on the striped side. DTK 30, pixels 683,77
+  // through 683,126 and 454,94 through 539,35 respectively.
+  const arc = union(
+    bridgeSlot([11.57, -5.43], [11.79, -4.91], 0.484),
+    bridgeSlot([11.79, -4.91], [11.759, -4.355], 0.484),
+    bridgeSlot([11.759, -4.355], [10.925, -3.705], 0.453)
+  );
+  // The two ledges meet the outside radius of the blank. They
+  // are visible at (227,266) and (406,65) in DTK 30. Keep their
+  // steps below the face, without cutting the outer silhouette.
+  const stemLedge = new Shape();
+  stemLedge.moveTo(-13.5, -6.93);
+  stemLedge.lineTo(-10.4, -6.36);
+  stemLedge.quadraticCurveTo(-9.81, -6.25, -10.05, -6.76);
+  stemLedge.bezierCurveTo(-10.13, -7.6, -9.53, -8.99, -9.24, -9.23);
+  stemLedge.lineTo(-8.3, -8.32);
+  stemLedge.bezierCurveTo(-8.82, -7.52, -9.1, -6.62, -9.58, -4.58);
+  stemLedge.lineTo(-10.28, -2.85);
+  stemLedge.lineTo(-14, -3.86);
+  stemLedge.closePath();
+  const clickLedge = new Shape();
+  clickLedge.moveTo(-1.66, -13.71);
+  clickLedge.bezierCurveTo(-1.24, -12.62, 0.03, -12.31, 0.62, -11.5);
+  clickLedge.quadraticCurveTo(1.76, -11.98, 3.26, -10.81);
+  clickLedge.lineTo(5.97, -10.6);
+  clickLedge.lineTo(4.39, -9.89);
+  clickLedge.lineTo(0.44, -10.47);
+  clickLedge.quadraticCurveTo(-1.37, -11.58, -4.43, -11.19);
+  clickLedge.lineTo(-4.98, -13.57);
+  clickLedge.closePath();
+  const ledges = [stemLedge, clickLedge].map((land) => [
+    land.getPoints(16).map(({ x, y }) => [x, y]),
+  ]);
+  const anchor = clickArm.axis.map((v, i) => v + clickArm.anchor[i]);
+  const clickBed = union(
+    circle(clickArm.axis, 1.406),
+    bridgeSlot(clickArm.axis, anchor, 0.621)
+  );
+  // Counterbores on the underside only. Their widths follow the
+  // visible rims. Their floors stay independent of the wheel pockets.
+  const mouths = [
+    circle(rimInsert, 0.426),
+    circle(p.cam, 0.763),
+    circle(p.brake, 0.693),
+    circle(p.resetTrip, 0.477),
+    circle(innerGuide, 0.613),
+    circle([9.61, -5.42], 0.774),
+    circle([7.155, -4.32], 0.536),
+    circle(ledgeSeat, 0.565),
+    circle(outerSeat, 0.553),
+    // Round impressions on the reverse only, near the side and
+    // counter screws. DTK 30 (715,130) and (413,482).
+    circle([12.08, -2.82], 0.516),
+    circle([-7.05, 6.03], 0.656),
+    circle([8.25, -8.25], 0.566),
+    circle([-4.914, 5.103], 0.578),
+    circle(runnerSpringEye, 0.212),
+    circle([2.124, -8.162], 0.423),
+    ...arc,
+    ...clickBed,
+  ];
+  // Leave a small land inside the two round seats. Neither mark
+  // continues to the opposite face in DTK 29.
+  disc(12.08, -2.82, z + 0.018, 0.432, 0.132, "steel", 0.017);
+  disc(-7.05, 6.03, z + 0.018, 0.562, 0.132, "steel", 0.017);
+  // The dark walls in DTK 30 continue around both wheel pockets.
+  // Recess the floors into the blank, leaving the click shoulder and
+  // drilled mouths at their original depth. These depths are estimates.
+  const wheelFloor = 0.192;
+  const jewelSeat = 0.252;
+  const socket = 0.143;
+  const rim = difference(deck, ...recess, ...ledges);
+  plateSolids(deck, z + jewelSeat, h - jewelSeat, metal, edge);
+  plateSolids(
+    difference(deck, ...seats),
+    z + wheelFloor,
+    jewelSeat - wheelFloor + 0.002,
+    "brushed",
+    edge
+  );
+  plateSolids(rim, z + socket, wheelFloor - socket + 0.002, metal, edge);
+  plateSolids(difference(rim, ...mouths), z, socket + 0.002, metal, edge);
+}
+function plateSolids(deck, z, h, metal, edge) {
+  const vectors = (ring) =>
+    ring.slice(0, -1).map(([x, y]) => new Vector2(x, y));
+  for (const [outline, ...holes] of deck) {
+    const solid = new Shape(vectors(outline));
+    for (const hole of holes) solid.holes.push(new Path(vectors(hole)));
+    slab(solid, z, h, metal, Math.min(edge, 0.028));
+  }
+}
+function drivingWheel(drivePhase) {
+  // The loose drive has five openings bounded by parallel spoke sides.
+  // Cut them and the bore into a single wheel. Both faces remain clean
+  // when the assembly is lifted away from the fourth-wheel arbor.
+  const tipRadius = chronoTip("drive");
+  const windows = wheelWindows(
+    tipRadius * 0.34,
+    tipRadius * 0.811,
+    tipRadius * 0.073,
+    0.073
+  );
+  const bore = 0.19;
+  gear(driveRadius, chronoTeeth.drive, 2.56, 0.096, "brass", 0, drivePhase, {
+    bore,
+    windows,
+    flanks: chronoTooth("drive"),
+  });
+  // The narrow split is visible from the underside. The slide onto the
+  // shaft is illustrative. Both groups keep exactly the same rotation.
+  const halfSlot = 0.077,
+    sleeve = 0.324;
+  const outside = Math.asin(halfSlot / sleeve),
+    inside = Math.asin(halfSlot / bore);
+  const foot = new Shape();
+  foot.absarc(0, 0, sleeve, outside, tau - outside, false);
+  foot.absarc(0, 0, bore, tau - inside, inside, true);
+  foot.closePath();
+  slab(foot, 1.721, 0.68, "gold", 0, 0, 0, -Math.PI / 2, 48);
+  ring(0, 0, 2.394, sleeve, bore, 0.124, "gold", 0.004, 96);
+  ring(0, 0, 2.485, 0.57, bore, 0.081, "gold", 0.014, 96);
+  ring(0, 0, 2.648, 0.78, bore, 0.085, "gold", 0.022, 96);
+  ring(0, 0, 2.718, 0.71, bore, 0.205, "brass", 0.025, 96);
+  ring(0, 0, 2.908, 0.59, bore, 0.093, "gold", 0.018, 96);
+  ring(0, 0, 2.993, 0.31, bore, 0.045, "brass", 0.008, 96);
+}
+
+// Pixels in the 730-square crop of the upright assembled view. Register
+// on the counter and fourth wheel. Keep the independent oblique controls
+// in verify.mjs separate from these traced edges.
+function aperture(x, y) {
+  return [500 + ((x - 365.5) * 502) / 343, 500 + ((y - 371) * 502) / 343];
+}
+const runnerSpringEye = [-4.16, -2.17];
+const photoPoint = (x, y) => onBack(...aperture(x, y));
+const boltScrew = photoPoint(83, 506);
+function trace(points, ...args) {
+  profile(
+    points.map((row) =>
+      row.flatMap((x, i) => (i % 2 ? [] : aperture(x, row[i + 1])))
+    ),
+    ...args
+  );
+}
+function bolt(x, y, z, r, angle, title, role) {
+  screw(...onBack(x, y), z, r * unit, angle, title, role);
+}
+function pin(x, y, z, r, metal = "chrome") {
+  disc(...onBack(x, y), z, r * unit, 0.065, "dark");
+  disc(...onBack(x, y), z + 0.062, r * unit * 0.74, 0.076, metal);
+}
+// DTK 23, 28 and 29 show a slotted post that stays on the broad
+// bridge. The hidden offset and the stop on the carrier are inferred.
+function clutchStop() {
+  const [x, y] = photoPoint(421, 579),
+    angle = 0.875;
+  const u = x - 0.09 * Math.sin(angle),
+    v = y + 0.09 * Math.cos(angle);
+  tagMesh("bridgeEccentric", () =>
+    fixedHead(() => {
+      ring(x, y, 1.76, 0.613, 0, 0.168, "steel", 0.019, 96);
+      ring(u, v, 1.922, 0.48, 0, 0.682, "brushed", 0.009, 128);
+      fitting(
+        u,
+        v,
+        2.552,
+        0.48,
+        0.185,
+        "Clutch adjustment eccentric",
+        "The carrier swings toward this slotted post on Start. In this reconstruction the carrier stops beside the post when the wheels mesh. The actual adjustment is unknown."
+      );
+      slottedHead(u, v, 2.552, 0.48, angle);
+    })
+  );
+}
+// Cut the bore, the two jaws and the matching seat about one center.
+// The narrow seam above the fork follows its rim all the way to the slot.
+const pixel = (unit * 502) / 343;
+const forkSeat = [365.5 + clutchPivot[0] / pixel, 371 - clutchPivot[1] / pixel];
+function arc(radius, from, to) {
+  const count = Math.ceil(Math.abs(to - from) / 5);
+  return Array.from({ length: count + 1 }, (_, i) => {
+    const a = ((from + ((to - from) * i) / count) * tau) / 360;
+    return [
+      forkSeat[0] + radius * Math.cos(a),
+      forkSeat[1] + radius * Math.sin(a),
+    ];
+  });
+}
+const throat = 17.3,
+  shoulder = 30.35;
+let trainDeck = false;
+function bridges() {
+  trainDeck = "broad";
+  part("bridge", 1.25);
+  // The spring eye rests on the same post in the installed and loose
+  // views. Keep the post with the deck when the leaf and screw lift.
+  disc(...runnerSpringEye, 1.363, 0.673, 0.778, "steel", 0.024);
+  // The cam and brake bearings stay on the bridge as their screws lift.
+  // Each has a wider foot, a turned wall and a short bevel at the mouth.
+  for (const [seat, foot, neck] of [
+    [seats.cam, 0.804, 0.71],
+    [seats.brake, 0.738, 0.61],
+  ]) {
+    const { at, floor, bore } = seat;
+    ring(...at, 1.363, foot, bore, 0.122, "steel", 0.016, 80);
+    ring(...at, 1.477, neck, bore, floor - 1.477, "steel", 0.041, 80);
+  }
+  // The same hollow shoulder carries the two plates left on the
+  // post at 2:14 and 2:16. The installed bearing height is inferred.
+  ring(...p.brake, 2.627, 0.532, 0.358, 0.505, "steel", 0.009, 96);
+  // Both guides pass through the slotted blade above these short rims.
+  for (const [seat, bottom] of [
+    [seats.outer, 1.351],
+    [seats.inner, 1.758],
+  ]) {
+    const { at, floor, bore } = seat;
+    ring(...at, bottom, 0.573, bore, floor - bottom, "steel", 0.015, 80);
+  }
+  // The uncovered plate shows a standing hammer post between the cam and
+  // the operating yoke screw. Restore its landing across the cut in the train deck.
+  // The visible axis is constrained. These seat and shank sizes are estimates.
+  disc(...p.hammer, 1.343, 0.587, 0.486, "steel", 0.018);
+  // The steel post stays on the deck as the brass bearing lifts off.
+  disc(...p.hammer, 1.816, 0.419, 1.321, "steel", 0.011);
+  disc(...p.hammer, 3.121, 0.272, 0.311, "steel");
+  disc(...p.hammer, 3.409, 0.277, 0.137, "polish");
+  // DTK 23, 25 and 29 show a filled circle near the rim. Its
+  // projection on 30 is the dark mouth above the barrel pocket.
+  // The hidden length and fastening of the post remain uncertain.
+  disc(...rimInsert, 1.361, 0.4, 0.768, "steel", 0.013);
+  // The same pierced outline supplies both levels. A narrow overlap
+  // joins the milled step to its floor without coincident top surfaces.
+  machineDeck(
+    bridgeBlank(1.046),
+    1.046,
+    0.324,
+    "silver",
+    0.012,
+    true,
+    underside
+  );
+  machineDeck(bridgeBlank(1.38), 1.368, 0.396, "stripes", 0.009, true);
+  // Straight caseback crop in verify.mjs and the oblique .004 photo.
+  // The bright edge rolls into a recessed jewel seat. A separate split
+  // collar runs down the outside of the driving wheel.
+  const drawnBridge = (outline, z, h, finish, edge = 0.024) =>
+    trace(outline, z, h, finish, [0, 0], edge, true);
+  // The arbor seats opposite the hour bridge. The transfer runs on the upper ledge.
+  ring(...p.barrel, 1.035, 0.803, 0.698, 0.341, "polish", 0.009, 96);
+  ring(...p.barrel, 1.047, 0.71, 0.243, 0.325, "ruby", 0.017, 96);
+  // The fourth staff passes through a jewel below the split drive.
+  // The running clearance and axial section are modeled.
+  ring(...p.fourth, 1.082, 0.653, 0.508, 0.25, "polish", 0.012, 96);
+  ring(...p.fourth, 1.077, 0.522, 0.288, 0.261, "ruby", 0.008, 96);
+  // The end of the channel sits under the moving shoulder. The low
+  // floor clears the fork. The raised lip starts outside its sweep.
+  drawnBridge(
+    [
+      [563, 300],
+      [578, 244],
+      [611, 251],
+      [683, 247],
+      [707, 325],
+      [688, 342],
+      [655, 323],
+      [631, 331],
+      [596, 324],
+      [578, 304],
+    ],
+    1.832,
+    0.243,
+    "steel"
+  );
+  drawnBridge(
+    [
+      [638, 273],
+      [641, 267, 659, 263, 686, 260],
+      [694, 284],
+      [662, 285, 646, 292, 638, 293],
+    ],
+    2.075,
+    0.058,
+    "dark"
+  );
+  drawnBridge(
+    [
+      [639, 275],
+      [641, 268, 670, 264, 688, 264],
+      [692, 282],
+      [671, 282, 643, 289, 639, 291],
+    ],
+    2.131,
+    0.021,
+    "brushed",
+    0.006
+  );
+  drawnBridge(
+    [
+      [644, 295],
+      [651, 293, 672, 284, 693, 286],
+      [699, 331],
+      [689, 330],
+      [671, 300, 672, 288, 655, 297],
+      [642, 309],
+    ],
+    2.071,
+    0.265,
+    "stripes"
+  );
+  drawnBridge(
+    [
+      [644, 306],
+      [654, 297],
+      [672, 288, 673, 309, 684, 325],
+      [664, 317, 649, 332, 648, 322],
+    ],
+    2.162,
+    0.105,
+    "brushed"
+  );
+
+  // A round lip remains around the empty pivot in DTK 23 and 28.
+  // Keep the whole split shoulder supported at the edge of the well.
+  // The exposed circular opening measures about 0.39 in DTK 21, 23
+  // and the second service. Its width below the rim is estimated.
+  ring(...clutchPivot, 1.832, 0.71, 0.388, 0.243, "steel", 0.009, 96);
+  // The split eye runs on the fixed cylindrical shoulder, not the short
+  // bevel around a generic screw. The depth of the shoulder is inferred.
+  // Keep it below the moving face so it cannot clamp the carrier.
+  fixedHead(() => {
+    const radius = 0.663;
+    const seat = 2.068;
+    const head = 2.185;
+    fitting(
+      ...clutchPivot,
+      head,
+      radius,
+      0.185,
+      "Coupling yoke pivot",
+      "Start the chronograph and watch the slit beside the screw. The fork turns around the smooth shoulder while the slot stays still. The shape below the head is inferred."
+    );
+    // Keep the stem clear of the intermediate wheel under the bridge.
+    disc(...clutchPivot, 1.455, 0.338, 0.62, "steel", 0.008);
+    disc(...clutchPivot, seat, radius, 0.084, "steel", 0.008);
+    ring(...clutchPivot, 2.152, radius, 0.603, 0.214, "dark", 0.007, 80);
+    disc(...clutchPivot, 2.152, 0.601, 0.061, "black", 0.002);
+    slottedHead(...clutchPivot, head, 0.586, -0.748);
+  });
+  // DTK 18, 21, 23 and 29 show the same continuous face past
+  // the counter. The higher scallops in the assembled outline
+  // disappear with the chronograph parts. Keep the socket itself.
+  // The exposed mouth is approximately 36 image pixels across in DTK 7.
+  // The inner step, engagement depth and smooth shank are inferred.
+  ring(...outerSeat, 1.356, 0.601, 0.376, 0.823, "steel", 0.012, 80);
+  ring(...outerSeat, 2.171, 0.607, 0.545, 0.299, "silver", 0.009, 80);
+  tagMesh("outerBridgeFastener", () => {
+    disc(...outerSeat, 1.358, 0.356, 1.115, "steel", 0.009);
+    screw(
+      ...outerSeat,
+      2.47,
+      33 * unit,
+      -1.359,
+      "Outer bridge screw",
+      "The head clamps the outer ledge beside the start lever. The loose movement shows the open socket. The hidden shank and its depth are inferred."
+    );
+  });
+  trainScrew(trainSeats.counter);
+  // The round insert next to the blade fills the 1.22 opening
+  // in DTK 23 and 28. DTK 29 shows a loose plug. Its underside
+  // is inferred. Start at the exposed shoulder of this bore.
+  disc(-12.07, 1.7, 1.734, 0.642, 0.415, "steel", 0.009);
+  // DTK 23, 28 and 29 show one striped face from the centre bushing
+  // to the rim, pierced by the same holes as the blank underneath it.
+  // DTK 29 and the film at 5:54 show the stripes continuing to
+  // the outer edge under the balance cock. Keep the narrow pivot
+  // channel on the opposite side below the moving carrier.
+  const top = difference(
+    bridgeBlank(1.8),
+    circle(p.resetTrip, 0.916),
+    circle(runnerSpringEye, 0.686),
+    circle(p.brake, 0.81),
+    circle(p.cam, 0.73),
+    circle(p.hammer, 0.45),
+    circle(p.barrel, 0.864),
+    circle([7.155, -4.32], 0.63),
+    circle([9.61, -5.42], 1.185),
+    circle(ledgeSeat, 0.81),
+    circle([-12.07, 1.7], 0.666),
+    circle([2.124, -8.162], 0.713),
+    circle(p.counter, 0.39),
+    circle(clutchPivot, 0.75),
+    [
+      [
+        [8.4, 1.22],
+        [14, 1.22],
+        [14, 6],
+        [8.4, 6],
+      ],
+    ],
+    ...Object.values(seats).map(({ at, bore }) => circle(at, bore + 0.04))
+  );
+  machineDeck(top, 1.752, 0.314, "silver", 0);
+  // Retain the higher shelf under the split pivot. Both channels
+  // open through this step wherever it intersects the main outline.
+  const shelf = intersection(bridgeBlank(1.78), [
+    [
+      [5.54, -11],
+      [14, -11],
+      [14, 5.5],
+      [8.65, 4.33],
+      [7.78, 1.6],
+      [5.54, 1.21],
+    ],
+  ]);
+  machineDeck(shelf, 1.757, 0.093, "stripes", 0.01);
+  tagMesh("bridgeRecess", () =>
+    screw(
+      ...ledgeSeat,
+      1.85,
+      29 * unit,
+      -0.52,
+      "Recessed bridge fixing",
+      "The curved lever passes over this head. The model seats it on the bridge below. The photographs leave its thread and exact fastening point hidden."
+    )
+  );
+  // DTK 28–30. The slender return follows the long recess and
+  // stays with the bridge. Its underside and load are unresolved.
+  const strip = new Shape();
+  strip.moveTo(1.06, -6.19);
+  strip.lineTo(6.19, -8.52);
+  strip.bezierCurveTo(7.49, -9.03, 8.07, -7.32, 6.86, -6.84);
+  strip.lineTo(3.24, -5.35);
+  strip.lineTo(3.18, -5.49);
+  strip.lineTo(6.8, -7.0);
+  strip.bezierCurveTo(7.8, -7.37, 7.24, -8.75, 6.26, -8.34);
+  strip.lineTo(1.13, -6.02);
+  strip.closePath();
+  slab(strip, 1.719, 0.146, "steel", 0.018);
+  // Turned boss visible on both the installed and loose bridge.
+  ring(9.61, -5.42, 1.756, 1.16, 0.454, 0.207, "steel", 0.035, 80);
+  ring(9.61, -5.42, 1.941, 0.65, 0.418, 0.318, "steel", 0.036, 80);
+  ring(7.155, -4.32, 1.752, 0.594, 0.337, 0.37, "steel", 0.033, 80);
+  trainScrew(trainSeats.rim);
+  trainScrew(trainSeats.drive);
+  clutchStop();
+  // DTK 23 to 25. The striped support and jewel lift away while the
+  // pivot eye remains in the large bridge. The lower relief is estimated.
+  trainDeck = "intermediate";
+  part("intermediateBridge", 1.25, [0, 0], 0, "bridge");
+  drawnBridge(
+    [
+      [569, 102],
+      [604, 118, 660, 184, 675, 239],
+      [572, 239],
+      [560, 273, 566, 305, 528, 296],
+      [505, 279, 520, 255, 542, 251],
+      [571, 247, 579, 206, 577, 178],
+      [576, 152, 564, 120, 569, 102],
+    ],
+    1.43,
+    0.647,
+    "silver",
+    0.009
+  );
+  drawnBridge(
+    [
+      [569, 102],
+      [605, 117, 662, 184, 680, 256],
+      [665, 255, 651, 259, 639, 264],
+      ...arc(shoulder + 1.24, -35, -201),
+      [570, 299],
+      [557, 307, 527, 309, 518, 293],
+      [506, 273, 518, 253, 541, 250],
+      [571, 247, 579, 206, 577, 178],
+      [576, 152, 564, 120, 569, 102],
+    ],
+    2.077,
+    0.316,
+    "stripes",
+    0.009
+  );
+  drawnBridge(
+    [
+      [570, 103],
+      [572, 119, 578, 150, 582, 179],
+      [586, 208, 574, 251, 542, 254],
+      [523, 256, 513, 274, 523, 295],
+      [516, 295],
+      [502, 271, 517, 247, 539, 245],
+      [567, 244, 577, 204, 572, 177],
+      [568, 143, 562, 115, 570, 103],
+    ],
+    2.116,
+    0.282,
+    "chrome",
+    0.013
+  );
+  // The screw has a wide polished countersink. Its reference slot
+  // slopes upward a little toward the outer edge.
+  // The installed screw and split pivot were located together against
+  // the runner and drive in four service views. See REVISION-16.
+  const upper = supportFixing;
+  // DTK 21–25. The bright countersink surrounds a dark narrow gap.
+  // The two shoulders, hidden shank and depth of the step are estimates.
+  ring(...upper, 1.415, 0.51, 0.395, 0.067, "silver", 0.008, 96);
+  ring(...upper, 2.074, 0.896, 0.395, 0.232, "silver", 0.004, 96);
+  ring(...upper, 2.303, 0.898, 0.831, 0.092, "dark", 0.003, 96);
+  ring(...upper, 2.39, 0.997, 0.838, 0.056, "chrome", 0.012, 96);
+  fitting(
+    ...upper,
+    2.306,
+    0.789,
+    0.268,
+    "Train bridge screw",
+    "This screw holds the intermediate wheel bridge. It passes through the striped support into the plate. The depth of the recess and the length of the shank are estimates."
+  );
+  tagMesh("intermediateScrew", () => {
+    disc(...upper, 0.472, 0.321, 1.85, "steel", 0.006);
+    disc(...upper, 2.306, 0.789, 0.12, "steel", 0.008);
+    slottedHead(...upper, 2.389, 0.789, 2.501, 0.12);
+  });
+  ring(...p.intermediate, 2.391, 0.838, 0.707, 0.089, "polish", 0.022);
+  ring(...p.intermediate, 2.393, 0.708, 0.538, 0.064, "dark", 0.016);
+  ring(...p.intermediate, 2.394, 0.554, 0.175, 0.092, "ruby", 0.035);
+  ring(...p.intermediate, 2.481, 0.337, 0.147, 0.027, "ruby", 0.009);
+  ring(...p.intermediate, 2.397, 0.21, 0.147, 0.088, "dark", 0.005, 80);
+
+  palletBridge();
+  // DTK 29 shows one plate. Retain separate meshes so the underside
+  // and the bearing surface can be checked at their common shoulder.
+  trainDeck = "broad";
+  part("centerBridge", 1.25, [0, 0], 0, "bridge");
+  const bearingHoles = [];
+  for (const [xy, radius, bore] of [
+    [p.transfer, 0.48, 0.074],
+    [p.center, 0.79, 0.448],
+    [p.third, 0.64, 0.169],
+  ]) {
+    bearingHoles.push(circle(xy, radius + 0.05));
+    ring(
+      ...xy,
+      2.063,
+      radius + 0.104,
+      radius - 0.014,
+      0.074,
+      "polish",
+      0.008,
+      96
+    );
+    if (xy === p.center) {
+      // The bridge and mainplate both carry center wheel bushings.
+      // DTK 23, 28 and 29 show the warm annulus around the bore.
+      ring(...xy, 2.067, radius, bore, 0.059, "bushing", 0.006, 96);
+      ring(...xy, 2.125, 0.731, 0.59, 0.013, "bushing", 0.004, 96);
+      ring(...xy, 2.125, 0.574, 0.519, 0.007, "dark", 0.002, 96);
+      ring(...xy, 2.125, 0.522, bore, 0.014, "bushing", 0.004, 96);
+    } else {
+      ring(...xy, 2.067, radius, bore, 0.066, "ruby", 0.008, 96);
+    }
+  }
+  machineDeck(
+    difference(top, ...bearingHoles),
+    2.066,
+    0.055,
+    "stripes",
+    0,
+    true
+  );
+  trainDeck = false;
+  part("balanceCock", 1.25, [0, 0], 0, "bridge");
+  // Recess and stud block adjacent to the shock setting.
+  trace(
+    [
+      [464, 162],
+      [467, 136],
+      [497, 129],
+      [506, 154],
+      [489, 172],
+    ],
+    2.146,
+    0.114,
+    "steel"
+  );
+  bolt(
+    ...aperture(495, 151),
+    2.26,
+    12,
+    -0.33,
+    "Hairspring stud carrier",
+    "The terminal of the hairspring stays here while its inner coil turns with the balance. This small fixing holds the outer attachment. Its seat is inferred."
+  );
+  pin(...aperture(485, 171), 2.27, 9, "steel");
+
+  trace(
+    [
+      [136, 116],
+      [213, 118, 295, 132, 364, 197],
+      [372, 208],
+      [317, 159, 223, 138, 140, 125],
+    ],
+    2.215,
+    0.219,
+    "polish",
+    [0, 0],
+    0.015,
+    true
+  );
+  trace(
+    [
+      [131, 91],
+      [181, 42, 277, 16, 330, 24],
+      [340, 72, 357, 111, 402, 136],
+      [440, 142, 448, 160, 464, 161],
+      [482, 155, 499, 162, 499, 181],
+      [497, 201, 479, 206, 467, 200],
+      [459, 199, 453, 208, 444, 216],
+      [422, 234, 393, 228, 374, 208],
+      [320, 156, 215, 126, 151, 123],
+      [137, 122, 127, 114, 131, 91],
+    ],
+    2.21,
+    0.47,
+    "stripes",
+    [0, 0],
+    0.044,
+    true
+  );
+  balanceFoot();
+  pin(670, 225, 2.68, 13, "polish");
+  trace(
+    [
+      [457, 173],
+      [464, 158, 481, 155, 495, 161],
+      [511, 170, 503, 193, 495, 197],
+      [481, 203],
+      [468, 201, 458, 193, 454, 196],
+    ],
+    2.499,
+    0.163,
+    "brushed",
+    [0, 0],
+    0.033
+  );
+  // The terminal fixes to the cock, under the slotted stud carrier.
+  disc(
+    p.balance[0] + hairspring.outer,
+    p.balance[1],
+    2.034,
+    0.126,
+    0.283,
+    "brushed"
+  );
+  bar(
+    p.balance[0] + hairspring.outer,
+    p.balance[1],
+    ...onBack(699, 197),
+    2.235,
+    0.282,
+    0.127,
+    "steel"
+  );
+  // Slotted end of the stud next to the balance cock.
+  bolt(
+    699,
+    197,
+    2.462,
+    9,
+    1.18,
+    "Hairspring stud",
+    "This small slot is beside the fixed end of the hairspring. The outer attachment holds still while the balance turns. The fastener shape is an estimate."
+  );
+  // The .004 macro resolves two opposed spring tongues over the cap
+  // jewel, the radial gaps at three and nine, and a stepped outer setting.
+  const xy = p.balance;
+  ring(...xy, 2.387, 0.365, 0.254, 0.193, "ruby", 0.008, 80);
+  disc(...xy, 2.665, 1.99, 0.11, "steel");
+  ring(...xy, 2.77, 1.96, 1.838, 0.127, "chrome", 0.042);
+  ring(...xy, 2.77, 1.84, 1.24, 0.195, "brushed", 0.036);
+  ring(...xy, 2.766, 1.266, 1.185, 0.149, "dark");
+  disc(...xy, 2.77, 1.191, 0.118, "steel");
+  ring(...xy, 2.885, 1.164, 0.867, 0.178, "polish");
+  ring(...xy, 2.888, 0.885, 0.717, 0.185, "dark");
+  disc(...xy, 2.891, 0.718, 0.185, "ruby", 0.071);
+  ring(...xy, 3.071, 0.72, 0.661, 0.042, "gold");
+  const cap = new Shape();
+  cap.moveTo(0.861, 0.075);
+  cap.bezierCurveTo(0.816, 0.453, 0.527, 0.881, 0.106, 0.884);
+  cap.lineTo(0.106, 0.515);
+  cap.lineTo(0.232, 0.432);
+  cap.lineTo(0.232, 0.358);
+  cap.quadraticCurveTo(0, 0.282, -0.232, 0.358);
+  cap.lineTo(-0.232, 0.432);
+  cap.lineTo(-0.106, 0.515);
+  cap.lineTo(-0.106, 0.884);
+  cap.bezierCurveTo(-0.527, 0.881, -0.816, 0.453, -0.861, 0.075);
+  cap.lineTo(-1.105, 0.075);
+  cap.bezierCurveTo(-1, 1.44, 1, 1.44, 1.105, 0.075);
+  cap.closePath();
+  for (const side of [-1, 1]) {
+    slab(
+      cap,
+      3.111,
+      0.088,
+      "polish",
+      0.018,
+      ...xy,
+      side === 1 ? 0 : Math.PI,
+      14
+    );
+    bar(
+      xy[0] + side * 1.169,
+      xy[1],
+      xy[0] + side * 1.728,
+      xy[1],
+      2.97,
+      0.308,
+      0.048,
+      "dark"
+    );
+    bar(
+      xy[0] + side * 1.185,
+      xy[1],
+      xy[0] + side * 1.52,
+      xy[1],
+      3.018,
+      0.264,
+      0.094,
+      "chrome"
+    );
+  }
+}
+function chronographBridge() {
+  part("works", 2.9, [0, 0], 0, "bridge");
+  // The beak above the minute register clears the recessed screw
+  // behind it. The other edge sweeps under the balance into a sharp elbow.
+  trace(
+    [
+      [157, 182],
+      [143, 162, 161, 151, 176, 153],
+      [217, 152, 249, 161, 269, 166],
+      [301, 181, 330, 219, 347, 244],
+      [344, 279, 341, 311, 353, 322],
+      [358, 327, 369, 325, 375, 326],
+      [403, 331, 406, 370, 390, 391],
+      [377, 408, 353, 404, 341, 397],
+      [253, 338],
+      [237, 329, 226, 341, 226, 363],
+      [230, 389, 216, 403, 194, 403],
+      [170, 404, 161, 389, 162, 365],
+      [163, 347, 148, 333, 128, 318],
+      [115, 306, 124, 291, 140, 289],
+      [158, 285, 176, 281, 182, 261],
+      [190, 235, 168, 207, 157, 182],
+    ],
+    3.37,
+    0.43,
+    "stripes",
+    [0, 0],
+    0.043,
+    true
+  );
+  for (const xy of [p.center, p.counter]) {
+    ring(...xy, 3.794, 1.126, 0.751, 0.089, "chrome", 0.031);
+    ring(...xy, 3.881, 0.975, 0.734, 0.071, "polish", 0.019);
+    bearing(...xy, 3.834, 0.747, 0.623, 0.101);
+  }
+  bolt(
+    318,
+    311,
+    3.8,
+    31,
+    -1.016,
+    "Chronograph bridge screw",
+    "This screw holds down the bridge over the runner and minute counter. Locating pins align the jewel holes with the shafts."
+  );
+  bearing(...p.transfer, 3.8, 0.56, 0.48, 0.074);
+  pin(302, 231, 3.8, 12, "chrome");
+  pin(169, 396, 3.8, 10, "steel");
+  ring(...onBack(434, 458), 3.799, 0.608, 0.562, 0.018, "polish", 0.006);
+}
+function wheels() {
+  const [x, y] = couplingCenter(1);
+  const contact = Math.atan2(y, x);
+  // Set the inner wheel at the middle of a runner gap in the closed pose.
+  const couplingPhase =
+    contact + Math.PI + (clutchTravel * swingRadius) / couplingRadius;
+  const drivePhase = matePhase(
+    clutchAngle(0) + Math.PI,
+    chronoTeeth.coupling,
+    chronoTeeth.drive,
+    couplingPhase
+  );
+  part("drive", 2, p.fourth);
+  drivingWheel(drivePhase);
+
+  part("coupling", 2, couplingCenter(0));
+  // Both faces show one five-spoke wheel. Its single row of points
+  // spans the two working heights. The hidden thickness is inferred.
+  const couplingTip = chronoTip("coupling");
+  gear(
+    couplingRadius,
+    chronoTeeth.coupling,
+    2.56,
+    0.21,
+    "gold",
+    0,
+    couplingPhase,
+    {
+      bore: 0.204,
+      windows: wheelWindows(
+        0.78,
+        0.802 * couplingTip,
+        0.065 * couplingTip,
+        0.67
+      ),
+      flanks: chronoTooth("coupling"),
+    }
+  );
+  disc(0, 0, 2.196, 0.208, 0.696, "silver");
+  disc(0, 0, 2.886, 0.103, 0.527, "polish", 0.006);
+  // Detached yoke at 2:24. The split bearing, curved spine, open
+  // shoulder-screw hole, cap foot and cam nose form one rigid carrier.
+  part("arm", 2, clutchPivot, 0, "coupling");
+  const local = ([x, y]) => [x - clutchPivot[0], y - clutchPivot[1]];
+  const axle = local(couplingCenter(0));
+  const heel = local(p.clutchHeel);
+  const hold = local(onBack(765, 660));
+  const bore = ([x, y], radius) => {
+    const cut = new Path();
+    cut.absarc(x, y, radius, 0, tau, true);
+    return cut;
+  };
+  trace(
+    [
+      ...arc(throat, -119, -460),
+      ...arc(shoulder, -100, 12),
+      [637, 307, 631, 322, 645, 322],
+      [651, 372, 650, 444, 600, 481],
+      [579, 498, 558, 499, 537, 513],
+      [507, 540, 508, 564, 487, 567],
+      [484, 561, 474, 521, 441, 502],
+      [429, 487, 433, 452, 453, 450],
+      [462, 448, 477, 448, 479, 459],
+      [480, 483, 495, 477, 508, 468],
+      [520, 461, 532, 456, 548, 453],
+      [627, 432, 640, 350, 588, 315],
+      ...arc(shoulder, 124, 241),
+    ],
+    2.164,
+    0.219,
+    "brushed",
+    clutchPivot,
+    0.009,
+    false,
+    [bore(axle, 0.279), bore(hold, 0.635)]
+  );
+  ring(...axle, 2.379, 0.475, 0.235, 0.102, "steel");
+  ring(...heel, 2.382, heelRadius, 0, 0.563, "steel", 0.052, 96);
+  ring(...heel, 2.797, 0.598, 0.469, 0.122, "chrome");
+  // DTK 12, 14 and 18 and the installed carrier in the second service.
+  // One curved extension runs from the heel to a rounded cam follower.
+  // The inner edge approaches the eccentric as the arm closes. The
+  // inferred contact geometry and alternate projections are in REVISION-38.
+  const tongue = new Shape();
+  const tip = local(follower.toArray());
+  tongue.moveTo(tip[0], tip[1] + noseRadius);
+  tongue.absarc(...tip, noseRadius, Math.PI / 2, Math.PI * 1.5, false);
+  const bend = (a, b, c) =>
+    tongue.bezierCurveTo(...local(a), ...local(b), ...local(c));
+  bend([2.74, -10.03], [3.49, -9.28], [3.96, -8.62]);
+  bend([4.47, -7.94], [4.92, -7.55], [5.18, -7.335]);
+  bend([5.32, -7.23], [5.25, -6.59], [4.93, -6.73]);
+  bend([4.4, -6.96], [3.96, -7.46], [3.264, -7.918]);
+  tongue.bezierCurveTo(
+    ...local([2.864, -8.23]),
+    ...local([2.532, follower.y + noseRadius]),
+    tip[0],
+    tip[1] + noseRadius
+  );
+  tongue.closePath();
+  tagMesh("carrierNose", () =>
+    slab(tongue, 2.4, 0.19, "brushed", 0.004, 0, 0, 0, 48)
+  );
+  // The upper cock is a separate thickness from the carrier. Its inner
+  // shoulder follows the jewel before the tip sweeps back to the screw.
+  trace(
+    [
+      [436, 466],
+      [437, 451, 454, 446, 468, 456],
+      [543, 518],
+      [549, 524, 539, 537, 533, 543],
+      [517, 559, 494, 576, 477, 585],
+      [466, 590, 457, 583, 458, 574],
+      [467, 532, 458, 499, 449, 493],
+      [438, 489, 433, 479, 436, 466],
+    ],
+    2.91,
+    0.3,
+    "stripes",
+    clutchPivot,
+    0.084,
+    false,
+    [bore(axle, 0.255)]
+  );
+  ring(...axle, 3.2, 0.866, 0.67, 0.09, "chrome");
+  bearing(...axle, 3.21, 0.62, 0.486, 0.121);
+  screw(
+    ...heel,
+    3.21,
+    0.55,
+    0.012,
+    "Coupling bridge screw",
+    "This small screw travels with the yoke. It holds the upper jewel bridge over the coupling wheel. The wheel turns between the two bearings."
+  );
+  // Curved leaf behind the hour yoke. Its narrow end bears on the
+  // carrier heel in both positions. Thickness and bends are inferred.
+  part("clutchSpring", 2, clutchSpringRoot, 0, "coupling");
+  const [rx, ry] = clutchSpringRoot;
+  const tipX = clutchSpringToe[0] - rx,
+    tipY = clutchSpringToe[1] - ry;
+  const leaf = new Shape();
+  leaf.moveTo(-0.42, 0.22);
+  leaf.bezierCurveTo(-1.56, -0.79, -1.39, -3.18, tipX, tipY + 0.044);
+  leaf.lineTo(tipX, tipY - 0.077);
+  leaf.bezierCurveTo(-1.25, -3.37, -1.11, -1.09, -0.17, -0.46);
+  leaf.closePath();
+  slab(leaf, 2.457, 0.095, "steel", 0.009);
+  ring(0, 0, 2.449, 0.535, 0.323, 0.112, "brushed");
+  ring(tipX, tipY, 2.443, toeRadius, 0, 0.135, "polish", 0.019, 64);
+  part("runner", 2);
+  // Two openings in the brass web. The eccentric round port and long
+  // curved opening also appear in the uncased oblique photograph.
+  // DTK 18 places the round port 111–112 degrees ahead of the
+  // seconds cam normal. Clock the entire web, including the posts
+  // underneath it. Preserve the engagement phase of the teeth.
+  const webAngle = rearSeatAngle + (111.5 * tau) / 360 - Math.atan2(0.39, 1.74);
+  const port = new Path();
+  port.absarc(1.74, 0.39, 0.744, 0, tau, true);
+  const sector = new Path();
+  sector.absarc(0, 0, 2.48, -0.295, -Math.PI + 0.29, true);
+  sector.absarc(0, 0, 1.605, -Math.PI + 0.29, -0.295, false);
+  sector.closePath();
+  gear(
+    driveRadius,
+    chronoTeeth.runner,
+    2.678,
+    0.102,
+    "brass",
+    0,
+    contact + Math.PI / chronoTeeth.runner - webAngle,
+    { windows: [port, sector], flanks: chronoTooth("runner") }
+  );
+  ring(0, 0, 2.779, 2.758, 2.616, 0.041, "gold");
+  // Pins and the backing plate are below the web, clear of the indexing
+  // finger. Their concealed extents are reconstructed from the openings.
+  disc(0, 0, 2.474, 1.787, 0.051, "silver");
+  ring(0, 0, 2.496, 1.791, 1.721, 0.044, "steel");
+  for (const [u, v] of [
+    [1.47, 0.27],
+    [1.23, -1.08],
+    [-1.39, -0.94],
+  ]) {
+    disc(u, v, 2.494, 0.399, 0.054, "dark");
+    disc(u, v, 2.548, 0.319, 0.012, "polish");
+  }
+  // Thin rib across the crescent, also visible in the uncased view.
+  bar(-0.178, -1.54, -0.309, -2.545, 2.56, 0.155, 0.211, "brass");
+
+  rotatePart(webAngle);
+  // The hand, heart and staff turn as one. Only the pictured teeth
+  // need the small correction that aligns the coupling on engagement.
+  tagMesh("runnerStaff", () => {
+    disc(0, 0, 2.155, 0.32, 1.335, "steel");
+    disc(0, 0, 3.476, 0.083, 0.56, "polish", 0.007);
+    disc(0, 0, -4.437, 0.097, 6.62, "polish");
+  });
+
+  part("counter", 2, p.counter);
+  // Both apertures pass through the minute wheel and the raised web.
+  // Align the smaller hole with the post beside the open sector.
+  function counterWindows() {
+    const holes = [];
+    for (const [a, b] of [
+      [2.156, 3.254],
+      [4.22, 5.28],
+    ]) {
+      const opening = new Path();
+      opening.absarc(0, 0, 1.786, b, a, true);
+      opening.absarc(0, 0, 1.103, a, b, false);
+      opening.closePath();
+      holes.push(opening);
+    }
+    const hole = new Path();
+    hole.absarc(-0.907, -0.824, 0.225, 0, tau, true);
+    holes.push(hole);
+    return holes;
+  }
+  gear(
+    minuteIndex.wheel,
+    minuteIndex.teeth,
+    2.28,
+    0.18,
+    "gold",
+    0,
+    counterPhase,
+    { windows: counterWindows() }
+  );
+  const web = new Shape();
+  web.absarc(0, 0, 2.002, 0, tau, false);
+  web.holes.push(...counterWindows());
+  slab(web, 2.453, 0.342, "brass", 0.014);
+  ring(0, 0, 2.773, 0.71, 0.383, 0.063, "steel", 0.009);
+  disc(0, 0, 1.53, 0.28, 1.94, "silver");
+  disc(0, 0, 3.456, 0.083, 0.58, "polish", 0.007);
+  // The same solid runs to the hand in both assembled and trace views.
+  disc(0, 0, -3.765, registerPostRadius, 5.32, "chrome", 0.008);
+
+  // Underside of the detached bridge. The rocker pivots outside the
+  // teeth. Its separate long leaf bears on a heel, away from the nose.
+  part("minuteJumper", 2, jumper.axis, 0, "counter");
+  const [jx, jy] = jumperTip;
+  const rocker = new Shape();
+  rocker.moveTo(jx, jy);
+  rocker.bezierCurveTo(-0.43, -2.43, -0.53, -1.38, -0.57, -0.44);
+  rocker.quadraticCurveTo(-0.64, 0.28, -0.17, 0.4);
+  rocker.lineTo(0.84, 0.73);
+  rocker.quadraticCurveTo(1.05, 0.71, 0.91, 0.36);
+  rocker.lineTo(0.54, -0.57);
+  rocker.lineTo(0.61, -1.12);
+  rocker.quadraticCurveTo(0.26, -1.27, -0.02, -1.67);
+  rocker.quadraticCurveTo(-0.27, -2.02, jx, jy);
+  const bearingHole = new Path();
+  bearingHole.absarc(0, 0, 0.168, 0, tau, true);
+  rocker.holes.push(bearingHole);
+  slab(rocker, 2.68, 0.098, "brushed", 0);
+  ring(0, 0, 2.772, 0.31, 0.167, 0.055, "gold");
+  disc(jx, jy, 2.32, jumper.radius, 0.42, "polish", 0.004);
+  disc(...jumper.heel, 2.694, jumper.heelRadius, 0.146, "steel");
+  part("minuteLeaf", 2, jumper.root, 0, "counter");
+  flatLeaf(6.13, jumper.halfWidth, 2.788, 0.05);
+  part("jumperSeat", 2, [0, 0], 0, "bridge");
+  disc(...jumper.axis, 2.67, 0.146, 0.696, "steel");
+  disc(...jumper.root, 2.845, 0.179, 0.521, "brass");
+  bar(...jumper.root, ...jumper.axis, 3.318, 0.172, 0.044, "steel");
+  ring(...jumper.root, 2.842, 0.212, 0.103, 0.055, "gold");
+
+  for (const [name, point, id] of [
+    ["heart", [0, 0], "runner"],
+    ["minuteHeart", p.counter, "counter"],
+  ]) {
+    part(name, 2, point, 0, id);
+    // The detached hearts each have a second opening beyond the hub.
+    const cam = new Shape(camOutline(point).map(([x, y]) => new Vector2(x, y)));
+    const eye = new Path();
+    // Coordinates in each flat's own frame, measured in DTK 18.
+    if (name === "minuteHeart") eye.absarc(0.95, 0.61, 0.3, 0, tau, true);
+    else eye.absarc(1.18, 0.01, 0.31, 0, tau, true);
+    cam.holes.push(eye);
+    slab(
+      cam,
+      2.88,
+      0.23,
+      "brushed",
+      0,
+      0,
+      0,
+      name === "minuteHeart" ? minuteSeatAngle : rearSeatAngle
+    );
+    // The radial index is rigidly fixed to the cam and its hand shaft.
+    bar(0, 0.33, 0, 0.68, 3.111, 0.13, 0.012, "dark");
+    disc(0, 0.657, 3.123, 0.109, 0.013, "lume");
+    disc(0, 0, 3.11, 0.41, 0.19, "chrome");
+  }
+}
+// Estimated shoulder bores on the switching cam and hour yoke.
+function shoulderBore(radius) {
+  const opening = new Path();
+  opening.absarc(0, 0, radius, 0, tau, true);
+  return [opening];
+}
+function flatLeaf(length, r, z, h) {
+  slab(
+    [
+      [0, -r],
+      [length, -r],
+      [length, r],
+      [0, r],
+    ],
+    z,
+    h,
+    "steel",
+    0
+  );
+}
+// The long hour yoke hides the lower clutch contact. Reconstruct the
+// working flank in cam coordinates from the two registered stops. The
+// spring closes the yoke as this flank recedes and the same surface
+// pushes it open on Stop. The hidden contour is a kinematic estimate.
+const follower = new Vector2(1.855, -9.64);
+const noseRadius = 0.375;
+
+function flank(center, tip, swing, radius) {
+  const pivot = new Vector2(...center),
+    cam = new Vector2(...p.cam);
+  function path(t) {
+    return tip
+      .clone()
+      .rotateAround(pivot, swing * t)
+      .sub(cam)
+      .rotateAround(new Vector2(), switchArc * t);
+  }
+  const edge = Array.from({ length: 37 }, (_, i) => {
+    const t = (i - 2) / 32;
+    const tangent = path(t + 0.001)
+      .sub(path(t - 0.001))
+      .normalize();
+    return path(t)
+      .addScaledVector(new Vector2(-tangent.y, tangent.x), radius + 0.006)
+      .toArray();
+  });
+  return edge;
+}
+function rearSprings() {
+  const {
+    root: [x, y],
+    locator,
+    camToe,
+    hammerToe,
+    radius,
+  } = rearLeaves;
+  const at = ([a, b]) => [a - x, b - y];
+  const all = [[0, 0], at(locator), [-0.111, 1.438]];
+  tagMesh("jumperPost", () => {
+    // Shoulder under the head, two locating pins and both spring feet. The underside of the stack remains an estimate.
+    fixedHead(() => {
+      disc(x, y, 2.235, 0.595, 0.347, "steel");
+      disc(x, y, 2.404, 0.271, 0.321, "steel");
+      for (const [a, b] of all.slice(1)) {
+        disc(a + x, b + y, 2.572, 0.117, 0.152, "steel");
+        bar(x, y, a + x, b + y, 2.556, 0.33, 0.023, "brushed");
+      }
+    });
+  });
+  for (const [name, toe, z] of [
+    ["camJumper", camToe, 2.588],
+    ["hammerSpring", hammerToe, 2.66],
+  ]) {
+    part(name, 2, rearLeaves.root, 0, name === "camJumper" ? "cam" : "hammer");
+    if (name === "hammerSpring")
+      fixedHead(() => {
+        ring(0, 0, 2.708, 0.462, 0.329, 0.032, "steel", 0.003);
+        screw(
+          0,
+          0,
+          2.731,
+          0.734,
+          -1.302,
+          "Rear spring clamp",
+          "One screw and two locating pins hold two curved leaves. The lower one bears on the switching cam. The longer upper one returns the hammer. The seat and spacing are reconstructed."
+        );
+      });
+    const foot = new Shape();
+    foot.moveTo(-0.74, -0.13);
+    foot.lineTo(-0.73, -1.64);
+    foot.quadraticCurveTo(-0.53, -2.045, 0.012, -1.84);
+    foot.lineTo(0.69, -0.54);
+    foot.lineTo(0.64, 1.298);
+    foot.quadraticCurveTo(0.47, 2.07, -0.396, 1.735);
+    foot.lineTo(-0.74, 0.27);
+    foot.closePath();
+    for (const [a, b] of all) {
+      const bore = new Path();
+      bore.absarc(a, b, b === 0 ? 0.305 : 0.157, 0, tau, true);
+      foot.holes.push(bore);
+    }
+    const h = name === "camJumper" ? 0.062 : 0.065;
+    fixedHead(() => slab(foot, z, h, "brushed", 0));
+    const [u, v] = at(toe);
+    const leaf = new Shape();
+    leaf.moveTo(-0.39, -1.23);
+    if (name === "camJumper") {
+      leaf.bezierCurveTo(-2.18, -3.16, -6.35, -4.22, -9.47, -4.11);
+      leaf.lineTo(u - 0.17, v - 1.23);
+      leaf.lineTo(u - 0.09, v);
+      leaf.lineTo(u + 0.075, v - 0.025);
+      leaf.lineTo(u + 0.44, v - 0.978);
+      leaf.bezierCurveTo(-6.24, -4.02, -2.41, -2.977, -0.62, -0.86);
+    } else {
+      leaf.bezierCurveTo(-3.24, -4.38, -8.57, -5.71, -13.9, -4.17);
+      leaf.lineTo(u - 0.121, v - 0.09);
+      leaf.lineTo(u + 0.09, v);
+      leaf.lineTo(u + 0.677, v - 0.4);
+      leaf.bezierCurveTo(-8.82, -5.35, -3.68, -4.48, -0.59, -0.924);
+    }
+    leaf.closePath();
+    // Both feet fit under the hour yoke. The longer spring rises to the
+    // hammer pin while the jumper stays in the plane of the lower cam.
+    const span = new ExtrudeGeometry(leaf, {
+      depth: h - 0.016,
+      bevelEnabled: false,
+      curveSegments: 40,
+    });
+    const vertices = span.attributes.position;
+    const rise = name === "hammerSpring" ? 0.71 : 0;
+    for (let i = 0; i < vertices.count; i++) {
+      const k = Math.max(0, Math.min(1, (vertices.getX(i) + 0.73) / (u + 1.8)));
+      vertices.setZ(i, vertices.getZ(i) + k * rise);
+    }
+    span.computeVertexNormals();
+    add(span, "polish", 0, 0, z + 0.008);
+    ring(u, v, z + rise, radius, 0, h, "steel", 0.004, 96);
+  }
+}
+function controls() {
+  part("cam", 2, p.cam);
+  // The slotted screw is fixed. Trace the two lobed plates in the rest
+  // photograph, using the smaller pin to track their orientation.
+  const clutch = flank(clutchPivot, follower, -yokeTravel, noseRadius);
+  // The working edge is the envelope of the swinging nose in cam space.
+  tagMesh("carrierCam", () =>
+    slab(
+      [[0.44, -1.325], ...clutch, [0.76, 0.53]],
+      2.407,
+      0.176,
+      "steel",
+      0.001
+    )
+  );
+  const brake = flank(p.brake, brakeNose, brakeSwing, brakeRadius).slice(2, -2);
+  tagMesh("brakeCam", () =>
+    slab([[0.51, 0.68], ...brake, [-0.11, 0.8]], 2.823, 0.053, "steel", 0.003)
+  );
+  const {
+    firstLift: [fx, fy],
+    flat,
+    length,
+    radius,
+  } = hammerLift;
+  disc(
+    p.hammer[0] + fx - p.cam[0],
+    p.hammer[1] + fy - p.cam[1],
+    3.039,
+    radius,
+    0.166,
+    "steel",
+    0.014
+  );
+  // The loose cam and the uncovered plate at 6:10 in the second
+  // service both show two holes. Retain the reconstructed pin axes.
+  // Depths, pin seating and clearances remain estimates.
+  const hammerPin = [-0.65, -1.53];
+  const lowerPin = [0.244, 1.464];
+  function camBore([x, y], radius) {
+    const path = new Path();
+    path.absarc(x, y, radius, 0, tau, true);
+    return path;
+  }
+  profile(lowerCam, 2.35, 0.46, "steel", p.cam, camTeeth.bevel, false, [
+    ...shoulderBore(0.34),
+    camBore(hammerPin, 0.234),
+    camBore(lowerPin, 0.193),
+  ]);
+  profile(
+    [
+      [418, 843],
+      [427, 838],
+      [429, 808, 445, 787, 463, 783],
+      [479, 776, 509, 782, 519, 797],
+      [539, 841],
+      [541, 861],
+      [535, 872],
+      [510, 867],
+      [495, 865, 495, 889, 483, 895],
+      [473, 903, 460, 903, 453, 894],
+      [440, 881, 426, 863, 418, 843],
+    ],
+    2.82,
+    0.24,
+    "steel",
+    p.cam,
+    0.036,
+    false,
+    shoulderBore(0.34)
+  );
+  // Shallow register on the common hub couples the upper and lower
+  // plates. Keep the bore free for the stationary shoulder screw.
+  ring(0, 0, 2.8, 0.69, 0.35, 0.031, "steel", 0.004);
+  disc(...hammerPin, 2.36, 0.221, 0.46, "steel", 0.007);
+  disc(...hammerPin, 3.06, 0.32, 0.035, "dark");
+  disc(...hammerPin, 3.095, 0.26, 0.06, "steel");
+  disc(...lowerPin, 2.36, 0.18, 0.45, "steel", 0.007);
+  disc(...lowerPin, 2.81, 0.205, 0.01, "dark");
+  // Carry the red tracking mark on the cam, clear of the screw head.
+  bar(0, 0.94, 0, 1.55, 2.966, 0.21, 0.094, "steel");
+  bar(0, 1.25, 0, 1.54, 3.06, 0.14, 0.045, "ruby");
+  part("camPivot", 2, p.cam, 0, "supports");
+  // The common shoulder supports both cam plates on the train deck.
+  pilot(seats.cam);
+  disc(0, 0, 2.301, 0.516, 0.042, "steel", 0.006);
+  disc(0, 0, 2.321, 0.267, 0.761, "steel");
+  screw(
+    0,
+    0,
+    3.066,
+    1.01,
+    1.52,
+    "Switching cam pivot",
+    "The two cam plates turn around this stationary screw. Follow the small red mark as the pawl indexes the cam on Start and Stop."
+  );
+
+  // Cut the full-height ends from the plate at a shared edge. The
+  // mesh split lets us test each contact without a second striking face.
+  // DTK 9–10 constrain the slope. Thickness and length are model fits.
+  part("hammerFeet", 2, p.hammer, 0, "hammer");
+  function forkEnd(x, { angle, end: left, start: right }) {
+    const c = Math.cos(angle),
+      s = Math.sin(angle);
+    const cs = Math.cos(hammerSwing),
+      sn = Math.sin(hammerSwing);
+    const at = (t, depth) => {
+      const u = x - p.hammer[0] - (heartSeat + depth) * c - t * s;
+      const v = -p.hammer[1] - (heartSeat + depth) * s + t * c;
+      return [u * cs - v * sn, u * sn + v * cs];
+    };
+    const a = at(left, 0.18),
+      b = at(right, 0.18);
+    slab([a, at(left, 0), at(right, 0), b], 2.86, 0.5, "brushed", 0);
+    const crop = ([u, v]) => [
+      365.5 + ((u + p.hammer[0]) * 343) / (502 * unit),
+      371 - ((v + p.hammer[1]) * 343) / (502 * unit),
+    ];
+    return [crop(a), crop(b)];
+  }
+  const [minutesLeft, minutesRight] = forkEnd(p.counter[0], minutesEdge);
+  const [secondsLeft, secondsRight] = forkEnd(0, secondsEdge);
+
+  part("hammer", 2, p.hammer);
+  // Trace both noses, the open crotch and the cut-back left wing. The
+  // long lower curve goes around the operating yoke screw rather than over it.
+  trace(
+    [
+      [226, 659],
+      [211, 655, 214, 639, 225, 633],
+      [266, 614, 266, 570, 228, 535],
+      [185, 500, 129, 482, 98, 524],
+      [91, 535, 82, 538, 86, 522],
+      [88, 503, 96, 481, 102, 476],
+      [120, 495, 138, 479, 129, 455],
+      [121, 430, 106, 425, ...minutesLeft],
+      minutesRight,
+      [144, 447, 149, 480, 184, 478],
+      [210, 477, 229, 438, 241, 414],
+      [252, 389, 263, 374, ...secondsLeft],
+      secondsRight,
+      [302, 395, 291, 396, 283, 404],
+      [272, 415, 268, 435, 260, 449],
+      [263, 457, 278, 457, 289, 458],
+      [299, 458, 298, 466, 288, 468],
+      [245, 474],
+      [228, 477, 220, 492, 232, 505],
+      [301, 570],
+      [302, 590],
+      [292, 598],
+      [305, 622, 293, 642, 279, 648],
+      [234, 660],
+    ],
+    3.22,
+    0.14,
+    "brushed",
+    p.hammer,
+    0,
+    false,
+    shoulderBore(0.332)
+  );
+  // Gold-colored collar with a steel pin at the hammer pivot.
+  ring(0, 0, 3.36, 0.65, 0.327, 0.044, "dark");
+  ring(0, 0, 3.404, 0.595, 0.367, 0.112, "gold");
+  ring(0, 0, 3.49, 0.513, 0.378, 0.047, "brass", 0.014);
+  const toe = rearLeaves.hammerPad;
+  const sx = toe[0] - p.hammer[0],
+    sy = toe[1] - p.hammer[1];
+  ring(sx, sy, 3.36, rearLeaves.hammerRadius, 0, 0.05, "steel", 0.018, 96);
+  disc(sx, sy, 3.41, 0.302, 0.045, "gold");
+  disc(sx, sy, 3.455, 0.148, 0.05, "dark");
+
+  // The plate and spring pad are traced in the held position. Only
+  // the reconstructed lifting face below is laid out at zero.
+  rotatePart(-hammerSwing);
+  // The eccentric lifts this lip from zero past the catch. At Stop
+  // the lip follows the eccentric until the catch takes the load.
+  const h = radius + 0.006;
+  slab(
+    [
+      [-0.25, h],
+      [length + 0.055, h],
+      [length + 0.055, h + 0.248],
+      [-0.38, h + 0.367],
+    ],
+    3.106,
+    0.136,
+    "steel",
+    0.002,
+    fx,
+    fy,
+    flat
+  );
+  bar(0.25, 0.47, fx - 0.31, fy + 0.22, 3.142, 0.39, 0.135, "brushed");
+  // Restore the photographed plate angle before adding the catch.
+  rotatePart(hammerSwing);
+  // The underside of the hook is specified with the hammer raised.
+  const [hx, hy] = hook.map((c, i) => c - p.hammer[i]);
+  const [rx, ry] = latch.ramp;
+  // The entry ramp and straight retaining face meet at a round nose.
+  // Construct the actual offset triangle used by the contact calculation.
+  const lip = new Shape();
+  const slope = Math.atan2(ry, rx) + Math.PI / 2;
+  const r = latch.hookRadius;
+  lip.absarc(0, 0, r, 0, slope + Math.PI);
+  lip.absarc(rx, ry, r, slope + Math.PI, 1.5 * Math.PI);
+  lip.absarc(0, ry, r, 1.5 * Math.PI, 2 * Math.PI);
+  lip.closePath();
+  slab(lip, 3.145, 0.119, "steel", 0, hx, hy, latch.axis, 24);
+  bar(hx, hy, hx + 0.57, hy - 0.78, 3.242, 0.225, 0.084, "brushed");
+
+  brakeLever();
+
+  // The reference distinguishes an upper blade with a circular recess
+  // from the short lower piece under the hammer. The pivot screws stay put.
+  // The 3861 without its hammer exposes two guide screws over slots.
+  // Sweep both guide centers in the rocking blade frame.
+  part("upperLever", 2, p.operating, 0, "upperLever");
+  const [ox, oy] = p.operating;
+  const [shoeX, shoeY] = [leverPad[0] - ox, leverPad[1] - oy];
+  const [studX, studY] = [bladeStud[0] - ox, bladeStud[1] - oy];
+  disc(shoeX, shoeY, 0.58, plunger.pad, 0.266, "polish", 0.025);
+  bar(shoeX, shoeY, studX, studY, 0.586, 0.644, 0.266, "steel");
+  // The shoe sits under the bridge. Its vertical stud lifts out with the lever.
+
+  function guideSlot(x, y, r, hole = new Path()) {
+    const [dx, dy] = operatingOffset(1, [ox + x, oy + y]);
+    const slotX = dx * Math.cos(bladeSwing) + dy * Math.sin(bladeSwing);
+    const slotY = dy * Math.cos(bladeSwing) - dx * Math.sin(bladeSwing);
+    const a = Math.atan2(slotY, slotX) + Math.PI / 2;
+    hole.absarc(x, y, r, a, a - Math.PI, true);
+    hole.absarc(x - slotX, y - slotY, r, a - Math.PI, a - 2 * Math.PI, true);
+    hole.closePath();
+    return hole;
+  }
+  // The lower web continues past the second shoulder screw. The V
+  // receives the short connecting piece, which tips as the cam changes.
+  const [gx, gy] = innerGuide.map((n, i) => n - p.operating[i]);
+  const [qx, qy] = pawlPivot.map((n, i) => n - p.operating[i]);
+  const web = new Shape();
+  // Preserve the web around the outer end of the longer slot. Cutting
+  // a hole across the edge triangulates the face across the guide post.
+  web.moveTo(-1.46, 0.37);
+  web.quadraticCurveTo(-1.42, 1.42, 0.27, 0.84);
+  web.lineTo(gx + 0.32, gy + 1.08);
+  web.lineTo(qx + 0.29, qy + 0.85);
+  web.lineTo(qx + 0.08, qy + 0.54);
+  web.lineTo(qx - 0.47, qy + 0.23);
+  web.lineTo(qx - 0.43, qy - 0.19);
+  web.lineTo(qx - 0.33, qy - 0.91);
+  web.lineTo(gx - 0.47, gy - 0.67);
+  web.lineTo(-0.58, -0.82);
+  web.quadraticCurveTo(-1.46, -0.46, -1.46, 0.37);
+  web.closePath();
+  web.holes.push(guideSlot(0, 0, 0.457), guideSlot(gx, gy, 0.384));
+  // The old web passed through the extended bridge during start.
+  // Keep the web just above the face and below the pawl. The cup
+  // reaches around the pawl nose. These thin sections are inferred.
+  slab(web, 2.131, 0.05, "brushed", 0.006);
+  // An open cup bears against the rounded point. Do not attach the
+  // connector to the far end of the blade or to either guide screw.
+  const cup = new Shape();
+  const cupAngle = Math.atan2(gy - qy, gx - qx);
+  cup.absarc(qx, qy, 0.593, cupAngle - 0.94, cupAngle + 0.94, false);
+  cup.absarc(
+    qx,
+    qy,
+    socketRadius + 0.009,
+    cupAngle + 0.94,
+    cupAngle - 0.94,
+    true
+  );
+  cup.closePath();
+  slab(cup, 2.168, 0.067, "steel", 0, 0, 0, 0, 18);
+  seatWith("bridge");
+  disc(studX, studY, 0.852, 0.306, 1.678, "steel");
+
+  const local = (x, y) => photoPoint(x, y).map((n, i) => n - p.operating[i]);
+  const bore = new Path();
+  bore.absarc(...local(53, 327), 0.625, 0, tau, true);
+  const seat = guideSlot(0, 0, 0.459);
+  trace(
+    [
+      [66, 222],
+      [73, 217, 100, 225, 96, 240],
+      [88, 288, 79, 324, 86, 363],
+      [93, 392, 105, 400, 117, 424],
+      [119, 433, 119, 439, 112.8, 446.5],
+      [106, 451, 71, 430, 48, 424],
+      [16, 416, 18, 376, 26, 334],
+      [32, 289, 46, 245, 66, 222],
+    ],
+    2.53,
+    0.23,
+    "brushed",
+    p.operating,
+    0.036,
+    false,
+    [bore, seat]
+  );
+  ring(...local(53, 327), 2.757, 0.629, 0.589, 0.022, "chrome", 0.006);
+  const bladePin = bladeStud.map((n, i) => n - p.operating[i]);
+  disc(...bladePin, 2.76, 0.338, 0.045, "dark");
+  disc(...bladePin, 2.805, 0.219, 0.07, "polish");
+  // A common slotted shoulder keeps the two heights aligned with the
+  // outer screw. Only the slot and exposed edges can be measured.
+  const shoulder = guideSlot(0, 0, 0.665, new Shape());
+  shoulder.holes.push(guideSlot(0, 0, 0.459));
+  slab(shoulder, 2.181, 0.349, "brushed", 0);
+  // Keep the original survey IDs for the operating yoke and return spring.
+  // The short lever in the exposed view bears on the connector post.
+  part("resetTrip", 2, p.resetTrip, 0, "upperLever");
+  const pivotBore = new Path();
+  pivotBore.absarc(0, 0, 0.314, 0, tau, true);
+  // DTK 11–13 expose a single plate that lifts clear of the spring.
+  // The bushing carries the plate between the bridge seat and screw.
+  // Its hidden height and the underside of the pin are estimates.
+  ring(0, 0, 2.252, 0.55, 0.32, 0.487, "steel", 0.005, 72);
+  disc(...tripPost, 2.503, returnStudRadius, 0.263, "steel");
+  const cheek = new Shape();
+  // Free edge fitted to DTK 11 and 13, the loose layout and two mounted views.
+  // Keep the working edge and the pivot independent of this contour.
+  cheek.moveTo(1.068, -0.685);
+  cheek.bezierCurveTo(0.059, -1.146, -0.43, -1.68, -0.97, -2.01);
+  cheek.bezierCurveTo(-1.46, -2.34, -2.06, -1.97, -1.83, -1.32);
+  cheek.bezierCurveTo(-1.58, -0.61, -1.45, -0.25, -1.83, 0.15);
+  cheek.bezierCurveTo(-2.26, 0.64, -1.88, 1.29, -1.25, 1.15);
+  // The pin approaches this inclined edge. The notch and rounded
+  // outside of the nose are visible beside the pin seat in DTK 13.
+  cheek.bezierCurveTo(-0.91, 1.07, -0.57, 1.09, ...yokeEdge(yokeFace.near));
+  cheek.lineTo(...yokeEdge(yokeFace.far));
+  cheek.bezierCurveTo(1.78, 2.32, 1.5, 2.62, 1.58, 2.79);
+  cheek.bezierCurveTo(1.77, 3.17, 2.13, 3.08, 2.41, 2.96);
+  cheek.bezierCurveTo(2.92, 2.69, 2.923, 2.14, 2.704, 1.674);
+  cheek.lineTo(1.068, -0.685);
+  cheek.closePath();
+  cheek.holes.push(pivotBore);
+  // The outboard curve passes below the brake arm at rest. Keep the
+  // measured outline and allow axial clearance beneath its 2.89 floor.
+  // The plate thickness and boss shoulder are estimated.
+  const floor = 2.717;
+  const top = 2.878;
+  slab(cheek, floor, top - floor, "brushed", 0, 0, 0, 0, 24);
+  ring(0, 0, top - 0.01, 0.774, 0.32, 3.156 - top, "steel", 0.005, 72);
+  disc(...tripPost, top - 0.015, 0.199, 0.035, "polish", 0.006);
+  part("tripSpring", 2, tripAnchor, 0, "upperLever");
+  buildReturnLeaf();
+  // DTK 14, 15 and 23. The narrow shaft runs through the exposed slot.
+  // Its shoulder sits above the moving leg. Both spring legs stay with
+  // the channel as the pin lifts. The lining depth is inferred.
+  part("hammerBolt", 2, latch.bolt, 0, "lowerPusher");
+  disc(0, 0, 1.29, latch.radius, 1.907, "steel", 0.004);
+  disc(0, 0, 2.307, 0.181, 0.122, "chrome", 0.009);
+  disc(0, 0, 3.194, 0.083, 0.014, "polish");
+  part("boltSpring", 2, latch.bend, 0, "lowerPusher");
+  // Rigid contact proxy. The viewer bends its root into the fixed arc.
+  flatLeaf(latch.legLength, latch.wire, latch.floor, latch.thickness);
+  seatWith("bridge");
+  part("boltGuide", 2, [0, 0], 0, "supports");
+  const [bx, by] = latch.bolt;
+  const guide = new Shape();
+  const end = latch.slotLength;
+  guide.absarc(0, 0, 0.312, Math.PI, tau);
+  guide.absarc(0, end, 0.312, 0, Math.PI);
+  guide.closePath();
+  const slot = new Path();
+  const clearance = latch.radius + 0.007;
+  slot.absarc(0, 0, clearance, 0, -Math.PI, true);
+  slot.absarc(0, end, clearance, Math.PI, 0, true);
+  slot.closePath();
+  guide.holes.push(slot);
+  slab(guide, 1.306, 0.052, "steel", 0, bx, by, latch.axis, 24);
+  const [bendX, bendY] = latch.bend;
+  // Bend of the U-wire. The long leg turns about the tangent end.
+  const arc = new Shape();
+  const bendRadius = 0.606;
+  const a = latch.arcStart,
+    b = 1.891;
+  arc.absarc(0, 0, bendRadius + latch.wire, a, b);
+  arc.absarc(0, 0, bendRadius - latch.wire, b, a, true);
+  arc.closePath();
+  const ux = bendX - bendRadius * Math.cos(a) + latch.join[0],
+    uy = bendY - bendRadius * Math.sin(a) + latch.join[1];
+  slab(arc, latch.floor, latch.thickness, "steel", 0, ux, uy, 0, 24);
+  // Last visible point at the lip in the second service. The short
+  // vertical return ends 0.005 above the floor. Its depth is unknown.
+  const root = [-9.74, -3.13];
+  bar(
+    ux + bendRadius * Math.cos(b),
+    uy + bendRadius * Math.sin(b),
+    ...root,
+    latch.floor,
+    2 * latch.wire,
+    latch.thickness,
+    "steel"
+  );
+  disc(...root, 1.375, latch.wire, 0.624, "steel");
+  seatWith("bridge");
+  part("brakePivot", 2, p.brake, 0, "supports");
+  pilot(seats.brake);
+  disc(0, 0, 2.622, 0.339, 0.533, "steel", 0.004);
+  screw(
+    0,
+    0,
+    3.135,
+    0.95,
+    -0.168,
+    "Brake pivot",
+    "The brake rocks on this shoulder. On Stop its shoe holds the central runner. Reset lifts the shoe so the runner can turn back to zero."
+  );
+  // DTK service photographs 11 and 12 expose both heads together.
+  // Their apparent widths agree. The hidden shoulders remain distinct.
+  const guideHeadRadius = 35 * unit;
+  part("startPivot", 2, p.operating, 0, "supports");
+  tagMesh("outerGuide", () => {
+    pilot(seats.outer);
+    disc(0, 0, 1.816, 0.405, 0.956, "steel", 0.006);
+    screw(
+      0,
+      0,
+      2.772,
+      guideHeadRadius,
+      0.798,
+      "Outer yoke guide",
+      "The shoulder passes through a slot. The blade slides under this head and the inner guide as the upper pusher moves in."
+    );
+  });
+  tagMesh("innerGuide", () => {
+    pilot(seats.inner, gx, gy);
+    disc(gx, gy, 1.81, 0.338, 1.214, "steel", 0.006);
+    screw(
+      gx,
+      gy,
+      3.024,
+      guideHeadRadius,
+      -0.47,
+      "Inner yoke guide",
+      "The second fixed screw is visible with the hammer removed. Its shoulder guides the inner slot near the connecting piece."
+    );
+  });
+  part("buttonScrews", 2, [0, 0], 0, "supports");
+  // The two diameters are visible between the hammer post and inner guide.
+  ring(
+    ...p.resetTrip,
+    1.769,
+    0.878,
+    seats.reset.bore,
+    0.123,
+    "steel",
+    0.02,
+    80
+  );
+  ring(
+    ...p.resetTrip,
+    1.885,
+    0.637,
+    seats.reset.bore,
+    0.203,
+    "steel",
+    0.008,
+    80
+  );
+  ring(...p.resetTrip, 2.082, 0.633, 0.322, 0.165, "steel", 0.019, 80);
+  // Leave the broad seat on the bridge when the yoke screw lifts.
+  seatWith("bridge");
+  // The spigot bottoms on the inner step but clears the wall as it lifts.
+  pilot(seats.reset, ...p.resetTrip);
+  disc(...p.resetTrip, seats.reset.floor, 0.304, 0.161, "steel", 0.006);
+  disc(...p.resetTrip, 2.247, 0.261, 0.926, "steel");
+  screw(
+    ...p.resetTrip,
+    3.151,
+    0.915,
+    -0.979,
+    "Operating yoke pivot",
+    "The operating yoke rocks about this screw when the upper pusher moves. The separate loop spring returns the yoke."
+  );
+  part("levers", 2, [0, 0], 0, "supports");
+  // The mounted eye in DTK 12 and the exposed post in 14 register
+  // with the single circular seat on the bare bridge. The shoulder
+  // continues above that insert. Its section is a reconstruction.
+  tagMesh("returnPost", () => {
+    disc(...tripAnchor, 2.134, 0.4, 0.411, "steel", 0.007);
+    disc(...tripAnchor, 2.533, 0.311, 0.158, "polish", 0.006);
+  });
+  tagMesh("carrierScrew", () => {
+    // A stationary shoulder screw retains the plate through a clearance
+    // hole. Its shank is narrower than the swept hole. Its head is wider.
+    fixedHead(() => {
+      disc(...onBack(765, 660), 2.144, 0.324, 0.288, "steel");
+      bolt(
+        765,
+        660,
+        2.42,
+        30,
+        -0.092,
+        "Coupling yoke retaining screw",
+        "The broad head keeps the yoke down. The hole around its shank is deliberately oversized so the yoke can swing about the split pivot at its other end."
+      );
+    });
+  });
+  // DTK 11–14. The slotted blade and the pointed connector lift
+  // off their posts. The plate beneath them is clear. Leave the
+  // moving solids above as the only copies of these silhouettes.
+  tagMesh("bridgeStop", () => {
+    disc(...boltScrew, 1.375, 0.275, 0.761, "steel", 0.004);
+    screw(
+      ...boltScrew,
+      2.126,
+      24 * unit,
+      -0.22,
+      "Screw beside the hammer bolt",
+      "This screw stays on the train bridge after the bolt and spring come out. The photos leave its function and the depth of its seat uncertain."
+    );
+    seatWith("bridge");
+  });
+  // DTK 29 exposes the continuous eye, taper and U. The second service
+  // at 5:40 shows the fork aligned with the runner axis. Rise, thickness
+  // and the interface under the rotating collar remain estimates.
+  tagMesh("runnerSpring", () => {
+    const foot = runnerSpringEye;
+    const direction = Math.atan2(-foot[1], -foot[0]);
+    const root = -Math.hypot(...foot);
+    const leaf = new Shape();
+    leaf.absarc(root, 0, 0.78, 0.92, tau - 0.92, false);
+    leaf.bezierCurveTo(
+      root + 0.78,
+      -0.35,
+      root + 0.87,
+      -0.22,
+      root + 1.3,
+      -0.22
+    );
+    leaf.lineTo(-1.14, -0.205);
+    leaf.bezierCurveTo(-0.65, -0.205, -0.65, -0.6, -0.09, -0.6);
+    leaf.quadraticCurveTo(0.124, -0.6, 0.124, -0.487);
+    leaf.quadraticCurveTo(0.124, -0.39, 0, -0.39);
+    leaf.absarc(0, 0, 0.39, -Math.PI / 2, (-3 * Math.PI) / 2, true);
+    leaf.quadraticCurveTo(0.124, 0.39, 0.124, 0.487);
+    leaf.quadraticCurveTo(0.124, 0.6, -0.09, 0.6);
+    leaf.bezierCurveTo(-0.65, 0.6, -0.65, 0.205, -1.14, 0.205);
+    leaf.lineTo(root + 1.3, 0.22);
+    leaf.bezierCurveTo(
+      root + 0.87,
+      0.22,
+      root + 0.78,
+      0.35,
+      root + 0.78 * Math.cos(0.92),
+      0.78 * Math.sin(0.92)
+    );
+    leaf.closePath();
+    leaf.holes.push(new Path().absarc(root, 0, 0.353, 0, tau, true));
+    const { geo, bevel } = slabGeometry(leaf, 0.056, 0.005, 24);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const t = Math.max(0, Math.min(1, (pos.getX(i) + 3.18) / 2.02));
+      pos.setZ(i, pos.getZ(i) + 0.06 * t * t * (3 - 2 * t));
+    }
+    geo.computeVertexNormals();
+    add(geo, "brushed", 0, 0, 2.141 + bevel, direction);
+    disc(...foot, 2.143, 0.321, 0.057, "steel", 0.004);
+    screw(
+      ...runnerSpringEye,
+      2.196,
+      20 * unit,
+      0.383,
+      "Runner friction spring screw",
+      "This screw secures a forked spring beneath the chronograph seconds wheel. The spring steadies the hand as the wheel turns. A separate brake stops it. The bend and contact height are estimates.",
+      0.12
+    );
+    seatWith("bridge");
+  });
+  // DTK 7–9. The separate curved leaf and its pierced end are
+  // already part of clutchSpring. Keep its screw and locating pin.
+  tagMesh("springFixing", () => {
+    fixedHead(() => {
+      disc(...clutchSpringRoot, 2.432, 0.308, 0.162, "steel");
+      bolt(
+        ...aperture(658, 482),
+        2.577,
+        24,
+        -0.88,
+        "Coupling spring screw",
+        "The curved leaf presses the coupling yoke toward the central runner. Start lets the spring push it in. Stop pushes the yoke back against the spring. The spring seat and hidden bends are inferred."
+      );
+    });
+    pin(...aperture(658, 511), 2.435, 12);
+  });
+  tagMesh("camStop", () => {
+    // The stop under the raised top cam plate.
+    pin(...aperture(363, 556), 2.168, 10, "dark");
+    seatWith("bridge");
+  });
+  rearSprings();
+  const tail = p.hourYoke;
+  part("switchTail", 2, tail, 0, "switchTail");
+  profile(
+    [
+      [511, 878],
+      [536, 882, 552, 901, 594, 875],
+      [622, 860, 646, 852, 667, 831],
+      [743, 783, 788, 754, 809, 700],
+      [824, 660],
+      [893, 596, 905, 509, 909, 457],
+      [913, 425, 967, 417, 970, 452],
+      [972, 474, 955, 473, 948, 505],
+      [941, 568, 918, 605, 906, 628],
+      [901, 648, 916, 711, 862, 730],
+      [821, 730, 786, 775, 759, 817],
+      [714, 856, 593, 944, 529, 919],
+      [501, 902],
+    ],
+    2.74,
+    0.35,
+    "brushed",
+    tail,
+    0.055,
+    false,
+    shoulderBore(0.34)
+  );
+  const [tx, ty] = p.hourStud;
+  // Visible cap and concealed through-pin are concentric. The pin lifts
+  // clear of the open switch nose with the rear yoke during disassembly.
+  disc(
+    tx - tail[0],
+    ty - tail[1],
+    -2.719,
+    yokeStudRadius,
+    5.477,
+    "steel",
+    0.013
+  );
+  disc(tx - tail[0], ty - tail[1], 3.09, 15 * unit, 0.046, "dark");
+  disc(tx - tail[0], ty - tail[1], 3.136, 12 * unit, 0.064, "steel");
+  part("supports", 2, [0, 0], 0, "supports");
+  disc(...tail, 2.727, 0.268, 0.38, "steel");
+  bolt(
+    855,
+    683,
+    3.096,
+    34,
+    -1.405,
+    "Hour recorder yoke pivot",
+    "The long curved lever rocks on this fixed shoulder. Its nose follows the lower cam. The other end signals the hour lock under the dial. The hidden transfer is inferred."
+  );
+}
+function surround() {
+  part("rim", 3.5, [0, 0], 1.2, "rim");
+  // Relief in the spacer on the side of the operating rods and reset stem.
+  for (const [z, h, outer, inner, finish] of [
+    [-1.96, 2.17, 14.62, 13.96, "steel"],
+    [0.21, 2.02, 15.6, 14.5, "dark"],
+  ]) {
+    const seat = new Shape();
+    seat.absarc(0, 0, outer, Math.PI + 1.03, Math.PI + tau - 0.6, false);
+    seat.absarc(0, 0, inner, Math.PI + tau - 0.6, Math.PI + 1.03, true);
+    seat.closePath();
+    slab(seat, z, h, finish, 0.035, 0, 0, 0, 96);
+  }
+  ring(0, 0, 2.23, 15.6, 14.5, 1.5, "steel", 0.14);
+  // The reflective inner wall of the window is exposed at a shallow angle.
+  ring(0, 0, 2.372, 14.54, 13.545, 1.358, "brushed", 0.058);
+  // Six open spanner recesses are milled down to the lower annulus.
+  // Build the outline with short tangent arcs at the roots of each cut.
+  ring(0, 0, 3.73, 18.095, 13.55, 0.31, "steel", 0.092);
+  const shoulder = (outer, inner, z, h, material, edge) => {
+    const face = new Shape();
+    const w = 1.185,
+      floor = 15.627,
+      fillet = 0.342;
+    const lip = Math.asin(w / outer);
+    for (let i = 0; i < 6; i++) {
+      const a = (tau * (i + 0.5)) / 6 + Math.PI / 2 - backOffset;
+      const at = (x, y) => [
+        Math.cos(a) * y - Math.sin(a) * x,
+        Math.sin(a) * y + Math.cos(a) * x,
+      ];
+      if (!i) face.moveTo(...at(-w, Math.sqrt(outer ** 2 - w ** 2)));
+      face.lineTo(...at(-w, floor + fillet));
+      face.quadraticCurveTo(...at(-w, floor), ...at(-w + fillet, floor));
+      face.lineTo(...at(w - fillet, floor));
+      face.quadraticCurveTo(...at(w, floor), ...at(w, floor + fillet));
+      face.lineTo(...at(w, Math.sqrt(outer ** 2 - w ** 2)));
+      face.absarc(0, 0, outer, a + lip, a + tau / 6 - lip, false);
+    }
+    face.closePath();
+    const aperture = new Path();
+    aperture.absarc(0, 0, inner, 0, tau, true);
+    face.holes.push(aperture);
+    slab(face, z, h, material, edge, 0, 0, 0, 42);
+  };
+  shoulder(18.014, 13.61, 4.04, 0.267, "chrome", 0.056);
+  shoulder(17.976, 13.846, 4.307, 0.153, "bezel", 0.029);
+  ring(0, 0, 4.306, 13.827, 13.48, 0.24, "chrome", 0.067);
+  ring(0, 0, 4.463, 13.574, 13.39, 0.129, "steel", 0.042);
+}
+export function caseback() {
+  bridges();
+  wheels();
+  controls();
+  chronographBridge();
+  surround();
+}
+
+function buildReturnLeaf() {
+  const returnLeaf = new Shape();
+  const [eyeX, eyeY] = tripAnchor;
+  const leafPin = yokePin(0);
+  const span = returnShape(leafPin);
+  // Outer and inner edges are the two offsets of the same narrow blade.
+  const edges = span.map(({ x, y }, i) => {
+    const a = span[Math.max(0, i - 1)],
+      b = span[Math.min(i + 1, span.length - 1)];
+    const angle = Math.atan2(b.y - a.y, b.x - a.x);
+    const dx = -0.14 * Math.sin(angle),
+      dy = 0.14 * Math.cos(angle);
+    return [
+      [x + dx, y + dy],
+      [x - dx, y - dy],
+    ];
+  });
+  const lastSection = span.at(-1);
+  const c = Math.cos(lastSection.angle),
+    s = Math.sin(lastSection.angle);
+  const tipPoint = (x, y) => [
+    leafPin[0] + x * c - y * s,
+    leafPin[1] + x * s + y * c,
+  ];
+  returnLeaf.moveTo(-6.18, -9.48);
+  returnLeaf.bezierCurveTo(-6.17, -10.14, -6.03, -10.62, -6.36, -10.49);
+  returnLeaf.quadraticCurveTo(-7.34, -10.14, ...edges[0][0]);
+  const jaw = new Shape();
+  jaw.moveTo(...edges.at(-1)[0]);
+  // The two lips straddle a concave seat. The unloaded terminal is
+  // visible in DTK 12, with the same notch on the loose part in 13.
+  jaw.bezierCurveTo(
+    ...tipPoint(0.48, 1.1),
+    ...tipPoint(0.81, 0.6),
+    ...tipPoint(0.43, 0.08)
+  );
+  jaw.quadraticCurveTo(
+    ...tipPoint(0.355, -0.012),
+    ...tipPoint(notchRadius * Math.cos(0.22), notchRadius * Math.sin(0.22))
+  );
+  jaw.absarc(
+    ...leafPin,
+    notchRadius,
+    lastSection.angle + 0.22,
+    lastSection.angle + 2.54,
+    false
+  );
+  jaw.quadraticCurveTo(...tipPoint(-0.34, 0.13), ...tipPoint(-0.312, 0.37));
+  jaw.bezierCurveTo(
+    ...tipPoint(-0.31, 0.73),
+    ...tipPoint(0.08, 1.03),
+    ...edges.at(-1)[1]
+  );
+  jaw.closePath();
+  returnLeaf.lineTo(...edges[0][1]);
+  returnLeaf.bezierCurveTo(-7.79, -9.02, -7.6, -8.7, -7.06, -8.67);
+  returnLeaf.bezierCurveTo(-6.59, -8.62, -6.18, -8.99, -6.18, -9.48);
+  returnLeaf.closePath();
+  const eyeBore = new Path();
+  eyeBore.absarc(eyeX, eyeY, 0.331, 0, tau, true);
+  returnLeaf.holes.push(eyeBore);
+  // Keep the long cap triangles out of the flexible span. Every
+  // section shares both edges with its neighbours, without internal walls.
+  const triangles = [];
+  const height = 0.145;
+  function wall([x, y], [u, v]) {
+    triangles.push(
+      x,
+      y,
+      0,
+      x,
+      y,
+      height,
+      u,
+      v,
+      height,
+      x,
+      y,
+      0,
+      u,
+      v,
+      height,
+      u,
+      v,
+      0
+    );
+  }
+  function face(a, b, c) {
+    triangles.push(
+      ...a,
+      height,
+      ...b,
+      height,
+      ...c,
+      height,
+      ...c,
+      0,
+      ...b,
+      0,
+      ...a,
+      0
+    );
+  }
+  function cap(part, [left, right]) {
+    const l = new Vector2(...left),
+      r = new Vector2(...right);
+    const { shape, holes } = part.extractPoints(24);
+    const indices = ShapeUtils.triangulateShape(shape, holes);
+    const points = [...shape, ...holes.flat()].map((p) => p.toArray());
+    for (const [a, b, c] of indices) face(points[a], points[b], points[c]);
+    for (const path of [shape, ...holes]) {
+      const outer = path === shape;
+      if (ShapeUtils.isClockWise(path) !== outer) path.reverse();
+      for (const [i, p] of path.entries()) {
+        const q = path[(i + 1) % path.length];
+        if (
+          outer &&
+          ((p.equals(l) && q.equals(r)) || (p.equals(r) && q.equals(l)))
+        )
+          continue;
+        wall(p.toArray(), q.toArray());
+      }
+    }
+  }
+  cap(returnLeaf, edges[0]);
+  cap(jaw, edges.at(-1));
+  for (let i = 1; i < edges.length; i++) {
+    const [a, b] = edges[i - 1],
+      [c, d] = edges[i];
+    face(a, b, c);
+    face(b, d, c);
+    wall(a, c);
+    wall(d, b);
+  }
+  const metal = new BufferGeometry();
+  metal.setAttribute("position", new Float32BufferAttribute(triangles, 3));
+  metal.computeVertexNormals();
+  add(metal, "brushed", -eyeX, -eyeY, 2.55);
+}

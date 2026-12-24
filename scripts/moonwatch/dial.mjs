@@ -1,0 +1,247 @@
+import {
+  BufferGeometry,
+  Float32BufferAttribute,
+  Path,
+  Shape,
+  Vector3,
+} from "three";
+
+import {
+  handProfile,
+  registers,
+  tau,
+  dialScale as u,
+} from "../../src/features/moonwatch/mechanism.ts";
+import {
+  add,
+  disc,
+  omegaMark,
+  part,
+  registerPostRadius,
+  ring,
+  slab,
+  slabGeometry,
+} from "./geometry.mjs";
+
+// Front faces point towards -Z. All centers stay in the movement's
+// coordinates. Only the printed artwork is mirrored for the dial view.
+function plate(outer, aperture, z, thickness, finish) {
+  const outline = new Shape();
+  outline.absarc(0, 0, outer * u, 0, tau, false);
+  for (const [x, y, r] of [
+    [0, 0, 1.155],
+    ...registers.map(({ axis }) => [...axis, aperture]),
+  ]) {
+    const bore = new Path();
+    bore.absarc(x, y, r, 0, tau, true);
+    outline.holes.push(bore);
+  }
+  slab(outline, z, thickness, finish, 0.01, 0, 0, 0, 72);
+}
+
+export function dial() {
+  part("subplate", -2.67, [0, 0], 0, "dial");
+  plate(205, 0.19, -3.31, 0.055, "white");
+  part("dial", -3.08);
+  omegaMark(0.55, -3.77, 0.14, "rhodium", 130 * u, 0, true);
+  plate(171, 62.65 * u, -3.63, 0.3, "lacquer");
+  ring(0, 0, -3.49, 211.35 * u, 170.85 * u, 0.16, "lacquer", 0.027);
+  ring(0, 0, -3.61, 171.4 * u, 170.6 * u, 0.11, "lacquer", 0.016);
+  for (const { axis } of registers) {
+    ring(...axis, -3.62, 62.83 * u, 61.5 * u, 0.3, "rhodium", 0.04);
+    ring(...axis, -3.39, 61.53 * u, 60.8 * u, 0.07, "rhodium", 0.02);
+  }
+  // Polished batons bridge the step. Twin round plots flank twelve.
+  for (let i = 0; i < 12; i++) {
+    const a = (i * tau) / 12;
+    const baton = (w, from, to, z, h, material) =>
+      slab(
+        [
+          [-w, from],
+          [w, from],
+          [w, to],
+          [-w, to],
+        ].map(([x, y]) => [u * x, u * y]),
+        z,
+        h,
+        material,
+        0.012,
+        0,
+        0,
+        a
+      );
+    baton(3.65, 157.3, 204.5, -3.737, 0.108, "rhodium");
+    baton(3.25, 196.8, 203.7, -3.754, 0.019, "lume");
+  }
+  for (const x of [-10.5, 10.5]) {
+    disc(x * u, 163.5 * u, -3.717, 4.5 * u, 0.088, "rhodium");
+    disc(x * u, 163.5 * u, -3.745, 3.25 * u, 0.03, "lume");
+  }
+
+  part("bezel", -2.97, [0, 0], 0, "dial");
+  ring(0, 0, -4.14, 16.97, 15.32, 1.02, "dark", 0.2);
+  ring(0, 0, -4.82, 17.33, 15.85, 1.15, "steel", 0.15);
+  ring(0, 0, -4.95, 19.81, 16.89, 1.53, "polish", 0.15);
+  ring(0, 0, -5.02, 19.59, 17.06, 0.22, "ceramic", 0.055);
+  ring(0, 0, -4.28, 16.53, 16.08, 0.23, "dark");
+  ring(0, 0, -3.59, 15.43, 15.31, 0.27, "polish");
+
+  // Each hand carries a hollow collet over the end of its own staff.
+  // These are illustrative seats. Allow a small radial gap between the
+  // tessellated surfaces, as on the friction fit inside the cannon.
+  for (const { id, axis } of registers) {
+    part(id, -3.32, axis, 0, "dial");
+    // Dark bevel keeps the polished hand legible against white lacquer.
+    hand(
+      [
+        [-1.92, -7],
+        [1.92, -7],
+        [1.92, 48],
+        [0.64, 56],
+        [-0.64, 56],
+        [-1.92, 48],
+      ],
+      -3.805,
+      0.036,
+      "dark"
+    );
+    hand(handProfile(id), -3.825, 0.052, "rhodium");
+    disc(0, 0, -3.86, 0.57, 0.09, "chrome");
+    ring(
+      0,
+      0,
+      -3.782,
+      0.21,
+      registerPostRadius + 0.0005,
+      0.16,
+      "steel",
+      0.005,
+      120
+    );
+    disc(0, 0, -3.886, 0.24, 0.035, "steel");
+    disc(0, 0, -3.899, 0.092, 0.018, "dark");
+  }
+  for (const [id, l, w, z] of [
+    ["hour", 133, 6.35, -4.065],
+    ["minute", 204, 5.35, -4.298],
+  ]) {
+    part(id, -3.45, [0, 0], 0, "dial");
+    hand(
+      handProfile(id).map(([x, y]) => [x, Math.max(y, 8)]),
+      z,
+      0.1,
+      "rhodium",
+      id
+    );
+    hand(
+      [
+        [-w * 0.42, 31],
+        [-w * 0.42, l - 13],
+        [0, l - 12],
+        [w * 0.42, l - 13],
+        [w * 0.42, 31],
+      ],
+      z - 0.023,
+      0.023,
+      "lume",
+      id
+    );
+    ring(
+      0,
+      0,
+      z - 0.04,
+      id === "hour" ? 1.44 : 1.15,
+      id === "hour" ? 0.601 : 0.127,
+      0.157,
+      "rhodium"
+    );
+    // Fit the lower hand over the gold hour collar and the upper one
+    // over the narrower cannon end. Keep both clear of the runner.
+    if (id === "hour") {
+      ring(0, 0, -3.97, 1.19, 1.0975, 0.11, "steel", 0.005, 192);
+    } else {
+      ring(0, 0, -4.207, 0.62, 0.5355, 0.078, "steel", 0.005, 192);
+    }
+  }
+  part("sweep", -3.45, [0, 0], 0, "dial");
+  // In the catalogue image the chronograph is stopped near 37 s.
+  // The lume sits on the long pointer. A narrow needle continues beyond
+  // it to the seconds track. The short opposite end is solid metal.
+  hand(handProfile("sweep"), -4.54, 0.09, "rhodium", "sweep");
+  hand(
+    [
+      [0, 116],
+      [4.82, 122],
+      [0, 145],
+      [-4.82, 122],
+    ],
+    -4.559,
+    0.019,
+    "lume"
+  );
+  ring(0, 0, -4.468, 0.16, 0.0975, 0.096, "steel", 0.005, 120);
+  disc(0, 0, -4.585, 0.67, 0.13, "polish");
+  disc(0, 0, -4.62, 0.39, 0.038, "steel");
+  disc(0, 0, -4.638, 0.242, 0.025, "chrome");
+  disc(0, 0, -4.647, 0.09, 0.012, "dark");
+}
+// The 3861 oblique comparison in WebChronos 66767/2 shows both long
+// pointers turning down. These drops are estimates for the steel .004.
+// The luminous insert and blade use exactly the same bending stations.
+function hand(points, z, h, finish, id) {
+  const outline = points.map(([x, y]) => [x * u, y * u]);
+  if (id !== "minute" && id !== "sweep") {
+    slab(outline, z, h, finish, 0.006);
+    return;
+  }
+  const { geo, bevel } = slabGeometry(outline, h, 0.006);
+  const end = id === "minute" ? 204 : 205;
+  const drop = id === "minute" ? 0.24 : 0.32;
+  const start = 150;
+  // Linear interpolation within each strip keeps coincident surfaces
+  // together even when their original tessellations differ.
+  function height(y) {
+    const r = Math.max(0, y / u - start);
+    const a = Math.floor(r / 4) * 4;
+    return (drop * (a * a + (r - a) * (2 * a + 4))) / (end - start) ** 2;
+  }
+  const stations = Array.from({ length: 14 }, (_, i) => (start + 4 * i) * u);
+  const p = geo.attributes.position;
+  const out = [];
+  // A flat extrusion has triangles reaching from the hub to the tip.
+  // Slice them across the blade first so the bevel follows both faces.
+  function emit(poly) {
+    for (let i = 2; i < poly.length; i++) {
+      for (const v of [poly[0], poly[i - 1], poly[i]])
+        out.push(v.x, v.y, v.z + height(v.y));
+    }
+  }
+  for (let i = 0; i < p.count; i += 3) {
+    let face = [0, 1, 2].map((j) =>
+      new Vector3().fromBufferAttribute(p, i + j)
+    );
+    for (const y of stations) {
+      if (face.every((a) => a.y <= y)) break;
+      if (face.every((a) => a.y >= y)) continue;
+      const low = [],
+        high = [];
+      for (const [j, a] of face.entries()) {
+        const b = face[(j + 1) % face.length];
+        if (a.y <= y) low.push(a);
+        if (a.y >= y) high.push(a);
+        if ((a.y - y) * (b.y - y) < 0) {
+          const hit = a.clone().lerp(b, (y - a.y) / (b.y - a.y));
+          low.push(hit);
+          high.push(hit);
+        }
+      }
+      emit(low);
+      face = high;
+    }
+    emit(face);
+  }
+  const bent = new BufferGeometry();
+  bent.setAttribute("position", new Float32BufferAttribute(out, 3));
+  bent.computeVertexNormals();
+  add(bent, finish, 0, 0, z + bevel);
+}
