@@ -26,6 +26,14 @@ import {
   FiX,
 } from "react-icons/fi";
 
+import Image from "next/image";
+
+import {
+  MOONWATCH_NOTES_PATH,
+  MOONWATCH_PREVIEW,
+  MOONWATCH_TITLE,
+} from "@/constants/moonwatch";
+
 import {
   advance,
   angles,
@@ -1215,11 +1223,11 @@ export function Moonwatch() {
   const route = useRef<{ query: string; href: string } | null>(null);
   const historyWrites = useRef<number[]>([]);
   const query = viewQuery(view);
-  const [notesHref, setNotesHref] = useState("/experimental/moonwatch/notes/");
+  const [notesHref, setNotesHref] = useState(MOONWATCH_NOTES_PATH);
 
   useEffect(() => {
     if (new URLSearchParams(location.search).get("view") === "page")
-      setNotesHref("/experimental/moonwatch/notes/?view=page");
+      setNotesHref(MOONWATCH_NOTES_PATH + "?view=page");
 
     function restoreView(url: URL) {
       if (url.href === route.current?.href) return;
@@ -1971,7 +1979,7 @@ export function Moonwatch() {
     >
       <div className={s.head}>
         <div className={s.title}>
-          <h1 className="text-page-title">Omega Speedmaster Professional</h1>
+          <h1 className="text-page-title">{MOONWATCH_TITLE}</h1>
           <a
             href={notesHref}
             className={s.notesLink}
@@ -1998,7 +2006,12 @@ export function Moonwatch() {
       </div>
       <div ref={grid} className={s.grid}>
         <div className={s.left}>
-          <div className={s.stage} data-large={large} data-state={load}>
+          <div
+            className={s.stage}
+            data-large={large}
+            data-state={load}
+            data-nosnippet=""
+          >
             <div className={s.viewport}>
               <canvas
                 ref={canvas}
@@ -2270,22 +2283,35 @@ export function Moonwatch() {
                 </span>
               )}
               {load !== "ready" && (
-                <div className={s.message} role="status">
-                  {load === "loading" ? (
-                    "Loading the movement…"
-                  ) : (
-                    <>
-                      The model needs WebGL 2 and a working download.
-                      <button
-                        onClick={() => {
-                          setLoad("loading");
-                          setAttempt((a) => a + 1);
-                        }}
-                      >
-                        Try again
-                      </button>
-                    </>
-                  )}
+                <div className={s.message}>
+                  <Image
+                    src={MOONWATCH_PREVIEW.url}
+                    width={MOONWATCH_PREVIEW.width}
+                    height={MOONWATCH_PREVIEW.height}
+                    alt={MOONWATCH_PREVIEW.alt}
+                    unoptimized
+                    loading="eager"
+                  />
+                  <div role="status">
+                    {load === "loading" ? (
+                      <>
+                        <span className={s.loading}>Loading the movement…</span>
+                        <noscript>Enable JavaScript to explore in 3D.</noscript>
+                      </>
+                    ) : (
+                      <>
+                        The model needs WebGL 2 and a working download.
+                        <button
+                          onClick={() => {
+                            setLoad("loading");
+                            setAttempt((a) => a + 1);
+                          }}
+                        >
+                          Try again
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
               )}
               {large && selected && !closeUp && (
@@ -3089,7 +3115,7 @@ export function Moonwatch() {
                   ? mode
                   : mode === "Explore"
                     ? section === "full"
-                      ? "Omega Speedmaster Professional"
+                      ? MOONWATCH_TITLE
                       : "3861  /  Cutaway"
                     : crownMode
                       ? handSetting
@@ -3215,7 +3241,11 @@ export function Moonwatch() {
             </div>
           )}
           {mode === "Explore" && (
-            <div className={s.controls} data-first={!selected}>
+            <div
+              className={s.controls}
+              data-first={!selected}
+              data-nosnippet=""
+            >
               {section === "full" &&
                 !spread &&
                 cameraMenu(

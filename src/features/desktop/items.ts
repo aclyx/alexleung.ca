@@ -1,4 +1,5 @@
 import { BROWSER_GAMES } from "@/constants/games";
+import { MOONWATCH_NOTES_PATH } from "@/constants/moonwatch";
 import { selectedPostSlugs } from "@/constants/profile";
 import { RADIO } from "@/constants/radio";
 
@@ -212,7 +213,7 @@ export function makeItems({ posts, tags, tools, extraPhotos }: Catalog) {
       id: "moonwatch-notes",
       name: "Speedmaster Professional model notes",
       kind: "reference",
-      path: "/experimental/moonwatch/notes/",
+      path: MOONWATCH_NOTES_PATH,
       parent: "moonwatch",
       icon: "book",
     });

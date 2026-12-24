@@ -73,6 +73,8 @@ describe("public discovery files", () => {
       "load-flow",
       "ray-tracing",
       "seam-carving",
+      "moonwatch",
+      "moonwatch/notes",
     ];
 
     for (const route of activeRoutes) {
@@ -168,6 +170,10 @@ describe("public discovery files", () => {
     );
     expect(llmsText).toContain(
       "[Content-aware Resizing](https://alexleung.ca/experimental/seam-carving/)"
+    );
+    expect(llmsText).toContain("https://alexleung.ca/experimental/moonwatch/)");
+    expect(llmsText).toContain(
+      "https://alexleung.ca/experimental/moonwatch/notes/)"
     );
     expect(llmsText).not.toContain("/town-builder/");
     expect(llmsText).not.toContain("/memory-allocator/");

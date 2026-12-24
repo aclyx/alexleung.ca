@@ -114,7 +114,15 @@ test("scroll and resize controls respond beyond the painted squares", async ({
 test("direct desktop visits retain the exported heading and structured data", async ({
   page,
 }) => {
-  for (const path of ["/", "/blog/", "/blog/tags/ai/", essay, tool]) {
+  for (const path of [
+    "/",
+    "/blog/",
+    "/blog/tags/ai/",
+    essay,
+    tool,
+    "/experimental/moonwatch/",
+    "/experimental/moonwatch/notes/",
+  ]) {
     await page.goto(path);
     await expect(page.locator("#desk")).toBeVisible();
     await expect(page.locator("h1")).toHaveCount(1);

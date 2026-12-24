@@ -524,7 +524,7 @@ export const cutaways = {
   full: {
     label: "Caseback",
     title: "Calibre 3861",
-    text: "This hand-wound movement keeps time and runs a stopwatch. Both draw energy from the same spring.",
+    text: "One mainspring powers both the watch and its chronograph. When you start the chronograph, a clutch wheel swings into mesh to drive the central seconds hand.",
     tags: ["bridge", "drive", "balance", "cam"],
   },
   hands: {

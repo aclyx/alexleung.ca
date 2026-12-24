@@ -1,17 +1,33 @@
+import { JsonLd } from "react-schemaorg";
+
+import type { WebPage } from "schema-dts";
+
 import ExternalLink from "@/components/ExternalLink";
+import { JsonLdBreadcrumbs } from "@/components/JsonLdBreadcrumbs";
 import { PageShell } from "@/components/PageShell";
 import { ResponsiveContainer } from "@/components/ResponsiveContainer";
-import { getBrowserToolShareImages } from "@/constants/browserTools";
-import { buildPageMetadata } from "@/lib/seo";
+import {
+  MOONWATCH_NOTES_PATH,
+  MOONWATCH_PATH,
+  MOONWATCH_PREVIEW,
+  MOONWATCH_TITLE,
+} from "@/constants/moonwatch";
+import { buildPageMetadata, buildWebPageSchema } from "@/lib/seo";
+import { toAbsoluteUrl } from "@/lib/seo/url";
 
 import { BackToWatch } from "./BackToWatch";
 
-export const metadata = buildPageMetadata({
-  title: "Omega Speedmaster Professional model notes | Alex Leung",
-  path: "/experimental/moonwatch/notes/",
+const notes = {
+  title: "Omega Speedmaster calibre 3861 model notes",
+  path: MOONWATCH_NOTES_PATH,
   description:
-    "How photographs and recordings of Omega’s calibre 3861 changed the 3D model, from the fit of the hands to the speed of the chronograph reset.",
-  images: getBrowserToolShareImages("moonwatch"),
+    "How service photos and video of Omega’s calibre 3861 helped me reconstruct the Speedmaster’s gear train, clutch, and chronograph reset in 3D.",
+};
+
+export const metadata = buildPageMetadata({
+  ...notes,
+  title: `${notes.title} | Alex Leung`,
+  images: [MOONWATCH_PREVIEW],
 });
 
 const changes = [
@@ -51,9 +67,22 @@ export default function Page() {
   return (
     <PageShell
       title="Model notes"
-      eyebrow="Omega Speedmaster Professional"
+      eyebrow={MOONWATCH_TITLE}
       metadata={<BackToWatch />}
     >
+      <JsonLdBreadcrumbs
+        items={[
+          { name: "Home", item: "/" },
+          { name: MOONWATCH_TITLE, item: MOONWATCH_PATH },
+          { name: "Model notes", item: notes.path },
+        ]}
+      />
+      <JsonLd<WebPage>
+        item={{
+          ...buildWebPageSchema(notes),
+          image: toAbsoluteUrl(MOONWATCH_PREVIEW.url),
+        }}
+      />
       <ResponsiveContainer>
         <div className="text-body max-w-[68ch]">
           <ol className="space-y-7">
@@ -76,9 +105,9 @@ export default function Page() {
               <ExternalLink href="https://www.omegawatches.com/watch-omega-speedmaster-moonwatch-professional-co-axial-master-chronometer-chronograph-42-mm-31030425001004">
                 Omega Speedmaster Professional
               </ExternalLink>{" "}
-              from photographs and video. In the comparison images, 22 of 288
-              reference points fall more than 20 pixels from their targets.
-              Several points can belong to one part.
+              and its calibre 3861 movement from photographs and video. In the
+              comparison images, 22 of 288 reference points fall more than 20
+              pixels from their targets. Several points can belong to one part.
             </p>
             <p>
               The{" "}

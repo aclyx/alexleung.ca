@@ -940,3 +940,55 @@ test("returns from the hour reset to the same Moonwatch hand and wheel", async (
   );
   expect(errors).toEqual([]);
 });
+
+test.describe("Moonwatch discovery", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("exports both watch pages, their preview and breadcrumbs without JavaScript", async ({
+    page,
+  }) => {
+    const watch = "/experimental/moonwatch/";
+    await page.goto(watch + "?detail=layers&layer=balance");
+    const preview = page.getByRole("img", { name: /reverse panda dial/ });
+    await expect(preview).toBeVisible();
+    const hint = page.locator('[role="status"] noscript');
+    await expect(hint).toBeVisible();
+    expect(await hint.textContent()).toContain("Enable JavaScript to explore");
+    await expect(
+      page.getByRole("navigation", { name: "Movement views" })
+    ).toBeHidden();
+    await expect(
+      page.getByRole("heading", { name: "Calibre 3861" })
+    ).toBeVisible();
+    const image = "https://alexleung.ca" + (await preview.getAttribute("src"));
+    for (const path of [watch, watch + "notes/"]) {
+      const url = "https://alexleung.ca" + path;
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+        "href",
+        url
+      );
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+        "content",
+        image
+      );
+      await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+        "content",
+        image
+      );
+      const data = await page
+        .locator('main script[type="application/ld+json"]')
+        .allTextContents();
+      const schema = data.map((text) => JSON.parse(text));
+      expect(schema).toContainEqual(
+        expect.objectContaining({ "@type": "WebPage", url, image })
+      );
+      const trail = schema.find((item) => item["@type"] === "BreadcrumbList");
+      expect(trail.itemListElement.at(-1).item).toBe(url);
+      if (path === watch)
+        await page.getByRole("link", { name: "Model notes" }).click();
+    }
+    await expect(
+      page.getByRole("link", { name: "Back to watch" })
+    ).toHaveAttribute("href", watch);
+  });
+});

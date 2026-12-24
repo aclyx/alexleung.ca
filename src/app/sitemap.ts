@@ -9,6 +9,7 @@ import {
   MANDELBROT_LAST_MODIFIED_ISO,
   MANDELBROT_PATH,
 } from "@/constants/mandelbrot";
+import { MOONWATCH_NOTES_PATH, MOONWATCH_PATH } from "@/constants/moonwatch";
 import { NOW_PAGE_LAST_UPDATED_ISO } from "@/constants/now";
 import {
   PID_CONTROLLER_LAST_MODIFIED_ISO,
@@ -125,6 +126,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: YEARLY,
       priority: 0.5,
     },
+    ...[MOONWATCH_PATH, MOONWATCH_NOTES_PATH].map((path) => ({
+      url: toCanonical(path),
+      lastModified: new Date("2026-12-25"),
+      changeFrequency: YEARLY,
+      priority: 0.5,
+    })),
     ...[...BROWSER_GAMES, RADIO].map(({ path }) => ({
       url: toCanonical(path),
       changeFrequency: YEARLY,

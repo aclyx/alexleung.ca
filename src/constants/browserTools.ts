@@ -1,3 +1,5 @@
+import { MOONWATCH_PATH, MOONWATCH_TITLE } from "./moonwatch";
+
 type BrowserTool = {
   id: string;
   href: string;
@@ -62,8 +64,8 @@ export const BROWSER_TOOLS: readonly BrowserTool[] = [
   },
   {
     id: "moonwatch",
-    href: "/experimental/moonwatch/",
-    title: "Omega Speedmaster Professional",
+    href: MOONWATCH_PATH,
+    title: MOONWATCH_TITLE,
     field: "Mechanical watches",
     description:
       "Separate the layers of a watch movement and see how the chronograph works.",
