@@ -572,7 +572,7 @@ export const cutaways = {
   regulator: {
     label: "Escapement",
     title: "Between impulses",
-    text: "With the rim lifted, watch the two outer jewels take turns catching the long teeth. Rotate underneath to see the fork and roller pin. The tooth profiles, guard and timing are estimates.",
+    text: "The balance rim is hidden so you can see where the roller pin meets the fork. The tooth profiles, guard and timing are estimates.",
     tags: ["intermediate", "escape"],
   },
   motion: {

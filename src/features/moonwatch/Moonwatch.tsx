@@ -149,6 +149,42 @@ const beatTargets: Parameters<typeof inspectBeat>[1][] = [
   "Direct",
   "Lever",
 ];
+// The contacts alternate six times a second. Describe a single contact only
+// when the visitor has stopped the movement to inspect it.
+function pausedBeat(clock: Clock, spring: boolean) {
+  if (!clock.paused) return null;
+  if (spring) {
+    const angle = balanceAngle(clock.releases);
+    const target =
+      Math.abs(angle) < 0.01 ? "Center" : angle > 0 ? "Open" : "Tight";
+    return { target, label: target };
+  }
+  const { direct, unlocking, locked } = escapementPhase(clock);
+  const jewel = direct ? "entry" : "exit";
+  if (unlocking)
+    return {
+      target: "Unlock",
+      label: "Unlocking",
+      text: `The balance pin turns the fork. As the ${jewel} jewel slides off the tooth, it nudges the wheel backward. The model estimates this movement from the shape of the jewel.`,
+    };
+  if (locked)
+    return {
+      target: "Lock",
+      label: "Locked",
+      text: `A long tooth rests against the ${jewel} jewel. The train waits here until the balance pin returns to the fork.`,
+    };
+  if (direct)
+    return {
+      target: "Direct",
+      label: "Direct impulse",
+      text: "The lever unlocks the wheel. A long gold tooth pushes a jewel on the balance roller.",
+    };
+  return {
+    target: "Lever",
+    label: "Lever impulse",
+    text: "The smaller star pushes the middle jewel. The fork passes the impulse to the balance roller.",
+  };
+}
 function isSection(id: string): id is Section {
   return Object.hasOwn(cutaways, id);
 }
@@ -283,7 +319,7 @@ const callouts: Record<string, string> = {
   third: "Third",
   fourth: "Fourth",
   balance: "Balance",
-  escape: "Escapement",
+  escape: "Escape wheel",
   drive: "Drive",
   runner: "Runner",
   counter: "Counter",
@@ -1360,10 +1396,7 @@ export function Moonwatch() {
           last.draining === c.draining &&
           last.turns === c.turns &&
           last.turnsTarget === c.turnsTarget &&
-          (regulatorView(state.current) ||
-          state.current.section === "hairspring"
-            ? last.releases === c.releases
-            : Math.floor(last.releases) === Math.floor(c.releases)) &&
+          Math.floor(last.releases) === Math.floor(c.releases) &&
           last.engaged === c.engaged &&
           last.speed === c.speed &&
           last.pusher === c.pusher &&
@@ -1675,20 +1708,7 @@ export function Moonwatch() {
     : regulator
       ? beatSpeeds
       : speeds;
-  const impulse = escapementPhase(display);
-  const phaseName = hair
-    ? Math.abs(balanceAngle(display.releases)) < 0.01
-      ? "Center"
-      : balanceAngle(display.releases) > 0
-        ? "Open"
-        : "Tight"
-    : impulse.unlocking
-      ? "Unlocking"
-      : impulse.locked
-        ? "Locked"
-        : impulse.direct
-          ? "Direct impulse"
-          : "Lever impulse";
+  const beat = regulator ? pausedBeat(display, hair) : null;
   const operating = closeUp && view.clutchView === "Pushers";
   const estimatedTravel =
     closeUp &&
@@ -2079,7 +2099,9 @@ export function Moonwatch() {
                     : reserveHours.toFixed(1) + " h reserve"}
                 </span>
               ) : regulator ? (
-                <div className={s.indicator}>{phaseName}</div>
+                <div className={s.indicator}>
+                  {beat?.label ?? cutaway.label}
+                </div>
               ) : closeUp ||
                 (mode === "Explore" &&
                   section === "chronograph" &&
@@ -2605,9 +2627,7 @@ export function Moonwatch() {
                   <button
                     key={target}
                     disabled={!reserveHours}
-                    aria-pressed={
-                      display.paused && phaseName.startsWith(target)
-                    }
+                    aria-pressed={beat?.target === target}
                     onClick={() => {
                       inspectBeat(clock.current, target, performance.now());
                       show({ ...clock.current });
@@ -2619,14 +2639,9 @@ export function Moonwatch() {
               </div>
               <p>
                 {hair
-                  ? "The inner end turns with the balance. The outer stud stays fixed. Pause at either extreme to compare the spacing."
-                  : impulse.unlocking
-                    ? `The balance pin turns the fork. As the ${impulse.direct ? "entry" : "exit"} jewel slides off the tooth, it nudges the wheel backward. The model estimates this movement from the shape of the jewel.`
-                    : impulse.locked
-                      ? `A long tooth rests against the ${impulse.direct ? "entry" : "exit"} jewel. The train waits here until the balance pin returns to the fork. Choose Unlock to see the first movement.`
-                      : impulse.direct
-                        ? "The lever unlocks the wheel. A long gold tooth pushes a jewel on the balance roller."
-                        : "The smaller star pushes the middle jewel. The fork passes the impulse to the balance roller."}
+                  ? "The inner end turns with the balance. The outer stud stays fixed. The spacing between coils changes as the balance swings."
+                  : (beat?.text ??
+                    "The entry and exit jewels take turns locking the escape wheel. On one beat the wheel pushes the balance directly. On the next, the fork passes the impulse to the balance.")}
               </p>
               <details className={s.more}>
                 <summary>How the watch keeps time</summary>

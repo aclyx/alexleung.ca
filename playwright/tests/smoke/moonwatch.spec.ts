@@ -570,6 +570,41 @@ test("plays hammer lift in place without operating the live chronograph", async 
   expect(errors).toEqual([]);
 });
 
+test("keeps beat captions steady during playback and identifies paused contacts", async ({
+  page,
+}) => {
+  const viewer = await openWatch(page, "?view=page&detail=escapement");
+  if (!viewer) return;
+  const { button, errors } = viewer;
+  const stage = page.locator('[data-state="ready"]');
+  const study = page.getByRole("region", { name: "Inspect a beat" });
+  await button("Play movement").click();
+  await expect(stage.getByText("Escapement", { exact: true })).toBeVisible();
+  await expect(study).toContainText("entry and exit jewels");
+  await button("Lock").click();
+  await expect(stage.getByText("Locked", { exact: true })).toBeVisible();
+  const caption = study.locator(":scope > p");
+  await expect(caption).toHaveText(/against the (entry|exit) jewel/);
+  const first = await caption.textContent();
+  await button("Lock").click();
+  await expect(caption).toContainText(
+    first?.includes("entry") ? "exit jewel" : "entry jewel"
+  );
+  await button("Play movement").click();
+  await expect(study).toContainText("entry and exit jewels");
+  await button("Balance spring").click();
+  await expect(
+    stage.getByText("Balance spring", { exact: true })
+  ).toBeVisible();
+  await button("Tight").click();
+  await expect(stage.getByText("Tight", { exact: true })).toBeVisible();
+  await button("Play movement").click();
+  await expect(
+    stage.getByText("Balance spring", { exact: true })
+  ).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("follows the cam, both brakes, the slipping spring and the escapement", async ({
   page,
 }) => {
