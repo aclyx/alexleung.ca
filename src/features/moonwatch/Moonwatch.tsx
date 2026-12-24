@@ -1213,6 +1213,7 @@ export function Moonwatch() {
   const clock = useRef(openingClock());
   const state = useRef(view);
   const route = useRef<{ query: string; href: string } | null>(null);
+  const historyWrites = useRef<number[]>([]);
   const query = viewQuery(view);
   const [notesHref, setNotesHref] = useState("/experimental/moonwatch/notes/");
 
@@ -1264,17 +1265,32 @@ export function Moonwatch() {
     };
   }, []);
   useEffect(() => {
-    if (load !== "ready" || query === route.current?.query) return;
-    const url = viewUrl(route.current?.href ?? location.href, query);
-    route.current = { query, href: url.href };
-    if (window.frameElement?.hasAttribute("data-desktop-application")) {
-      // Keep a single history in the desktop. Changing the frame URL as well
-      // can cause Back to restore the child and parent out of order in WebKit.
-      parent.postMessage(
-        { type: "desktop:open", path: url.href },
-        location.origin
-      );
-    } else history.pushState(null, "", url);
+    const previous = route.current;
+    if (load !== "ready" || query === previous?.query) return;
+    // WebKit can reject history updates during rapid inspection. Next also
+    // replaces the entry after a push. Keep up to four changes per second
+    // and publish the last selection if the user steps through more.
+    const writes = historyWrites.current;
+    const limit = 4;
+    function publish() {
+      if (route.current !== previous) return;
+      const url = viewUrl(previous?.href ?? location.href, query);
+      writes.push(performance.now());
+      if (writes.length > limit) writes.shift();
+      route.current = { query, href: url.href };
+      if (window.frameElement?.hasAttribute("data-desktop-application")) {
+        // Only the desktop owns history when the watch is embedded.
+        parent.postMessage(
+          { type: "desktop:open", path: url.href },
+          location.origin
+        );
+      } else history.pushState(null, "", url);
+    }
+    const delay =
+      writes.length < limit ? 0 : writes[0] + 1000 - performance.now();
+    if (delay <= 0) return publish();
+    const timer = window.setTimeout(publish, delay);
+    return () => window.clearTimeout(timer);
   }, [load, query]);
   useEffect(() => {
     const previous = state.current;
@@ -1283,7 +1299,7 @@ export function Moonwatch() {
       previous.clutchView !== view.clutchView ||
       previous.section !== view.section ||
       previous.study?.runner !== view.study?.runner ||
-      previous.study?.cover !== view.study?.cover ||
+      previous.study?.cover !== (view.dial ? undefined : view.study?.cover) ||
       (view.section === "hands" &&
         (previous.traceStep !== view.traceStep || previous.hand !== view.hand))
     )
@@ -1302,7 +1318,10 @@ export function Moonwatch() {
       advance(c, performance.now());
       c.speed = 1;
     }
-    state.current = view;
+    // The dial temporarily hides the setting spring cutaway. Keep the
+    // selected side of the spring for the return to the movement.
+    state.current =
+      view.dial && view.study?.cover ? { ...view, study: undefined } : view;
   }, [view]);
   // On phones the inspector can be below the viewport. Refocus the canvas
   // after the controls change height so the chosen detail is actually drawn.
@@ -1352,18 +1371,11 @@ export function Moonwatch() {
       return;
     }
     if (id === "switchTail" || id === "upperLever") {
-      setView((v) => ({
-        ...v,
-        mode: "Chronograph",
-        section: "full",
-        angle: "Straight",
-        clutchView: "Pushers",
-        dial: false,
-        spread: 0,
+      change("Chronograph", "full", {
         selected: id,
         fitting,
         focus: v.focus + 1,
-      }));
+      });
       return;
     }
     setView((v) => ({ ...v, selected: id, fitting }));
@@ -1450,7 +1462,7 @@ export function Moonwatch() {
   const cutaway = cutaways[section];
   const tracing = section === "hands";
   const runner = view.study?.runner;
-  const cover = view.study?.cover;
+  const cover = dial ? undefined : view.study?.cover;
   const path = tracePath(view);
   const flank = view.angle === "Crown side" || view.angle === "Left side";
   const explorerCrown =
@@ -1561,7 +1573,10 @@ export function Moonwatch() {
       ? "regulator"
       : mode === "Hands"
         ? "hands"
-        : "full"
+        : "full",
+    detail: Partial<
+      Pick<View, "selected" | "fitting" | "focus" | "clutchView" | "hourSide">
+    > = {}
   ) {
     // A pinned tab can be used from the middle of a long gear table.
     if (grid.current && grid.current.getBoundingClientRect().top < 0)
@@ -1580,6 +1595,7 @@ export function Moonwatch() {
       section,
       timing: current.timing ?? true,
       reset: current.reset + 1,
+      ...detail,
     });
   }
   function chronoView(clutchView: View["clutchView"]) {
@@ -1628,6 +1644,7 @@ export function Moonwatch() {
       dial: !dial,
       selected: null,
       section: mode === "Crown" ? section : "full",
+      study: view.study,
       spread: 0,
       reset: view.reset + 1,
     });
@@ -1805,24 +1822,19 @@ export function Moonwatch() {
     </div>
   );
   const study = <HourDrive clock={display} />;
-  const hourResetButton = (
-    <button
-      className={s.link}
-      onClick={() =>
-        update({
-          ...initialView,
-          mode: "Chronograph",
-          clutchView: "Hearts",
-          hourSide: true,
-          reset: view.reset + 1,
-          frontGlass: view.frontGlass,
-          rearGlass: view.rearGlass,
-        })
-      }
-    >
-      See the hour reset <FiArrowRight />
-    </button>
-  );
+  function resetLink(hourSide: boolean) {
+    return (
+      <button
+        className={s.link}
+        onClick={() =>
+          change("Chronograph", "full", { clutchView: "Hearts", hourSide })
+        }
+      >
+        {hourSide ? "See the hour reset" : "See how reset works"}{" "}
+        <FiArrowRight />
+      </button>
+    );
+  }
   const handList = (
     <div className={s.handList} aria-label="Choose a hand" role="group">
       <strong>Watch time</strong>
@@ -2880,7 +2892,7 @@ export function Moonwatch() {
                 During reset, a pin on the blue hammer lifts the same lock. The
                 hidden joint is an estimate.
               </p>
-              {hourResetButton}
+              {resetLink(true)}
             </section>
           ) : brakes ? (
             <section className={s.info}>
@@ -3001,25 +3013,9 @@ export function Moonwatch() {
                   </p>
                 </>
               )}
-              {hourDrive && hourResetButton}
-              {(view.hand === "minutes" || view.hand === "sweep") && (
-                <button
-                  className={s.link}
-                  onClick={() =>
-                    update({
-                      ...initialView,
-                      mode: "Chronograph",
-                      clutchView: "Hearts",
-                      hourSide: false,
-                      reset: view.reset + 1,
-                      frontGlass: view.frontGlass,
-                      rearGlass: view.rearGlass,
-                    })
-                  }
-                >
-                  See how reset works <FiArrowRight />
-                </button>
-              )}
+              {hourDrive && resetLink(true)}
+              {(view.hand === "minutes" || view.hand === "sweep") &&
+                resetLink(false)}
               {hourDrive && study}
               <details className={s.more}>
                 <summary>How this hand moves</summary>
@@ -3318,7 +3314,8 @@ export function Moonwatch() {
                             lift with the carrier.
                           </span>
                         )}
-                        {view.spaceAround === "Barrel and hour clutch" && (
+                        {view.spaceAround ===
+                          "Barrel cover and hour clutch" && (
                           <span>
                             The spring under the barrel presses against the hour
                             recorder drive. The two lift together.
@@ -3331,17 +3328,18 @@ export function Moonwatch() {
                             in the fixed center disc.
                           </span>
                         )}
-                        {view.spaceAround === "Ratchet and center wheel" && (
+                        {view.spaceAround === "Ratchet and click" && (
                           <span>
-                            The ratchet sits between the center wheel and its
-                            pinion. The three lift together.
+                            The ratchet turns the barrel arbor. The spring
+                            pushes the click between the teeth to prevent the
+                            ratchet from turning back.
                           </span>
                         )}
                         {view.spaceAround === "Operating lever" && (
                           <span>
-                            The pusher shoe and lower web stay with the bridge.
-                            The blade lifts off its pin. Both guide screws lift
-                            with the next layer.
+                            The blade lifts off its pin. The two guide screws
+                            sit above the blade and lift out with the lower
+                            pusher lever.
                           </span>
                         )}
                         {view.spaceAround === "Balance assembly" &&
@@ -3382,14 +3380,7 @@ export function Moonwatch() {
                       return;
                     }
                     if (id === "upperPusher" || id === "lowerPusher") {
-                      update({
-                        ...initialView,
-                        frontGlass: view.frontGlass,
-                        rearGlass: view.rearGlass,
-                        mode: "Chronograph",
-                        selected: id,
-                        reset: view.reset + 1,
-                      });
+                      change("Chronograph", "full", { selected: id });
                       return;
                     }
                     update({

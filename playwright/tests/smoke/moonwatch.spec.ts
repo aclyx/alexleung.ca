@@ -164,6 +164,7 @@ test("inspects the Moonwatch and operates its chronograph", async ({
   await page.getByLabel("Space around").selectOption("Center wheel");
   await button("Toward the dial · Balance assembly").click();
   await expect(page.getByLabel("Space around")).toHaveValue("Balance assembly");
+  await expect(page).toHaveURL(/detail=layers&layer=balance$/);
   await page.getByLabel("Space around").selectOption("");
   await expect(page.getByLabel("Extra gap")).toHaveCount(0);
   await button("Movement").click();
@@ -376,6 +377,7 @@ test("inspects the Moonwatch and operates its chronograph", async ({
     page.getByRole("heading", { name: "Stopping the balance" })
   ).toBeVisible();
   await button("Crown").click();
+  await expect(page).toHaveURL(/detail=crown$/);
   expect(errors).toEqual([]);
 });
 
@@ -413,6 +415,10 @@ test("winds and sets the Moonwatch from a known initial reserve", async ({
   await button("Pull crown to set time").click();
   await expect(page.getByText(/pin is in the setting notch/)).toBeVisible();
   await button("Lift the spring").click();
+  await expect(spring).toContainText("fixed posts");
+  await button("Show dial").click();
+  await expect(page).toHaveURL(/detail=detent&cover=lifted&side=dial$/);
+  await button("Show movement").click();
   await expect(spring).toContainText("fixed posts");
   await button("Replace the spring").click();
   await expect(spring).toContainText("gold pin");
@@ -868,4 +874,64 @@ test("keeps the watch heading and all five tabs on single lines at 314 pixels", 
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth)
   ).toBeLessThanOrEqual(314);
+});
+
+test("leaving the exploded Moonwatch and setting the time does not block Start", async ({
+  page,
+}) => {
+  const viewer = await openWatch(
+    page,
+    "?view=page&detail=layers&layer=balance"
+  );
+  if (!viewer) return;
+  const { button, errors } = viewer;
+  const inspector = page.getByRole("combobox", {
+    name: "Inspect",
+    exact: true,
+  });
+  const layer = page.getByLabel("Space around");
+  await layer.selectOption("Barrel cover and hour clutch");
+  await expect(page.getByText(/spring under the barrel presses/)).toBeVisible();
+  await layer.selectOption("Ratchet and click");
+  await expect(page.getByText(/spring pushes the click between/)).toBeVisible();
+  await button("Movement").click();
+  await expect(page).toHaveURL(/\?view=page$/);
+  await button("Dial").click();
+  await expect(page).toHaveURL(/\?view=page&detail=dial$/);
+  await button("Movement").click();
+  await inspector.selectOption("crown");
+  await button("Pull crown to set time").click();
+  await inspector.selectOption("upperLever");
+  await button("Start").click();
+  await expect(button("Stop")).toBeVisible();
+  await expect(page.getByText("Balance stopped", { exact: true })).toHaveCount(
+    0
+  );
+  expect(errors).toEqual([]);
+});
+
+test("returns from the hour reset to the same Moonwatch hand and wheel", async ({
+  page,
+}) => {
+  const viewer = await openWatch(
+    page,
+    "?view=page&detail=hands&hand=second&from=mainspring"
+  );
+  if (!viewer) return;
+  const { button, errors } = viewer;
+  await button("Elapsed hours").click();
+  await expect(page).toHaveURL(/hand=hours&from=mainspring&wheel=hourClutch$/);
+  await button("See the hour reset").click();
+  await expect(page).toHaveURL(/detail=hearts&side=hours$/);
+  await page.goBack();
+  await expect(page.locator('[data-part="hourClutch"]')).toBeVisible();
+  await page.goForward();
+  await expect(button("Elapsed hours")).toHaveAttribute("aria-pressed", "true");
+  await button("Hands").click();
+  await expect(button("Elapsed hours")).toHaveAttribute("aria-pressed", "true");
+  await expect(button("Power from mainspring")).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+  expect(errors).toEqual([]);
 });

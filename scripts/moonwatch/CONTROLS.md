@@ -73,7 +73,20 @@ The two packed regions of the strip have a pitch of 0.094 model units. A smooth 
 
 Choose **Follow the gears** from the open barrel or **Escapement → Gear train** (`?view=page&detail=train`). Expand **Gear ratios and rates** for the speed of each wheel. **Impulse** and **Balance spring** keep the labels steady during playback. Pause or choose a phase to see the current contact or spring position. Choose **Lock** twice to compare the entry and exit jewels.
 
-In **Hands**, **Rate · Escape wheel** traces the six beats per second back through the train to the branch that sets the hand’s speed. **Power · Mainspring** follows the drive from the barrel. The selection applies to all six hands and stays in place when you switch hands. Select a row in the table to highlight the part and read its rate and role. The mainspring has no fixed rotation period. Expand **Compare all six hand drives** to see where the paths branch. Copy the URL to share a tab or a hand and its trace. For example, `?detail=hands&hand=minute&from=mainspring` opens the minute hand’s power path. Use `from=escape` for the rate path. Add `&view=page` for the full page. The other choices are `hour`, `second`, `sweep`, `minutes` and `hours`. Two hands can share an axis without one hand moving the other. The rear train carries small seconds and the front motion works divide the minute rate by twelve. The chrono minute counter takes one step per lap of the central runner. The hour recorder has a separate drive from the barrel. The model releases its brake on Start while the lateral clutch travels. The relative timing is an estimate.
+In **Hands**, **Rate · Escape wheel** traces the six beats per second back through the train to the branch that sets the hand’s speed. **Power · Mainspring** follows the drive from the barrel. The selection applies to all six hands and stays in place when you switch hands. Select a row in the table to highlight the part and read its rate and role. The mainspring has no fixed rotation period. Expand **Compare all six hand drives** to see where the paths branch.
+
+Two hands can share an axis without one hand moving the other. The rear train carries small seconds and the front motion works divide the minute rate by twelve. The chrono minute counter takes one step per lap of the central runner. The hour recorder has a separate drive from the barrel. The model releases its brake on Start while the lateral clutch travels. The relative timing is an estimate.
+
+## Sharing a view
+
+Copy the URL to share a tab, an exploded layer or a step in a hand’s trace. The link also remembers which side is facing you, whether the setting spring is lifted, the runner view and the selected reset cams. It omits the clock, camera position and replay progress.
+
+- `?detail=hands&hand=minute&from=mainspring` opens the minute hand’s power path. Use `from=escape` for the rate path. The other hand IDs are `hour`, `second`, `sweep`, `minutes` and `hours`.
+- `?detail=hands&hand=hours&from=mainspring&wheel=hourClutch` goes straight to the slipping drive.
+- `?detail=hearts&side=hours` shows the hour reset.
+- `?detail=layers&layer=balance` separates the layers around the balance assembly. Use `layer=all` to see the whole stack without an extra gap.
+
+Add `&view=page` to open the full page.
 
 ## Try the viewer
 

@@ -922,6 +922,11 @@
   border-radius: 4px;
   padding: 0 6px;
 }
+.regulatorViews button,
+.study .clutchViews button {
+  flex-basis: auto;
+  padding-inline: 3px;
+}
 .clutchViews button[aria-pressed="true"] {
   background: var(--pale);
   color: var(--blue);
@@ -1529,10 +1534,6 @@
   .app .handList button {
     font-size: 14px;
     line-height: 1.25;
-  }
-  .clutchViews:not(.chronoViews, .regulatorViews) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .side > .study {
     padding-top: 8px;
