@@ -119,9 +119,6 @@ export function EmailMe() {
               : ""}
         </span>
       </div>
-      <p className="text-body-sm mt-2 leading-relaxed text-muted">
-        Email me about a software project or something I wrote.
-      </p>
     </section>
   );
 }
