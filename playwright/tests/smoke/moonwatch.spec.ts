@@ -4,6 +4,11 @@ import { expect, test } from "../../fixtures/stableRendering";
 
 const watchTabs = ["Explore", "Escapement", "Hands", "Crown", "Chronograph"];
 
+// Loading the movement can take up to 45 seconds before the first interaction.
+// On software WebGL, a new camera or hand position may take several frames.
+test.describe.configure({ timeout: 90_000 });
+const expectFrame = expect.configure({ timeout: 15_000 });
+
 async function openWatch(page: Page, query = "") {
   page.setDefaultTimeout(20000);
   const errors: string[] = [];
@@ -38,34 +43,46 @@ async function openWatch(page: Page, query = "") {
           : "Play movement"
     )
   ).toBeVisible();
-  return { button, errors };
+  const views = page.getByRole("navigation", { name: "Movement views" });
+  return {
+    button,
+    errors,
+    views,
+    activeView: views.locator('[aria-pressed="true"]'),
+    camera: page.getByRole("combobox", { name: "Camera" }),
+    inspector: page.getByRole("combobox", { name: "Inspect", exact: true }),
+    glass: (name: string) => page.getByRole("switch", { name }),
+    settings: page.getByText("Display settings", { exact: true }),
+  };
 }
 
-test("inspects the Moonwatch and operates its chronograph", async ({
+test("inspects the Moonwatch layers, hands and escapement", async ({
   page,
 }) => {
-  test.setTimeout(360000);
+  test.setTimeout(240000);
   const viewer = await openWatch(page);
   if (!viewer) return;
-  const { button, errors } = viewer;
-  const glass = (name: string) => page.getByRole("switch", { name });
-  const camera = page.getByRole("combobox", { name: "Camera" });
-  const inspector = page.getByRole("combobox", {
-    name: "Inspect",
-    exact: true,
-  });
+  const {
+    button,
+    errors,
+    views,
+    activeView,
+    camera,
+    inspector,
+    glass,
+    settings,
+  } = viewer;
   const speed = page.getByRole("combobox", { name: "Playback speed" });
   await expect(button("Start")).toHaveCount(0);
   await speed.selectOption("60");
   await expect(speed).toHaveValue("60");
   await speed.selectOption("1");
   await camera.selectOption("Macro");
-  await expect(page.getByText("144%", { exact: true })).toBeVisible();
+  await expectFrame(page.getByText("144%", { exact: true })).toBeVisible();
   for (const angle of ["Left side", "Crown side"]) {
     await camera.selectOption(angle);
     await expect(camera).toHaveValue(angle);
   }
-  const settings = page.getByText("Display settings", { exact: true });
   await settings.click();
   await glass("Front crystal").click();
   await expect(glass("Rear crystal")).toHaveAttribute("aria-checked", "true");
@@ -76,10 +93,8 @@ test("inspects the Moonwatch and operates its chronograph", async ({
   await expect(glass("Rear crystal")).toHaveAttribute("aria-checked", "false");
   await glass("Front crystal").click();
   await glass("Rear crystal").click();
-  const views = page.getByRole("navigation", { name: "Movement views" });
   await expect(views.getByRole("button")).toHaveText(watchTabs);
   await views.getByRole("button", { name: "Hands", exact: true }).click();
-  const activeView = views.locator('[aria-pressed="true"]');
   const picker = page.getByRole("group", { name: "Choose a hand" });
   await expect(activeView).toHaveText("Hands");
   await expect(picker.getByRole("button")).toHaveCount(6);
@@ -130,7 +145,7 @@ test("inspects the Moonwatch and operates its chronograph", async ({
   ).toBeVisible();
   await button("Look closer").click();
   await expect(page.locator('[data-state="ready"] canvas')).toBeInViewport();
-  await expect(page.getByText("410%", { exact: true })).toBeVisible();
+  await expectFrame(page.getByText("410%", { exact: true })).toBeVisible();
   await inspector.selectOption("hourRecorder");
   await expect(inspector).toHaveValue("hourRecorder");
   await expect(
@@ -173,10 +188,10 @@ test("inspects the Moonwatch and operates its chronograph", async ({
     page.getByRole("heading", { name: "Balance wheel" })
   ).toBeVisible();
   await button("Look closer").click();
-  await expect(page.getByText("365%", { exact: true })).toBeVisible();
+  await expectFrame(page.getByText("365%", { exact: true })).toBeVisible();
   await button("Crown").click();
   await button("Mainspring").click();
-  await expect(page.getByText("225%", { exact: true })).toBeVisible();
+  await expectFrame(page.getByText("225%", { exact: true })).toBeVisible();
   const reserve = page.getByLabel("Power reserve", { exact: true });
   await expect(activeView).toHaveText("Crown");
   await expect(picker).toHaveCount(0);
@@ -209,6 +224,18 @@ test("inspects the Moonwatch and operates its chronograph", async ({
     page.getByRole("region", { name: "Inspect a beat" })
   ).toBeVisible();
   await views.getByRole("button", { name: "Chronograph" }).click();
+  await expect(activeView).toHaveText("Chronograph");
+  expect(errors).toEqual([]);
+});
+
+test("operates the Moonwatch chronograph and traces its reset", async ({
+  page,
+}) => {
+  test.setTimeout(240000);
+  const viewer = await openWatch(page, "?view=page&detail=chronograph");
+  if (!viewer) return;
+  const { button, errors, activeView, camera, inspector, glass, settings } =
+    viewer;
   const status = page.locator('[role="status"][data-clutch]');
   await expect(status).toHaveText("Clutch disengaged");
   await expect(button("Pushers")).toHaveAttribute("aria-pressed", "true");
@@ -328,7 +355,7 @@ test("inspects the Moonwatch and operates its chronograph", async ({
   await button("Full movement").click();
   await expect(button("Full movement")).toHaveAttribute("aria-pressed", "true");
   await camera.selectOption("Macro");
-  await expect(page.getByText("144%", { exact: true })).toBeVisible();
+  await expectFrame(page.getByText("144%", { exact: true })).toBeVisible();
   const tags = glass("Show part labels");
   await expect(tags).toHaveAttribute("aria-checked", "false");
   await expect(page.locator('[data-part="runner"]')).toBeHidden();
@@ -341,7 +368,7 @@ test("inspects the Moonwatch and operates its chronograph", async ({
   await glass("Rear crystal").click();
   await button("Clutch").click();
   await button("Teeth").click();
-  await expect(page.getByText("1350%", { exact: true })).toBeVisible();
+  await expectFrame(page.getByText("1350%", { exact: true })).toBeVisible();
   await expect(
     page.getByText("Estimated travel", { exact: true })
   ).toBeVisible();
@@ -353,6 +380,9 @@ test("inspects the Moonwatch and operates its chronograph", async ({
   await button("Stop").click();
   await expect(status).toHaveText("Clutch disengaged");
   const elapsed = await readout.textContent();
+  // The live lower pusher was exercised above. Check repeated resets with
+  // the train paused so software WebGL can finish drawing the full dial.
+  await button("Pause movement").click();
   await button("Show dial").click();
   await expect(button("Show movement")).toBeVisible();
   expect(await readout.textContent()).toBe(elapsed);
@@ -362,7 +392,6 @@ test("inspects the Moonwatch and operates its chronograph", async ({
   await button("Reset").click();
   await expect(button("Reset")).toBeEnabled();
   await expect(readout).toHaveText("00:00:00 + 0/6 s");
-  await button("Pause movement").click();
   await button("Explore").click();
   await button("Dial").click();
   await button("Separate dial").click();
@@ -433,13 +462,13 @@ test("winds and sets the Moonwatch from a known initial reserve", async ({
   const start = await inner.getAttribute("transform");
   const prev = await watchTime.textContent();
   await controls.getByRole("button", { name: "Forward 15 minutes" }).click();
-  await expect(watchTime).not.toHaveText(prev!);
+  await expectFrame(watchTime).not.toHaveText(prev!);
   await expect(drive.getByText("Minute +90°")).toBeVisible();
   await expect(drive.getByText("Hour +7.5°")).toBeVisible();
   await expect(inner).toHaveAttribute("transform", start!);
   await button("Show dial").click();
   await button("Back 15 minutes").click();
-  await expect(watchTime).toHaveText(prev!);
+  await expectFrame(watchTime).toHaveText(prev!);
   await button("Push crown in").click();
   await button("Wind fully").click();
   await expect(page.getByLabel("Power reserve", { exact: true })).toContainText(

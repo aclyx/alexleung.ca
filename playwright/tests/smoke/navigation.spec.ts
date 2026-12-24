@@ -1,3 +1,4 @@
+import { BROWSER_TOOLS } from "../../../src/constants/browserTools";
 import {
   expect,
   gotoAndStabilize,
@@ -46,9 +47,14 @@ test("home page introduces Alex, selected writing, and browser tools", async ({
       .locator("#about")
       .getByText("Previously at Jetson, Google, Cash App, and North.")
   ).toBeVisible();
+  const tools = page.getByRole("region", { name: "Browser tools" });
+  await expect(tools.getByRole("link")).toHaveCount(BROWSER_TOOLS.length);
   await expect(
-    page.getByRole("region", { name: "Browser tools" }).getByRole("link")
-  ).toHaveCount(5);
+    tools.getByRole("link", {
+      name: "Omega Speedmaster Professional",
+      exact: true,
+    })
+  ).toHaveAttribute("href", "/experimental/moonwatch/");
 });
 
 test("the homepage reading link matches the full Now page", async ({
@@ -110,7 +116,7 @@ for (const width of [360, 768, 1280]) {
       if (path === "/") {
         const tools = page.getByRole("region", { name: "Browser tools" });
         const toolLinks = tools.getByRole("link");
-        await expect(toolLinks).toHaveCount(5);
+        await expect(toolLinks).toHaveCount(BROWSER_TOOLS.length);
         const boxes = await toolLinks.evaluateAll((links) =>
           links.map((link) => {
             const { left, right, height } = link.getBoundingClientRect();
