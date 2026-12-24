@@ -575,6 +575,10 @@ test("plays hammer lift in place without operating the live chronograph", async 
   await expect(reading).not.toHaveText("00:00:00 + 0/6 s");
   await button("Stop").click();
   await expect(button("Reset")).toBeEnabled();
+  // Reset can queue while the clutch is still driving the counter.
+  await expectFrame(page.locator('[role="status"][data-clutch]')).toHaveText(
+    "Clutch disengaged"
+  );
   const saved = await reading.textContent();
   await button("Hammer lift").click();
   await expect(page).toHaveURL(/detail=start$/);
