@@ -1,3 +1,5 @@
+import { MOONWATCH_PATH, MOONWATCH_TITLE } from "./moonwatch";
+
 type BrowserTool = {
   id: string;
   href: string;
@@ -59,6 +61,15 @@ export const BROWSER_TOOLS: readonly BrowserTool[] = [
     field: "Image processing",
     description: "Compare three ways to narrow a photograph.",
     image: { src: "/assets/tools/seam-carving.webp", width: 640, height: 320 },
+  },
+  {
+    id: "moonwatch",
+    href: MOONWATCH_PATH,
+    title: MOONWATCH_TITLE,
+    field: "Mechanical watches",
+    description:
+      "Separate the layers of a watch movement and see how the chronograph works.",
+    image: { src: "/assets/tools/moonwatch.webp", width: 1440, height: 720 },
   },
 ];
 

@@ -1,4 +1,5 @@
 import sitemap from "@/app/sitemap";
+import { BROWSER_TOOLS } from "@/constants/browserTools";
 import { getAllPosts } from "@/lib/blogApi";
 
 jest.mock("@/constants/now", () => ({
@@ -80,10 +81,14 @@ describe("sitemap", () => {
     const urls = entries.map((entry) => entry.url);
 
     expect(urls.includes("https://alexleung.ca/about/")).toBe(false);
-    expect(urls).toContain("https://alexleung.ca/experimental/mandelbrot/");
-    expect(urls).toContain("https://alexleung.ca/experimental/pid-controller/");
+    for (const { href } of BROWSER_TOOLS) {
+      expect(urls).toContain(`https://alexleung.ca${href}`);
+    }
     expect(urls).not.toContain("https://alexleung.ca/experimental/");
-    expect(urls).toContain("https://alexleung.ca/experimental/load-flow/");
+    expect(urls).toContain(
+      "https://alexleung.ca/experimental/moonwatch/notes/"
+    );
+    expect(urls.every((url) => !new URL(url).search)).toBe(true);
     expect(urls).toContain("https://alexleung.ca/experimental/last-local/");
     expect(urls).toContain("https://alexleung.ca/experimental/patch-bay/");
     expect(urls).toContain("https://alexleung.ca/experimental/aclyx-fm/");

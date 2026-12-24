@@ -1,0 +1,680 @@
+import { Path, Shape } from "three";
+
+import {
+  clickArm,
+  dogFace,
+  hourLink,
+  idlerPhase,
+  keyless,
+  pivots as p,
+  pawlPivot,
+  pawlPost,
+  pawlPostRadius,
+  plunger,
+  pusherDirection,
+  pusherDistance,
+  pusherSlope,
+  resetFace,
+  settingAngle,
+  settingJumper,
+  settingPhase,
+  settingPivot,
+  socketRadius,
+  stopArm,
+  stopPad,
+  stopPin,
+  stopTip,
+  tau,
+  yokeAngle,
+  yokePivot,
+  yokeReturn,
+} from "../../src/features/moonwatch/mechanism.ts";
+import {
+  axial,
+  bar,
+  disc,
+  facePinion,
+  fitting,
+  fixedHead,
+  gear,
+  omegaMark,
+  part,
+  ring,
+  screw,
+  slab,
+} from "./geometry.mjs";
+import { housing } from "./housing.mjs";
+
+// Interchangeable teaching sections. A section replaces the covering
+// plate and the hidden hardware in that region when selected.
+function section(system, name, axis, z, id) {
+  const group = part(name, system === "keyless" ? -2.11 : 2.37, axis, z, id);
+  group.userData.section = system;
+}
+function shell() {
+  housing();
+  // Button collars remain on the case as their plungers descend.
+  for (const side of [-1, 1]) {
+    const [x, y] = pusherDirection(side);
+    const collar = part(
+      side === 1 ? "upperSleeve" : "lowerSleeve",
+      -0.4,
+      [17.81 * x, 17.81 * y],
+      plunger.z,
+      "rim"
+    );
+    collar.userData.sleeve = true;
+    axial(-side * pusherSlope, () => {
+      // The moving neck slides inside this lip during a full press.
+      ring(0, 0, -2.17, 1.84, 1.53, 1.62, "polish", 0.07);
+      ring(0, 0, -0.55, 1.82, 0.65, 1.79, "steel", 0.17);
+      ring(0, 0, -1.33, 1.92, 1.53, 0.25, "chrome");
+      ring(0, 0, 1.16, 1.55, 0.65, 0.55, "chrome");
+    });
+  }
+}
+function buttons() {
+  // Both rods seat in the moving button shafts. The overlapping socket
+  // depth is inferred. Keep both rods clear of the fixed collars.
+  const joint = pusherDistance - 16.22;
+  const rodStart = joint - 0.37;
+  for (const side of [-1, 1]) {
+    const [x, y] = pusherDirection(side);
+    const name = side === 1 ? "upperPusher" : "lowerPusher";
+    part(name, -0.4, [pusherDistance * x, pusherDistance * y], plunger.z, name);
+    axial(-side * pusherSlope, () => {
+      // Flat, uninterrupted cap with a polished shoulder over a narrower neck.
+      disc(0, 0, -1.32, 2.35, 2.25, "polish", 0.115);
+      // A rolled undercut at the edge of each cap surrounds a
+      // narrower moving neck. The fixed sleeve is below the shoulder.
+      disc(0, 0, 0.89, 2.136, 0.115, "steel", 0.036);
+      disc(0, 0, 0.975, 1.81, 0.135, "chrome", 0.036);
+      disc(0, 0, 1.05, 1.43, 1.68, "polish");
+      disc(0, 0, 2.68, 0.54, joint - 2.68 - 0.38, "chrome");
+      ring(0, 0, joint - 0.39, 0.54, 0.377, 0.39, "chrome", 0.004);
+    });
+    if (side === 1) {
+      // The stepped end enters the open plate recess. A raised shoe
+      // meets the operating lever beneath the blade stud.
+      part(
+        "upperPusherRod",
+        -0.4,
+        [pusherDistance * x, pusherDistance * y],
+        plunger.z,
+        name
+      );
+      const end = pusherDistance - plunger.radius;
+      axial(-pusherSlope, () => {
+        disc(0, 0, rodStart, 0.362, end - rodStart, "steel");
+        // The short polished shoulder remains visible with the case off.
+        const edge = end - plunger.length;
+        disc(0, 0, edge, plunger.shoulder, 0.833, "polish", 0.058);
+        disc(0, 0, edge + 0.816, plunger.shoulder - 0.062, 0.126, "dark", 0.01);
+        disc(
+          0,
+          0,
+          edge + 0.928,
+          plunger.shoulder - 0.018,
+          plunger.length - 0.928,
+          "chrome",
+          0.024
+        );
+      });
+      disc(-end * x, -end * y, -0.26, plunger.tip, 1.59, "polish", 0.027);
+      continue;
+    }
+    section(
+      "switching",
+      name + "Rod",
+      [pusherDistance * x, pusherDistance * y],
+      plunger.z,
+      name
+    );
+    axial(-side * pusherSlope, () => {
+      disc(
+        0,
+        0,
+        rodStart,
+        0.365,
+        pusherDistance - hourLink.pin - rodStart,
+        "steel"
+      );
+      // DTK 0, 4 and 6 show a broad end below the dial-side bridge.
+      // Its underside and connection to the transfer pin remain estimates.
+      disc(0, 0, pusherDistance - 16.08, 0.95, 0.87, "polish", 0.055);
+    });
+    const contact = pusherDistance - hourLink.pin;
+    disc(
+      -contact * x,
+      -contact * y,
+      -2.713,
+      hourLink.pinRadius,
+      6.25,
+      "chrome"
+    );
+  }
+}
+const rotated = ([x, y], a) => [
+  x * Math.cos(a) - y * Math.sin(a),
+  x * Math.sin(a) + y * Math.cos(a),
+];
+function linkage() {
+  // The short pentagonal piece at 1:31 has a point facing the yoke,
+  // a raised pin behind the point and a straight cam-facing edge.
+  // The loose 3861 part has a straight edge and no projecting round foot.
+  part("pawl", 2, pawlPivot, 0, "upperLever");
+  const face = (along, depth = 0) => {
+    const n = dogFace.angle,
+      d = dogFace.reach - depth;
+    return [
+      d * Math.cos(n) - along * Math.sin(n),
+      d * Math.sin(n) + along * Math.cos(n),
+    ];
+  };
+  const block = new Shape();
+  block.absarc(0, 0, socketRadius, 4.21, 0.91, true);
+  // The short step is on the cam nose side. Looking through the
+  // caseback, the long straight edge faces the center of the movement.
+  // Compare both the assembled plate and the loose part in REVISION-22.
+  block.lineTo(1.511, 0.242);
+  block.quadraticCurveTo(1.639, 0.242, 1.756, 0.158);
+  block.lineTo(...face(dogFace.far, 0.085));
+  block.quadraticCurveTo(...face(dogFace.far), ...face(dogFace.far - 0.085));
+  block.lineTo(...face(dogFace.near + 0.052));
+  block.quadraticCurveTo(...face(dogFace.near), ...face(dogFace.near, 0.052));
+  block.lineTo(...face(dogFace.near, 0.87));
+  block.quadraticCurveTo(1.947, -2.565, 1.86, -2.571);
+  block.lineTo(0.994, -2.593);
+  block.quadraticCurveTo(0.795, -2.598, 0.733, -2.395);
+  block.closePath();
+  // The pin is carried by the plate. The radiused socket clears the
+  // yoke at both extremes of the stroke.
+  // The projecting pin is visible above the plate in DTK 12 and 13.
+  // Its working height follows the underside of the one-piece yoke.
+  slab(block, 2.191, 0.255, "brushed", 0, 0, 0, 0, 24);
+  // Resolve the working circumference more finely than a decorative pin.
+  ring(...pawlPost, 2.219, pawlPostRadius, 0, 0.693, "polish", 0.009, 64);
+
+  // DTK 11–13 separate the operating yoke, its loop spring and
+  // the connecting piece. The lower input has no observed second
+  // arm on that screw. Only illustrate the stem-to-bolt contact here.
+  section("switching", "lowerLever", [0, 0], 0, "lowerPusher");
+  const [ux, uy] = pusherDirection(-1);
+  const pinX = ux * hourLink.pin,
+    pinY = uy * hourLink.pin;
+  const shoe = new Shape();
+  shoe.moveTo(...resetFace[0]);
+  for (const edge of resetFace.slice(1)) shoe.lineTo(...edge);
+  // The pin is at 15.46 and the case aperture radius is 15.76.
+  // Keep the eye inside the opening for the entire axial lift.
+  shoe.absarc(pinX, pinY, 0.24, -0.82, -0.82 - Math.PI, true);
+  shoe.closePath();
+  const socket = new Path();
+  socket.absarc(pinX, pinY, hourLink.pinRadius + 0.008, 0, tau, false);
+  shoe.holes.push(socket);
+  slab(shoe, 2.945, 0.153, "steel", 0);
+  section("reset", "resetScale", [0, 0], 0, "hammer");
+  for (const [x, ticks] of [
+    [0, 60],
+    [p.counter[0], 30],
+  ]) {
+    ring(x, 0, 2.79, 2.42, 1.5, 0.056, "dark");
+    for (let i = 0; i < ticks; i++) {
+      const angle = (i * tau) / ticks,
+        dx = Math.sin(angle),
+        dy = Math.cos(angle);
+      const len = i % 5 === 0 ? 1.94 : 2.2;
+      bar(
+        x + dx * len,
+        dy * len,
+        x + dx * 2.36,
+        dy * 2.36,
+        2.848,
+        i % 5 === 0 ? 0.084 : 0.036,
+        0.022,
+        i === 0 ? "ruby" : "chrome"
+      );
+    }
+    slab(
+      [
+        [x - 0.24, 2.88],
+        [x + 0.24, 2.88],
+        [x, 2.47],
+      ],
+      2.83,
+      0.11,
+      "ruby",
+      0.01
+    );
+  }
+}
+function winding() {
+  part("crown", -0.35, [-21.42, 0], keyless.stemZ);
+  axial(0, () => {
+    // The side photograph resolves about twelve scallops per half turn.
+    // One continuous scalloped rim gives the face the same cut edge.
+    const rim = Array.from({ length: 24 * 8 }, (_, i) => {
+      const a = (tau * i) / (24 * 8);
+      // Straight flanks and flattened crests leave the deep shadows
+      // visible between the flutes in the 2:57 crown close-up.
+      const r = [3.15, 3.149, 3.088, 2.927, 2.895, 2.927, 3.088, 3.149][i % 8];
+      return [r * Math.cos(a), r * Math.sin(a)];
+    });
+    // The polished end continues to the flutes. A second circular face
+    // would add an annular step and bury part of the raised signature.
+    slab(rim, -1.93, 2.86, "polish", 0.095);
+    disc(0, 0, 0.81, 2.48, 0.55, "chrome");
+    ring(0, 0, 0.93, 2.685, 2.42, 0.111, "steel", 0.024);
+    // Raised signature on the polished end. The crown turns about X.
+    omegaMark(1, -2.105, 0.18, "brushed", 0, -tau / 4);
+    // The stem terminates inside the crown tube. The buried joint
+    // represents the threaded engagement by concentric envelopes.
+    disc(0, 0, 1.2, 0.47, 3.42, "polish");
+    ring(0, 0, 4.61, 0.47, 0.3, 0.53, "polish", 0.004);
+  });
+  section("keyless", "stem", [-21.42, 0], keyless.stemZ, "crown");
+  axial(0, () => {
+    const { squareStart, squareEnd, squareHalf: r } = keyless;
+    // DTK 31, 34 and 36 put the outer shank radius near 0.44.
+    // Keep the smaller journal through the winding pinion unchanged.
+    disc(0, 0, 4.63, 0.29, 0.54, "steel");
+    disc(0, 0, 5.148, 0.435, 2.925, "polish", 0.012);
+    disc(0, 0, 8.04, 0.316, squareStart + 21.42 - 8.04 + 0.025, "polish");
+    slab(
+      [
+        [-r, -r],
+        [r, -r],
+        [r, r],
+        [-r, r],
+      ],
+      squareStart + 21.42,
+      squareEnd - squareStart,
+      "steel",
+      0.001
+    );
+    // Loose stem, 3861 service image 44. The short pilot is smaller
+    // than the flats. The wider journal lies outside the lever groove.
+    disc(0, 0, squareEnd + 21.41, 0.125, 0.09, "steel", 0.008);
+    disc(0, 0, 8.04, 0.498, 0.159, "steel", 0.016);
+    disc(0, 0, 8.172, 0.423, 0.509, "polish", 0.012);
+    // Trap the setting lever stud in a groove. Both shoulders move
+    // with the stem, allowing the stud to rock across the annulus.
+    const groove = settingPivot[0] + 21.42;
+    for (const d of [groove - 0.34, groove + 0.2])
+      disc(0, 0, d, 0.618, 0.14, "steel");
+  });
+  const {
+    windingPair: w,
+    settingPair: a,
+    stemZ,
+    crownRadius,
+    crownZ,
+    crownDepth,
+    slidingLeaves,
+    slidingAxis,
+    windingLeaves,
+  } = keyless;
+  const faceX = keyless.crownAxis[0] - crownRadius;
+  // Axial dogs on opposite sides of the joint engage only with the
+  // crown pushed in. Both halves clear the round stem.
+  function dogs(z, offset) {
+    const pitch = tau / slidingLeaves;
+    for (let i = 0; i < slidingLeaves; i++) {
+      const t = (i + offset) * pitch;
+      const points = [
+        [-0.23, 0.396],
+        [-0.23, 0.572],
+        [0.23, 0.572],
+        [0.23, 0.396],
+      ].map(([f, r]) => [
+        r * Math.cos(t + f * pitch),
+        r * Math.sin(t + f * pitch),
+      ]);
+      slab(points, z, 0.113, "polish", 0.001);
+    }
+  }
+  const joint = slidingAxis - 0.65;
+  section("keyless", "windingPinion", [faceX, 0], stemZ, "windingWheel");
+  axial(0, () => {
+    const root = facePinion(
+      0,
+      windingLeaves,
+      crownRadius,
+      w.teeth,
+      crownZ - stemZ,
+      crownZ + crownDepth - stemZ,
+      // The pinion meets the far side of the wheel. A half turn
+      // puts a gap there for odd counts and a tooth for even counts.
+      Math.PI +
+        (w.teeth % 2 === 0 ? Math.PI / windingLeaves : 0) +
+        (keyless.windingPhase * w.teeth) / windingLeaves,
+      "brass"
+    );
+    ring(0, 0, root - 0.165, 1.106, 0.35, 0.166, "brass");
+    ring(0, 0, root - 0.01, 0.413, 0.35, joint - faceX - root - 0.055, "steel");
+    ring(0, 0, joint - faceX - 0.17, 0.584, 0.35, 0.105, "brass");
+    dogs(joint - faceX - 0.066, 0);
+  });
+  section("keyless", "slidingPinion", [slidingAxis, 0], stemZ, "slidingPinion");
+  axial(0, () => {
+    const x =
+      keyless.settingAxis[0] - a.wheel - slidingAxis - keyless.selectorTravel;
+    const root = facePinion(
+      x,
+      slidingLeaves,
+      a.wheel,
+      a.teeth,
+      stemZ + keyless.settingFace,
+      stemZ + keyless.settingFace + 0.14,
+      ((Math.PI - settingPhase) * a.teeth + Math.PI) / slidingLeaves,
+      "chrome"
+    );
+    ring(0, 0, root - 0.151, 0.986, 0.35, 0.152, "chrome");
+    ring(0, 0, -0.585, 0.45, 0.35, root + 0.49, "steel");
+    ring(0, 0, -0.585, 0.581, 0.35, 0.256, "brushed");
+    // The sliding pinion is keyed to the square. The adjacent
+    // winding pinion retains its circular clearance around the shaft.
+    const sleeve = new Shape();
+    sleeve.absarc(0, 0, 0.359, 0, tau, false);
+    const socket = new Path();
+    const f = keyless.socketHalf;
+    socket.moveTo(-f, -f);
+    socket.lineTo(-f, f);
+    socket.lineTo(f, f);
+    socket.lineTo(f, -f);
+    socket.closePath();
+    sleeve.holes.push(socket);
+    slab(sleeve, -0.583, root + 0.58, "steel", 0.001);
+    dogs(-0.697, 0.5);
+  });
+  section("keyless", "windingWheel", keyless.crownAxis, 0, "windingWheel");
+  // The large opposed ports lie roughly along the diameter through
+  // the minute-recorder staff. The staff runs through a port to the
+  // right of the ring axis, well inside the fixed four-port disc.
+  const eccentric = p.counter[0] - keyless.crownAxis[0];
+  const ports = [
+    [eccentric, 0, 0.582],
+    [-eccentric, 0, 0.582],
+    [0, -1.16, 0.305],
+    [0, 1.16, 0.305],
+  ].map(([x, y, r]) => {
+    const hole = new Path();
+    hole.absarc(x, y, r, 0, tau, true);
+    return hole;
+  });
+  const bore = new Path();
+  bore.absarc(0, 0, 2.389, 0, tau, true);
+  gear(
+    w.wheel,
+    w.teeth,
+    crownZ,
+    crownDepth,
+    "silver",
+    0,
+    keyless.windingPhase,
+    {
+      windows: [new Path(bore.getPoints(48))],
+    }
+  );
+  ring(0, 0, 0.218, 2.684, 2.389, 0.055, "steel", 0.009);
+  fixedHead(() => {
+    const core = new Shape();
+    core.absarc(0, 0, 2.335, 0, tau, false);
+    const hole = new Path();
+    hole.absarc(0, 0, 0.298, 0, tau, true);
+    core.holes.push(hole, ...ports);
+    slab(core, crownZ, crownDepth, "steel", 0.004);
+    ring(0, 0, 0.144, 2.37, 2.152, 0.128, "chrome", 0.007);
+    ring(eccentric, 0, -0.637, 0.31, 0.213, 0.562, "steel");
+    ring(eccentric, 0, -0.14, 0.396, 0.26, 0.38, "steel");
+    ring(eccentric, 0, 0.104, 0.61, 0.26, 0.043, "chrome", 0.006);
+    ring(eccentric, 0, 0.229, 0.61, 0.26, 0.082, "chrome", 0.009);
+    fitting(
+      eccentric,
+      0,
+      0.229,
+      0.61,
+      0.082,
+      "Crown wheel bearing",
+      "The ring turns around a fixed disc. The minute recorder passes through an offset sleeve. The port assignment and sleeve shape are inferred."
+    );
+  });
+  section("keyless", "ratchet", p.barrel, 0, "ratchet");
+  const square = new Path();
+  square.moveTo(-0.445, -0.445);
+  square.lineTo(-0.445, 0.445);
+  square.lineTo(0.445, 0.445);
+  square.lineTo(0.445, -0.445);
+  square.closePath();
+  gear(w.pinion, w.leaves, 0.151, 0.074, "steel", 0, keyless.ratchetPhase, {
+    windows: [square],
+  });
+  ring(0, 0, 0.218, 0.91, 0.66, 0.032, "polish", 0.007);
+
+  const {
+    axis,
+    nose: [nx, ny],
+    radius,
+    anchor: [ax, ay],
+  } = clickArm;
+  section("keyless", "click", axis, 0, "ratchet");
+  const arm = new Shape();
+  arm.moveTo(nx, ny - 0.09);
+  arm.quadraticCurveTo(-1.35, -1.39, -0.22, -1.46);
+  arm.quadraticCurveTo(0.52, -1.39, 1.03, -0.74);
+  arm.lineTo(1.12, -0.13);
+  arm.quadraticCurveTo(0.97, 1.38, -0.53, 0.96);
+  arm.lineTo(nx, ny + 0.09);
+  arm.closePath();
+  const pivot = new Path();
+  pivot.absarc(0, 0, 0.302, 0, tau, true);
+  arm.holes.push(pivot);
+  slab(arm, 0.321, 0.125, "steel", 0.011);
+  disc(nx, ny, 0.153, radius, 0.308, "polish", 0.005);
+  disc(...clickArm.heel, 0.354, clickArm.heelRadius, 0.165, "brushed", 0.008);
+  fixedHead(() => {
+    // Slot visible on the underside. Leave room above the barrel lid.
+    disc(0, 0, 0.211, 0.793, 0.092, "chrome", 0.02);
+    disc(0, 0, 0.193, 0.735, 0.022, "dark", 0.005);
+    for (const angle of [0.35, Math.PI + 0.35]) {
+      const flat = new Shape();
+      flat.absarc(0, 0, 0.693, 0.091, Math.PI - 0.091, false);
+      flat.closePath();
+      slab(flat, 0.148, 0.051, "polish", 0.009, 0, 0, angle);
+    }
+    // The underside relief at the pivot moves its seat from
+    // 1.046 to 1.189. Maintain the model's 0.004 end clearance.
+    // DTK 29 shows the mouth beside the slotted post. Keep the
+    // pilot concentric with the click. The hidden section is inferred.
+    disc(0, 0, 0.3, 0.27, 0.878, "steel");
+    disc(0, 0, 1.1, 0.385, 0.085, "steel", 0.008);
+    disc(0, 0, 1.18, 0.247, 0.522, "steel", 0.006);
+    fitting(
+      0,
+      0,
+      0.148,
+      0.793,
+      0.155,
+      "Click pivot screw",
+      "This slotted head stays still while the click rocks about its shoulder. Its depth and hidden thread are inferred."
+    );
+  });
+  // Reconstruct a tangent blade from the post to the heel. Its
+  // short rocking motion represents flexure about the fixed end.
+  section("keyless", "clickSpring", [axis[0] + ax, axis[1] + ay], 0, "ratchet");
+  ring(0, 0, 0.412, 0.473, 0.201, 0.103, "steel", 0.009);
+  const leaf = new Shape();
+  const half = clickArm.leafHalfWidth;
+  leaf.moveTo(-0.34, 0.19);
+  leaf.quadraticCurveTo(-1.81, 0.09, -4.34, half - 0.003);
+  leaf.lineTo(-5.67, half - 0.003);
+  leaf.quadraticCurveTo(-5.81, 0, -5.67, -half + 0.003);
+  leaf.lineTo(-4.34, -half + 0.003);
+  leaf.quadraticCurveTo(-2.78, -0.079, -0.34, -0.194);
+  leaf.closePath();
+  slab(leaf, 0.418, 0.088, "brushed", 0.003);
+  fixedHead(() => {
+    disc(0, 0, 0.32, 0.55, 0.082, "chrome");
+    disc(0, 0, 0.396, 0.174, 1.499, "steel");
+    fitting(
+      0,
+      0,
+      0.32,
+      0.55,
+      0.082,
+      "Click spring post",
+      "The round end lies under the bridge. The model anchors a return spring here. This attachment is inferred."
+    );
+  });
+
+  section("keyless", "settingGear", keyless.settingAxis, 0, "settingGear");
+  gear(
+    a.wheel,
+    a.teeth,
+    -2.29,
+    2.29 - keyless.settingFace,
+    "steel",
+    0,
+    settingPhase,
+    { bore: 0.525 }
+  );
+
+  section(
+    "keyless",
+    "settingIdler",
+    keyless.settingIdlerAxis,
+    0,
+    "settingGear"
+  );
+  gear(a.pinion, a.leaves, -2.29, 0.14, "steel", 0, idlerPhase, {
+    bore: 0.525,
+  });
+  // Shifting the stem out rocks the setting lever and moves the yoke
+  // in the opposite direction at the groove of the sliding pinion.
+  section("keyless", "settingLever", settingPivot, 0, "slidingPinion");
+  disc(
+    ...settingJumper.pin,
+    -3.188,
+    settingJumper.radius,
+    0.242,
+    "polish",
+    0.009
+  );
+  disc(0, 0, -3.183, 0.164, 0.205, "steel");
+  // The loose lever has a continuous outside edge. The yoke spring
+  // returns the follower against this flank as the stem is pushed in.
+  // Construct the tangent to the stud in the lever's local coordinates.
+  const { follower, stud } = yokeReturn;
+  const contact = Array.from({ length: 65 }, (_, i) => {
+    const lift = i / 64;
+    return rotated(
+      rotated(follower, yokeAngle(lift)).map(
+        (n, j) => n + yokePivot[j] - settingPivot[j]
+      ),
+      -settingAngle(lift)
+    );
+  });
+  const lever = new Shape();
+  lever.moveTo(-0.594, 0.12);
+  lever.bezierCurveTo(-0.638, -0.431, -0.592, -1.818, -0.571, -2.194);
+  lever.bezierCurveTo(-0.52, -2.85, 0.44, -2.855, 0.558, -2.105);
+  lever.bezierCurveTo(0.79, -0.591, 1.438, -0.23, 2.668, 0.194);
+  lever.quadraticCurveTo(2.874, 0.275, 2.897, 0.355);
+  for (let i = 0; i <= 64; i++) {
+    const [x, y] = contact[i],
+      [u, v] = contact[Math.max(0, i - 1)],
+      [a, b] = contact[Math.min(64, i + 1)];
+    const angle = Math.atan2(b - v, a - u) + Math.PI / 2;
+    lever.lineTo(
+      x + (stud + 0.009) * Math.cos(angle),
+      y + (stud + 0.009) * Math.sin(angle)
+    );
+  }
+  lever.bezierCurveTo(2.76, 1.907, 1.19, 2.393, 0.492, 2.468);
+  lever.bezierCurveTo(-0.056, 2.53, -0.358, 1.661, -0.594, 0.12);
+  lever.closePath();
+  slab(lever, -2.983, 0.16, "steel", 0.003);
+  bar(-0.41, 0.07, ...stopArm, -2.954, 0.34, 0.13, "brushed");
+  disc(0, 0, -3.046, 0.435, 0.25, "chrome");
+  disc(0, 0, -2.8, 0.173, 0.706, "steel");
+  disc(0, -settingPivot[1], -2.91, 0.192, 2.56 + keyless.stemZ, "gold");
+  disc(...stopArm, -2.94, 0.148, 2.037, "polish");
+  section("keyless", "yoke", yokePivot, 0, "slidingPinion");
+  const blade = new Shape();
+  blade.moveTo(-0.54, -0.13);
+  blade.quadraticCurveTo(-0.72, 0.59, 0, 0.62);
+  blade.quadraticCurveTo(0.65, 0.64, 0.56, -0.21);
+  blade.bezierCurveTo(0.36, -1.63, 0.24, -2.09, 0.69, -2.73);
+  blade.lineTo(0.76, -3.33);
+  blade.quadraticCurveTo(0.42, -3.6, 0.74, -4.08);
+  // A narrow tongue continues across the pinion groove.
+  blade.lineTo(0.953, -6.24);
+  blade.lineTo(0.74, -7.43);
+  blade.quadraticCurveTo(0.52, -7.72, 0.41, -7.41);
+  blade.lineTo(0.6, -6.23);
+  blade.lineTo(0.02, -3.65);
+  blade.lineTo(-0.29, -1.02);
+  blade.closePath();
+  disc(...follower, -3.032, stud, 0.42, "gold");
+  slab(blade, -2.713, 0.161, "steel", 0.015);
+  ring(0, 0, -2.779, 0.41, 0.234, 0.216, "silver");
+  disc(0, 0, -2.81, 0.219, 0.716, "polish");
+  disc(0, 0, -3.078, 0.186, 0.272, "steel");
+  disc(
+    keyless.slidingAxis - 0.219 - yokePivot[0],
+    -yokePivot[1],
+    -2.6,
+    0.05,
+    2.143 + keyless.stemZ,
+    "gold"
+  );
+  // The return wire bears on the yoke stud. Its stiffness is unknown.
+  section("keyless", "yokeSpring", yokeReturn.anchor, 0, "slidingPinion");
+  const wire = new Shape();
+  wire.moveTo(1.07, -3.52);
+  wire.lineTo(0.46, -0.03);
+  wire.bezierCurveTo(0.21, 0.77, -0.64, 0.67, -0.49, -0.26);
+  wire.lineTo(-0.83, -3.22);
+  wire.lineTo(-0.7, -3.22);
+  wire.lineTo(-0.34, -0.23);
+  wire.bezierCurveTo(-0.46, 0.46, 0.19, 0.47, 0.33, -0.1);
+  wire.lineTo(0.94, -3.58);
+  wire.closePath();
+  slab(wire, -2.785, 0.053, "brushed", 0.007);
+  disc(...yokeReturn.toe, -2.788, yokeReturn.radius, 0.059, "brushed");
+  disc(0, 0, -2.794, 0.249, 0.09, "silver");
+  disc(0, 0, -2.712, 0.14, 0.618, "steel");
+  // 3:56 and 4:08 show a narrow blade crossing the stem side with
+  // an offset toe. Its terminal rises into the balance well.
+  section("keyless", "balanceStop", stopPin(0), 0, "balanceStop");
+  const [px, py] = stopPin(1);
+  const x = stopTip[0] - px,
+    y = stopTip[1] - py;
+  // Carry the new setting post to the long flat without moving
+  // the three exposed landmarks on the plate.
+  const [bx, by] = stopPin(0);
+  const dx = -13.33 - bx,
+    dy = 2.39 - by;
+  bar(0, 0, 1.32 + dx, 0.28 + dy, -0.899, 0.545, 0.116, "steel");
+  // The 3:56 stem-side view shows the long flat, the short spur
+  // and the inboard elbow. The folded end under the rim is inferred.
+  const path = [
+    [1.23 + dx, 0.26 + dy],
+    [4.16 + dx, 0.49 + dy],
+    [9.14 + dx, 0.1 + dy],
+    [11.56 + dx, -1.11 + dy],
+    [x - 0.55, y - 0.59],
+    [x, y],
+  ];
+  for (let i = 1; i < path.length; i++)
+    bar(...path[i - 1], ...path[i], -0.914, 0.215, 0.11, "steel");
+  bar(4.16 + dx, 0.49 + dy, 4.47 + dx, 1.28 + dy, -0.91, 0.229, 0.109, "steel");
+  disc(x, y, -0.92, 0.106, 2.44, "chrome");
+  disc(x, y, 1.45, stopPad, 0.25, "polish", 0.025);
+}
+export function controls() {
+  shell();
+  buttons();
+  linkage();
+  winding();
+}

@@ -155,7 +155,9 @@ it.each(["Chip", "tank"])(
     const screen = canvas.getContext("2d")!;
     screen.strokeRect = jest.fn();
     jest
-      .mocked(HTMLCanvasElement.prototype.getContext)
+      .mocked<
+        (id: "2d") => CanvasRenderingContext2D | null
+      >(HTMLCanvasElement.prototype.getContext)
       .mockReturnValueOnce(terrain)
       .mockReturnValueOnce(screen);
     new BoardDisplay(canvas, atlas).draw(engine, 0, true, true);
@@ -187,7 +189,9 @@ it("draws the blast casualty after Chip steps onto a bomb", () => {
   screen.strokeRect = jest.fn();
   const atlas = new Image();
   jest
-    .mocked(HTMLCanvasElement.prototype.getContext)
+    .mocked<
+      (id: "2d") => CanvasRenderingContext2D | null
+    >(HTMLCanvasElement.prototype.getContext)
     .mockReturnValueOnce(screen)
     .mockReturnValueOnce(screen);
   new BoardDisplay(document.createElement("canvas"), atlas).draw(

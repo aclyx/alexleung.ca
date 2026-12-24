@@ -154,22 +154,23 @@ export function SiteView({
           }
         </style>
       )}
-      {view === "standard" && (
-        <div className="section-center pb-4">
-          <button
-            className="text-body-sm min-h-11 underline"
-            onClick={() => {
-              write("standard", false);
-              const url = new URL(location.href);
-              url.searchParams.delete("view");
-              history.replaceState(null, "", url);
-              setView("desktop");
-            }}
-          >
-            Use desktop view
-          </button>
-        </div>
-      )}
+      {view === "standard" &&
+        !/^\/experimental\/moonwatch(?:\/|$)/.test(location.pathname) && (
+          <div className="section-center pb-4">
+            <button
+              className="text-body-sm min-h-11 underline"
+              onClick={() => {
+                write("standard", false);
+                const url = new URL(location.href);
+                url.searchParams.delete("view");
+                history.replaceState(null, "", url);
+                setView("desktop");
+              }}
+            >
+              Use desktop view
+            </button>
+          </div>
+        )}
     </>
   );
 }

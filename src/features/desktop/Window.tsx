@@ -163,9 +163,11 @@ export function Window({
       e.key === "ArrowUp" ? -amount : e.key === "ArrowDown" ? amount : 0
     );
   }
-  // Direct folder and tool links use their window title as the page heading.
+  // A direct link uses the window title when the content lives in a frame or folder.
   const Title =
-    (item.kind === "folder" || item.kind === "tool") &&
+    (item.kind === "folder" ||
+      item.kind === "tool" ||
+      item.kind === "reference") &&
     item.path === location.pathname
       ? "h1"
       : "div";

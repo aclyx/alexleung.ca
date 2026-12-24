@@ -1,4 +1,5 @@
 import { BROWSER_GAMES } from "@/constants/games";
+import { MOONWATCH_NOTES_PATH } from "@/constants/moonwatch";
 import { selectedPostSlugs } from "@/constants/profile";
 import { RADIO } from "@/constants/radio";
 
@@ -196,7 +197,7 @@ export function makeItems({ posts, tags, tools, extraPhotos }: Catalog) {
           name: title,
           path: href,
           detail: description,
-          icon: ["grid", "graph", "fractal", "sphere", "resize"][i],
+          icon: ["grid", "graph", "fractal", "sphere", "resize", "watch"][i],
           kind: "tool",
         })
       ),
@@ -207,6 +208,15 @@ export function makeItems({ posts, tags, tools, extraPhotos }: Catalog) {
     "/#tools",
     "apps"
   );
+  if (items.has("moonwatch"))
+    add({
+      id: "moonwatch-notes",
+      name: "Speedmaster Professional model notes",
+      kind: "reference",
+      path: MOONWATCH_NOTES_PATH,
+      parent: "moonwatch",
+      icon: "book",
+    });
   return items;
 }
 

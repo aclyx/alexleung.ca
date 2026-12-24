@@ -1,0 +1,1152 @@
+// Functional reconstructions. Center distances outside the observed
+// chronograph pivots are not service dimensions. See README for the evidence.
+import { difference } from "polyclip-ts";
+import { Path, Shape } from "three";
+
+import {
+  escapeLevels,
+  escapeTeeth,
+  fingerRadius,
+  fingerTip,
+  heartOutline,
+  hookRadius,
+  hourFlat,
+  hourLink,
+  hourSeatAngle,
+  hourSlideOrigin,
+  hourSlidePosition,
+  keyless,
+  lockHeel,
+  lockHook,
+  lockLink,
+  lockPort,
+  lockProfile,
+  lockRamp,
+  lockStuds,
+  minuteIndex,
+  motionWorks,
+  pivots as p,
+  pinionPhase,
+  pusherDirection,
+  recorder,
+  recorderMarks,
+  returnLeaf,
+  returnPin,
+  returnPinRadius,
+  rollerPin,
+  seat,
+  settingJumper,
+  settingJumperCenter,
+  shoeArc,
+  shoeRadius,
+  switchEdge,
+  switchHead,
+  switchLand,
+  switchPivotRadius,
+  switchRadius,
+  switchRest,
+  tau,
+  train,
+  trainPinions,
+  transferPhase,
+  yokePivot,
+} from "../../src/features/moonwatch/mechanism.ts";
+import { banking } from "./balance-well.mjs";
+import {
+  add,
+  bar,
+  bed,
+  contact,
+  disc,
+  fitting,
+  fixedHead,
+  gear,
+  hourBearing,
+  outline,
+  part,
+  plateHoles,
+  registerPostRadius,
+  ring,
+  slab,
+  slabGeometry,
+  trainWheel,
+  wingPost,
+} from "./geometry.mjs";
+import { thread } from "./train-fasteners.mjs";
+
+export function regulator(blindSeats) {
+  // In DTK 25 the steel leaves cover the gold hub and mesh with the
+  // fourth wheel. DTK 27 shows the shoulder above those same leaves.
+  const { long, short, pinion } = escapeLevels;
+  part("intermediate", -0.42, p.intermediate);
+  const [start, end] = trainPinions.intermediate;
+  gear(
+    train[3].pinion,
+    train[3].leaves,
+    start,
+    end - start,
+    "steel",
+    0,
+    pinionPhase(train[3])
+  );
+  trainWheel("intermediate", train[4], pinion, 0.097, "brass");
+  disc(0, 0, -0.58, 0.21, 2.952, "steel");
+  disc(0, 0, -0.775, blindSeats.intermediate, 0.21, "polish");
+  disc(0, 0, 2.36, 0.128, 0.154, "polish");
+  ring(0, 0, pinion + 0.092, 0.475, 0.2, start - pinion - 0.082, "steel");
+  ring(0, 0, end - 0.005, 0.354, 0.2, 0.074, "chrome");
+
+  part("escape", -0.3, p.escape);
+  // DTK 27 and the open assembly at 5:44 show the steel pinion
+  // covering the centre of the gold teeth on the caseback side.
+  contact("escapePinion", () =>
+    gear(
+      train[4].pinion,
+      train[4].leaves,
+      pinion,
+      0.089,
+      "steel",
+      0,
+      pinionPhase(train[4])
+    )
+  );
+  // A driven pinion and two working levels. The lower star has radial
+  // locking faces instead of the symmetric teeth of a train wheel.
+  // Eight swept teeth below a shorter eight-point star. Their working
+  // faces approach different stones on alternate half-tooth advances.
+  const bearingTo = ([x, y], [u, v]) => Math.atan2(v - y, u - x);
+  const direct = bearingTo(p.balance, p.escape);
+  const pitch = tau / escapeTeeth;
+  const profile = (phase, outline) => {
+    const points = [];
+    for (let i = 0; i < escapeTeeth; i++) {
+      for (const [offset, r] of outline) {
+        const a = phase + i * pitch + offset;
+        points.push([r * Math.cos(a), r * Math.sin(a)]);
+      }
+    }
+    return points;
+  };
+  const star = profile(direct + Math.PI - pitch / 4, [
+    [-0.49, 0.78],
+    [-0.29, 1.32],
+    [-0.025, 1.844],
+    [0.025, 1.844],
+    [0.015, 1.58],
+    [-0.09, 0.92],
+    [-0.08, 0.76],
+  ]);
+  contact("long", () => slab(star, long, 0.083, "gold", 0.013));
+  // Four paired tips at 344 and 346 s put the short points about 6.18°
+  // ahead of the long ones. Account for their different starting angles.
+  const advance = (7.21114 * Math.PI) / 180;
+  const inner = profile(bearingTo(p.escape, p.fork) + pitch / 4 + advance, [
+    [-0.32, 0.54],
+    [-0.018, 1.17],
+    [0.018, 1.17],
+    [0.16, 0.59],
+  ]);
+  contact("short", () => slab(inner, short, 0.077, "brass", 0.009));
+  disc(0, 0, long + 0.039, 0.41, 0.11, "chrome");
+  disc(0, 0, -0.775, blindSeats.escape, 0.21, "polish");
+  disc(0, 0, -0.58, 0.22, 1.968, "steel");
+  disc(0, 0, 1.377, 0.076, 0.054, "polish", 0.002);
+
+  // Three lever stones and a fork facing the balance roller.
+  part("fork", -0.28, p.fork, 0, "escape");
+  // The lever has three distinct directions. The horns point to the
+  // balance, and the two pallet arms straddle the lower star.
+  const axis =
+    (a) =>
+    (along, across = 0) => [
+      along * Math.cos(a) - across * Math.sin(a),
+      along * Math.sin(a) + across * Math.cos(a),
+    ];
+  const tip = axis(bearingTo(p.fork, p.escape));
+  const horn = axis(bearingTo(p.fork, p.balance));
+  const pin = axis(bearingTo(p.balance, p.fork));
+  const jewel = axis(direct);
+  // The horns straddle the impulse pin below the direct impulse stone.
+  // The loose fork has one arm between the staff and the outer stone.
+  // Step its end down to the horns. The vertical section is inferred.
+  const heel = new Shape();
+  heel.moveTo(...tip(0.28, -1.31));
+  heel.quadraticCurveTo(...tip(0.41, -1.32), ...tip(0.46, -1.49));
+  heel.quadraticCurveTo(...tip(0.2, -1.75), ...tip(-0.12, -1.56));
+  heel.lineTo(...tip(-0.13, -1.38));
+  heel.closePath();
+  slab(heel, long - 0.08, 0.19, "steel", 0.009);
+  bar(...horn(1.43, -0.24), ...horn(1.69), long - 0.083, 0.21, 0.066, "steel");
+  for (const side of [-1, 1]) {
+    bar(
+      ...horn(1.65),
+      ...horn(1.72, side * 0.157),
+      long - 0.085,
+      0.105,
+      0.07,
+      "chrome"
+    );
+    contact(side > 0 ? "hornRight" : "hornLeft", () =>
+      bar(
+        ...horn(1.72, side * 0.157),
+        ...horn(1.863, side * 0.157),
+        long - 0.085,
+        0.105,
+        0.07,
+        "chrome"
+      )
+    );
+  }
+  // DTK 27. The two outer stone seats have different angles and
+  // lengths. The narrow waist between them supports the middle stone.
+  const body = new Shape();
+  body.moveTo(...tip(-0.38, 0.28));
+  body.bezierCurveTo(
+    ...tip(-0.08, 0.44),
+    ...tip(-0.1, 0.63),
+    ...tip(-0.23, 0.83)
+  );
+  body.quadraticCurveTo(...tip(-0.42, 0.99), ...tip(-0.344, 1.32));
+  body.quadraticCurveTo(...tip(-0.32, 1.42), ...tip(0.07, 1.35));
+  body.lineTo(...tip(0.38, 1.17));
+  body.quadraticCurveTo(...tip(0.45, 1.05), ...tip(0.193, 0.916));
+  body.bezierCurveTo(
+    ...tip(0.006, 0.756),
+    ...tip(0.18, 0.372),
+    ...tip(0.669, 0.211)
+  );
+  body.quadraticCurveTo(...tip(0.82, 0.162), ...tip(0.76, -0.266));
+  body.bezierCurveTo(
+    ...tip(0.73, -0.406),
+    ...tip(0.12, -0.2),
+    ...tip(-0.024, -0.674)
+  );
+  body.bezierCurveTo(
+    ...tip(-0.096, -1.085),
+    ...tip(-0.055, -1.413),
+    ...tip(0.127, -1.314)
+  );
+  body.lineTo(...tip(0.402, -1.113));
+  body.quadraticCurveTo(...tip(0.47, -1.25), ...tip(0.4, -1.47));
+  body.quadraticCurveTo(...tip(0.338, -1.79), ...tip(0.052, -1.802));
+  body.quadraticCurveTo(...tip(-0.255, -1.77), ...tip(-0.253, -1.4));
+  body.lineTo(...tip(-0.38, -0.26));
+  body.quadraticCurveTo(...tip(-0.384, -0.07), ...tip(-0.535, 0.048));
+  body.closePath();
+  slab(body, short, 0.085, "silver", 0.007);
+
+  // DTK 27 resolves the outer ruby outlines but not their locking
+  // faces. These two small facets are inferred. At either bank the
+  // leading corner of a long tooth must stop on the flat before a
+  // short tooth can catch the middle ruby. Keep a small drawing gap.
+  function pallet(name, points, z = long + 0.009, height = 0.181) {
+    contact(name, () =>
+      slab(
+        points.map(([x, y]) => tip(x, y)),
+        z,
+        height,
+        "ruby",
+        0.005
+      )
+    );
+  }
+  pallet("entry", [
+    [0.3886626, 1.0139407],
+    [0.45814, 1.159],
+    [-0.089, 1.205],
+    [-0.105, 1.032],
+    [0.390126, 0.9871389],
+    [0.3998401, 1.0095545],
+  ]);
+  pallet("exit", [
+    [0.39616, -1.033],
+    [0.4770157, -1.1927045],
+    [0.4872888, -1.1864884],
+    [0.4991972, -1.2078194],
+    [0.232, -1.576],
+    [0.087, -1.48],
+  ]);
+  // Fit the visible middle ruby to DTK 27. Shift along its existing
+  // working face, keeping its angle, length and backing on the fork.
+  const impulseFace = (y) => [0.927 - 0.055 * y, y];
+  pallet(
+    "middle",
+    [
+      impulseFace(-0.224),
+      impulseFace(-0.048),
+      [0.4975, -0.091],
+      [0.5195, -0.267],
+    ],
+    short - 0.004,
+    0.092
+  );
+
+  // The narrow parallel section runs between the posts. The stepped
+  // shoulders stay clear of both pins at either end of the swing.
+  const bevel = 0.005;
+  const width = banking.halfWidth - bevel;
+  const tail = new Shape();
+  tail.moveTo(0, -0.225);
+  tail.quadraticCurveTo(0.55, -0.18, 0.898, -0.15);
+  tail.lineTo(0.995, -width);
+  tail.lineTo(1.36, -width);
+  tail.absarc(1.36, 0, width, -Math.PI / 2, Math.PI / 2);
+  tail.lineTo(0.995, width);
+  tail.lineTo(0.898, 0.15);
+  tail.quadraticCurveTo(0.55, 0.185, 0, 0.226);
+  tail.closePath();
+  contact("forkTail", () =>
+    slab(tail, short - 0.001, 0.087, "silver", bevel, 0, 0, banking.direction)
+  );
+  disc(0, 0, short - 0.012, 0.269, 0.135, "chrome");
+  disc(0, 0, -0.775, blindSeats.fork, 0.21, "polish");
+  disc(0, 0, -0.58, 0.16, 1.969, "steel");
+  disc(0, 0, 1.377, 0.076, 0.054, "polish", 0.002);
+
+  // A guard projects beneath the impulse pin, through the crescent
+  // in the safety roller. Its height and reach are inferred.
+  disc(...horn(1.63), long - 0.211, 0.098, 0.166, "steel");
+  contact("guard", () =>
+    bar(...horn(1.63), ...horn(2.401), long - 0.218, 0.076, 0.078, "gold")
+  );
+  part("roller", 0, p.balance, 0, "balance");
+  const safety = new Shape();
+  safety.absarc(0, 0, 0.485, 0.53, tau - 0.53);
+  safety.bezierCurveTo(
+    0.308,
+    -0.204,
+    0.308,
+    0.204,
+    0.485 * Math.cos(0.53),
+    0.485 * Math.sin(0.53)
+  );
+  safety.holes.push(new Path().absarc(0, 0, 0.252, 0, tau, true));
+  contact("safety", () =>
+    slab(
+      safety,
+      long - 0.234,
+      0.116,
+      "brushed",
+      0.006,
+      0,
+      0,
+      bearingTo(p.balance, p.fork),
+      40
+    )
+  );
+  ring(0, 0, long - 0.121, 0.312, 0.24, 0.327, "steel");
+  // Flats and two opposed scallops on the roller in the loose
+  // balance photograph. The balance staff passes through its bore.
+  const table = new Shape();
+  table.moveTo(-0.69, -0.64);
+  table.lineTo(0.04, -0.64);
+  table.bezierCurveTo(0.2, -0.39, 0.37, -0.39, 0.54, -0.64);
+  table.lineTo(0.69, -0.64);
+  table.bezierCurveTo(1.058, -0.26, 1.058, 0.26, 0.69, 0.64);
+  table.lineTo(-0.04, 0.64);
+  table.bezierCurveTo(-0.2, 0.39, -0.37, 0.39, -0.54, 0.64);
+  table.lineTo(-0.69, 0.64);
+  table.bezierCurveTo(-1.058, 0.26, -1.058, -0.26, -0.69, -0.64);
+  table.holes.push(new Path().absarc(0, 0, 0.252, 0, tau, true));
+  slab(table, short + 0.096, 0.057, "gold", 0.007, 0, 0, direct, 24);
+  ring(0, 0, short + 0.15, 0.311, 0.239, 0.043, "gold");
+  disc(...pin(0.594), long - 0.091, 0.134, 0.349, "ruby");
+  contact("pin", () =>
+    bar(...pin(0.594), ...pin(rollerPin), long - 0.093, 0.154, 0.087, "ruby")
+  );
+  contact("direct", () =>
+    disc(...jewel(0.795), long + 0.004, 0.156, 0.251, "ruby")
+  );
+}
+export function indexWheel() {
+  // The small bridge jewel between the two chronograph arbors locates
+  // this candidate intermediate wheel. The runner finger reaches its rim.
+  part("transfer", 2, p.transfer);
+  gear(
+    minuteIndex.pinion,
+    minuteIndex.leaves,
+    2.28,
+    0.18,
+    "brass",
+    0,
+    transferPhase
+  );
+  ring(0, 0, 2.46, minuteIndex.pinion * 0.72, 0.37, 0.055, "steel");
+  // A reduced pivot enters each of the two independent bridges.
+  disc(0, 0, 2.162, 0.25, 1.198, "chrome");
+  disc(0, 0, 2.068, 0.056, 0.112, "polish", 0.006);
+  disc(0, 0, 3.345, 0.056, 0.658, "polish", 0.006);
+  part("finger", 2, p.center, 0, "transfer");
+  // The open collar accommodates the inferred spring travel on reset.
+  // The capsule includes the slab bevel on each side of its outline.
+  ring(0, 0, 2.26, 0.61, 0.345, 0.2, "silver");
+  const [x, y] = fingerTip;
+  bar(
+    x * 0.24,
+    y * 0.24,
+    x,
+    y,
+    2.29,
+    (2 * fingerRadius) / 1.18,
+    0.135,
+    "chrome"
+  );
+}
+
+export function dialWorks() {
+  // Dial-side teeth face -Z. A compound wheel gives 3:1 then 4:1.
+  const [a, b] = motionWorks;
+  part("cannon", -2.19, p.center, 0, "motion");
+  // Keep the inner friction land on the centre arbor. The broader
+  // stepped tube outside it follows the loose 3861 pinion at 0:42.
+  gear(a.pinion, a.leaves, -2.29, 0.14, "steel", 0, pinionPhase(a), {
+    bore: 0.43,
+  });
+  ring(0, 0, -3.905, 0.495, 0.152, 1.765, "chrome", 0.008, 96);
+  ring(0, 0, -3.938, 0.577, 0.452, 0.617, "steel", 0.012, 96);
+  ring(0, 0, -2.825, 0.586, 0.46, 0.541, "steel", 0.012, 96);
+  ring(0, 0, -4.173, 0.535, 0.348, 0.277, "polish", 0.01, 96);
+  part("motion", -2.2, p.motion);
+  gear(a.wheel, a.teeth, -2.29, 0.107, "brass", 0);
+  gear(b.pinion, b.leaves, -2.51, 0.16, "steel", 0, pinionPhase(b));
+  disc(0, 0, -2.59, 0.25, 0.45, "silver");
+  part("hourWheel", -2.27, p.center, 0, "motion");
+  // The dial-side pair in the teardown has full webs and a stepped boss.
+  // The hour pipe turns outside the two raised bands of the cannon.
+  // Its polished lip is wider than the barrel of the pipe.
+  const boreRadius = 0.643;
+  gear(b.wheel, b.teeth, -2.51, 0.16, "gold", 0, 0, { bore: boreRadius });
+  ring(0, 0, -2.59, 2.32, 1.91, 0.082, "brass");
+  ring(0, 0, -2.72, 1.32, boreRadius, 0.214, "gold");
+  ring(0, 0, -2.79, 1.57, 0.66, 0.16, "polish");
+  ring(0, 0, -3.05, 1.11, boreRadius, 0.532, "brass");
+  ring(0, 0, -3.054, 1.065, 0.65, 0.054, "gold");
+  ring(0, 0, -3.905, 0.978, boreRadius, 0.867, "brass", 0.016, 96);
+  ring(0, 0, -3.938, 1.097, 0.72, 0.101, "gold", 0.012, 96);
+  // A separate slipping drive lets the hour recorder stop while the
+  // going barrel continues. The pitch follows the two fixed pivots.
+  part("hourClutch", -2.39, p.barrel, 0, "hourRecorder");
+  const bore = recorderMarks.pinionBore;
+  gear(recorder.wheel, recorder.teeth, -2.75, 0.15, "brass", 0, 0, { bore });
+  // Hollow on the bench at 2:37. The flange traps the pinion
+  // between the bored cover and both tongue ends on the leaf.
+  ring(0, 0, -2.777, 0.702, bore, 0.05, "gold", 0.008, 64);
+  ring(0, 0, -2.616, 0.595, bore, 1.084, "brass", 0.008, 96);
+  ring(0, 0, -1.594, recorderMarks.flange, bore, 0.195, "brass", 0.014, 96);
+  ring(
+    0,
+    0,
+    -1.597,
+    recorderMarks.flange - 0.016,
+    1.071,
+    0.023,
+    "polish",
+    0.005
+  );
+  part("hourRecorder", -2.39, p.hourRecorder, 0, "hourRecorder");
+  // 4:31 and 4:41 show a fine steel rim, a witness hole and a rivet.
+  const port = new Path();
+  port.absarc(...recorderMarks.port, 0.326, 0, tau, true);
+  gear(
+    recorder.pinion,
+    recorder.leaves,
+    -2.75,
+    0.107,
+    "steel",
+    0,
+    pinionPhase(recorder),
+    { windows: [port] }
+  );
+  disc(...recorderMarks.rivet, -2.802, 0.31, 0.054, "chrome");
+  disc(...recorderMarks.rivet, -2.813, 0.165, 0.031, "steel");
+  disc(0, 0, -2.84, 0.24, 0.7, "steel");
+  ring(0, 0, -2.81, 0.4, 0.24, 0.075, "chrome");
+  slab(heartOutline, -2.98, 0.14, "brushed", 0, 0, 0, hourSeatAngle);
+  disc(0, 0, -3.05, 0.2, 0.9, "silver");
+  disc(0, 0, -3.761, registerPostRadius, 0.761, "polish");
+
+  // The lock crosses above the hammer. Only the concave shoe drops
+  // to the level of the steel teeth. The opposite end bears on a leaf.
+  part("hourLock", -2.39, p.hourLock, 0, "hourRecorder");
+  const [cx, cy] = [
+    p.hourRecorder[0] - p.hourLock[0],
+    p.hourRecorder[1] - p.hourLock[1],
+  ];
+  const rim = shoeRadius;
+  const arm = outline(lockProfile);
+  const portLock = new Path();
+  portLock.absarc(...lockPort, 0.43, 0, tau, true);
+  arm.holes.push(portLock);
+  slab(arm, -3.108, 0.101, "steel", 0.019);
+  ring(...returnPin, -3.204, returnPinRadius, 0, 0.125, "polish", 0.01, 96);
+  const shoe = new Shape();
+  shoe.absarc(cx, cy, rim, shoeArc.start, shoeArc.end, false);
+  shoe.absarc(cx, cy, rim + shoeArc.width, shoeArc.end, shoeArc.start, true);
+  shoe.closePath();
+  slab(shoe, -3.074, 0.42, "brushed", 0);
+  const { pin, radius, ramp } = lockLink;
+  slab(lockRamp, -3.108, 0.101, "steel", 0, 0, 0, ramp);
+  disc(0, 0, -3.136, 0.59, 0.442, "steel");
+  fixedHead(() => {
+    fitting(
+      0,
+      0,
+      -3.182,
+      0.793,
+      0.075,
+      "Hour lock pivot",
+      "The lock turns about this screw. The post in the smaller opening stays still as the tail pin moves against the curved return spring. The exact contact is estimated."
+    );
+    disc(0, 0, -3.172, 0.793, 0.056, "silver");
+    bar(-0.49, 0.48, 0.49, -0.48, -3.182, 0.112, 0.021, "dark");
+  });
+  // The lock carries the bearing face. The screw at the tip of
+  // the rocker comes away with the rocker in the loose 3861 parts.
+  slab(
+    [
+      switchLand(-0.46, -0.44),
+      switchLand(0, -0.44),
+      switchLand(0, 0.68),
+      switchLand(-0.44, 0.58),
+    ],
+    -3.047,
+    0.29,
+    "steel",
+    0
+  );
+
+  part("hourSwitch", -2.39, p.hourSwitch, 0, "hourRecorder");
+  const [sx, sy] = switchRest;
+  const phi = Math.atan2(sy, sx);
+  const lengthToPin = Math.hypot(sx, sy);
+  const face = switchEdge;
+  const input = new Shape();
+  input.moveTo(-0.17, -0.42);
+  input.quadraticCurveTo(1.3, -0.09, lengthToPin - 0.84, face);
+  input.lineTo(lengthToPin + 0.08, face);
+  input.quadraticCurveTo(
+    lengthToPin + 0.41,
+    face + 0.12,
+    lengthToPin + 0.14,
+    face + 0.4
+  );
+  input.bezierCurveTo(lengthToPin - 0.94, face + 0.57, 1.13, 0.41, 0.14, 0.48);
+  input.closePath();
+  slab(input, -2.68, 0.131, "brushed", 0, 0, 0, phi);
+  const [u, v] = switchHead;
+  const output = new Shape();
+  output.moveTo(-0.48, 0.27);
+  output.bezierCurveTo(-0.59, -1.38, -1.12, -3.21, u - 0.32, v + 0.39);
+  output.lineTo(u + 0.35, v - 0.21);
+  output.bezierCurveTo(-0.63, -2.98, -0.26, -1.18, 0.36, -0.32);
+  output.closePath();
+  slab(output, -2.68, 0.131, "brushed", 0.005);
+  fitting(
+    u,
+    v,
+    -2.921,
+    switchRadius,
+    0.318,
+    "Hour switch end screw",
+    "This screw travels with the short switch. Its rounded side lifts the lock to start the hour counter. The hammer pin can lift the same lock during reset. The contact face is reconstructed."
+  );
+  disc(u, v, -2.891, switchRadius, 0.343, "silver", 0.015);
+  bar(u - 0.155, v - 0.604, u + 0.155, v + 0.604, -2.901, 0.087, 0.019, "dark");
+  // The loose switch has a raised annular land around the pivot.
+  disc(0, 0, -2.727, 0.517, 0.559, "steel");
+  ring(0, 0, -2.726, 1.02, 0.502, 0.165, "brushed", 0.008);
+  fixedHead(() => {
+    fitting(
+      0,
+      0,
+      -2.822,
+      switchPivotRadius,
+      0.1,
+      "Hour switch pivot",
+      "The switch turns on this stationary screw between the rear yoke pin and the screw at its tip. The two ends move in opposite directions. The hidden pin contact is estimated."
+    );
+    disc(0, 0, -2.81, switchPivotRadius, 0.094, "polish");
+    bar(-0.029, -0.853, 0.029, 0.853, -2.822, 0.11, 0.018, "dark");
+  });
+
+  // Two locating studs and a pierced heel on the loose 3861 leaf.
+  // Keep them fixed as the span follows the lock pin.
+  part("lockSpring", -2.39, p.lockSpring, 0, "hourRecorder");
+  const [tx, ty] = lockHook;
+  slab(outline(returnLeaf), -3.191, 0.057, "steel", 0.005);
+  ring(tx, ty, -3.194, hookRadius, 0, 0.063, "silver", 0.003, 64);
+  fixedHead(() => {
+    slab(lockHeel, -3.132, 0.051, "brushed", 0.009);
+    fitting(
+      0,
+      0,
+      -3.24,
+      0.613,
+      0.131,
+      "Hour lock spring screw",
+      "This screw and two studs locate the curved leaf. Its hooked end returns the lock toward the hour wheel. The spring travel is reconstructed."
+    );
+    disc(0, 0, -3.229, 0.613, 0.161, "chrome");
+    bar(-0.46, -0.29, 0.46, 0.29, -3.24, 0.102, 0.018, "dark");
+    for (const point of lockStuds)
+      disc(...point, -3.206, 0.176, 0.107, "silver");
+  });
+  // Hooked tail and swept neck of the hammer at 4:31–4:41. The
+  // working flat and its matching heart rotate by the same angle.
+  const hammer = part("hourHammer", -2.46, p.hourHammer, 0, "hourRecorder");
+  hammer.userData.section = "hourReset";
+  const x = p.hourRecorder[0] - p.hourHammer[0],
+    y = p.hourRecorder[1] - p.hourHammer[1];
+  const z = -2.973;
+  const neck = new Shape();
+  // Loose 3861 hammer registered on its hub and the lock post. The
+  // shoulder curls back into a narrow tab above the post. Keep the
+  // concealed joint just behind the polished working plane.
+  const { length, heelRadius, gap } = hourLink;
+  const web = (v) => [
+    x - (seat + 0.18) * Math.cos(hourSeatAngle) - v * Math.sin(hourSeatAngle),
+    y - (seat + 0.18) * Math.sin(hourSeatAngle) + v * Math.cos(hourSeatAngle),
+  ];
+  neck.moveTo(-0.89, -0.49);
+  neck.bezierCurveTo(-0.52, -1.31, 0.22, -1.31, 1.16, -0.89);
+  neck.bezierCurveTo(2.74, -0.32, 3.77, 0.93, 4.52, 1.06);
+  neck.bezierCurveTo(5.94, 1.45, 6.09, 0.14, ...web(-1.17));
+  neck.lineTo(...web(1.09));
+  neck.bezierCurveTo(7.81, 0.75, 6.57, 1.25, 6.39, 2.03);
+  neck.quadraticCurveTo(6.31, 2.22, 7.19, 2.67);
+  neck.quadraticCurveTo(7.44, 2.8, 7.14, 3.16);
+  neck.quadraticCurveTo(7.07, 3.27, 6.11, 2.86);
+  neck.bezierCurveTo(5.49, 2.97, 5.34, 2.71, 4.44, 2.31);
+  neck.bezierCurveTo(3.23, 1.73, 2.14, 1.19, 1.63, 1.15);
+  neck.bezierCurveTo(0.85, 1.09, 0.46, 1.85, 1.06, 2.54);
+  neck.bezierCurveTo(1.42, 2.95, 1.13, 3.24, 0.71, 3.08);
+  neck.quadraticCurveTo(0.15, 2.97, -0.12, 2.62);
+  const start = 2.53;
+  neck.quadraticCurveTo(
+    -0.25,
+    2.49,
+    heelRadius * Math.cos(start),
+    length + heelRadius * Math.sin(start)
+  );
+  neck.absarc(0, length, heelRadius, start, 1.5 * Math.PI, false);
+  neck.bezierCurveTo(0.04, 1.37, -0.18, 1.05, -0.55, 0.79);
+  neck.quadraticCurveTo(-1.18, 0.37, -0.89, -0.49);
+  neck.closePath();
+  slab(neck, z + 0.004, 0.112, "steel", 0, 0, 0, 0, 25);
+  slab(
+    [
+      [-seat - 0.44, hourFlat.start],
+      [-seat, hourFlat.start],
+      [-seat, hourFlat.end],
+      [-seat - 0.48, 1.32],
+    ],
+    z,
+    0.12,
+    "polish",
+    0,
+    x,
+    y,
+    hourSeatAngle
+  );
+  disc(...pin, -3.117, radius, 0.223, "gold", 0.008);
+  disc(0, 0, z - 0.045, 0.67, 0.22, "steel");
+  // The same post is visible in the fitted bridge and on the loose
+  // hammer. Its lower end and the bearing depths remain estimates.
+  disc(0, 0, -3.183, 0.563, 0.205, "chrome", 0.012);
+  disc(0, 0, -2.86, 0.28, 0.7, "steel", 0.008);
+  const origin = hourSlideOrigin;
+  const slide = part("hourSlide", -2.5, origin, 0, "hourRecorder");
+  slide.userData.section = "hourReset";
+  const [dx, dy] = pusherDirection(-1);
+  const full = hourSlidePosition(1);
+  const rx = p.hourHammer[0] - full[0],
+    ry = p.hourHammer[1] + length - full[1];
+  const end = rx * dx + ry * dy + heelRadius + gap;
+  const offset = ry * dx - rx * dy;
+  // One continuous strap with a rolled outer end. The outer end
+  // meets the stem after take-up. The end flat stays against the heel.
+  const strap = new Shape();
+  // The exposed strap runs beside the centre line of the pusher.
+  // A short turned foot reaches the heel below it. Do not extend
+  // the working face through the heel to match the upper silhouette.
+  strap.moveTo(0, -0.47);
+  strap.lineTo(0, 0.214);
+  strap.quadraticCurveTo(-0.48, -0.096, -1.11, offset + 0.31);
+  strap.lineTo(end, offset + 0.29);
+  strap.lineTo(end, offset - 0.76);
+  strap.lineTo(-1.05, offset - 0.77);
+  strap.bezierCurveTo(-0.49, offset - 0.82, -0.09, -1.11, 0, -0.47);
+  strap.closePath();
+  const slope = Math.atan2(dy, dx);
+  slab(strap, -3.057, 0.142, "brushed", 0, 0, 0, slope);
+  // Above the driver the loose part has one straight shank that rolls
+  // toward the pusher. Form the return in depth. The camera measures
+  // the broad face, not the curvature on the underside.
+  const bend = new Shape();
+  bend.moveTo(-5.02, -3.089);
+  bend.lineTo(-2.36, -3.089);
+  bend.bezierCurveTo(-1.21, -3.089, -0.33, -3.007, -0.152, -2.658);
+  bend.lineTo(-0.326, -2.661);
+  bend.bezierCurveTo(-0.579, -2.962, -1.24, -3.034, -2.36, -3.034);
+  bend.lineTo(-5.02, -3.034);
+  bend.closePath();
+  const { foldWidth, foldCenter } = hourLink;
+  const { geo, bevel } = slabGeometry(bend, foldWidth, 0.008, 20);
+  geo.rotateX(Math.PI / 2);
+  geo.translate(0, foldCenter + foldWidth / 2 - bevel, 0);
+  add(geo, "steel", 0, 0, 0, slope);
+  // The dark return seen outside the guide at 4:31 bends up to
+  // the pusher stem. Its hidden depth is a clearance estimate.
+  slab(
+    [
+      [0, -0.47],
+      [0, 0.214],
+      [-0.22, 0.198],
+      [-0.42, 0.105],
+      [-0.49, -0.781],
+      [-0.2, -0.52],
+    ],
+    -3.09,
+    0.47,
+    "steel",
+    0,
+    0,
+    0,
+    slope
+  );
+  slab(
+    [
+      [-0.51, -0.59],
+      [-0.43, 0.085],
+      [-0.77, -0.15],
+      [-0.87, -0.99],
+    ],
+    -3.092,
+    0.168,
+    "steel",
+    0.01,
+    0,
+    0,
+    slope
+  );
+  dialBridges();
+  part("dialPlate", -2, p.center, 0, "plate");
+  bed(13.21, -2.09, 0.038, "silver", 0, dialBores);
+  // Fixed idler stud with a shoulder under the wheel and a polished
+  // end visible through the setting spring.
+  disc(...keyless.settingIdlerAxis, -3.102, 0.496, 1.023, "polish", 0.014);
+  disc(...keyless.settingIdlerAxis, -2.146, 0.575, 0.074, "steel", 0.008);
+  // The underside of each recessed seat lifts with the plate. Leave
+  // a running fit between its screw and the bored receiver for removal.
+  for (const { feet, seat, bore } of dialSeats) {
+    for (const xy of feet) {
+      const low = seat + 0.075;
+      ring(...xy, low, bore + 0.112, bore, -2.07 - low, "steel", 0.009, 64);
+    }
+  }
+  ring(...p.hourHammer, -2.793, 0.563, hourBearing, 0.712, "steel", 0.008, 80);
+  // End the stationary bosses at the undersides of the lifted parts.
+  // Heights, diameters and the concealed shoulders are inferred.
+  for (const [xy, z, r] of [
+    [p.lockSpring, -3.063, 0.44],
+    [p.hourSwitch, -2.163, 0.39],
+    [p.hourLock, -2.689, 0.34],
+  ])
+    disc(...xy, z, r, -2.071 - z, "brushed", 0.009);
+  // DTK 39 and 42 show the folded slide over a radial seat in the rim.
+  // The middle 1.12 is common to the fitted openings. Only relieve the
+  // raised lip. The depth and the floor under the seat are unresolved.
+  const seatAt = (r, b) => [r * dx - b * dy, r * dy + b * dx];
+  bed(13.28, -2.23, 0.177, "silver", 12.52, dialBores, [
+    [
+      [
+        seatAt(12.32, -0.64),
+        seatAt(13.6, -0.64),
+        seatAt(13.6, 0.48),
+        seatAt(12.32, 0.48),
+      ],
+    ],
+  ]);
+  for (const [x, y, r] of plateHoles) {
+    // Trim the raised lip beside the hour bridge at the actual opening.
+    const adjacent = dialBores.filter(
+      ([u, v, b]) => Math.hypot(u - x, v - y) < r + 0.098 + b
+    );
+    if (!adjacent.length) {
+      ring(x, y, -2.16, r + 0.098, r + 0.013, 0.08, "steel", 0.012);
+      continue;
+    }
+    const circle = (u, v, radius) => [
+      Array.from({ length: 72 }, (_, i) => [
+        u + radius * Math.cos((i * tau) / 72),
+        v + radius * Math.sin((i * tau) / 72),
+      ]),
+    ];
+    for (const [rim] of difference(
+      circle(x, y, r + 0.098),
+      circle(x, y, r + 0.013),
+      ...adjacent.map(([u, v, b]) => circle(u, v, b))
+    ))
+      slab(rim.slice(0, -1), -2.16, 0.08, "steel", 0.005);
+  }
+  for (const xy of [p.fourth, p.third, p.intermediate, p.escape, p.fork]) {
+    const r = 0.54;
+    const bore = xy === p.fourth ? 0.17 : 0.125;
+    ring(...xy, -2.117, r + 0.15, r, 0.035, "steel");
+    ring(...xy, -2.139, r, bore, 0.058, "ruby", 0.015);
+    if (xy !== p.fourth) disc(...xy, -2.153, 0.116, 0.064, "polish");
+  }
+  // An annular land follows the dial opening over the loose pinion.
+  ring(...recorderMarks.aperture, -2.122, 3.244, 3.17, 0.043, "brushed");
+  // A blind bearing at the edge of the recess carries the short staff.
+  ring(...p.hourRecorder, -2.388, 0.376, 0.258, 0.313, "brass", 0.009);
+}
+
+// Traced from the 0:05, 0:25 and 4:31 dial views. These plates are
+// individually removable so they never hide the working parts in a lesson.
+// DTK 1, 38 and 41 show the three screw families in profile. Keep the
+// head and shaft dimensions common within a set. The depth of the seats,
+// pilot diameters and thread runout are reconstruction choices.
+const spacerSeats = {
+  feet: [
+    [5.79, 7.72],
+    [6.07, -4.2],
+    [-2.16, 8.7],
+  ],
+  head: 0.658,
+  seat: -2.816,
+  bore: 0.394,
+  turns: 6,
+  end: -1.186,
+};
+const hourSeats = {
+  feet: [
+    [1.91, -12.12],
+    [-10.46, -6.75],
+  ],
+  head: 0.643,
+  seat: -2.817,
+  bore: 0.389,
+  turns: 6,
+  end: -1.186,
+};
+const settingSeats = {
+  feet: [
+    [-6.5, 4.48],
+    [-9.85, -2.32],
+  ],
+  head: 0.603,
+  seat: -2.941,
+  bore: 0.328,
+  turns: 7,
+  end: -1.368,
+};
+const dialSeats = [spacerSeats, hourSeats, settingSeats];
+export const dialBores = dialSeats.flatMap(({ feet, bore }) =>
+  feet.map((xy) => [...xy, bore])
+);
+// Form the two notches around the path of the setting lever stud in
+// the spring's frame. Offset the curve along its normal by the pin
+// radius and a small running allowance. The stroke and lift are inferred.
+function settingFinger() {
+  const [rx, ry] = settingJumper.root;
+  const radius = settingJumper.radius + settingJumper.gap;
+  const centers = Array.from({ length: 65 }, (_, i) =>
+    settingJumperCenter(i / 64)
+  );
+  const lip = new Shape();
+  lip.moveTo(-7.32 - rx, 2.484 - ry);
+  lip.lineTo(-10.55 - rx, 3.423 - ry);
+  lip.quadraticCurveTo(-10.982 - rx, 3.598 - ry, -11.176 - rx, 3.803 - ry);
+  for (let i = 64; i >= 0; i--) {
+    const [x, y] = centers[i],
+      [a, b] = centers[Math.max(i - 1, 0)],
+      [c, d] = centers[Math.min(i + 1, 64)];
+    const angle = Math.atan2(d - b, c - a) + Math.PI / 2;
+    if (i === 64) lip.absarc(x, y, radius, -0.542, angle);
+    else if (i === 0) lip.absarc(x, y, radius, angle, Math.PI + 0.41);
+    else lip.lineTo(x + radius * Math.cos(angle), y + radius * Math.sin(angle));
+  }
+  lip.bezierCurveTo(
+    -12.592 - rx,
+    3.915 - ry,
+    -12.832 - rx,
+    4.487 - ry,
+    -12.147 - rx,
+    4.731 - ry
+  );
+  lip.quadraticCurveTo(-11.612 - rx, 4.918 - ry, -10.548 - rx, 3.874 - ry);
+  lip.lineTo(-7.342 - rx, 2.94 - ry);
+  lip.closePath();
+  slab(lip, -3.16, 0.051, "brushed", 0, 0, 0, 0, 16);
+}
+
+function dialBridges() {
+  const bore = (shape, [x, y], r) => {
+    const path = new Path();
+    path.absarc(x, y, r, 0, tau, true);
+    shape.holes.push(path);
+  };
+  const sockets = (plate, { feet, head, seat, bore: pilot }) => {
+    for (const xy of feet) {
+      bore(plate, xy, head + 0.027);
+      ring(
+        ...xy,
+        -3.151,
+        head + 0.069,
+        head + 0.023,
+        seat + 3.181,
+        "silver",
+        0.006,
+        72
+      );
+      ring(...xy, seat, head + 0.067, pilot, 0.069, "steel", 0.005, 72);
+    }
+  };
+  const fastener = (
+    { feet, head: r, seat, bore: pilot, turns, end },
+    index,
+    a,
+    title,
+    role
+  ) => {
+    const [x, y] = feet[index];
+    const face = -3.221;
+    fitting(x, y, face, r + 0.082, seat - face, title, role);
+    const pitch = (end - seat - 0.157) / (turns + 1),
+      root = pilot - 0.092;
+    disc(x, y, seat - 0.04, root, end - seat + 0.04, "steel", 0.013);
+    thread(x, y, {
+      turns,
+      pitch,
+      root: root - 0.011,
+      crest: pilot - 0.022,
+      start: seat + 0.096 + pitch / 2,
+    });
+    disc(x, y, face + 0.093, r, seat - face - 0.093, "steel", 0.019);
+    disc(x, y, face + 0.082, r * 0.972, 0.013, "dark", 0.003);
+    const flat = new Shape();
+    const radius = r * 0.947,
+      cut = Math.asin(0.055 / radius);
+    flat.absarc(0, 0, radius, cut, Math.PI - cut, false);
+    flat.closePath();
+    for (const side of [0, Math.PI])
+      slab(flat, face, 0.084, "polish", 0.012, x, y, a + side, 18);
+  };
+  part("hourBridge", -2.59, p.center, 0, "plate");
+  const hours = new Shape();
+  // Register the front of the plate to the centre pipe and hour
+  // recorder. The thin wing follows the slide, leaving the setting
+  // bridge foot independent. Depths are reconstructed.
+  hours.moveTo(2.96, -12.8);
+  // The diagonal shoulder separates the raised foot from a lower seat.
+  // DTK images 36 and 38 show the recess after removal of the lock.
+  hours.quadraticCurveTo(3.39, -12.52, 3.11, -11.396);
+  hours.lineTo(2.264, -7.328);
+  hours.bezierCurveTo(2.12, -6.82, 1.49, -7.68, 0.83, -6.15);
+  hours.quadraticCurveTo(0.39, -5.43, -1.62, -5.81);
+  hours.bezierCurveTo(-3.5, -4.92, -3.76, -2.87, -4.79, -2.82);
+  // Front lip of the hour bridge. The loose cover (DTK 38) and its
+  // underside at 204 s both show the shallow saddle above the heel.
+  hours.bezierCurveTo(-6.15, -2.84, -7.66, -3.46, -8.62, -3.73);
+  hours.quadraticCurveTo(-9.66, -4.04, -10.58, -3.18);
+  hours.bezierCurveTo(-11.2, -2.68, -11.94, -2.99, -12.42, -4.32);
+  hours.absarc(
+    0,
+    0,
+    13.36,
+    Math.atan2(-4.32, -12.42),
+    Math.atan2(-12.8, 2.96),
+    false
+  );
+  hours.closePath();
+  const shelf = new Shape();
+  shelf.moveTo(3.08, -11.396);
+  shelf.bezierCurveTo(3.32, -10.85, 3.91, -10.72, 4.31, -11.03);
+  shelf.bezierCurveTo(4.93, -11.55, 5.23, -11.65, 5.65, -11.32);
+  shelf.lineTo(6.72, -10.56);
+  shelf.bezierCurveTo(7.56, -9.54, 6.38, -9.18, 6.32, -8.42);
+  shelf.quadraticCurveTo(6.19, -7.61, 5.764, -7.497);
+  shelf.quadraticCurveTo(3.942, -7.33, 2.229, -7.328);
+  shelf.closePath();
+  bore(shelf, p.hourLock, 0.64);
+  slab(shelf, -2.994, 0.028, "brushed", 0.005);
+  slab(
+    [
+      [3.105, -11.388],
+      [2.267, -7.335],
+      [2.174, -7.364],
+      [3.014, -11.41],
+    ],
+    -3.139,
+    0.161,
+    "steel",
+    0.003
+  );
+  disc(
+    p.hourLock[0] + lockPort[0],
+    p.hourLock[1] + lockPort[1],
+    -3.103,
+    0.257,
+    0.134,
+    "dark",
+    0.009
+  );
+  bore(hours, p.hourRecorder, 0.36);
+  bore(hours, p.barrel, 0.66);
+  bore(hours, p.hourHammer, 0.676);
+  // DTK 38 shows the flush end next to the wing screw. The other
+  // face has a projecting pin. Its depth in the bare plate is inferred.
+  bore(hours, wingPost, 0.404);
+  ring(...wingPost, -3.164, 0.428, 0.373, 0.051, "dark", 0.003, 72);
+  disc(...wingPost, -3.163, 0.382, 0.164, "steel", 0.006);
+  disc(...wingPost, -3.011, 0.337, 1.16, "brushed", 0.012);
+  sockets(hours, hourSeats);
+  slab(hours, -3.161, 0.034, "silver", 0.018);
+  ring(...p.hourRecorder, -3.19, 0.53, 0.147, 0.088, "steel");
+  ring(...p.barrel, -3.191, 0.71, 0.243, 0.106, "ruby", 0.015);
+  ring(...p.hourHammer, -3.187, 0.692, 0.577, 0.164, "dark", 0.007, 96);
+  fastener(
+    hourSeats,
+    0,
+    0.62,
+    "Hour bridge foot screw",
+    "The bridge holds the hour recorder shaft in line with the hand at six. This screw secures its outer foot beside the recorder."
+  );
+  fastener(
+    hourSeats,
+    1,
+    -0.44,
+    "Hour bridge wing screw",
+    "This head clamps the long wing over the reset mechanism. The hammer and slide must clear the underside."
+  );
+  const [rx, ry] = settingJumper.root;
+  const cover = part("settingBridge", -2.58, settingJumper.root, 0, "plate");
+  fixedHead(() => {
+    // Keep the two screws, pivot and guide fork still. Only the thin
+    // upper finger rises as the setting pin crosses the ridge.
+    const key = new Shape();
+    key.moveTo(-2.205, 4.987);
+    key.bezierCurveTo(-2.656, 5.05, -4.166, 5.277, -4.74, 5.49);
+    key.bezierCurveTo(-5.198, 5.6, -5.205, 6.484, -7.234, 6.67);
+    key.lineTo(-9.58, 6.966);
+    key.bezierCurveTo(-10.532, 7.073, -10.832, 5.707, -9.927, 5.331);
+    key.quadraticCurveTo(-8.357, 4.35, -7.72, 3.961);
+    key.bezierCurveTo(-7.109, 3.576, -7.139, 3.083, -7.614, 2.923);
+    key.lineTo(-7.74, 2.484);
+    key.bezierCurveTo(-7.094, 2.28, -7.45, 1.21, -8.021, 1.591);
+    key.lineTo(-8.55, 1.996);
+    key.quadraticCurveTo(-8.759, 2.161, -8.885, 2.119);
+    key.lineTo(-11.606, 2.116);
+    key.quadraticCurveTo(-11.861, 2.077, -12.078, 2.437);
+    key.bezierCurveTo(-12.285, 2.728, -12.836, 2.672, -12.779, 2.431);
+    key.bezierCurveTo(-12.748, 2.254, -12.426, 2.644, -12.241, 2.246);
+    key.bezierCurveTo(-12.054, 1.832, -12.528, 1.721, -12.659, 1.685);
+    key.bezierCurveTo(-12.947, 1.612, -12.75, 1.365, -12.43, 1.418);
+    key.quadraticCurveTo(-12.034, 1.483, -11.781, 1.76);
+    key.lineTo(-8.941, 1.78);
+    key.lineTo(-7.86, 0.633);
+    key.bezierCurveTo(-7.265, 0.031, -8.115, -0.68, -8.594, -0.13);
+    key.lineTo(-9.54, 1.02);
+    key.quadraticCurveTo(-9.929, 1.515, -11.083, 0.901);
+    key.quadraticCurveTo(-11.422, -1.984, -10.52, -3.026);
+    // DTK 41 shows a continuous free edge at the lower screw. Preserve
+    // the seat and land while trimming the corner facing the hour cover.
+    key.quadraticCurveTo(-9.654, -3.87, -8.64, -3.49);
+    key.quadraticCurveTo(-7.7, -1.71, -6.308, -0.977);
+    key.bezierCurveTo(-5.14, -0.308, -6.18, 0.659, -5.003, 1.238);
+    key.bezierCurveTo(-4.095, 1.61, -3.746, 1.163, -3.432, 1.493);
+    key.quadraticCurveTo(-3.032, 1.937, -3.56, 2.385);
+    key.bezierCurveTo(-4.358, 3.301, -3.403, 4.294, -2.302, 4.016);
+    key.bezierCurveTo(-1.832, 3.958, -1.7, 4.826, -2.205, 4.987);
+    key.closePath();
+    bore(key, p.counter, 0.497);
+    bore(key, keyless.settingIdlerAxis, 0.482);
+    bore(key, yokePivot, 0.301);
+    sockets(key, settingSeats);
+    ring(...yokePivot, -3.176, 0.308, 0.248, 0.074, "steel");
+    disc(...yokePivot, -3.171, 0.249, 0.082, "chrome");
+    slab(key, -3.161, 0.052, "brushed", 0.009);
+    fastener(
+      settingSeats,
+      0,
+      0.18,
+      "Setting bridge screw",
+      "This screw holds the spring plate above the two setting wheels. The raised pin rides between two notches when you pull the crown."
+    );
+    fastener(
+      settingSeats,
+      1,
+      0.49,
+      "Setting bridge foot screw",
+      "The foot holds the plate beside the stem. The cutout leaves room for the setting lever to turn."
+    );
+    // The fixed fasteners and their picking coordinates share a local frame.
+    for (const marker of cover.userData.fittings) {
+      marker.x -= rx;
+      marker.y -= ry;
+    }
+  });
+  for (const mesh of cover.children) mesh.geometry.translate(-rx, -ry, 0);
+  settingFinger();
+  part("dialSupport", -2.66, p.center, 0, "plate");
+  const top = new Shape();
+  top.moveTo(7.1, -5.03);
+  top.quadraticCurveTo(6.08, -5.67, 5.03, -4.38);
+  top.lineTo(1.13, -1.53);
+  top.quadraticCurveTo(-1.98, -1.16, -1.65, 1.26);
+  top.bezierCurveTo(-0.87, 4.11, -0.46, 5.98, -3.26, 7.13);
+  // DTK 513221. The ledge turns back just above the setting spring.
+  // Its upper arc is shallower than the case. Leave a land over the fork.
+  top.bezierCurveTo(-4.15, 7.49, -5.23, 7.88, -6.94, 8.16);
+  top.bezierCurveTo(-7.64, 8.26, -8.24, 8.85, -7.74, 9.17);
+  top.bezierCurveTo(-5.12, 11.04, -0.49, 12.11, 4.01, 10.48);
+  top.bezierCurveTo(7.21, 9.32, 10.04, 6.26, 11.17, 2.66);
+  top.quadraticCurveTo(11.37, 2.05, 10.93, 1.91);
+  // The installed plate leaves the entire rocker pivot exposed.
+  top.bezierCurveTo(10.62, 1.81, 10.04, 1.74, 9.42, 1.63);
+  top.quadraticCurveTo(9.04, 1.56, 8.94, 1.12);
+  top.bezierCurveTo(8.62, -0.23, 7.99, -2.49, 7.4, -4.74);
+  top.quadraticCurveTo(7.36, -4.95, 7.1, -5.03);
+  bore(top, p.center, 1.17);
+  bore(top, p.fourth, 0.575);
+  bore(top, p.third, 0.52);
+  bore(top, p.intermediate, 0.64);
+  // A single asymmetric window spans the three escapement jewels.
+  const slot = new Path();
+  // The lower lip follows the photographed window. Keep the upper lip
+  // above all three modeled jewels and curve around the screw seat.
+  slot.moveTo(0.45, 6.22);
+  slot.bezierCurveTo(0.35, 4.65, 1.24, 4.51, 3.04, 4.4);
+  slot.bezierCurveTo(4.62, 4.3, 5.94, 4.01, 6.08, 4.87);
+  slot.bezierCurveTo(6.22, 5.71, 6.17, 6.81, 5.7, 6.935);
+  slot.absarc(5.79, 7.72, 0.787, -1.685, -4.03, true);
+  slot.bezierCurveTo(5.41, 8.42, 5.49, 8.47, 5.58, 8.59);
+  slot.bezierCurveTo(6.02, 9.02, 5.55, 9.74, 4.95, 9.67);
+  slot.bezierCurveTo(3.19, 9.49, 0.51, 8.73, 0.45, 6.22);
+  slot.closePath();
+  top.holes.push(slot);
+  sockets(top, spacerSeats);
+  slab(top, -3.163, 0.088, "silver", 0.016);
+  fastener(
+    spacerSeats,
+    0,
+    -0.67,
+    "Dial support screw",
+    "One of three screws securing the dial support. The support limits axial play of the hour wheel. Its central opening clears the pipe carrying the hour hand."
+  );
+  fastener(
+    spacerSeats,
+    1,
+    0.74,
+    "Dial support screw",
+    "One of three screws securing the dial support. The support limits axial play of the hour wheel. Its central opening clears the pipe carrying the hour hand."
+  );
+  fastener(
+    spacerSeats,
+    2,
+    -0.78,
+    "Dial support screw",
+    "One of three screws securing the dial support. The support limits axial play of the hour wheel. Its central opening clears the pipe carrying the hour hand."
+  );
+}

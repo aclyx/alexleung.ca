@@ -12,6 +12,8 @@
 - [Load Flow Analysis](https://alexleung.ca/experimental/load-flow/): adjust electrical loads and inspect active/reactive power, bus voltages, and phase angles on a single-line diagram
 - [Ray-tracing Room](https://alexleung.ca/experimental/ray-tracing/): move a light, change materials, and inspect sampled paths through reflections and refractions
 - [Content-aware Resizing](https://alexleung.ca/experimental/seam-carving/): compare seam carving with scaling and cropping, with painted protection and local image uploads
+- [Omega Speedmaster Professional](https://alexleung.ca/experimental/moonwatch/) lets you wind calibre 3861, separate the movement into layers, and trace the drive to each hand in 3D.
+- [Speedmaster model notes](https://alexleung.ca/experimental/moonwatch/notes/) document the service photos, measurements, and revisions behind the model, including the limits of the reconstruction.
 - [aclyx FM](https://alexleung.ca/experimental/aclyx-fm/): a four-station radio with synthesized soundscapes, instrumental beats, and game music
 - [Contact](https://alexleung.ca/contact/): ways to reach Alex and follow new writing
 

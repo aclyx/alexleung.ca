@@ -1,0 +1,11 @@
+# Revision 64 · Hairspring terminal and direction
+
+[DTK 22](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/ef/9a/j/o1080060715760513408.jpg) shows the detached balance from the roller side. The spring runs from the stud near (294,342) up the left edge and across the top. This is clockwise going inward from the roller side. From the opposite side, looking through the caseback, it winds clockwise going outward. The earlier model had this reversed.
+
+In the 1080 × 607 original, six vertical measurements at x = 400 through 425 and four horizontal measurements at y = 291 through 303 put 19–21 pixels between the last two turns. The next interval spans 5–6 pixels. The ten ratios range from 3.17 to 3.80. The view is oblique. The hidden insertion, precise terminal law, amplitude, number of turns and section remain estimates.
+
+The earlier uniform spiral intersected the stud throughout the swing. At rest its pitch of 0.11938 model mm left only 0.10388 mm for a stud of radius 0.130 mm. The new curve redistributes the radial rise over the inner turns and opens the terminal arc without moving either attachment. The rest pitch ratio near the stud and the top of the arc is about 3.6. The rest length changes from 99.14 to 93.85 model mm. The solver uses the local radial increment to preserve each new chord as the collet turns. Reversing the edge order keeps the normals facing out.
+
+The unit test and independent exported-mesh check sample 175 positions from −4.35 to +4.35 radians. They exclude the attached half-turn at each end and check both free edges to the opposite fitting. The closest approach to the fixed stud changes from a 0.035 mm penetration to a 0.165 mm gap. The inner pin retains a minimum 0.018 mm gap. These are dimensions of the reconstruction. The watch still advances at the modelled rate and uses an illustrative amplitude. No material constants or measured torque curve follow from this change.
+
+For another revision, run the mechanism tests, build the GLB, compare its rest ribbon to the running solver, then repeat the full clearance, view and camera checks. The two fittings share their dimensions with the model generator. The geometry in the normal, exploded, regulation, crown and chronograph views is driven by the same function.

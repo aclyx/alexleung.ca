@@ -114,7 +114,15 @@ test("scroll and resize controls respond beyond the painted squares", async ({
 test("direct desktop visits retain the exported heading and structured data", async ({
   page,
 }) => {
-  for (const path of ["/", "/blog/", "/blog/tags/ai/", essay, tool]) {
+  for (const path of [
+    "/",
+    "/blog/",
+    "/blog/tags/ai/",
+    essay,
+    tool,
+    "/experimental/moonwatch/",
+    "/experimental/moonwatch/notes/",
+  ]) {
     await page.goto(path);
     await expect(page.locator("#desk")).toBeVisible();
     await expect(page.locator("h1")).toHaveCount(1);
@@ -1371,4 +1379,59 @@ test("the welcome chime requires both settings and expires if autoplay is blocke
     "aria-pressed",
     "true"
   );
+});
+
+test("shares Moonwatch tabs and opens notes above the running watch", async ({
+  page,
+}) => {
+  const path = "/experimental/moonwatch/";
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(path);
+  const watch = page.frameLocator(
+    'iframe[title="Omega Speedmaster Professional"]'
+  );
+  const nav = watch.getByRole("navigation", { name: "Movement views" });
+  const canvas = watch.locator("[data-state=ready] canvas");
+  if (
+    !(await page.evaluate(
+      () => !!document.createElement("canvas").getContext("webgl2")
+    ))
+  ) {
+    await expect(watch.getByText("Try again")).toBeVisible();
+    return;
+  }
+  await expect(canvas).toBeVisible({ timeout: 45000 });
+  await canvas.evaluate((el) => (el.dataset.original = "true"));
+  // In the default caseback view the crown is on the left at nine o’clock.
+  const position = await canvas.evaluate(
+    ({ clientWidth: w, clientHeight: h }) => ({
+      x: w / 2 - Math.min(w, h) * 0.405,
+      y: h / 2,
+    })
+  );
+  await canvas.click({ position });
+  await expect(page).toHaveURL(path + "?detail=crown");
+  await expect(nav.locator("[aria-pressed=true]")).toHaveText("Crown");
+  await expect(
+    watch.getByRole("group", { name: "Crown controls" })
+  ).toBeVisible();
+  await nav.getByText("Hands").click();
+  await expect(page).toHaveURL(path + "?detail=hands&hand=second&from=escape");
+  await page.goBack();
+  await expect(page).toHaveURL(path + "?detail=crown");
+  await expect(nav.locator("[aria-pressed=true]")).toHaveText("Crown");
+  await page.goForward();
+  await expect(nav.locator("[aria-pressed=true]")).toHaveText("Hands");
+  await watch.getByRole("link", { name: "Model notes" }).click();
+  await expect(page).toHaveURL(path + "notes/");
+  const notes = page.frameLocator(
+    'iframe[title="Speedmaster Professional model notes"]'
+  );
+  await expect(
+    notes.getByRole("heading", { name: "Model notes" })
+  ).toBeInViewport();
+  await page.getByRole("link", { name: "Back to watch" }).click();
+  await expect(page).toHaveURL(path + "?detail=hands&hand=second&from=escape");
+  await expect(canvas).toHaveAttribute("data-original", "true");
+  await expect(nav.locator("[aria-pressed=true]")).toHaveText("Hands");
 });
