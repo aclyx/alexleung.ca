@@ -9,6 +9,7 @@ import { currentWork } from "@/constants/profile";
 import { data as profiles } from "@/constants/socialLinks";
 
 import { animateCats } from "./animateCats";
+import { BookmarkButton } from "./BookmarkButton";
 import { useDesktop, type ContentProps } from "./context";
 import { FileLink } from "./Finder";
 import { isArrowKey, moveInGrid } from "./navigation";
@@ -229,20 +230,22 @@ export function Photos(props: ContentProps) {
           >
             {play ? "Pause" : "Play"}
           </button>
-          <span className="spacer" />
-          <button
-            className="push"
-            onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}
-          >
-            −
-          </button>
-          <button onClick={() => setZoom(1)}>{zoom * 100}%</button>
-          <button
-            className="push"
-            onClick={() => setZoom(Math.min(4, zoom + 0.25))}
-          >
-            +
-          </button>
+          <BookmarkButton id={current.id} />
+          <div className="photozoom">
+            <button
+              className="push"
+              onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}
+            >
+              −
+            </button>
+            <button onClick={() => setZoom(1)}>{zoom * 100}%</button>
+            <button
+              className="push"
+              onClick={() => setZoom(Math.min(4, zoom + 0.25))}
+            >
+              +
+            </button>
+          </div>
         </div>
       }
       footer={

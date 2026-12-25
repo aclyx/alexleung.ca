@@ -449,7 +449,7 @@ export default function Desktop({
         window.print();
         break;
       case "bookmark":
-        if (target && target.post) {
+        if (target && target.path) {
           const key = target.id,
             marked = marks.bookmarks.includes(key);
           const next = {
@@ -788,7 +788,11 @@ export default function Desktop({
           }}
           className={wallpaper + (!phone && step < 64 ? " tight" : "")}
           onPointerDown={(e) => {
-            if (e.target === e.currentTarget) setSelected("");
+            if (!(e.target instanceof Element && e.target.closest(".deskitem")))
+              setSelected("");
+          }}
+          onFocusCapture={(e) => {
+            if (e.target.closest(".window")) setSelected("");
           }}
         >
           {phone && !active && (
