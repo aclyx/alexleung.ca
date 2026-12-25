@@ -259,6 +259,9 @@ test("Writing starts the responsive cover early and shows a stable preview while
       "background-image",
       /data:image\/webp;base64,/
     );
+    // boundingBox includes the Reader's opening scale. Keep the cover
+    // request blocked until the frame reaches its final size.
+    await expect(page.locator(".window.front")).toHaveCSS("transform", "none");
     before = await image.boundingBox();
   } finally {
     response.resolve();
