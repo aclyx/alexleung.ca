@@ -474,6 +474,20 @@
         }
       }
     },
+    "/assets/blog/exploring-the-omega-speedmaster/wrist.webp": {
+      "variants": {
+        "content": {
+          "path": "/assets/blog/exploring-the-omega-speedmaster/wrist-content.webp",
+          "width": 1024,
+          "height": 1366
+        },
+        "content-sm": {
+          "path": "/assets/blog/exploring-the-omega-speedmaster/wrist-content-sm.webp",
+          "width": 640,
+          "height": 854
+        }
+      }
+    },
     "/assets/blog/farming-expensive-coding-agent-sessions/cover.webp": {
       "placeholder": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAABQBQCdASogABIAPvVmqE6qpaOiMAwBUB6JZACsM2c3WCpCDMWudl1BX3xabSSKTz4g/QAA/lRnnvgks7kBjV+7xJHCyrEemI6R6+nEJ1whA4DlOi0AkM6sV3z7lGwxrLCHRTUx+VsT1DPn0vPRxXre24e5aCeJF4LT+2axyQSREMR3uAA=",
       "variants": {

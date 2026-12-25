@@ -71,4 +71,6 @@ I’d also made the reset too slow. In [a recording of the dial](https://www.you
 
 I sped up the reset in the simulation, though the timing of the hammer is still an estimate. With the [reset slider](/experimental/moonwatch/?detail=hearts), I can stop the hammer just as it touches one of the cams.
 
+![My Omega Speedmaster on my wrist, with luminous hands and three white subdials against the black dial.](/assets/blog/exploring-the-omega-speedmaster/wrist.webp)
+
 I enjoy winding my watch a little more now that I’ve built the model. When I turn the crown each day, I can picture one end of the mainspring winding tighter while the other keeps the little seconds hand moving.
