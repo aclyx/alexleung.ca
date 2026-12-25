@@ -388,6 +388,92 @@
         }
       }
     },
+    "/assets/blog/exploring-the-omega-speedmaster/assembly.webp": {
+      "variants": {
+        "content": {
+          "path": "/assets/blog/exploring-the-omega-speedmaster/assembly-content.webp",
+          "width": 1024,
+          "height": 576
+        },
+        "content-sm": {
+          "path": "/assets/blog/exploring-the-omega-speedmaster/assembly-content-sm.webp",
+          "width": 640,
+          "height": 360
+        }
+      }
+    },
+    "/assets/blog/exploring-the-omega-speedmaster/beat.webp": {
+      "variants": {
+        "content": {
+          "path": "/assets/blog/exploring-the-omega-speedmaster/beat-content.webp",
+          "width": 1024,
+          "height": 576
+        },
+        "content-sm": {
+          "path": "/assets/blog/exploring-the-omega-speedmaster/beat-content-sm.webp",
+          "width": 640,
+          "height": 360
+        }
+      }
+    },
+    "/assets/blog/exploring-the-omega-speedmaster/cover.webp": {
+      "placeholder": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAAAQBACdASogABIAPwFqrU8rJiQiMAgBYCAJZwC/OCHfSMnrZCCakmQVAAD+7pJQ4wDZemzZgbdLtnoZqUhv5EMIWUz/qOXC7/Oc+BlsqAdHhHqZCCPueXcuFWLBNw7GzqiKBVQA",
+      "variants": {
+        "card": {
+          "path": "/assets/blog/exploring-the-omega-speedmaster/cover-card.webp",
+          "width": 768,
+          "height": 432
+        },
+        "card-md": {
+          "path": "/assets/blog/exploring-the-omega-speedmaster/cover-card-md.webp",
+          "width": 640,
+          "height": 360
+        },
+        "card-sm": {
+          "path": "/assets/blog/exploring-the-omega-speedmaster/cover-card-sm.webp",
+          "width": 480,
+          "height": 270
+        },
+        "hero": {
+          "path": "/assets/blog/exploring-the-omega-speedmaster/cover-hero.webp",
+          "width": 1280,
+          "height": 720
+        },
+        "hero-sm": {
+          "path": "/assets/blog/exploring-the-omega-speedmaster/cover-hero-sm.webp",
+          "width": 640,
+          "height": 360
+        }
+      }
+    },
+    "/assets/blog/exploring-the-omega-speedmaster/reset.webp": {
+      "variants": {
+        "content": {
+          "path": "/assets/blog/exploring-the-omega-speedmaster/reset-content.webp",
+          "width": 1024,
+          "height": 576
+        },
+        "content-sm": {
+          "path": "/assets/blog/exploring-the-omega-speedmaster/reset-content-sm.webp",
+          "width": 640,
+          "height": 360
+        }
+      }
+    },
+    "/assets/blog/exploring-the-omega-speedmaster/winding.webp": {
+      "variants": {
+        "content": {
+          "path": "/assets/blog/exploring-the-omega-speedmaster/winding-content.webp",
+          "width": 1024,
+          "height": 576
+        },
+        "content-sm": {
+          "path": "/assets/blog/exploring-the-omega-speedmaster/winding-content-sm.webp",
+          "width": 640,
+          "height": 360
+        }
+      }
+    },
     "/assets/blog/farming-expensive-coding-agent-sessions/cover.webp": {
       "placeholder": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAABQBQCdASogABIAPvVmqE6qpaOiMAwBUB6JZACsM2c3WCpCDMWudl1BX3xabSSKTz4g/QAA/lRnnvgks7kBjV+7xJHCyrEemI6R6+nEJ1whA4DlOi0AkM6sV3z7lGwxrLCHRTUx+VsT1DPn0vPRxXre24e5aCeJF4LT+2axyQSREMR3uAA=",
       "variants": {
