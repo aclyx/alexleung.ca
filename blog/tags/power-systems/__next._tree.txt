@@ -1,3 +1,4 @@
+:HL["/_next/static/chunks/3bro6jbq2-0j0.css","style"]
 :HL["/_next/static/chunks/1v8t_re6jigrx.css","style"]
 :HL["/_next/static/chunks/2n256559jo1d1.css","style"]
 :HC["/",""]
@@ -5,4 +6,4 @@
 3:[["children",{"s":{"n":"tag","t":"d","k":"power-systems","s":[]},"h":65632,"c":"$Q4"}]]
 2:[["children",{"s":"tags","h":131168,"c":"$Q3"}]]
 1:[["children",{"s":"blog","h":131136,"c":"$Q2"}]]
-0:{"b":"I8rfKMIo1ag_CihUZz1GE","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
+0:{"b":"cauZK190462CVUwBaHUCR","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
