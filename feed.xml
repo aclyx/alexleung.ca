@@ -5,7 +5,7 @@
         <title>Alex Leung's Writing</title>
         <link>https://alexleung.ca/blog/</link>
         <description>New posts from Alex Leung on coding agents, software projects, reading, and travel.</description>
-        <lastBuildDate>Tue, 15 Dec 2026 00:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Fri, 25 Dec 2026 00:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en-CA</language>
@@ -15,6 +15,14 @@
             <link>https://alexleung.ca/blog/</link>
         </image>
         <atom:link href="https://alexleung.ca/feed.xml" rel="self" type="application/rss+xml"/>
+        <item>
+            <title><![CDATA[Exploring the Omega Speedmaster]]></title>
+            <link>https://alexleung.ca/blog/exploring-the-omega-speedmaster/</link>
+            <guid isPermaLink="false">https://alexleung.ca/blog/exploring-the-omega-speedmaster/</guid>
+            <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[The Speedmaster is my first mechanical watch. I built a 3D model of its movement to see what happens when I wind it and how the chronograph hands find their way back to zero.]]></description>
+            <category>Lifestyle</category>
+        </item>
         <item>
             <title><![CDATA[A Desktop for My Website]]></title>
             <link>https://alexleung.ca/blog/a-desktop-for-my-website/</link>
