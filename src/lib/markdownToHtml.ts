@@ -94,13 +94,10 @@ function visitElements(
 
 // Only these silent illustrations have an AV1 encode and inline controls.
 const articleClips = new Map([
-  [
-    "/assets/video/moonwatch-winding.mp4",
-    { name: "mainspring winding", level: "04" },
-  ],
+  ["/assets/video/moonwatch-winding.mp4", { name: "mainspring", level: "04" }],
   [
     "/assets/video/moonwatch-beat.mp4",
-    { name: "balance and escapement", level: "05" },
+    { name: "balance and escapement", level: "04" },
   ],
   [
     "/assets/video/moonwatch-reset.mp4",

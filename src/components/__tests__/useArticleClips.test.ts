@@ -9,7 +9,7 @@ function setup() {
   article.innerHTML = `
     <span data-clip="balance and escapement">
       <video controls playsinline muted preload="none">
-        <source src="/assets/video/moonwatch-beat.av1.mp4" type='video/mp4; codecs="av01.0.05M.08"'>
+        <source src="/assets/video/moonwatch-beat.av1.mp4" type='video/mp4; codecs="av01.0.04M.08"'>
         <source src="/assets/video/moonwatch-beat.mp4" type="video/mp4">
       </video>
     </span>
