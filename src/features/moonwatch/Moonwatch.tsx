@@ -1209,6 +1209,7 @@ function CannonFit({ clock }: { clock: Clock }) {
 export function Moonwatch() {
   const [view, setView] = useState(initialView);
   const [load, setLoad] = useState<"loading" | "ready" | "error">("loading");
+  const [progress, setProgress] = useState<number>();
   const [playingReplay, setPlayingReplay] = useState(false);
   const [zoom, setZoom] = useState(100);
   const [large, setLarge] = useState(false);
@@ -1397,8 +1398,16 @@ export function Moonwatch() {
       frame = 0,
       stamp = 0,
       lastEngagement = c.engaged;
+    const stop = () => {
+      active = false;
+      cancelAnimationFrame(frame);
+      model.current?.destroy();
+      model.current = null;
+    };
     const fail = () => {
-      if (active) setLoad("error");
+      if (!active) return;
+      stop();
+      setLoad("error");
     };
     function animate() {
       const now = performance.now();
@@ -1440,18 +1449,14 @@ export function Moonwatch() {
           pick,
           trace,
           zoom: setZoom,
+          progress: setProgress,
           ready: () => setLoad("ready"),
           failure: fail,
         });
       })
       .catch(fail);
     frame = requestAnimationFrame(animate);
-    return () => {
-      active = false;
-      cancelAnimationFrame(frame);
-      model.current?.destroy();
-      model.current = null;
-    };
+    return stop;
   }, [attempt]);
   useEffect(() => {
     if (!large) return;
@@ -2295,7 +2300,14 @@ export function Moonwatch() {
                   <div role="status">
                     {load === "loading" ? (
                       <>
-                        <span className={s.loading}>Loading the movement…</span>
+                        <span className={s.loading}>
+                          {progress === 100
+                            ? "Preparing the movement…"
+                            : "Loading the movement…"}
+                          {progress !== undefined && progress < 100 && (
+                            <span aria-hidden="true"> {progress}%</span>
+                          )}
+                        </span>
                         <noscript>Enable JavaScript to explore in 3D.</noscript>
                       </>
                     ) : (
@@ -2303,6 +2315,7 @@ export function Moonwatch() {
                         The model needs WebGL 2 and a working download.
                         <button
                           onClick={() => {
+                            setProgress(undefined);
                             setLoad("loading");
                             setAttempt((a) => a + 1);
                           }}
@@ -2312,6 +2325,18 @@ export function Moonwatch() {
                       </>
                     )}
                   </div>
+                  {load === "loading" && (
+                    <div
+                      className={s.download}
+                      role="progressbar"
+                      aria-label="Movement download"
+                      aria-valuenow={progress}
+                    >
+                      {progress !== undefined && (
+                        <span style={{ width: `${progress}%` }} />
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
               {large && selected && !closeUp && (

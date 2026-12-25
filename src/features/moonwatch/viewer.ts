@@ -183,6 +183,7 @@ type Callbacks = {
   pick: (id: Part | null, fitting?: Fitting) => void;
   trace: (hand: Hand) => void;
   zoom: (percent: number) => void;
+  progress: (percent: number | undefined) => void;
   ready: () => void;
   failure: () => void;
 };
@@ -528,6 +529,20 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
   };
   controls.addEventListener("change", invalidate);
   const loader = new GLTFLoader();
+  let lastPercent: number | undefined;
+  // The complete GLB is available before scene construction, even when
+  // a cache hit or a missing Content-Length skipped byte progress.
+  loader.register(() => ({
+    name: "MovementDownload",
+    beforeRoot() {
+      if (disposed) return null;
+      events.progress(100);
+      // Let the browser paint the preparation message before building the scene.
+      return new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      });
+    },
+  }));
   loader.load(
     "/assets/moonwatch/movement.glb",
     (gltf) => {
@@ -594,9 +609,17 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       nodes.balance.add(anchor);
       watch.add(gltf.scene);
       loaded = true;
-      events.ready();
     },
-    undefined,
+    ({ lengthComputable, loaded, total }) => {
+      if (disposed || loaded === total) return;
+      const percent =
+        lengthComputable && total > loaded
+          ? Math.floor((loaded * 100) / total)
+          : undefined;
+      if (percent === lastPercent) return;
+      lastPercent = percent;
+      events.progress(percent);
+    },
     () => {
       if (!disposed) events.failure();
     }
@@ -1884,6 +1907,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
     // A below-the-fold control can change a cutaway while the canvas is
     // offscreen. Update its projected buttons once, then suspend rendering.
     if (!loaded || (!inFrame && previous === v && !transition)) return;
+    const firstFrame = !previous;
     if (lifting(v)) c = primerClock(v.resetPhase);
     const engaged = c.engaged === 1;
     if (previous !== v || lastContact !== engaged || lastSetting !== c.setting)
@@ -2125,6 +2149,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
     }
     activeCamera = lens(v);
     renderer.render(scene, activeCamera);
+    if (firstFrame) events.ready();
     labels(v);
     contact.hidden = true;
     if (
