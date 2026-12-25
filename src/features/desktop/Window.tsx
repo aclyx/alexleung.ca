@@ -12,6 +12,53 @@ import { useDesktop, type ContentProps } from "./context";
 import { write } from "./storage";
 import { bound, clamp } from "./windows";
 
+export type WindowCue = { id: string; kind: "open" | "raise" | "repeat" };
+
+// Run only on explicit opens. Ordinary clicks, dragging, history navigation
+// and the initial workspace should not animate the windows.
+export function signalWindow({ id, kind }: WindowCue) {
+  const panel = document.querySelector<HTMLElement>("#desk .window.front");
+  const bar = panel?.querySelector<HTMLElement>(".titlebar");
+  if (!panel || !bar || panel.dataset.id !== id || !panel.animate) return;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (kind === "open" && !reduced && !panel.classList.contains("zoomed")) {
+    const expand = panel.animate(
+      [{ transform: "scale(.965)" }, { transform: "none" }],
+      { duration: 160, easing: "ease-out" }
+    );
+    return () => expand.cancel();
+  }
+  const accent = getComputedStyle(panel).getPropertyValue("--a");
+  const highlight = { backgroundColor: accent, color: "white" };
+  const options = {
+    duration: 320,
+    easing: reduced ? "steps(1, end)" : "linear",
+  };
+  const title = bar.animate(
+    [highlight, { ...highlight, offset: 0.55 }, {}],
+    options
+  );
+  const border =
+    kind === "repeat"
+      ? panel.animate(
+          [
+            { outline: "3px solid " + accent, outlineOffset: "-1px" },
+            {
+              outline: "3px solid " + accent,
+              outlineOffset: "-1px",
+              offset: 0.55,
+            },
+            { outline: "3px solid transparent", outlineOffset: "-1px" },
+          ],
+          options
+        )
+      : undefined;
+  return () => {
+    title.cancel();
+    border?.cancel();
+  };
+}
+
 export function drag(
   event: PointerEvent,
   move: (x: number, y: number) => void,

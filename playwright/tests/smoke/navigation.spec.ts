@@ -258,3 +258,23 @@ test("legacy page URLs resolve to their canonical destinations", async ({
     expect(new URL(page.url()).pathname).toBe(redirect.destination);
   }
 });
+
+test("standard view opens shared collections and article sections", async ({
+  page,
+}) => {
+  await gotoAndStabilize(page, "/blog/#selected");
+  const selected = page.locator("#selected");
+  await expect(selected).toBeInViewport();
+  await expect(selected.locator("ol a")).toHaveCount(3);
+  const chip = page.locator('a[href^="#series-"]').first();
+  await chip.click();
+  const series = page.locator('section[id^="series-"]:target');
+  await expect(selected).toBeHidden();
+  await expect(series).toBeInViewport();
+  await expect(series.locator("ol a").first()).toBeVisible();
+  await series.getByRole("link", { name: "All writing ↑" }).click();
+  await expect(series).toHaveCount(0);
+  await expect(page.locator("#writing")).toBeInViewport();
+  await gotoAndStabilize(page, "/blog/a-desktop-for-my-website/#section-2");
+  await expect(page.locator("#section-2")).toBeInViewport();
+});

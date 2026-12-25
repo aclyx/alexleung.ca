@@ -23,15 +23,17 @@ import { Finder, Preview } from "./Finder";
 import { Icon } from "./Icon";
 import { desktopIds, destination, itemCount, type Item } from "./items";
 import { MenuBar } from "./MenuBar";
-import { moveInGrid } from "./navigation";
+import { moveInGrid, selectedText } from "./navigation";
 import { Cats, Personal, Photos } from "./Personal";
 import { Reader } from "./Reader";
 import { useDesktopSounds } from "./sounds";
 import { read, write } from "./storage";
-import { drag } from "./Window";
+import { drag, signalWindow, type WindowCue } from "./Window";
 import {
   arrange,
   clamp,
+  maxTextSize,
+  minTextSize,
   openWindow,
   raise,
   startWindows,
@@ -220,6 +222,19 @@ export default function Desktop({
   function reveal(list: Win[]) {
     showAddress(visiblePath(list) ?? "/");
   }
+  const [cue, setCue] = useState<WindowCue>();
+  useLayoutEffect(() => {
+    if (cue) return signalWindow(cue);
+  }, [cue]);
+  function activate(id: string) {
+    const win = windows.find((w) => w.id === id);
+    const kind = !win
+      ? "open"
+      : win.shade || win.hidden || id !== active
+        ? "raise"
+        : "repeat";
+    setCue({ id, kind });
+  }
   function focus(id: string) {
     if (active === id) return;
     const target = windows.find((w) => w.id === id);
@@ -280,6 +295,11 @@ export default function Desktop({
       return openWindow(list, item, area, geometry.current[item.id], url);
     });
   }
+  function selectIcon(id: string) {
+    setSelected(id);
+    // Preview must keep the same target when a click transfers focus to it.
+    select(id);
+  }
   function open(id: string, url?: URL, replace = false) {
     if (
       document.activeElement instanceof HTMLElement &&
@@ -294,6 +314,7 @@ export default function Desktop({
     }
     const item = items.get(id);
     if (!item) return;
+    activate(id);
     if (item.path) {
       const target = url ?? new URL(item.path, location.href);
       address(target.href, replace);
@@ -323,7 +344,13 @@ export default function Desktop({
   function close(id: string) {
     const list = windows.filter((w) => w.id !== id);
     setWindows(list);
-    if (active === id && items.get(id)?.path) reveal(list);
+    if (active === id && items.get(id)?.path) {
+      // Back would raise the last addressable window over Bookmarks or
+      // Trash. These local folders have no URL of their own.
+      const front = list.findLast((w) => !w.hidden);
+      if (front && !windowPath(front)) address(visiblePath(list) ?? "/", true);
+      else reveal(list);
+    }
     if (prefs.sound) void sounds.play("close");
     if (phone) return;
     requestAnimationFrame(() => {
@@ -337,9 +364,9 @@ export default function Desktop({
   function command(action: string, id = active) {
     const windowEl = document.querySelector<HTMLElement>(".window.front");
     const target = id && items.get(id);
-    const copy = (value: string) =>
+    const copy = (value: string, message = "Copied.") =>
       navigator.clipboard?.writeText(value).then(
-        () => notify("Copied."),
+        () => notify(message),
         () => prompt("Copy this text", value)
       ) ?? prompt("Copy this text", value);
     switch (action) {
@@ -348,6 +375,8 @@ export default function Desktop({
         break;
       case "focus":
         if (id) {
+          setSelected("");
+          activate(id);
           focus(id);
           patch(id, { shade: false, hidden: false });
         }
@@ -378,9 +407,11 @@ export default function Desktop({
           });
         break;
       }
-      case "cycle":
-        if (windows.length) focus(windows[0].id);
+      case "cycle": {
+        const next = windows.find((w) => !w.hidden && w.id !== active);
+        if (next) command("focus", next.id);
         break;
+      }
       case "desktop":
         setWindows((list) => list.map((w) => ({ ...w, hidden: true })));
         address("/");
@@ -396,8 +427,17 @@ export default function Desktop({
         patch("info", { selected: id });
         break;
       case "sort":
+        if (current)
+          patch(current.id, {
+            sort: id,
+            reverse:
+              (current.sort ??
+                (current.id === "writing" ? "date" : undefined)) === id &&
+              !current.reverse,
+          });
+        break;
       case "view":
-        if (active) patch(active, { [action]: id, reverse: false });
+        if (active) patch(active, { view: id });
         break;
       case "bigger":
       case "smaller":
@@ -405,8 +445,8 @@ export default function Desktop({
           patch(current.id, {
             fontSize: clamp(
               (current.fontSize ?? 17) + (action === "bigger" ? 1 : -1),
-              14,
-              29
+              minTextSize,
+              maxTextSize
             ),
           });
         break;
@@ -414,7 +454,8 @@ export default function Desktop({
         const field = windowEl?.querySelector<HTMLInputElement>(
           'input[type="search"]'
         );
-        if (field) field.focus();
+        if (current?.shade) patch(current.id, { shade: false });
+        if (field) requestAnimationFrame(() => field.focus());
         else if (windowEl?.querySelector("[data-find]"))
           windowEl.querySelector<HTMLButtonElement>("[data-find]")?.click();
         else {
@@ -434,15 +475,23 @@ export default function Desktop({
             destination(items, url) === target.id
               ? url
               : new URL(target.path, url);
-          void copy(link.href);
+          void copy(link.href, "Copied link to " + target.name);
         }
         break;
-      case "copytext":
-        void copy(getSelection()?.toString() ?? "");
+      case "copytext": {
+        const text = selectedText(windowEl);
+        if (text) void copy(text);
         break;
+      }
       case "selectall": {
-        const body = windowEl?.querySelector(".scroll");
-        if (body) getSelection()?.selectAllChildren(body);
+        const note = windowEl?.querySelector("textarea");
+        if (note) {
+          note.focus();
+          note.select();
+        } else {
+          const body = windowEl?.querySelector(".paper");
+          if (body) getSelection()?.selectAllChildren(body);
+        }
         break;
       }
       case "print":
@@ -462,7 +511,9 @@ export default function Desktop({
           };
           setMarks(next);
           write("bookmarks", next);
-          notify(marked ? "Bookmark moved to Trash." : "Bookmark saved.");
+          notify(
+            (marked ? "Moved to Trash · " : "Bookmark saved · ") + target.name
+          );
         }
         break;
       case "empty":
@@ -736,6 +787,8 @@ export default function Desktop({
         area,
         phone,
         clickSelects,
+        iconsMoved: !phone && Object.keys(icons).length > 0,
+        selectedIcon: selected,
         pick,
         select,
         open,
@@ -766,7 +819,7 @@ export default function Desktop({
         onClick={link}
         onClickCapture={(e) => {
           if (
-            message?.undo &&
+            message &&
             e.target instanceof Element &&
             !e.target.closest("#toast")
           )
@@ -784,7 +837,7 @@ export default function Desktop({
           id="desk"
           onKeyDown={(e) => {
             const file = moveInGrid(e, ".deskitem");
-            if (file) setSelected(file);
+            if (file) selectIcon(file);
           }}
           className={wallpaper + (!phone && step < 64 ? " tight" : "")}
           onPointerDown={(e) => {
@@ -876,7 +929,8 @@ export default function Desktop({
                 if (clickSelects && e.detail === 1) {
                   if (e.currentTarget instanceof HTMLElement)
                     e.currentTarget.focus({ preventScroll: true });
-                  setSelected(id);
+                  selectIcon(id);
+                  notify("Double-click to open " + item.name);
                 } else open(id);
               },
             };

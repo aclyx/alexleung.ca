@@ -96,7 +96,14 @@ function rehypePostLinksAndMedia() {
   const inlineContentVariantProfile = getInlineContentVariantProfile();
 
   return (tree: Root) => {
+    let section = 0;
+    const photos = new Set<string>();
     visitElements(tree.children, (node) => {
+      // Share the same fragment identifiers as desktop Reader and Photos.
+      if (node.tagName === "h2" || node.tagName === "h3") {
+        section++;
+        node.properties.id ??= "section-" + section;
+      }
       const href = node.properties.href;
       if (node.tagName === "a" && typeof href === "string") {
         const url = URL.parse(href, BASE_URL);
@@ -154,6 +161,11 @@ function rehypePostLinksAndMedia() {
         return;
       }
 
+      const key = src.match(/^\/assets\/blog\/.*\/([^/]+)\.webp$/)?.[1];
+      if (key && !photos.has(key)) {
+        properties.id = "photo-" + key;
+        photos.add(key);
+      }
       const primaryVariant = getLargestImageVariant(
         src,
         inlineContentVariantProfile

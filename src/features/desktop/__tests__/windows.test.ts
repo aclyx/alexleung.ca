@@ -118,3 +118,25 @@ it("keeps the full title bar and resize grip on small screens", () => {
     )
   ).toEqual({ left: 0, top: 10, width: 320, height: 400 });
 });
+
+it("keeps Preview clear of newly opened folders and respects saved geometry", () => {
+  const home = startWindows(items, url("/"), area, false);
+  const preview = home.find((w) => w.id === "preview")!.rect;
+  const selected = items.get("selected")!;
+  const next = openWindow(home, selected, area);
+  const folder = next.at(-1)!.rect;
+  expect(folder.left + folder.width).toBeLessThan(preview.left);
+  const custom = { left: 42, top: 85, width: 395, height: 330 };
+  const moved = openWindow(home, selected, area, custom);
+  expect(openWindow(moved, selected, area).at(-1)!.rect).toEqual(custom);
+  expect(destination(items, url("/#writing"))).toBe("selected");
+});
+
+it("keeps hidden windows out of window arrangements", () => {
+  const list = startWindows(items, url("/"), area, false);
+  list[1].hidden = true;
+  const tiled = arrange(list, area, "pair");
+  expect(tiled[1]).toEqual(list[1]);
+  expect(tiled[0].rect.width).toEqual(tiled[2].rect.width);
+  expect(arrange(tiled.slice(1), area, "tile")).toEqual(tiled.slice(1));
+});

@@ -131,14 +131,23 @@ export function SiteView({
       process.env.NEXT_PUBLIC_CLASSIC_MAC === "false"
     )
       return;
-    setView(
+    const standard =
       url.searchParams.get("view") === "page" ||
-        read("standard", false) ||
-        document.querySelector('script[data-desktop-start="fallback"]')
-        ? "standard"
-        : "desktop"
-    );
+      read("standard", false) ||
+      document.querySelector('script[data-desktop-start="fallback"]');
+    setView(standard ? "standard" : "desktop");
   }, [items]);
+  useEffect(() => {
+    if (view !== "standard") return;
+    function followReference() {
+      const id = destination(items, new URL(location.href));
+      const source = id && items.get(id)?.source;
+      if (source) location.replace(source);
+    }
+    followReference();
+    window.addEventListener("hashchange", followReference);
+    return () => window.removeEventListener("hashchange", followReference);
+  }, [items, view]);
   if (view === "desktop") return <Desktop items={items} />;
   return (
     <>

@@ -16,6 +16,7 @@ import { FileLink } from "./Finder";
 import { articleReferences, type Item } from "./items";
 import { read } from "./storage";
 import { Window } from "./Window";
+import { maxTextSize, minTextSize } from "./windows";
 
 import "katex/dist/katex.min.css";
 
@@ -37,6 +38,7 @@ function prepare(html: string, item: Item) {
     }
   }
   for (const img of root.querySelectorAll("img")) {
+    if (img.id) img.id = slug + "-" + img.id;
     if (img.loading === "lazy") {
       img.removeAttribute("fetchpriority");
       if (img.sizes) img.sizes = "auto, " + img.sizes;
@@ -166,14 +168,20 @@ export function Reader(props: ContentProps) {
         <button
           className="push type"
           aria-label="Smaller text"
-          onClick={() => patch(id, { fontSize: Math.max(14, size - 1) })}
+          disabled={size <= minTextSize}
+          onClick={() =>
+            patch(id, { fontSize: Math.max(minTextSize, size - 1) })
+          }
         >
           A−
         </button>
         <button
           className="push type"
           aria-label="Larger text"
-          onClick={() => patch(id, { fontSize: Math.min(29, size + 1) })}
+          disabled={size >= maxTextSize}
+          onClick={() =>
+            patch(id, { fontSize: Math.min(maxTextSize, size + 1) })
+          }
         >
           A+
         </button>
@@ -203,7 +211,11 @@ export function Reader(props: ContentProps) {
             }}
           />
           <output>{match}</output>
-          <button className="push" onClick={() => find(1)}>
+          <button
+            className="push"
+            disabled={!term || !data}
+            onClick={() => find(1)}
+          >
             Next
           </button>
           <button onClick={() => setFinding(false)}>Done</button>
