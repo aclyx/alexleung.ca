@@ -331,7 +331,9 @@
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  /* Keep the status in view when the watch extends below a short window. */
+  grid-template-rows: minmax(0, 56svh) auto;
+  align-content: start;
   justify-items: center;
   padding: 16px;
   text-align: center;
@@ -347,28 +349,20 @@
   justify-items: center;
 }
 .loading {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
+  font-variant-numeric: tabular-nums;
 }
-.loading::before {
-  content: "";
-  width: 16px;
-  height: 16px;
-  flex: none;
-  border: 2px solid #485364;
-  border-top-color: currentColor;
-  border-radius: 50%;
+.download {
+  width: min(220px, 100%);
+  height: 3px;
+  margin: 8px 0 6px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #566579;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .loading::before {
-    animation: spin 0.9s linear infinite;
-  }
-}
-@keyframes spin {
-  to {
-    transform: rotate(1turn);
-  }
+.download span {
+  display: block;
+  height: 100%;
+  background: #c8d1de;
 }
 .stage .message button {
   width: auto;
@@ -1651,7 +1645,8 @@
   .app .under,
   .app .controls,
   .app .viewport > :not(.message),
-  .loading {
+  .loading,
+  .download {
     display: none;
   }
   .app .stage {
