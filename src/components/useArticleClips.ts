@@ -1,8 +1,43 @@
 import { useEffect, useRef, type RefObject } from "react";
 
-// Leave videos with sound, such as the Patch Bay demo, under reader control.
-const clipSelector = 'video[src^="/assets/video/moonwatch-"]';
+import styles from "./articleClips.module.css";
+
+const clipSelector = "[data-clip] > video";
 const threshold = 0.25;
+
+function addPlaybackButton(clip: HTMLVideoElement, signal: AbortSignal) {
+  const box = clip.parentElement!;
+  const name = box.dataset.clip;
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+
+  function update() {
+    const action = clip.paused ? "Play" : "Pause";
+    toggle.setAttribute("aria-label", `${action} the ${name} animation`);
+    toggle.classList.toggle(styles.playing, !clip.paused);
+  }
+
+  toggle.addEventListener(
+    "click",
+    () => {
+      if (clip.paused) void clip.play().catch(update);
+      else clip.pause();
+    },
+    { signal }
+  );
+  for (const event of ["play", "pause", "ended"])
+    clip.addEventListener(event, update, { signal });
+
+  update();
+  box.classList.add(styles.clip);
+  box.append(toggle);
+  clip.controls = false;
+  signal.addEventListener("abort", () => {
+    toggle.remove();
+    box.classList.remove(styles.clip);
+    clip.controls = true;
+  });
+}
 
 export function useArticleClips(
   root: RefObject<HTMLElement | null>,
@@ -37,7 +72,7 @@ export function useArticleClips(
       if (!shouldPlay(clip)) {
         if (!clip.paused) clip.pause();
       } else if (!paused.has(clip) && clip.paused) {
-        // Browsers can block autoplay. Native controls still work.
+        // When autoplay is blocked the play button still works.
         clip.play().catch(() => {});
       }
     }
@@ -59,6 +94,7 @@ export function useArticleClips(
 
     for (const clip of clips) {
       clip.muted = true;
+      addPlaybackButton(clip, signal);
       clip.addEventListener(
         "pause",
         () => {
