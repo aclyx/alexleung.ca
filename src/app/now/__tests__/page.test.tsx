@@ -21,11 +21,9 @@ describe("Now page", () => {
     expect(container.querySelector("time")).toHaveTextContent(
       `Updated ${NOW_PAGE_LAST_UPDATED_DISPLAY}`
     );
-    expect(
-      screen.getByText(
-        /I particularly liked its effervescence and brighter aroma/
-      )
-    ).toBeInTheDocument();
+    const moonwatch = screen.getByRole("link", { name: /Moonwatch/ });
+    expect(moonwatch).toHaveAttribute("href", "/experimental/moonwatch/");
+    expect(moonwatch.closest("p")).toHaveTextContent("calibre 3861");
   });
 
   it("links both books and names their authors", () => {

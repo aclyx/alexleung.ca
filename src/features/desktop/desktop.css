@@ -1161,6 +1161,11 @@ body:has(.classic) > a[href="#main-content"] {
   .docbar .backlink {
     font-size: 19px;
   }
+  .photozoom {
+    display: flex;
+    gap: inherit;
+    margin-left: auto;
+  }
   .docbar .type {
     font: 17px/1 Georgia;
     width: 32px;
@@ -1647,6 +1652,10 @@ body:has(.classic) > a[href="#main-content"] {
     .toolstrip .docbar {
       gap: 6px;
     }
+    .toolstrip .photobar {
+      gap: 5px;
+      padding-inline: 6px;
+    }
     .docbar .spacer {
       display: none;
     }
@@ -1983,9 +1992,13 @@ body:has(.classic) > a[href="#main-content"] {
     }
   }
   @container frame (max-width:342px) {
-    .docbar .push {
+    .docbar .push,
+    .photobar .push {
       font-size: 16px;
       padding-inline: 5px;
+    }
+    .toolstrip .photobar {
+      gap: 3px;
     }
     .docbar .type {
       width: 21px;

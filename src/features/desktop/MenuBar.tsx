@@ -10,7 +10,7 @@ import { RADIO } from "@/constants/radio";
 
 import { useDesktop } from "./context";
 import { Icon } from "./Icon";
-import { desktopIds } from "./items";
+import { desktopIds, isPostFolder } from "./items";
 
 type Menu = { name: string; x: number; y: number; target?: string };
 type Entry = { label: string; action: string; id?: string; checked?: boolean };
@@ -116,7 +116,11 @@ export function MenuBar() {
     const entries = (keys: string[]) => keys.map((k) => launch(k));
     const target =
       menu?.target ??
-      (item?.kind === "folder" ? (current?.selected ?? pick) : active);
+      (active === "preview"
+        ? pick
+        : active === "info"
+          ? current?.selected
+          : active);
     const switcher = [
       row("desktop", "Show Desktop"),
       row("reveal", "Show All Windows"),
@@ -136,10 +140,6 @@ export function MenuBar() {
             ? [
                 row("newtab", "Open in New Tab", file.id),
                 row("copy", "Copy Link", file.id),
-              ]
-            : []),
-          ...(file.post
-            ? [
                 row(
                   "bookmark",
                   bookmarks.includes(file.id)
@@ -173,6 +173,7 @@ export function MenuBar() {
           launch("disk", "Open Alex HD"),
           launch("writing", "Open Writing"),
           launch("apps", "Open Applications"),
+          launch("saved", "Open Bookmarks"),
           ...(file && file !== item ? [launch(file.id, "Open Selection")] : []),
           null,
           ...info,
@@ -201,9 +202,10 @@ export function MenuBar() {
                   row("view", "As " + v, v, current?.view === v)
                 ),
                 launch("preview", "Show Preview"),
-                ...["name", "date", "length"].map((key) =>
-                  row("sort", "Sort by " + key, key)
-                ),
+                ...(isPostFolder(item)
+                  ? ["name", "date", "length"]
+                  : ["name", "kind"]
+                ).map((key) => row("sort", "Sort by " + key, key)),
                 null,
               ]
             : []),
@@ -297,7 +299,14 @@ export function MenuBar() {
     }
     const r = el.getBoundingClientRect();
     origin.current = el;
-    setMenu({ name, x: r.left, y: r.bottom });
+    // Use the visible selection, including the first result after a search.
+    const target =
+      name === "File"
+        ? document.querySelector<HTMLElement>(
+            '.deskitem.chosen, .front .filelink[aria-selected="true"]'
+          )?.dataset.file
+        : undefined;
+    setMenu({ name, x: r.left, y: r.bottom, target });
   }
   function button(
     name: string,

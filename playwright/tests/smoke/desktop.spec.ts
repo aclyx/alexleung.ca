@@ -1114,6 +1114,85 @@ test("the Photos viewer wraps within the selected album", async ({ page }) => {
   await expect(page).toHaveURL(first!);
 });
 
+test("a photo and its post have independent bookmarks that survive reload and Trash", async ({
+  page,
+  isMobile,
+}) => {
+  const post = "/blog/two-nights-in-desolation-wilderness/";
+  await page.goto(post);
+  const save = page.locator(".front .save");
+  await save.click();
+  const photo = page.locator('.bodytext a[href*="#photo-"]').first();
+  const href = await photo.getAttribute("href");
+  await photo.click();
+  await expect(save).toHaveAttribute("aria-pressed", "false");
+  await save.click();
+  await expect(save).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Next photo" }).click();
+  await expect(save).toHaveAttribute("aria-pressed", "false");
+  await page.reload();
+
+  const openBookmarks = async () => {
+    await page.getByRole("button", { name: "File", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Open Bookmarks" }).click();
+  };
+  await openBookmarks();
+  const files = page.locator(".front .filelink");
+  await expect(files.locator(".kind")).toHaveText(["photo", "post"]);
+  await expect(files.first()).toHaveAttribute("href", href!);
+  await expect(files.last()).toHaveAttribute("href", post);
+  if (isMobile) await files.first().click();
+  else await files.first().dblclick();
+  await expect(page).toHaveURL(href!);
+  await expect(save).toHaveText("Bookmarked");
+  await save.click();
+  await openBookmarks();
+  await expect(files.locator(".kind")).toHaveText(["post"]);
+  await page.locator('.front .headrow [data-file="trash"]').click();
+  await expect(files).toHaveAttribute("href", href!);
+  if (!isMobile) await files.click();
+  await page.getByRole("button", { name: "Restore", exact: true }).click();
+  await expect(files).toHaveCount(0);
+  await openBookmarks();
+  await expect(files.locator(".kind")).toHaveText(["photo", "post"]);
+});
+
+test("File bookmarks the filtered selection and skips local accessories", async ({
+  page,
+}) => {
+  await page.goto("/#tools");
+  const file = page.getByRole("button", { name: "File", exact: true });
+  const search = page.getByRole("searchbox", { name: "Search Applications" });
+  const save = page.getByRole("menuitem", { name: "Save Bookmark" });
+  await search.fill("Load flow");
+  await file.click();
+  await save.click();
+  await search.fill("Stickies");
+  await file.click();
+  await expect(save).toHaveCount(0);
+  await page.getByRole("menuitem", { name: "Open Bookmarks" }).click();
+  await expect(page.locator(".front .filelink")).toHaveAttribute("href", tool);
+});
+
+test("File and the context menu act on the selected desktop icon", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "A tap opens the item directly.");
+  await page.goto("/");
+  const icon = page.locator('.deskitem[data-file="now"]');
+  await icon.click();
+  await page.getByRole("button", { name: "File", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Save Bookmark" }).click();
+  await icon.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Remove Bookmark" }).click();
+  await page.locator('.deskitem[data-file="trash"]').dblclick();
+  await expect(page.locator(".front .filelink")).toHaveAttribute(
+    "href",
+    "/now/"
+  );
+});
+
 test("linked photos advance to shareable addresses and reopen on reload", async ({
   page,
 }) => {

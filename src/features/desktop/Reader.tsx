@@ -9,6 +9,7 @@ import {
 } from "@/lib/analytics";
 import { formatIsoDateForDisplay } from "@/lib/date";
 
+import { BookmarkButton } from "./BookmarkButton";
 import { useDesktop, type ContentProps } from "./context";
 import { cachedArticle, loadArticle } from "./documents";
 import { FileLink } from "./Finder";
@@ -58,7 +59,7 @@ function prepare(html: string, item: Item) {
 
 export function Reader(props: ContentProps) {
   const { item, win } = props;
-  const { items, bookmarks, command, active, patch } = useDesktop();
+  const { items, command, active, patch } = useDesktop();
   const [data, setData] = useState(() =>
       item.path ? cachedArticle(item.path) : undefined
     ),
@@ -161,13 +162,7 @@ export function Reader(props: ContentProps) {
           Writing
         </a>
         <span className="spacer" />
-        <button
-          className="push save"
-          aria-pressed={bookmarks.includes(id)}
-          onClick={() => command("bookmark", id)}
-        >
-          {bookmarks.includes(id) ? "Bookmarked" : "Bookmark"}
-        </button>
+        <BookmarkButton id={id} />
         <button
           className="push type"
           aria-label="Smaller text"

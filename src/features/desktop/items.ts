@@ -28,6 +28,15 @@ export type Item = {
   members?: string[];
 };
 
+export function isPostFolder(item: Item) {
+  return (
+    item.id === "writing" ||
+    item.id === "selected" ||
+    item.parent === "series" ||
+    item.parent === "topics"
+  );
+}
+
 export function itemCount(count: number) {
   return count + (count === 1 ? " item" : " items");
 }

@@ -13,7 +13,7 @@ import { formatIsoDateForDisplay } from "@/lib/date";
 import { useDesktop, type ContentProps } from "./context";
 import { loadArticle } from "./documents";
 import { Icon } from "./Icon";
-import { itemCount, type Item } from "./items";
+import { isPostFolder, itemCount, type Item } from "./items";
 import { isArrowKey, moveInGrid } from "./navigation";
 import { Window } from "./Window";
 
@@ -61,10 +61,12 @@ export function FileLink({
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0)
       return;
     e.preventDefault();
-    if (onSelect && clickSelects && e.detail === 1) {
-      e.currentTarget.focus({ preventScroll: true });
+    if (onSelect && e.detail === 1) {
       onSelect();
-      return;
+      if (clickSelects) {
+        e.currentTarget.focus({ preventScroll: true });
+        return;
+      }
     }
     open(item.id);
   }
@@ -223,14 +225,11 @@ export function Preview(props: ContentProps) {
 }
 export function Finder(props: ContentProps) {
   const { item, win } = props;
-  const { items, patch, select, open, command, trash, active } = useDesktop();
-  const view =
-    win.view ??
-    (["writing", "selected", "saved", "trash"].includes(item.id) ||
-    item.parent === "series" ||
-    item.parent === "topics"
-      ? "list"
-      : "icons");
+  const { items, patch, select, open, command, trash, active, clickSelects } =
+    useDesktop();
+  const bookmarkFolder = item.id === "saved" || item.id === "trash";
+  const posts = isPostFolder(item);
+  const view = win.view ?? (posts || bookmarkFolder ? "list" : "icons");
   const [query, setQuery] = useState(""),
     [index, setIndex] = useState<Record<string, string>>({});
   const field = useRef<HTMLInputElement>(null);
@@ -296,7 +295,10 @@ export function Finder(props: ContentProps) {
     });
   const chosen =
     files.find((f) => f.id === win.selected) ??
-    (item.id === "writing" || query || view === "columns"
+    (item.id === "writing" ||
+    query ||
+    view === "columns" ||
+    (bookmarkFolder && !clickSelects)
       ? files[0]
       : undefined);
   function choose(file: Item) {
@@ -354,9 +356,11 @@ export function Finder(props: ContentProps) {
     window.addEventListener("keydown", navigate);
     return () => window.removeEventListener("keydown", navigate);
   });
-  const posts =
-    ["writing", "trash", "saved"].includes(item.id) ||
-    files.some((f) => f.post);
+  const shortcuts = posts
+    ? ["series", "topics", "saved"]
+    : item.id === "saved"
+      ? ["trash"]
+      : ["disk"];
   const toolbar = (
     <>
       <div className="findbar">
@@ -404,7 +408,7 @@ export function Finder(props: ContentProps) {
               Empty Trash
             </button>
           ) : (
-            (posts ? ["series", "topics", "saved"] : ["disk"]).map((key) => {
+            shortcuts.map((key) => {
               const child = items.get(key);
               return child && <FileLink key={key} item={child} />;
             })
@@ -439,7 +443,7 @@ export function Finder(props: ContentProps) {
         >
           Info
         </button>
-        {item.id === "trash" || item.id === "saved" ? (
+        {bookmarkFolder ? (
           <button
             className="push"
             disabled={!chosen}
@@ -496,7 +500,7 @@ export function Finder(props: ContentProps) {
               <Icon name={file.icon} size={view === "icons" ? 40 : 20} />
               <span>{file.name}</span>
               {view === "list" &&
-                (file.post ? (
+                (posts && file.post ? (
                   <>
                     <small className="mins">{file.post.minutes} min</small>
                     <small className="date">
@@ -526,7 +530,7 @@ export function Finder(props: ContentProps) {
               ? "Trash is empty."
               : item.id !== "saved"
                 ? "This folder is empty."
-                : "Save a bookmark in an article to see it here."}
+                : "Choose Save Bookmark from the File menu to add an item here."}
         </div>
       )}
       {view === "columns" && (

@@ -367,11 +367,13 @@ export function Accessory(props: ContentProps) {
               Use Window to tile open windows or bring one to the front. On a
               phone, use the switcher at the top right.
             </p>
-            <h2>Reading</h2>
+            <h2>Reading and bookmarks</h2>
             <p>
-              Reader fills the screen. Bookmarks, notes, and drawings stay in
-              this browser. Trash only holds removed bookmarks.
+              Reader fills the screen. Click Bookmark in a post or photo, or
+              choose Save Bookmark from the File menu for other items. You can
+              restore removed bookmarks from Trash.
             </p>
+            <p>Bookmarks, notes, and drawings stay in this browser.</p>
             <p>
               <button className="push" onClick={() => command("plain")}>
                 Use standard site
