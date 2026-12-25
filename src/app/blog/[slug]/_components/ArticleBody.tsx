@@ -1,8 +1,9 @@
 "use client";
 
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 import { ProseContent } from "@/components/ProseContent";
+import { useArticleClips } from "@/components/useArticleClips";
 import {
   rememberArticle,
   type ArticleDocument,
@@ -15,9 +16,12 @@ export function ArticleBody({
   slug: string;
   article: ArticleDocument;
 }) {
+  const text = useRef<HTMLDivElement>(null);
+  useArticleClips(text, article.html);
+
   // Share the exported page's existing content before SiteView mounts the reader.
   useLayoutEffect(() => {
     rememberArticle(`/blog/${slug}/`, article);
   }, [slug, article]);
-  return <ProseContent html={article.html} size="lg" />;
+  return <ProseContent ref={text} html={article.html} size="lg" />;
 }

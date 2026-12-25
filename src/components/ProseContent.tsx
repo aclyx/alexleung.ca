@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 type ProseSize = "sm" | "base" | "lg";
 
@@ -6,6 +6,7 @@ type ProseContentProps = {
   className?: string;
   children?: ReactNode;
   html?: string;
+  ref?: Ref<HTMLDivElement>;
   size?: ProseSize;
 };
 
@@ -22,6 +23,7 @@ export function ProseContent({
   className = "",
   children,
   html,
+  ref,
   size = "base",
 }: ProseContentProps) {
   const proseClasses =
@@ -30,11 +32,16 @@ export function ProseContent({
   if (html) {
     return (
       <div
+        ref={ref}
         className={proseClasses}
         dangerouslySetInnerHTML={{ __html: html }}
       />
     );
   }
 
-  return <div className={proseClasses}>{children}</div>;
+  return (
+    <div ref={ref} className={proseClasses}>
+      {children}
+    </div>
+  );
 }
