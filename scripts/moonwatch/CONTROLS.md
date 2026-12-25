@@ -199,7 +199,7 @@ A [stem and stop spring simulation](https://github.com/kelaiem/timesim/blob/f769
 From the repository root, use the project's Node and Yarn versions.
 
 - Run `yarn moonwatch:build` to regenerate the GLB. Run `node scripts/moonwatch/verify.mjs` to read back the plate edges and shaft pivots, project the three registers, count gear teeth and check the existing caseback landmarks.
-- Run `yarn jest --runInBand --watchman=false src/features/moonwatch` for the time, gearing, crown and pusher tests. The browser flow is in `playwright/tests/smoke/moonwatch.spec.ts`.
+- Run `yarn jest --runInBand --watchman=false src/features/moonwatch` for the time, gearing, crown and pusher tests. Run `yarn test:e2e:moonwatch` for the [detailed browser interactions](../../playwright/tests/moonwatch/mechanics.spec.ts).
 - With NumPy, trimesh and python-fcl installed, run `python scripts/moonwatch/evidence/assembly.py`. The 92 groups include 75 in the main assembly, 12 in the winding and setting section, two switching parts, the hour slide and hammer, and one teaching scale.
 
 Run `python scripts/moonwatch/evidence/train_clearance.py` to sweep both meshes at the revised intermediate bearing. The minimum modeled surface distances at 481 positions per tooth pitch were 0.0188 and 0.0050 model units. Spacing between the complete solids does not establish tooth contact, flank geometry or transmission efficiency.

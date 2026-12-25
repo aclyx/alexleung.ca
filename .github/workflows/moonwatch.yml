@@ -1,0 +1,15 @@
+name: Moonwatch interaction tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  moonwatch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test Moonwatch interactions
+        run: docker compose run --rm -e PLAYWRIGHT_SUITE=moonwatch playwright-smoke

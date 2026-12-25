@@ -2,6 +2,10 @@ import { defineConfig, devices } from "@playwright/test";
 
 const isLiveTarget = Boolean(process.env.PLAYWRIGHT_BASE_URL);
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:3000";
+const smokeTests =
+  process.env.PLAYWRIGHT_SUITE === "moonwatch"
+    ? "**/playwright/tests/moonwatch/**/*.spec.ts"
+    : "**/playwright/tests/smoke/**/*.spec.ts";
 const webServerCommand =
   "yarn build && yarn http-server out -a 127.0.0.1 -p 3000 -c-1 --silent";
 
@@ -45,28 +49,28 @@ export default defineConfig({
   projects: [
     {
       name: "chromium-smoke",
-      testMatch: /smoke\/.*\.spec\.ts/,
+      testMatch: smokeTests,
       use: {
         ...devices["Desktop Chrome"],
       },
     },
     {
       name: "webkit-smoke",
-      testMatch: /smoke\/.*\.spec\.ts/,
+      testMatch: smokeTests,
       use: {
         ...devices["Desktop Safari"],
       },
     },
     {
       name: "mobile-chromium-smoke",
-      testMatch: /smoke\/.*\.spec\.ts/,
+      testMatch: smokeTests,
       use: {
         ...devices["Pixel 7"],
       },
     },
     {
       name: "mobile-webkit-smoke",
-      testMatch: /smoke\/.*\.spec\.ts/,
+      testMatch: smokeTests,
       use: {
         ...devices["iPhone 13"],
       },

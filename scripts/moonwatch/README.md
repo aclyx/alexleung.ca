@@ -175,6 +175,6 @@ For a new service sequence, confirm the calibre before removing bridges. Align e
 
 `node scripts/moonwatch/verify.mjs` also counts the tip vertices of the exported gears, recovers pitch radii from their profiles, and checks the axes, pitch and common gear plane of fifteen pairs in the GLB. The fine runner has a separate effective-radius check. The simulation uses kinematic ratios. The sampled assembly audit also checks the modeled tooth alignments and clearance. Neither test establishes the clearances, lubrication or dimensions of a production part.
 
-Run `yarn typecheck` and `yarn jest --runInBand --watchman=false src/features/moonwatch`. Use the project's [Playwright instructions](../../docs/playwright-testing-design.md) with `playwright/tests/smoke/moonwatch.spec.ts` for browser checks. Also inspect the dial flip, the separated layers, and the desktop window at narrow widths.
+Run `yarn typecheck` and `yarn jest --runInBand --watchman=false src/features/moonwatch`. Run `yarn test:e2e:moonwatch` for the [optional browser checks](../../docs/playwright-testing-design.md#optional-moonwatch-tests). Also inspect the dial flip, the separated layers, and the desktop window at narrow widths.
 
 See [Hands, braking and the oscillator](CONTROLS.md#hands-braking-and-the-oscillator) for the current barrel position, six-hand audit, hour lock, upper cam and moving balance spring. Earlier audit notes describe prior geometry.

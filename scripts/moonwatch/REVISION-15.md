@@ -24,7 +24,7 @@ yarn build
 Serve `out` on loopback port 3861. Run the following command with the same URL for chromium-smoke, mobile-chromium-smoke, webkit-smoke and mobile-webkit-smoke.
 
 ```sh
-PLAYWRIGHT_BASE_URL=http://127.0.0.1:3861 yarn playwright test playwright/tests/smoke/moonwatch.spec.ts --project=chromium-smoke
+PLAYWRIGHT_BASE_URL=http://127.0.0.1:3861 PLAYWRIGHT_SUITE=moonwatch yarn playwright test --project=chromium-smoke
 ```
 
 A single bounding box for each hand can mistakenly compare the low end of one pointer to a hub that never reaches that radius. The verifier places each exported triangle's entire height in every 0.04 mm radial band it may touch. The nearest point on its projected box and the farthest vertex give conservative limits. Positive separation in every shared band covers any relative rotation of the three central hands at their assembled heights. The register and dial checks use full axial envelopes. The checks exclude deflection, runout, assembly error and manufacturing tolerances.
