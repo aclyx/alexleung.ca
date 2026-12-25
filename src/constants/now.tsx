@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 
 import ExternalLink from "@/components/ExternalLink";
+import { MOONWATCH_PATH } from "@/constants/moonwatch";
 
 export type NowEntryContent = {
   id: string;
@@ -21,7 +22,7 @@ const makingItSo = (
 );
 
 export const NOW_CONTENT = {
-  updatedAt: "2026-12-15",
+  updatedAt: "2026-12-25",
   homePreview: (
     <>
       Currently reading: {rlhfBook} and {makingItSo}.
@@ -69,12 +70,16 @@ export const NOW_CONTENT = {
       ),
     },
     {
-      id: "sake",
-      title: "Trying new sake",
+      id: "watches",
+      title: "Mechanical watches",
       body: (
         <p>
-          We’ve been enjoying new sake. Recently we tried an unpasteurized one,
-          and I particularly liked its effervescence and brighter aroma.
+          I’ve recently gotten into watches. I’m fascinated by the calibre 3861
+          movement in my new Omega Speedmaster Professional, so I built{" "}
+          <a className="text-accent-link underline" href={MOONWATCH_PATH}>
+            a 3D model of the Moonwatch
+          </a>
+          .
         </p>
       ),
     },
