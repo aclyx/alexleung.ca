@@ -10,6 +10,8 @@ Confidence comes from naming exact objects, mechanisms, constraints, trade-offs,
 
 The writing is concise but not breathless. Each sentence earns its space through explanation, evidence, a meaningful connection, or personal perspective; brevity alone is not the measure. Paragraphs develop an account rather than presenting a succession of isolated tips. Headings and lists appear when they improve scanning, not as a default shape. Contrast is a recurring reasoning device—one explanation against a more precise one, or a benefit against its cost—but it should mark a real distinction rather than become a cadence template.
 
+Choose the level of detail the reader needs. A name can give someone credit, a measurement can explain a decision, and a small observation can make a scene feel personal. If the point and the experience come through just as clearly without a detail, leave it out.
+
 ## Technical Writing
 
 Technical pieces explain the useful mechanism and make limits explicit. Exact tools, operations, equations, code, and implementation details appear when they help the reader inspect the reasoning. Claims stay within what their evidence and stated premises support. Honest learning is welcome; neither prior expertise nor a beginner's perspective should be invented for effect.

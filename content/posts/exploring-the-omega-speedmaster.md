@@ -15,9 +15,9 @@ I originally had my eye on a Rolex, but it looked like I’d have a long wait. T
 
 I settled on an Omega Speedmaster Professional for my first mechanical watch. It has a built-in stopwatch, or chronograph. On my Apple Watch, the stopwatch is an app. On the Speedmaster, it takes a whole set of gears, levers, and springs to do the same thing.
 
-The Speedmaster got its nickname, the Moonwatch, from the Apollo missions. NASA issued one to each member of the Apollo 11 crew. [Buzz Aldrin wore his on the Moon](https://www.swatchgroup.com/en/services/archive/2009/omega-speedmaster-professional-moonwatch), while Neil Armstrong left his in the lunar module as a backup for a faulty timer.
+On Apollo 11, the Speedmaster became the [first watch worn on the Moon](https://www.swatchgroup.com/en/services/archive/2009/omega-speedmaster-professional-moonwatch). That’s how it got the nickname Moonwatch.
 
-On Apollo 13, the crew relied on the chronograph to make a course correction on the way home. They’d shut down the lunar module’s clocks to conserve power after an oxygen tank exploded. Now they needed to fire its descent engine for [14 seconds](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_13g_Transearth_Phase.htm) to adjust the angle at which they’d reenter Earth’s atmosphere. While Jim Lovell kept the spacecraft aligned, [Jack Swigert timed the burn on his Speedmaster](https://timeandtidewatches.com/time-celebrated-omega-speedmaster-houston-texas/).
+The Apollo 13 crew needed to make a course correction on the way home. They’d shut down the lunar module’s clocks to save power after an oxygen tank exploded, so they [used a Speedmaster](https://timeandtidewatches.com/time-celebrated-omega-speedmaster-houston-texas/) to time the [14-second engine burn](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_13g_Transearth_Phase.htm).
 
 One of the things I’ve come to enjoy about my own Speedmaster is winding it by hand. An automatic watch winds itself as you move your wrist. To wind mine, I turn the crown, the little knob between the two chronograph buttons.
 
@@ -47,7 +47,7 @@ The long seconds hand in the middle of the watch belongs to the chronograph. Pre
 
 How does the long hand find its way back to zero from wherever it happens to stop?
 
-In this clip, the chronograph has stopped at 3 hours, 8 minutes, and 18 seconds. The two gold pieces are heart-shaped cams. One turns with the chronograph’s minute hand and the other with its seconds hand. Watch where the two white dots end up as the hands reset in slow motion.
+The two gold pieces in this clip are heart-shaped cams. One turns with the chronograph’s minute hand and the other with its seconds hand. Watch where the white dots end up as the hands reset in slow motion.
 
 [![A forked hammer turns the minute and seconds cams until the white dots on both point straight up.](/assets/blog/exploring-the-omega-speedmaster/reset.webp)](/assets/video/moonwatch-reset.mp4)
 
@@ -67,9 +67,7 @@ In my model, the tooth stopped just short of the jewel. When I closed the gap, t
 
 For the chronograph, I went through [a video of the back of the watch](https://www.youtube.com/watch?v=j0BzS9nggaw&t=241s) frame by frame. An edge I’d drawn as part of the hammer stayed put when the hammer moved, so I [redrew the fork](/experimental/moonwatch/notes/).
 
-I’d also made the reset too slow. In [a recording of the dial](https://www.youtube.com/watch?v=UFBDXrpmQWQ&t=667s), the long hand was at about 55½ seconds in one frame. In the next frame, 33 milliseconds later, it was back at zero.
-
-I sped up the reset in the simulation, though the timing of the hammer is still an estimate. With the [reset slider](/experimental/moonwatch/?detail=hearts), I can stop the hammer just as it touches one of the cams.
+I also sped up the reset after watching [how quickly the long hand snaps back to zero](https://www.youtube.com/watch?v=UFBDXrpmQWQ&t=667s). When I want to see what’s happening, I can use the [reset slider](/experimental/moonwatch/?detail=hearts) to stop the hammer just as it touches one of the cams.
 
 ![My Omega Speedmaster on my wrist, with luminous hands and three white subdials against the black dial.](/assets/blog/exploring-the-omega-speedmaster/wrist.webp)
 

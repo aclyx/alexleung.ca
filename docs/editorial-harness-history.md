@@ -115,3 +115,12 @@ The first rubric and voice were frozen before an independent author created [was
 - A separate rough drafting exercise used a synthetic train schedule. Both filters returned 118 departures. The draft explained that the calendar-date filter had swapped two trips and omitted unrelated benchmark timings.
 
 The second rubric explicitly checks first-person intentions, including conditional plans. Fresh reviewers used the original fixtures. A now flagged the unsupported promise while keeping the timer explanation. Darning X retained the documented conditional repair and uncertainty about durability. Its reviewer suggested preserving “usually” as optional precision. Session G again caught the missing interpretation and scope of feedback. These are individual observations. A is now a regression case and its second review is not an independent holdout.
+
+## 2026-12-25 choosing useful details
+
+The voice guide and review rubric now ask what a reader would lose if a name or measurement were left out. Four fresh reviewers used the same frozen guidance, inherited settings, and separate case folders. Each read one passage before seeing the brief.
+
+- In the unchanged [wash tunnel cases](../.agents/skills/blog-post-creator/references/coherence-regressions.md#engineering-decisions-and-evidence), both reviewers kept the measurements that explained the choice of timer. A’s reviewer caught an unsupported plan to measure again. C’s reviewer flagged the missing explanation of how the counter decides to accept another tote.
+- An independent author supplied two accounts of a first visit to a swimming pool. A’s reviewer distinguished the writer’s arrival time from the missing opening time and asked for the entrance and coin denomination. The reviewer saw value in crediting the person who helped. B’s reviewer accepted the same directions without that person’s name and considered it optional to spell out that the locker accepted only that coin.
+
+These spot checks tested selection of detail in two settings. The reviewers differed on the value of naming the helper.
