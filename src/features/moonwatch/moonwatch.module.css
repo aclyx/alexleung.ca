@@ -346,6 +346,30 @@
   display: grid;
   justify-items: center;
 }
+.loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.loading::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 2px solid #485364;
+  border-top-color: currentColor;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loading::before {
+    animation: spin 0.9s linear infinite;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
 .stage .message button {
   width: auto;
   text-decoration: underline;

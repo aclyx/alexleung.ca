@@ -40,6 +40,21 @@ aligned with `@playwright/test` in [package.json](../package.json).
 If Docker fails at startup, check free disk space and the
 [environment notes](agent-environments.md).
 
+## Optional Moonwatch tests
+
+The regular smoke suite checks all five tabs in a single viewer session,
+including browser history and the return from model notes. Separate checks
+cover the 314-pixel layout and both pages with JavaScript disabled. Unit tests
+for the movement still run on every PR.
+
+Run the [detailed interactions](../playwright/tests/moonwatch/mechanics.spec.ts)
+after changing the 3D model, camera, crown, hands, escapement or chronograph.
+Use `yarn test:e2e:moonwatch` in Docker or
+`PLAYWRIGHT_SUITE=moonwatch yarn test:e2e:host` on the host. Both run just
+these interactions on the same four browser profiles. To run them in GitHub
+Actions, choose [Moonwatch interaction tests](../.github/workflows/moonwatch.yml),
+select **Run workflow** and pick a branch. PR and deployment checks skip them.
+
 ## CI and deployment
 
 [PR checks](../.github/workflows/pr-checks.yml) and the

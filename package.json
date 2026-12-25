@@ -26,6 +26,7 @@
     "test:e2e:visual:host": "bash -lc 'set -euo pipefail; corepack install; corepack yarn install --immutable; corepack yarn playwright install --with-deps; corepack yarn playwright:visual:run'",
     "test:e2e:visual:update:host": "bash -lc 'set -euo pipefail; corepack install; corepack yarn install --immutable; corepack yarn playwright install --with-deps; corepack yarn playwright:visual:update:run'",
     "test:e2e": "docker compose run --rm -e PLAYWRIGHT_BASE_URL playwright-smoke",
+    "test:e2e:moonwatch": "docker compose run --rm -e PLAYWRIGHT_BASE_URL -e PLAYWRIGHT_SUITE=moonwatch playwright-smoke",
     "test:e2e:visual": "docker compose run --rm -e PLAYWRIGHT_BASE_URL playwright-visual",
     "test:e2e:visual:update": "docker compose run --rm -e PLAYWRIGHT_BASE_URL playwright-update",
     "test:watch": "jest --watch",

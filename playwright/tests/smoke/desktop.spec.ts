@@ -1434,4 +1434,15 @@ test("shares Moonwatch tabs and opens notes above the running watch", async ({
   await expect(page).toHaveURL(path + "?detail=hands&hand=second&from=escape");
   await expect(canvas).toHaveAttribute("data-original", "true");
   await expect(nav.locator("[aria-pressed=true]")).toHaveText("Hands");
+  await nav.getByText("Escapement").click();
+  await expect(
+    watch.getByRole("region", { name: "Inspect a beat" })
+  ).toBeVisible();
+  await nav.getByText("Chronograph").click();
+  await expect(watch.locator('[role="status"][data-clutch]')).toHaveText(
+    "Clutch disengaged"
+  );
+  await expect(
+    watch.getByRole("button", { name: "Start", exact: true })
+  ).toBeEnabled();
 });
