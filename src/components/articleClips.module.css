@@ -1,0 +1,73 @@
+.clip {
+  position: relative;
+  display: block;
+  margin-block: 2em;
+}
+
+.clip video {
+  width: 100%;
+  margin: 0;
+}
+
+/* Make the whole illustration tappable. Keep the symbol clear of the gears. */
+.clip > button {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: end start;
+  place-items: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.clip > button::before,
+.clip > button::after {
+  grid-area: 1 / 1;
+  content: "";
+}
+
+.clip > button::before {
+  width: clamp(26px, 5vw, 31px);
+  aspect-ratio: 1;
+  margin: clamp(7px, 1.5vw, 13px);
+  border: 1px solid #8794a3;
+  border-radius: 50%;
+  background: #07111e;
+}
+
+.clip > button:is(:hover, :focus-visible)::before {
+  border-color: white;
+  background: #1e3044;
+}
+
+.clip > button::after {
+  width: 10px;
+  height: 12px;
+  background: white;
+  clip-path: polygon(10% 0, 100% 50%, 10% 100%);
+}
+
+.clip > button.playing::after {
+  width: 9px;
+  height: 10px;
+  border-inline: 3px solid white;
+  background: none;
+  clip-path: none;
+}
+
+/* Keep the diagram unobstructed during playback. The full tap target remains. */
+.clip > button.playing:not(:focus-visible) {
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .clip > button.playing:hover {
+    opacity: 1;
+  }
+}
+
+@media print {
+  .clip > button {
+    display: none;
+  }
+}

@@ -92,6 +92,31 @@ function visitElements(
   }
 }
 
+// Only these silent illustrations have an AV1 encode and inline controls.
+const articleClips = new Map([
+  [
+    "/assets/video/moonwatch-winding.mp4",
+    { name: "mainspring winding", level: "04" },
+  ],
+  [
+    "/assets/video/moonwatch-beat.mp4",
+    { name: "balance and escapement", level: "05" },
+  ],
+  [
+    "/assets/video/moonwatch-reset.mp4",
+    { name: "chronograph reset", level: "04" },
+  ],
+]);
+
+function videoSource(src: string, type: string): Element {
+  return {
+    type: "element",
+    tagName: "source",
+    properties: { src, type },
+    children: [],
+  };
+}
+
 function rehypePostLinksAndMedia() {
   const inlineContentVariantProfile = getInlineContentVariantProfile();
 
@@ -131,12 +156,13 @@ function rehypePostLinksAndMedia() {
         typeof poster.properties.src === "string"
       ) {
         const label = String(poster.properties.alt || "Play video");
+        const clip = articleClips.get(href);
         node.tagName = "video";
         node.properties = {
           controls: true,
           playsInline: true,
           preload: "none",
-          src: href,
+          ...(clip ? { muted: true, width: 1280, height: 720 } : { src: href }),
           poster: poster.properties.src,
           ariaLabel: label,
         };
@@ -148,6 +174,19 @@ function rehypePostLinksAndMedia() {
             children: [{ type: "text", value: label }],
           },
         ];
+        if (clip) {
+          node.children.unshift(
+            videoSource(
+              href.replace(/\.mp4$/, ".av1.mp4"),
+              `video/mp4; codecs="av01.0.${clip.level}M.08"`
+            ),
+            videoSource(href, "video/mp4")
+          );
+          const video = { ...node };
+          node.tagName = "span";
+          node.properties = { dataClip: clip.name };
+          node.children = [video];
+        }
         return;
       }
 
