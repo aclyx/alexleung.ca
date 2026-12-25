@@ -234,13 +234,24 @@ export function Photos(props: ContentProps) {
           <div className="photozoom">
             <button
               className="push"
+              aria-label="Zoom out"
+              disabled={zoom <= 0.5}
               onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}
             >
               −
             </button>
-            <button onClick={() => setZoom(1)}>{zoom * 100}%</button>
+            <button
+              aria-label="Reset zoom"
+              title="Reset zoom"
+              disabled={zoom === 1}
+              onClick={() => setZoom(1)}
+            >
+              {zoom * 100}%
+            </button>
             <button
               className="push"
+              aria-label="Zoom in"
+              disabled={zoom >= 4}
               onClick={() => setZoom(Math.min(4, zoom + 0.25))}
             >
               +

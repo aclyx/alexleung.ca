@@ -295,6 +295,11 @@ for (const experiment of [
       await expect(
         page.locator('meta[name="robots"][content*="noindex"]')
       ).toHaveCount(0);
+      const more = page.getByRole("navigation", { name: "More playgrounds" });
+      await expect(more.locator(`a[href="${path}"]`)).toHaveCount(0);
+      await expect(
+        more.getByRole("link", { name: "All browser tools" })
+      ).toHaveAttribute("href", "/#tools");
       const sitemap = await page.request.get("/sitemap.xml");
       expect(sitemap.ok()).toBe(true);
       expect(await sitemap.text()).toContain(

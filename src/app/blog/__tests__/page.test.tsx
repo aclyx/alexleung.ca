@@ -47,7 +47,7 @@ describe("BlogIndex", () => {
     );
     expect(screen.getByRole("link", { name: "Book notes" })).toHaveAttribute(
       "href",
-      "/blog/post-1/"
+      "#series-book-notes"
     );
     expect(container.querySelectorAll("#blog-topic-list")).toHaveLength(1);
     expect(screen.getByLabelText("Email address")).toBeInTheDocument();

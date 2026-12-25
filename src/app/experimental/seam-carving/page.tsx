@@ -21,7 +21,7 @@ export default function Page() {
     >
       <ResponsiveContainer>
         <SeamCarver />
-        <PlaygroundLinks />
+        <PlaygroundLinks current="seam-carving" />
       </ResponsiveContainer>
     </PageShell>
   );

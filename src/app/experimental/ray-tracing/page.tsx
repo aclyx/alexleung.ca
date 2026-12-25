@@ -21,7 +21,7 @@ export default function Page() {
     >
       <ResponsiveContainer>
         <RayWorkbench />
-        <PlaygroundLinks />
+        <PlaygroundLinks current="ray-tracing" />
       </ResponsiveContainer>
     </PageShell>
   );

@@ -43,7 +43,9 @@ export function TopicRevealList({ topics }: { topics: TopicLink[] }) {
 
   return (
     <div>
-      <h2 className="text-editorial-label mb-2">Topics</h2>
+      <h2 id="topics" className="text-editorial-label mb-2">
+        Topics
+      </h2>
       <div id={TOPIC_LIST_ID} className="flex flex-wrap gap-2">
         {visibleTopics.map((topic, index) => {
           const isNewlyRevealed =

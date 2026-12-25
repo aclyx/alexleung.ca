@@ -616,8 +616,17 @@ test("closing the last window leaves a clear desktop through history and reload"
 
 test("closing About after Show Desktop keeps hidden windows hidden and Calculator open", async ({
   page,
+  isMobile,
 }) => {
   await page.goto("/");
+  if (isMobile) {
+    await page.getByRole("button", { name: "Switch", exact: true }).click();
+    await expect(
+      page.getByRole("menuitem", { name: "Show Desktop" })
+    ).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await page.locator('.deskitem[data-file="writing"]').tap();
+  }
   await page.getByRole("button", { name: "Switch", exact: true }).click();
   await page.getByRole("menuitem", { name: "Show Desktop" }).click();
   const system = page.getByRole("button", { name: "System", exact: true });
@@ -1182,6 +1191,10 @@ test("File and the context menu act on the selected desktop icon", async ({
   await page.goto("/");
   const icon = page.locator('.deskitem[data-file="now"]');
   await icon.click();
+  await expect(page.locator(".app-preview .primary")).toHaveAttribute(
+    "href",
+    "/now/"
+  );
   await page.getByRole("button", { name: "File", exact: true }).click();
   await page.getByRole("menuitem", { name: "Save Bookmark" }).click();
   await icon.click({ button: "right" });
@@ -1370,9 +1383,12 @@ test("restoring a bookmark keeps Trash full until Special empties the rest", asy
   await expect(folder.locator(".trash")).toHaveCount(1);
   await special.click();
   await expect(empty).toBeDisabled();
-  await page
-    .getByRole("menuitem", { name: "Clean Up Icons" })
-    .press("ArrowDown");
+  await expect(
+    page.getByRole("menuitem", { name: "Clean Up Icons" })
+  ).toBeDisabled();
+  await page.keyboard.press("Escape");
+  // Keyboard entry skips both unavailable commands.
+  await special.press("ArrowDown");
   await expect(
     page.getByRole("menuitem", { name: "Welcome Screen" })
   ).toBeFocused();
@@ -1524,4 +1540,86 @@ test("shares Moonwatch tabs and opens notes above the running watch", async ({
   await expect(
     watch.getByRole("button", { name: "Start", exact: true })
   ).toBeEnabled();
+});
+
+test("File opens the direct article and its section in a separate tab", async ({
+  page,
+  context,
+}) => {
+  const path = essay + "#section-2";
+  await page.goto(path);
+  await page.getByRole("button", { name: "File", exact: true }).click();
+  const opened = context.waitForEvent("page");
+  await page.getByRole("menuitem", { name: "Open in New Tab" }).click();
+  const tab = await opened;
+  await expect(tab).toHaveURL(path);
+  await expect(tab.locator('[id$="-section-2"]')).toBeInViewport();
+  await expect(page).toHaveURL(path);
+  await tab.close();
+});
+
+test("Writing preview follows search and empty commands are disabled", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "The wide desktop keeps Preview beside Writing.");
+  await page.goto("/");
+  const search = page.getByRole("searchbox", { name: "Search Writing" });
+  await search.fill("utah");
+  const preview = page.locator(".app-preview .snippet h2");
+  await expect(preview).toHaveText("Trip to Southern Utah");
+  await page.getByRole("button", { name: "Finder", exact: true }).click();
+  await expect(
+    page.getByRole("menuitem", { name: "All writing" })
+  ).toHaveAttribute("aria-current", "true");
+  await page.getByRole("menuitem", { name: "All writing" }).click();
+  await expect(search).toHaveValue("utah");
+  await search.fill("no-post-matches-this-query");
+  await expect(preview).toHaveCount(0);
+  await page.getByRole("button", { name: "View", exact: true }).click();
+  await expect(
+    page.getByRole("menuitem", { name: "Show Preview" })
+  ).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(search).toHaveValue("");
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(
+    page.getByRole("menuitem", { name: "Copy Selection" })
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("menuitem", { name: "Select All" })
+  ).toBeDisabled();
+});
+
+test("a narrow touch window returns to the original bookmark folder", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "Touch opens rows on a single tap.");
+  await page.setViewportSize({ width: 314, height: 780 });
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "alex.mac.1.bookmarks",
+      JSON.stringify({
+        bookmarks: ["a-desktop-for-my-website", "trip-to-southern-utah"],
+        trash: [],
+      })
+    )
+  );
+  await page.goto("/blog/");
+  await expect(page.locator(".front .views button")).toHaveCount(2);
+  await page.getByRole("button", { name: "File", exact: true }).tap();
+  await page.getByRole("menuitem", { name: "Open Bookmarks" }).tap();
+  const row = page
+    .locator(".front .bookmark-row")
+    .filter({ hasText: "Trip to Southern Utah" });
+  await row.locator(".filelink").tap();
+  await page.locator(".app-document.front .closebox").tap();
+  await row.getByRole("button", { name: "Remove" }).tap();
+  await expect(page.locator(".front .filelink")).toHaveCount(1);
+  await expect(page.locator(".front .filelink")).toHaveAttribute(
+    "href",
+    "/blog/a-desktop-for-my-website/"
+  );
 });

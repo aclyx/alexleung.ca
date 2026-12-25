@@ -380,6 +380,7 @@ body:has(.classic) > a[href="#main-content"] {
     padding-bottom: 1px;
   }
   .titlebar button {
+    color: #101010;
     display: grid;
     place-items: center;
     min-width: 28px;
@@ -900,6 +901,32 @@ body:has(.classic) > a[href="#main-content"] {
   .finderstatus .push {
     font-size: 18px;
   }
+  .openhint {
+    display: none;
+    font-size: 18px;
+    color: var(--subtle, #444);
+  }
+  @container frame (min-width: 475px) {
+    .front:has(.filelink:focus) .openhint,
+    .front:has(.filelink:hover) .openhint {
+      display: block;
+    }
+  }
+  .bookmark-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-right: 5px;
+  }
+  .bookmark-row .filelink {
+    min-width: 0;
+    flex: 1;
+  }
+  .bookmark-row .push {
+    flex: none;
+    min-height: 44px;
+    font-size: 17px;
+  }
   .emptyfolder {
     padding: 8%;
     text-align: center;
@@ -978,15 +1005,6 @@ body:has(.classic) > a[href="#main-content"] {
     .foot .push.primary {
       padding-inline: 6px;
       font-size: 16px;
-    }
-    .files.columns {
-      display: block;
-    }
-    .colprev {
-      position: static;
-    }
-    .files.columns .filegrid {
-      border-right: 0;
     }
   }
 
@@ -1572,7 +1590,10 @@ body:has(.classic) > a[href="#main-content"] {
   }
   #toast.show {
     opacity: 1;
-    white-space: nowrap;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    overflow-wrap: anywhere;
+    text-align: center;
   }
   #toast button {
     pointer-events: auto;

@@ -2,6 +2,7 @@ import { BROWSER_GAMES } from "@/constants/games";
 import { MOONWATCH_NOTES_PATH } from "@/constants/moonwatch";
 import { selectedPostSlugs } from "@/constants/profile";
 import { RADIO } from "@/constants/radio";
+import { seriesId } from "@/lib/seriesId";
 
 import type { Catalog } from "./catalog";
 
@@ -34,6 +35,15 @@ export function isPostFolder(item: Item) {
     item.id === "selected" ||
     item.parent === "series" ||
     item.parent === "topics"
+  );
+}
+
+export function folderView(item: Item, view?: string) {
+  return (
+    view ??
+    (isPostFolder(item) || item.id === "saved" || item.id === "trash"
+      ? "list"
+      : "icons")
   );
 }
 
@@ -137,7 +147,7 @@ export function makeItems({ posts, tags, tools, extraPhotos }: Catalog) {
           .filter((p) => p.series === name)
           .sort((a, b) => (a.seriesOrder ?? 0) - (b.seriesOrder ?? 0))
           .map((p) => p.slug),
-        "/blog/#series-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+        "/blog/#" + seriesId(name),
         "book",
         "series"
       )
@@ -234,7 +244,7 @@ export function destination(items: Map<string, Item>, url: URL) {
     /^\/experimental\/(kickturn|clockwerx)\/$/,
     "/experimental/last-local/"
   );
-  if (path === "/" && url.hash === "#writing") return "writing";
+  if (path === "/" && url.hash === "#writing") return "selected";
   const match =
     [...items.values()].find((i) => i.path === path + url.hash) ??
     [...items.values()].find((i) => i.path === path);

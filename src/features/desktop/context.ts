@@ -63,6 +63,8 @@ type DesktopState = {
   area: Size & { compact: boolean };
   phone: boolean;
   clickSelects: boolean;
+  iconsMoved: boolean;
+  selectedIcon: string;
   pick: string;
   select: (id: string) => void;
   open: (id: string, url?: URL, replace?: boolean) => void;

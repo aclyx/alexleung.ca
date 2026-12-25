@@ -12,8 +12,10 @@ type TagProps = {
 };
 
 export function Tag({ children, className = "", href, style }: TagProps) {
+  // Native fragment navigation updates :target as well as the address.
+  const Anchor = href.startsWith("#") ? "a" : Link;
   return (
-    <Link
+    <Anchor
       href={href}
       style={style}
       className={chipClassName(
@@ -21,6 +23,6 @@ export function Tag({ children, className = "", href, style }: TagProps) {
       )}
     >
       {children}
-    </Link>
+    </Anchor>
   );
 }

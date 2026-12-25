@@ -13,6 +13,7 @@ import { ResponsiveContainer } from "@/components/ResponsiveContainer";
 import { ResponsiveImage } from "@/components/ResponsiveImage";
 import { WritingList } from "@/components/WritingList";
 import { BROWSER_GAMES } from "@/constants/games";
+import { extraPhotos, postAlbums } from "@/constants/photos";
 import { selectedPostSlugs } from "@/constants/profile";
 import { RADIO } from "@/constants/radio";
 import { getPostBySlug } from "@/lib/blogApi";
@@ -110,6 +111,36 @@ export default function Page() {
             </div>
           </div>
           <WritingList posts={selectedPosts} headingLevel="h3" />
+        </section>
+        <section
+          id="photos"
+          className="hidden scroll-mt-6 py-8 target:block has-[:target]:block"
+        >
+          <h2 className="text-editorial-label">Photos</h2>
+          <div className="flex flex-wrap gap-x-6">
+            {Object.entries(postAlbums).map(([slug, album]) => (
+              <LinkText key={slug} standalone href={`/blog/${slug}/`}>
+                {album}
+              </LinkText>
+            ))}
+          </div>
+          <div className="grid gap-6 sm:grid-cols-2">
+            {extraPhotos.map((photo) => (
+              <figure
+                key={photo.key}
+                id={"photo-" + photo.key}
+                className="scroll-mt-6 target:col-span-full"
+              >
+                <img
+                  loading="lazy"
+                  src={photo.src}
+                  alt={photo.alt}
+                  className="mx-auto max-h-[75vh]"
+                />
+                <figcaption className="mt-2 text-sm">{photo.title}</figcaption>
+              </figure>
+            ))}
+          </div>
         </section>
         <section
           id="tools"

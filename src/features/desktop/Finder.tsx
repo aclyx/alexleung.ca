@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type MouseEvent,
@@ -13,9 +14,10 @@ import { formatIsoDateForDisplay } from "@/lib/date";
 import { useDesktop, type ContentProps } from "./context";
 import { loadArticle } from "./documents";
 import { Icon } from "./Icon";
-import { isPostFolder, itemCount, type Item } from "./items";
+import { folderView, isPostFolder, itemCount, type Item } from "./items";
 import { isArrowKey, moveInGrid } from "./navigation";
 import { Window } from "./Window";
+import { supportsColumns } from "./windows";
 
 let searchIndex: Promise<Record<string, string>> | undefined;
 export function FileLink({
@@ -77,7 +79,7 @@ export function FileLink({
     "aria-description":
       item.id === "trash" ? itemCount(item.members?.length ?? 0) : undefined,
     "data-click-selects": onSelect && clickSelects ? "" : undefined,
-    "aria-selected": selected,
+    "aria-selected": onSelect ? selected : undefined,
     role: onSelect ? "option" : undefined,
   };
   return item.path ? (
@@ -225,11 +227,26 @@ export function Preview(props: ContentProps) {
 }
 export function Finder(props: ContentProps) {
   const { item, win } = props;
-  const { items, patch, select, open, command, trash, active, clickSelects } =
-    useDesktop();
+  const {
+    items,
+    patch,
+    select,
+    open,
+    command,
+    trash,
+    active,
+    selectedIcon,
+    clickSelects,
+    phone,
+    area,
+  } = useDesktop();
   const bookmarkFolder = item.id === "saved" || item.id === "trash";
   const posts = isPostFolder(item);
-  const view = win.view ?? (posts || bookmarkFolder ? "list" : "icons");
+  const columns = supportsColumns(win, area, phone);
+  const view =
+    !columns && win.view === "columns" ? "list" : folderView(item, win.view);
+  const rowActions = bookmarkFolder && !clickSelects && view === "list";
+  const markAction = item.id === "trash" ? "Restore" : "Remove";
   const [query, setQuery] = useState(""),
     [index, setIndex] = useState<Record<string, string>>({});
   const field = useRef<HTMLInputElement>(null);
@@ -296,23 +313,25 @@ export function Finder(props: ContentProps) {
   const chosen =
     files.find((f) => f.id === win.selected) ??
     (item.id === "writing" ||
-    query ||
+    (query && !rowActions) ||
     view === "columns" ||
-    (bookmarkFolder && !clickSelects)
+    (bookmarkFolder && !clickSelects && !rowActions)
       ? files[0]
       : undefined);
+  // Search, sorting and removing a bookmark can all change the visible
+  // selection without a click. Keep the separate Preview window in sync.
+  const choice = chosen?.id ?? "";
+  useLayoutEffect(() => {
+    if (active === item.id && !selectedIcon) select(choice);
+  }, [active, item.id, choice, select, selectedIcon]);
+
   function choose(file: Item) {
     patch(item.id, { selected: file.id });
     select(file.id);
   }
   function sort(by: string, label: string) {
     return (
-      <button
-        className={by}
-        onClick={() =>
-          patch(item.id, { sort: by, reverse: win.sort === by && !win.reverse })
-        }
-      >
+      <button className={by} onClick={() => command("sort", by)}>
         {label}
         {win.sort === by ? (win.reverse ? " ▴" : " ▾") : ""}
       </button>
@@ -321,7 +340,7 @@ export function Finder(props: ContentProps) {
   const parent = items.get(item.parent ?? "");
   const grid = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (active !== item.id || win.shade) return;
+    if (active !== item.id || win.shade || rowActions) return;
     function navigate(e: KeyboardEvent) {
       if (
         e.defaultPrevented ||
@@ -360,7 +379,9 @@ export function Finder(props: ContentProps) {
     ? ["series", "topics", "saved"]
     : item.id === "saved"
       ? ["trash"]
-      : ["disk"];
+      : item.id === "disk"
+        ? []
+        : ["disk"];
   const toolbar = (
     <>
       <div className="findbar">
@@ -388,16 +409,18 @@ export function Finder(props: ContentProps) {
           />
         </label>
         <div className="views">
-          {["list", "icons", "columns"].map((v) => (
-            <button
-              key={v}
-              aria-label={v + " view"}
-              aria-pressed={v === view}
-              onClick={() => patch(item.id, { view: v })}
-            >
-              <i className={"v-" + v} />
-            </button>
-          ))}
+          {(columns ? ["list", "icons", "columns"] : ["list", "icons"]).map(
+            (v) => (
+              <button
+                key={v}
+                aria-label={v + " view"}
+                aria-pressed={v === view}
+                onClick={() => patch(item.id, { view: v })}
+              >
+                <i className={"v-" + v} />
+              </button>
+            )
+          )}
         </div>
       </div>
       <div className="headrow">
@@ -433,7 +456,9 @@ export function Finder(props: ContentProps) {
       )}
     </>
   );
-  const footer = (
+  const footer = rowActions ? (
+    <span>Tap a title to open</span>
+  ) : (
     <div className="finderstatus">
       <div>
         <button
@@ -449,7 +474,7 @@ export function Finder(props: ContentProps) {
             disabled={!chosen}
             onClick={() => command("bookmark", chosen?.id)}
           >
-            {item.id === "trash" ? "Restore" : "Remove"}
+            {markAction}
           </button>
         ) : (
           <button
@@ -464,6 +489,9 @@ export function Finder(props: ContentProps) {
           </button>
         )}
       </div>
+      {clickSelects && chosen && (
+        <span className="openhint">Double-click to open</span>
+      )}
       {chosen ? (
         <FileLink className="push primary" item={chosen}>
           Open
@@ -484,53 +512,82 @@ export function Finder(props: ContentProps) {
     >
       {files.length ? (
         <div
-          role="listbox"
+          role={rowActions ? "group" : "listbox"}
           className="filegrid"
           aria-label={item.name}
           ref={grid}
         >
-          {files.map((file) => (
-            <FileLink
-              onSelect={() => choose(file)}
-              key={file.id}
-              item={file}
-              selected={chosen === file}
-              className="filelink"
-            >
-              <Icon name={file.icon} size={view === "icons" ? 40 : 20} />
-              <span>{file.name}</span>
-              {view === "list" &&
-                (posts && file.post ? (
-                  <>
-                    <small className="mins">{file.post.minutes} min</small>
-                    <small className="date">
-                      {new Date(file.post.date).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        timeZone: "UTC",
-                        year:
-                          new Date().getUTCFullYear() ===
-                          Number(file.post.date.slice(0, 4))
-                            ? undefined
-                            : "numeric",
-                      })}
-                    </small>
-                  </>
-                ) : (
-                  <small className="kind">{file.kind}</small>
-                ))}
-            </FileLink>
-          ))}
+          {files.map((file) => {
+            const link = (
+              <FileLink
+                onSelect={rowActions ? undefined : () => choose(file)}
+                key={file.id}
+                item={file}
+                selected={chosen === file}
+                className="filelink"
+              >
+                <Icon name={file.icon} size={view === "icons" ? 40 : 20} />
+                <span>{file.name}</span>
+                {view === "list" &&
+                  (posts && file.post ? (
+                    <>
+                      <small className="mins">{file.post.minutes} min</small>
+                      <small className="date">
+                        {new Date(file.post.date).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          timeZone: "UTC",
+                          year:
+                            new Date().getUTCFullYear() ===
+                            Number(file.post.date.slice(0, 4))
+                              ? undefined
+                              : "numeric",
+                        })}
+                      </small>
+                    </>
+                  ) : (
+                    <small className="kind">{file.kind}</small>
+                  ))}
+              </FileLink>
+            );
+            return rowActions ? (
+              <div className="bookmark-row" key={file.id}>
+                {link}
+                <button
+                  className="push"
+                  aria-description={file.name}
+                  onClick={() => command("bookmark", file.id)}
+                >
+                  {markAction}
+                </button>
+              </div>
+            ) : (
+              link
+            );
+          })}
         </div>
       ) : (
         <div className="emptyfolder">
-          {query
-            ? "No results."
-            : item.id === "trash"
-              ? "Trash is empty."
-              : item.id !== "saved"
-                ? "This folder is empty."
-                : "Choose Save Bookmark from the File menu to add an item here."}
+          {query ? (
+            <>
+              <p>No results.</p>
+              <button
+                className="push"
+                onClick={() => {
+                  setQuery("");
+                  field.current?.focus();
+                }}
+              >
+                Clear search
+              </button>
+            </>
+          ) : item.id === "trash" ? (
+            "Trash is empty."
+          ) : item.id !== "saved" ? (
+            "This folder is empty."
+          ) : (
+            "Choose Save Bookmark from the File menu to add an item here."
+          )}
         </div>
       )}
       {view === "columns" && (
