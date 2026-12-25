@@ -3,6 +3,7 @@ import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { CoverImage } from "@/components/CoverImage";
 import { FollowItSubscribeForm } from "@/components/FollowItSubscribeForm";
 import { ProseContent } from "@/components/ProseContent";
+import { useArticleClips } from "@/components/useArticleClips";
 import {
   trackArticleEngagedRead,
   trackArticleScrollDepth,
@@ -96,6 +97,7 @@ export function Reader(props: ContentProps) {
     };
   }, [data, failed, item.path]);
   const body = useMemo(() => prepare(data?.html ?? "", item), [data, item]);
+  useArticleClips(text, body.html, front && !win.hidden);
   useEffect(() => {
     if (!front || !data) return;
     const timer = setInterval(() => {
