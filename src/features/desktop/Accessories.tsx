@@ -354,8 +354,9 @@ export function Accessory(props: ContentProps) {
           <article className="paper">
             <h1>Using the desktop</h1>
             <p>
-              Click a file to preview it. Double-click, press Return, or tap to
-              open it. Links open with one click.
+              Click a file to select it. Choose Preview to see its contents.
+              Double-click, press Return, or tap to open it. Links open with one
+              click.
             </p>
             <h2>Windows</h2>
             <p>

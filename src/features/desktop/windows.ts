@@ -21,6 +21,8 @@ export type Win = {
   reverse?: boolean;
   fontSize?: number;
 };
+export const minTextSize = 14;
+export const maxTextSize = 29;
 export const clamp = (n: number, min: number, max: number) =>
   Math.max(min, Math.min(n, max));
 export function bound(rect: Rect, area: Size) {
@@ -41,6 +43,10 @@ export function bound(rect: Rect, area: Size) {
     top: clamp(Math.round(rect.top), 0, area.height - height),
   };
 }
+export function supportsColumns(win: Win, area: Size, phone: boolean) {
+  // A frame has up to two 2px borders in addition to its content box.
+  return (phone || win.zoom ? area.width : bound(win.rect, area).width) >= 370;
+}
 const sizes: Record<string, [number, number]> = {
   calc: [280, 355],
   notes: [360, 285],
@@ -51,16 +57,9 @@ const sizes: Record<string, [number, number]> = {
   contact: [515, 580],
   now: [574, 535],
   sketch: [626, 486],
-  photos: [713, 565],
-  disk: [625, 458],
-  apps: [645, 465],
-  "aclyx-fm": [814, 688],
-  post: [745, 820],
-  tool: [960, 760],
-  game: [1000, 775],
-  photo: [770, 630],
 };
-function position(item: Item, area: Size, index: number): Rect {
+function position(item: Item, area: Size, list: Win[]): Rect {
+  const index = list.length;
   const { width: w, height: h } = area;
   const left = Math.round(w * 0.039),
     top = clamp(Math.round(h * 0.075), 20, 64),
@@ -85,7 +84,8 @@ function position(item: Item, area: Size, index: number): Rect {
       },
       area
     );
-  if (item.id === "writing")
+  const preview = list.find((win) => win.id === "preview" && !win.hidden);
+  if (item.id === "writing" && preview)
     return bound(
       { left, top, width: first, height: Math.min(695, h - 2 * top) },
       area
@@ -110,20 +110,45 @@ function position(item: Item, area: Size, index: number): Rect {
       },
       area
     );
+  // Leave the icon column accessible. When Preview is open, use the
+  // Writing side of the workspace for folders instead of covering it.
+  const folder = item.kind === "folder";
+  const photo = item.photo || item.id === "photos";
+  const reading = item.post || item.kind === "reference";
+  if (
+    folder ||
+    reading ||
+    photo ||
+    item.kind === "tool" ||
+    item.kind === "game"
+  ) {
+    const side =
+      folder && preview && !preview.shade && !preview.zoom
+        ? bound(preview.rect, area).left - 18
+        : 0;
+    const width = Math.min(
+      w * (folder ? 0.62 : reading ? 0.67 : photo ? 0.75 : 0.83),
+      w - 126,
+      side >= 362 ? side - 24 : Infinity
+    );
+    const height = h * (folder ? 0.78 : reading ? 0.85 : 0.88);
+    return bound(
+      {
+        width,
+        height,
+        left:
+          side >= 362
+            ? Math.min(left, side - width)
+            : Math.min((w - width) / 2, w - width - 110),
+        top: (h - height) / 2,
+      },
+      area
+    );
+  }
   const [b, a] = sizes[item.id] ?? sizes[item.kind] ?? [661, 500],
     width = Math.min(b, w - 126),
     height = Math.min(a, h - 68),
     shift = ((index + 2) % 6) * 24;
-  if (item.post && index === 0)
-    return bound(
-      {
-        left: Math.min((w - width) / 2, w - width - 110),
-        top: (h - height) / 2,
-        width,
-        height,
-      },
-      area
-    );
   return bound(
     {
       left: Math.max(14, (w - width) * 0.25 + shift),
@@ -147,9 +172,10 @@ export function arrange(
   area: Size,
   mode: "tile" | "pair" | "cascade"
 ) {
-  const start = mode === "pair" ? Math.max(0, list.length - 2) : 0;
-  const n = list.length - start;
-  if (!n) return list;
+  const visible = list.filter((w) => !w.hidden);
+  const targets = mode === "pair" ? visible.slice(-2) : visible;
+  const n = targets.length;
+  if (n < 2) return list;
   const cols =
     n === 2
       ? area.width < 620
@@ -167,10 +193,10 @@ export function arrange(
         );
   const rows = Math.ceil(n / cols),
     height = area.height / rows;
-  return list.map((w, index) => {
-    if (index < start) return w;
-    const i = index - start,
-      width = area.width / Math.min(cols, n - Math.floor(i / cols) * cols);
+  return list.map((w) => {
+    const i = targets.indexOf(w);
+    if (i < 0) return w;
+    const width = area.width / Math.min(cols, n - Math.floor(i / cols) * cols);
     const rect =
       mode === "cascade"
         ? {
@@ -218,7 +244,7 @@ export function openWindow(
   if (list.some((w) => w.id === item.id)) return raise(list, item.id, patch);
   return [
     ...list,
-    { id: item.id, rect: rect ?? position(item, area, list.length), ...patch },
+    { id: item.id, rect: rect ?? position(item, area, list), ...patch },
   ];
 }
 export function startWindows(

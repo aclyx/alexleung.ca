@@ -6,14 +6,26 @@ import {
   type ReactNode,
 } from "react";
 
-import { RADIO } from "@/constants/radio";
-
 import { useDesktop } from "./context";
 import { Icon } from "./Icon";
-import { desktopIds, isPostFolder } from "./items";
+import { desktopIds, folderView, isPostFolder } from "./items";
+import { selectedText } from "./navigation";
+import { maxTextSize, minTextSize, supportsColumns } from "./windows";
 
-type Menu = { name: string; x: number; y: number; target?: string };
-type Entry = { label: string; action: string; id?: string; checked?: boolean };
+type Menu = {
+  name: string;
+  x: number;
+  y: number;
+  target?: string;
+  canCopy?: boolean;
+};
+type Entry = {
+  label: string;
+  action: string;
+  id?: string;
+  checked?: boolean;
+  disabled?: boolean;
+};
 
 function Clock() {
   const [date, setDate] = useState(() => new Date());
@@ -36,6 +48,8 @@ export function MenuBar() {
     phone,
     prefs,
     pick,
+    selectedIcon,
+    iconsMoved,
     configure,
     command,
     bookmarks,
@@ -47,20 +61,8 @@ export function MenuBar() {
     origin = useRef<HTMLElement | null>(null);
   const item = items.get(active ?? ""),
     current = windows.find((w) => w.id === active);
-  const app =
-    item?.kind === "tool" || item?.kind === "game"
-      ? item.id === RADIO.id
-        ? item.name
-        : "Applications"
-      : item?.kind === "photo" || active === "photos"
-        ? "Photos"
-        : item?.kind === "accessory"
-          ? item.name
-          : item?.kind === "post" ||
-              item?.kind === "page" ||
-              item?.kind === "reference"
-            ? "Reader"
-            : "Finder";
+  const visible = windows.filter((w) => !w.hidden);
+  const canArrange = visible.length > 1;
   useEffect(() => {
     function click(e: Event) {
       if (e.target instanceof Element && !e.target.closest("#menus,#top"))
@@ -102,17 +104,23 @@ export function MenuBar() {
     node.style.top =
       Math.max(0, Math.min(menu.y, innerHeight - node.offsetHeight - 5)) + "px";
     if (document.activeElement?.matches(":focus-visible"))
-      node.querySelector<HTMLElement>(".menuaction")?.focus();
+      node.querySelector<HTMLElement>(".menuaction:not(:disabled)")?.focus();
   }, [menu]);
   function entries(name: string): (Entry | null)[] {
     const row = (
       action: string,
       label: string,
       id?: string,
-      checked = false
-    ) => ({ action, label, id, checked });
+      checked = false,
+      disabled = false
+    ) => ({ action, label, id, checked, disabled });
+    const option = (action: string, label: string, disabled: boolean) => ({
+      action,
+      label,
+      disabled,
+    });
     const launch = (id: string, label?: string) =>
-      row("open", label ?? items.get(id)?.name ?? id, id);
+      row("open", label ?? items.get(id)?.name ?? id, id, id === active);
     const entries = (keys: string[]) => keys.map((k) => launch(k));
     const target =
       menu?.target ??
@@ -122,8 +130,12 @@ export function MenuBar() {
           ? current?.selected
           : active);
     const switcher = [
-      row("desktop", "Show Desktop"),
-      row("reveal", "Show All Windows"),
+      option("desktop", "Show Desktop", !active),
+      option(
+        "reveal",
+        phone ? "Restore Hidden Windows" : "Show All Windows",
+        visible.length === windows.length
+      ),
       null,
       ...windows
         .slice()
@@ -133,6 +145,12 @@ export function MenuBar() {
         ),
     ];
     const file = items.get(target ?? "");
+    const canSearch = item?.kind === "folder" || !!item?.post;
+    const columns = current && supportsColumns(current, area, phone);
+    const view = item && folderView(item, current?.view);
+    const activeView = !columns && view === "columns" ? "list" : view;
+    const size = current?.fontSize ?? 17;
+    const cleanup = option("cleanup", "Clean Up Icons", !iconsMoved);
     const info = file
       ? [
           row("info", "Get Info", file.id),
@@ -164,7 +182,11 @@ export function MenuBar() {
         ];
       case "Finder":
         return [
-          ...entries(desktopIds.slice(0, -1)),
+          ...desktopIds
+            .slice(0, -1)
+            .map((id) =>
+              launch(id, id === "writing" ? "All writing" : undefined)
+            ),
           null,
           ...entries(["selected", "topics", "series", "help"]),
         ];
@@ -177,6 +199,9 @@ export function MenuBar() {
           ...(file && file !== item ? [launch(file.id, "Open Selection")] : []),
           null,
           ...info,
+          ...(file !== item && item?.kind === "folder" && item.path
+            ? [row("copy", "Copy Folder Link", item.id)]
+            : []),
           ...(item?.post ? [row("print", "Print…")] : []),
           ...(active ? [row("close", "Close Window")] : []),
           ...(windows.length ? [row("closeall", "Close All")] : []),
@@ -188,9 +213,16 @@ export function MenuBar() {
         ];
       case "Edit":
         return [
-          row("copytext", "Copy Selection"),
-          row("selectall", "Select All"),
-          row("find", "Find…"),
+          option("copytext", "Copy Selection", !menu?.canCopy),
+          option(
+            "selectall",
+            "Select All",
+            !!current?.shade ||
+              !(
+                item?.post || ["contact", "now", "notes"].includes(active ?? "")
+              )
+          ),
+          row("find", canSearch ? "Find…" : "Search Writing…"),
           null,
           ...entries(["saved", "trash"]),
         ];
@@ -198,27 +230,40 @@ export function MenuBar() {
         return [
           ...(item?.kind === "folder"
             ? [
-                ...["list", "icons", "columns"].map((v) =>
-                  row("view", "As " + v, v, current?.view === v)
-                ),
-                launch("preview", "Show Preview"),
+                ...(columns
+                  ? ["list", "icons", "columns"]
+                  : ["list", "icons"]
+                ).map((v) => row("view", "As " + v, v, activeView === v)),
+                row("open", "Show Preview", "preview", false, !pick),
                 ...(isPostFolder(item)
                   ? ["name", "date", "length"]
                   : ["name", "kind"]
-                ).map((key) => row("sort", "Sort by " + key, key)),
+                ).map((key) => {
+                  const sorted =
+                    current?.sort === key ||
+                    (!current?.sort && item.id === "writing" && key === "date");
+                  return row(
+                    "sort",
+                    "Sort by " +
+                      key +
+                      (sorted ? (current?.reverse ? " ▴" : " ▾") : ""),
+                    key,
+                    sorted
+                  );
+                }),
                 null,
               ]
             : []),
           ...(item?.post
             ? [
                 row("reader", "Reader View", item.id, current?.reader),
-                row("bigger", "Larger Text"),
-                row("smaller", "Smaller Text"),
+                option("bigger", "Larger Text", size >= maxTextSize),
+                option("smaller", "Smaller Text", size <= minTextSize),
                 null,
               ]
             : []),
-          row("desktop", "Show Desktop"),
-          row("cleanup", "Clean Up Icons"),
+          option("desktop", "Show Desktop", !active),
+          cleanup,
           launch("prefs", "Desktop Settings…"),
         ];
       case "Window":
@@ -239,10 +284,10 @@ export function MenuBar() {
                   "shade",
                   current.shade ? "Expand Window" : "Collapse Window"
                 ),
-                row("cycle", "Next Window"),
-                row("pair", "Tile Front Two"),
-                row("tile", "Tile Windows"),
-                row("cascade", "Cascade Windows"),
+                option("cycle", "Next Window", !canArrange),
+                option("pair", "Tile Front Two", !canArrange),
+                option("tile", "Tile Windows", !canArrange),
+                option("cascade", "Cascade Windows", !canArrange),
                 null,
               ]
             : []),
@@ -252,7 +297,7 @@ export function MenuBar() {
         ];
       case "Special":
         return [
-          row("cleanup", "Clean Up Icons"),
+          cleanup,
           row("empty", "Empty Trash"),
           null,
           row("boot", "Welcome Screen"),
@@ -268,12 +313,7 @@ export function MenuBar() {
       case "Context":
         return menu?.target
           ? [launch(menu.target, "Open"), ...info]
-          : [
-              launch("disk"),
-              launch("apps"),
-              row("cleanup", "Clean Up Icons"),
-              launch("prefs"),
-            ];
+          : [launch("disk"), launch("apps"), cleanup, launch("prefs")];
       default:
         return [
           ...switcher,
@@ -299,14 +339,14 @@ export function MenuBar() {
     }
     const r = el.getBoundingClientRect();
     origin.current = el;
-    // Use the visible selection, including the first result after a search.
     const target =
       name === "File"
-        ? document.querySelector<HTMLElement>(
-            '.deskitem.chosen, .front .filelink[aria-selected="true"]'
-          )?.dataset.file
+        ? selectedIcon || (item?.kind === "folder" && pick) || undefined
         : undefined;
-    setMenu({ name, x: r.left, y: r.bottom, target });
+    const canCopy =
+      name === "Edit" &&
+      !!selectedText(document.querySelector(".window.front"));
+    setMenu({ name, x: r.left, y: r.bottom, target, canCopy });
   }
   function button(
     name: string,
@@ -376,7 +416,7 @@ export function MenuBar() {
     >
       <header id="top">
         {button("System", <Icon name="cat" size={24} />, "sys")}
-        {button("Finder", app, "appmenu")}
+        {button("Finder", "Finder", "appmenu")}
         {["File", "Edit", "View", "Window", "Special", "Help"].map((k) =>
           button(k)
         )}
@@ -404,8 +444,10 @@ export function MenuBar() {
         )}
       </header>
       <div id="menus">
-        {/* Keep the application links available before the first interaction. */}
+        {/* Keep Switch links available on first render. Key each menu so
+            closing it cannot repurpose an anchor before native navigation. */}
         <div
+          key={menu?.name ?? "Switch"}
           hidden={!menu}
           role="menu"
           aria-label={menu?.name ?? "Switch"}
@@ -416,11 +458,13 @@ export function MenuBar() {
             if (!entry) return <hr key={i} />;
             const link =
               (entry.action === "open" || entry.action === "newtab") && entry.id
-                ? items.get(entry.id)?.path
+                ? entry.action === "newtab" && entry.id === active
+                  ? (current?.href ?? items.get(entry.id)?.path)
+                  : items.get(entry.id)?.path
                 : undefined;
             const label = (
               <>
-                <i>{entry.checked ? "✓" : ""}</i>
+                <i aria-hidden="true">{entry.checked ? "✓" : ""}</i>
                 <span>{entry.label}</span>
               </>
             );
@@ -432,6 +476,7 @@ export function MenuBar() {
               <a
                 key={i}
                 role="menuitem"
+                aria-current={entry.checked || undefined}
                 className="menuaction"
                 href={link}
                 target={entry.action === "newtab" ? "_blank" : undefined}
@@ -452,8 +497,11 @@ export function MenuBar() {
               <button
                 key={i}
                 role="menuitem"
+                aria-current={entry.checked || undefined}
                 className="menuaction"
-                disabled={entry.action === "empty" && !trash.length}
+                disabled={
+                  entry.disabled || (entry.action === "empty" && !trash.length)
+                }
                 onClick={trigger}
               >
                 {label}

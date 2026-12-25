@@ -1,5 +1,17 @@
 import type { KeyboardEvent } from "react";
 
+export function selectedText(panel: HTMLElement | null) {
+  if (!panel) return "";
+  const note = panel.querySelector("textarea");
+  if (note) return note.value.slice(note.selectionStart, note.selectionEnd);
+  const selection = window.getSelection();
+  return selection &&
+    panel.contains(selection.anchorNode) &&
+    panel.contains(selection.focusNode)
+    ? selection.toString()
+    : "";
+}
+
 export function isArrowKey(event: KeyboardEvent | globalThis.KeyboardEvent) {
   return (
     !event.altKey &&
