@@ -36,6 +36,8 @@ import {
   explosion,
   hourDriveView,
   isHand,
+  openingDuration,
+  openingOffset,
   regulatorView,
   tracePath,
   type Fitting,
@@ -409,6 +411,8 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
   const updateZoom = () => events.zoom(Math.round(camera.zoom * 100));
   controls.addEventListener("change", updateZoom);
   const nodes: Record<string, T.Object3D> = {};
+  // Dial, mainplate and train bridge heights, plus the exploded finish mix.
+  const plates = new T.Vector4(0, 0, 0, 0);
   const seats: { mesh: T.Mesh; drive: T.Object3D; seat: T.Object3D }[] = [];
   const meshes: T.Mesh<T.BufferGeometry, T.ShaderMaterial>[] = [];
   let anchor: T.Mesh;
@@ -494,7 +498,9 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
   const ray = new T.Raycaster();
   const pointer = new T.Vector2();
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  function resizeCamera(w: number, h: number, v?: View) {
+  const overview = (v: View) =>
+    v.mode === "Explore" && v.section === "full" && !v.dial && v.spread > 0;
+  function resizeCamera(w: number, h: number, v?: View, opening = 1) {
     const size = Math.min(w, h);
     const outside =
       v &&
@@ -502,8 +508,23 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
         framed(v) ||
         (v.section === "chronograph" && !v.spread));
     const half = v?.spread ? explodedHalf : outside ? 26.4 : 16.6;
-    camera.top = (half * h) / size;
-    camera.right = (half * w) / size;
+    let scale = half / size;
+    if (v && overview(v)) {
+      // Frame the horizontal stack by width. On a phone, use the spare
+      // side margins but keep the lugs clear of both rows of controls.
+      const compact = 1 - T.MathUtils.smoothstep(w, 400, 560);
+      const span = Math.min(w * (1 + 0.08 * compact), h * 1.48);
+      const clearHeight = Math.max(h * 0.5, h - 112);
+      const fit = Math.max(half / span, 26.4 / Math.min(w, clearHeight));
+      // Start at the assembled scale and ease out to the final bounds.
+      scale = T.MathUtils.lerp(
+        26.4 / size,
+        fit,
+        T.MathUtils.smoothstep(opening, 0, 1)
+      );
+    }
+    camera.top = scale * h;
+    camera.right = scale * w;
     camera.left = -camera.right;
     camera.bottom = -camera.top;
     camera.updateProjectionMatrix();
@@ -581,6 +602,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
             o.material = finish(
               o.material,
               target.depthTexture!,
+              plates,
               node.name,
               o.userData.contact,
               underside.depthTexture!
@@ -628,6 +650,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
   let transition: {
     a: T.Spherical;
     b: T.Spherical;
+    opening: boolean;
     start: number;
     from: T.Vector3;
     to: T.Vector3;
@@ -706,7 +729,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
                       : v.dial || v.section === "motion"
                         ? new T.Vector3(0, 0, -90)
                         : exploded
-                          ? new T.Vector3(30, -78, 33)
+                          ? new T.Vector3(-68, 23, -56)
                           : new T.Vector3(0, 0, 90)
     );
     if (b.theta - a.theta > Math.PI) b.theta -= Math.PI * 2;
@@ -751,6 +774,8 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
     transition = {
       a,
       b,
+      opening:
+        overview(v) && !!previous && !previous.spread && springRelease === 0,
       start: performance.now(),
       from: controls.target.clone(),
       to,
@@ -878,10 +903,14 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
   }
   function animateCamera(now: number) {
     if (!transition) return;
-    const { a, b, start, from, to, zoom, goal } = transition;
+    const { a, b, start, from, to, zoom, goal, opening } = transition;
     const t = reduced.matches
       ? 1
-      : Math.max(0, Math.min(1, (now - start) / 650));
+      : T.MathUtils.clamp(
+          (now - start) / (opening ? openingDuration : 650),
+          0,
+          1
+        );
     const s = t * t * (3 - 2 * t);
     watch.rotation.z = T.MathUtils.lerp(
       transition.rollFrom,
@@ -902,6 +931,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
     camera.updateProjectionMatrix();
     controls.update();
     if (t === 1) transition = null;
+    return opening ? t : undefined;
   }
   const cancel = () => {
     transition = null;
@@ -1028,6 +1058,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
   }
   let lastContact = false;
   function configure(v: View, engaged: boolean, setting: boolean) {
+    if (transition?.opening && previous !== v) cancel();
     lastContact = engaged;
     lastSetting = setting;
     const stack = v.spread ? explosion(v) : undefined;
@@ -1930,7 +1961,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       lastPause
     )
       return;
-    animateCamera(now);
+    const opening = animateCamera(now);
     if (
       lastStroke !== c.stroke ||
       lastTurns !== c.turns ||
@@ -1946,11 +1977,22 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       const step = reduced.matches ? 1 : dt / 95;
       if (v.spread) springRelease = Math.min(1, springRelease + step);
       separating = !!v.spread && springRelease < 1;
-      let mix = separating ? 0 : reduced.matches ? 1 : 1 - Math.exp(-dt / 125);
+      // Opening shares the camera clock. Once interrupted, ordinary gap
+      // interpolation takes over from the actual on-screen positions.
+      const offset = (z = 0) =>
+        opening === undefined ? z : openingOffset(z, opening);
+      let mix =
+        opening !== undefined || reduced.matches
+          ? 1
+          : separating
+            ? 0
+            : 1 - Math.exp(-dt / 125);
+      if (opening !== undefined && opening < 1) separating = true;
       // Snap the whole stack on one frame. Individual rounding can
       // leave a seat inside its shaft just before the two meet.
       if (
         mix > 0 &&
+        mix < 1 &&
         Object.values(nodes).every(
           (n) =>
             Math.abs(
@@ -1965,7 +2007,8 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       // from its pinion or a hammer from its two contact faces.
       let half = v.dial ? 17 : winding(v) ? 19 : 27;
       for (const [name, n] of Object.entries(nodes)) {
-        const goal = n.userData.z + (layerOffsets[name] ?? 0);
+        const z = layerOffsets[name] ?? 0;
+        const goal = n.userData.z + offset(z);
         n.position.z =
           mix === 1 ? goal : T.MathUtils.lerp(n.position.z, goal, mix);
         if (n.position.z !== goal) separating = true;
@@ -1980,7 +2023,9 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
             half,
             Math.hypot(
               radius + distance,
-              Math.abs(n.position.z + midZ) + halfDepth
+              Math.abs(
+                (opening === undefined ? n.position.z : n.userData.z + z) + midZ
+              ) + halfDepth
             )
           );
         }
@@ -1989,7 +2034,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       // its catch stay on the barrel even when the local gap changes.
       for (const { mesh, drive, seat } of seats) {
         const target = Object.hasOwn(layerOffsets, seat.name)
-          ? layerOffsets[seat.name] - (layerOffsets[drive.name] ?? 0)
+          ? offset(layerOffsets[seat.name]) - offset(layerOffsets[drive.name])
           : 0;
         mesh.position.z = separating
           ? T.MathUtils.lerp(mesh.position.z, target, mix)
@@ -2001,10 +2046,23 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       }
       if (v.spread) {
         explodedHalf = half * 1.055;
-        resizeCamera(canvas.clientWidth || 1, canvas.clientHeight || 1, v);
+        resizeCamera(
+          canvas.clientWidth || 1,
+          canvas.clientHeight || 1,
+          v,
+          opening
+        );
       }
       shadowDirty = true;
     }
+    plates.set(
+      nodes.dial.position.z - 3.32,
+      nodes.plate.position.z - 2,
+      nodes.bridge.position.z + 2,
+      overview(v)
+        ? T.MathUtils.smoothstep(Math.abs(nodes.dial.position.z), 0, 12)
+        : 0
+    );
     const { rotation, coupling, translation, axial, compaction } = pose(
       c,
       hearts(v) ? v.resetPhase : undefined
