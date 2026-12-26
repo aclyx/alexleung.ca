@@ -1,9 +1,9 @@
-:HL["/_next/static/chunks/3acjnq431czjf.css","style"]
+:HL["/_next/static/chunks/3b34jlr6ytuli.css","style"]
 :HL["/_next/static/chunks/1v8t_re6jigrx.css","style"]
-:HL["/_next/static/chunks/21hwozd2mkk3n.css","style"]
+:HL["/_next/static/chunks/1pdcnr9k7r57w.css","style"]
 :HC["/",""]
 4:[["children",{"s":"__PAGE__","h":160}]]
 3:[["children",{"s":{"n":"tag","t":"d","k":"next-js","s":[]},"h":65632,"c":"$Q4"}]]
 2:[["children",{"s":"tags","h":131168,"c":"$Q3"}]]
 1:[["children",{"s":"blog","h":131136,"c":"$Q2"}]]
-0:{"b":"IrPjsCEPw48xXCnmHe7cw","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
+0:{"b":"S4XhC6xxv6hZdUQSgViqR","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
