@@ -31,7 +31,7 @@ To see how the parts work together, I used Astra 6.3 to help me build an [intera
 
 The mainspring is a long, thin strip of steel coiled inside a drum called the barrel. When you [wind the watch](/experimental/moonwatch/?detail=mainspring), the inner end of the spring wraps around a shaft. As the spring unwinds, the outer end turns the barrel. Teeth around the rim drive a series of gears called the gear train.
 
-[![The coils of the mainspring tighten around the shaft as the watch winds.](/assets/blog/exploring-the-omega-speedmaster/winding.webp)](/assets/video/moonwatch-winding.mp4)
+[![The shaft turns to wind the mainspring. As the spring unwinds, the shaft stays still and the barrel turns.](/assets/blog/exploring-the-omega-speedmaster/winding.webp)](/assets/video/moonwatch-winding.mp4)
 
 At the other end of the gear train, a mechanism called the escapement holds the gears still between beats. That’s what keeps the mainspring from unwinding all at once.
 
