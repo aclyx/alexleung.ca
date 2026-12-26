@@ -135,3 +135,12 @@ Six reviewers used the same frozen voice and grader from this revision, inherite
 - In a separate Session H drafting exercise, the revised skill connected a short status update to a repetitive blog post. The editor showed how one general rule could cut useful reasoning, kept the automated reviews, and left the proposed evaluation conditional.
 
 These spot checks found specific problems in otherwise readable prose. They don’t establish that reviewers will consistently prefer the more conversational of two accurate explanations.
+
+## 2026-12-26 blog excerpts
+
+The grader now records the expectation a title and excerpt create before comparing it with the post. Four reviewers used separate folders, inherited model settings, and the same frozen rubric and voice. Each saved the first impression before seeing the body and the draft assessment before seeing the brief.
+
+- In the [existing C and D cases](../.agents/skills/blog-post-creator/references/coherence-regressions.md) from `627419d`, C’s reviewer couldn’t tell what “that future” referred to and wanted the computing example to explain the change of mind. D’s reviewer could follow both. Both reviewers left open how the complete essay would address obligations to conscious minds.
+- An independent author supplied two excerpts for a story about recording a ferry horn for a brother. Both sounded natural and described real details from the story. A’s reviewer expected to find out what the brother missed in the recording. B’s reviewer expected a tip about where to stand and flagged that mismatch after reading about the sound the brothers remembered from childhood.
+
+The reviewers’ judgments on the ferry story agreed with the author’s key. That pair tested one way an accurate excerpt can mislead a reader.
