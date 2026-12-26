@@ -44,7 +44,7 @@
             <link>https://alexleung.ca/blog/ac-load-flow-newton-raphson/</link>
             <guid isPermaLink="false">https://alexleung.ca/blog/ac-load-flow-newton-raphson/</guid>
             <pubDate>Sat, 07 Nov 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[AC load flow, or power flow, finds a network’s bus voltages and line flows, and it is hard to work out by hand. A browser tool I built solves it with Newton–Raphson and shows how the network responds.]]></description>
+            <description><![CDATA[Changing one load can shift voltages across the grid. I find it much easier to see what’s happening on a diagram than in the equations.]]></description>
             <category>Power Systems</category>
         </item>
         <item>
@@ -78,7 +78,7 @@
             <link>https://alexleung.ca/blog/farming-expensive-coding-agent-sessions/</link>
             <guid isPermaLink="false">https://alexleung.ca/blog/farming-expensive-coding-agent-sessions/</guid>
             <pubDate>Sun, 14 Jun 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[I’m using expensive agent sessions to refine the instructions that tell Codex how I want the work done.]]></description>
+            <description><![CDATA[I ask Codex to turn my corrections into instructions for next time. “Too wordy” might mean cut the repetition and keep the reasoning.]]></description>
             <category>AI</category>
             <category>Developer Workflow</category>
             <category>Reflection</category>
@@ -97,7 +97,7 @@
             <link>https://alexleung.ca/blog/small-interactive-tools-with-a-coding-agent/</link>
             <guid isPermaLink="false">https://alexleung.ca/blog/small-interactive-tools-with-a-coding-agent/</guid>
             <pubDate>Fri, 10 Apr 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[A browser-based load-flow solver and Mandelbrot explorer let me revisit power-system analysis, numerical precision, and the limits of small client-side tools.]]></description>
+            <description><![CDATA[I built a power grid simulator and a Mandelbrot explorer out of nostalgia. Drawing the grid gave me more trouble than solving the equations.]]></description>
             <category>AI</category>
             <category>Reflection</category>
         </item>
@@ -106,7 +106,7 @@
             <link>https://alexleung.ca/blog/dropout-as-implicit-bagging/</link>
             <guid isPermaLink="false">https://alexleung.ca/blog/dropout-as-implicit-bagging/</guid>
             <pubDate>Sat, 07 Mar 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[A concrete way to understand dropout in deep learning: sampled subnetworks with shared weights, standing in for a much more expensive ensemble.]]></description>
+            <description><![CDATA[With dropout, you can approximate the average prediction of many neural networks without training each one separately. They share the same weights.]]></description>
             <category>Deep Learning</category>
             <category>Book Notes</category>
         </item>
@@ -115,7 +115,7 @@
             <link>https://alexleung.ca/blog/ipad-air-m3-11-inch-first-impressions/</link>
             <guid isPermaLink="false">https://alexleung.ca/blog/ipad-air-m3-11-inch-first-impressions/</guid>
             <pubDate>Thu, 05 Mar 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[Notes on the 11-inch M3 iPad Air for reading, handwriting, and remote access without turning it into a laptop replacement.]]></description>
+            <description><![CDATA[We picked last year’s iPad Air for reading and taking notes. When my wife needs a full computer, she can connect to one remotely.]]></description>
             <category>Lifestyle</category>
         </item>
         <item>
@@ -123,7 +123,7 @@
             <link>https://alexleung.ca/blog/making-responsive-images-just-work/</link>
             <guid isPermaLink="false">https://alexleung.ca/blog/making-responsive-images-just-work/</guid>
             <pubDate>Wed, 04 Mar 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[This site generates responsive image variants and their lookup metadata together, so components and Markdown do not have to reconstruct filenames.]]></description>
+            <description><![CDATA[The script that resizes images already knows what it named each file. Now it writes the names and widths to a manifest the whole site can use.]]></description>
             <category>Next.js</category>
             <category>Developer Workflow</category>
         </item>
@@ -132,7 +132,7 @@
             <link>https://alexleung.ca/blog/everyone-is-a-builder/</link>
             <guid isPermaLink="false">https://alexleung.ca/blog/everyone-is-a-builder/</guid>
             <pubDate>Sat, 28 Feb 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[A rough prototype of an internal tool lets people test their understanding of a workflow before anyone commits engineering time to it.]]></description>
+            <description><![CDATA[It’s easier to argue about what belongs on a dashboard when you have one to look at. A rough version made with AI might be enough.]]></description>
             <category>AI</category>
             <category>Reflection</category>
         </item>
@@ -141,7 +141,7 @@
             <link>https://alexleung.ca/blog/medium-and-meaning/</link>
             <guid isPermaLink="false">https://alexleung.ca/blog/medium-and-meaning/</guid>
             <pubDate>Sun, 22 Feb 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[Making every part myself matters less to me when AI tools still let me express my ideas and taste.]]></description>
+            <description><![CDATA[I can ask Codex to adjust the spacing on this site. The part I care about is deciding when it looks right.]]></description>
             <category>AI</category>
             <category>Reflection</category>
         </item>
@@ -150,7 +150,7 @@
             <link>https://alexleung.ca/blog/structural-reasoning-about-deep-networks/</link>
             <guid isPermaLink="false">https://alexleung.ca/blog/structural-reasoning-about-deep-networks/</guid>
             <pubDate>Sun, 15 Feb 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[Notes from Chapter 6 of Deep Learning on representational capacity, low-rank parameterizations, and the choice of activation function.]]></description>
+            <description><![CDATA[Adding layers to a neural network can sometimes reduce the number of parameters it needs to represent the same function.]]></description>
             <category>Deep Learning</category>
             <category>Book Notes</category>
         </item>
@@ -159,7 +159,7 @@
             <link>https://alexleung.ca/blog/deep-learning-part-1-review/</link>
             <guid isPermaLink="false">https://alexleung.ca/blog/deep-learning-part-1-review/</guid>
             <pubDate>Sat, 07 Feb 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[Part I of Deep Learning reviews the linear algebra, probability, and numerical computation that later chapters build on.]]></description>
+            <description><![CDATA[Part I of Deep Learning shows two ways to fit the same line. One starts with squared errors and the other with an assumption about the noise.]]></description>
             <category>Deep Learning</category>
             <category>Book Notes</category>
         </item>
@@ -168,7 +168,7 @@
             <link>https://alexleung.ca/blog/from-coder-to-orchestrator/</link>
             <guid isPermaLink="false">https://alexleung.ca/blog/from-coder-to-orchestrator/</guid>
             <pubDate>Tue, 03 Feb 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[Agents can implement tasks in parallel; reviewing plans, checking edge cases, and coordinating the work still fall to me.]]></description>
+            <description><![CDATA[I can have several agents writing code at once. I still have to review each plan and check what the agent actually did.]]></description>
             <category>AI</category>
             <category>Developer Workflow</category>
         </item>
@@ -177,7 +177,7 @@
             <link>https://alexleung.ca/blog/boring-blog-architecture/</link>
             <guid isPermaLink="false">https://alexleung.ca/blog/boring-blog-architecture/</guid>
             <pubDate>Sat, 31 Jan 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[How repo-backed Markdown becomes static HTML without a CMS, database, or runtime admin surface.]]></description>
+            <description><![CDATA[I publish these notes the same way I ship code. Next.js builds the HTML from Markdown, and GitHub Pages serves it without a database or CMS.]]></description>
             <category>Next.js</category>
         </item>
     </channel>
