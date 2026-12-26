@@ -39,6 +39,7 @@ function prepare(html: string, item: Item) {
     }
   }
   for (const img of root.querySelectorAll("img")) {
+    if (img.hasAttribute("data-print-poster")) continue;
     if (img.id) img.id = slug + "-" + img.id;
     if (img.loading === "lazy") {
       img.removeAttribute("fetchpriority");
