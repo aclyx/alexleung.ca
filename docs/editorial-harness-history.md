@@ -124,3 +124,34 @@ The voice guide and review rubric now ask what a reader would lose if a name or 
 - An independent author supplied two accounts of a first visit to a swimming pool. A’s reviewer distinguished the writer’s arrival time from the missing opening time and asked for the entrance and coin denomination. The reviewer saw value in crediting the person who helped. B’s reviewer accepted the same directions without that person’s name and considered it optional to spell out that the locker accepted only that coin.
 
 These spot checks tested selection of detail in two settings. The reviewers differed on the value of naming the helper.
+
+## 2026-12-26 conversational explanations
+
+Six reviewers used the same frozen voice and grader from this revision, inherited model settings, and separate folders. Each saved a cold read before opening the brief. The [existing cases](../.agents/skills/blog-post-creator/references/coherence-regressions.md) were unchanged from `627419d`.
+
+- Both walk reviewers kept the surprise about enjoying the longer route. K’s reviewer asked how a three-minute margin affected the choice before a call. R’s accepted leaving nine minutes earlier as a proposal.
+- Both cooking reviewers could follow why preparing dinner ahead helped. N’s reviewer flagged the aside about how to report the extra washing up. Contrary to the original key, both reviewers questioned the support for personal reactions, including N’s claim that the tray gave preparation a clear stopping point.
+- An independent author supplied two explanations of why a record’s pitch holds steady as the needle moves inward. The key favored following two spots around the record. Both reviewers accepted the explanation they saw, including the more formal account that used groove lengths and cycle counts.
+- In a separate Session H drafting exercise, the revised skill connected a short status update to a repetitive blog post. The editor showed how one general rule could cut useful reasoning, kept the automated reviews, and left the proposed evaluation conditional.
+
+These spot checks found specific problems in otherwise readable prose. They don’t establish that reviewers will consistently prefer the more conversational of two accurate explanations.
+
+## 2026-12-26 blog excerpts
+
+The grader now records the expectation a title and excerpt create before comparing it with the post. Four reviewers used separate folders, inherited model settings, and the same frozen rubric and voice. Each saved the first impression before seeing the body and the draft assessment before seeing the brief.
+
+- In the [existing C and D cases](../.agents/skills/blog-post-creator/references/coherence-regressions.md) from `627419d`, C’s reviewer couldn’t tell what “that future” referred to and wanted the computing example to explain the change of mind. D’s reviewer could follow both. Both reviewers left open how the complete essay would address obligations to conscious minds.
+- An independent author supplied two excerpts for a story about recording a ferry horn for a brother. Both sounded natural and described real details from the story. A’s reviewer expected to find out what the brother missed in the recording. B’s reviewer expected a tip about where to stand and flagged that mismatch after reading about the sound the brothers remembered from childhood.
+
+The reviewers’ judgments on the ferry story agreed with the author’s key. That pair tested one way an accurate excerpt can mislead a reader.
+
+## 2026-12-26 when the reader needs the explanation
+
+Six fresh reviewers and one editor used separate folders and inherited model settings. The voice guide, grader, and drafting instructions from this revision were frozen before opening the independent pair. Reviewers saved their first impressions of any listing before reading the body and their assessment of the prose before reading the brief. The [existing cases](../.agents/skills/blog-post-creator/references/coherence-regressions.md) match `0b372af`.
+
+- In C, the reviewer asked what “that future” referred to and how more resources could help the intelligence pursue its goal. In D, the computing example explained the change of mind. The reviewer accepted both the title and excerpt without asking for another definition.
+- In wash tunnel A, the reviewer could explain why the 24 ms timer worked and caught the unsupported promise to measure again. In C, the reviewer pointed out that a reader could use the right number and start the timer at the wrong moment. The missing detail was how long the beam had to stay clear before the counter would accept another tote.
+- An independent author supplied two darkroom passages. In the first, the reader had to interpret a mark on a test strip before learning how to choose an exposure. In the second, the reviewer could tell why twelve seconds was enough once the twelve- and fifteen-second patches looked alike. These judgments agreed with the key on timing. Both reviewers also flagged personal details missing from the brief, including the desk lamp and the time of day.
+- In the Session H drafting exercise, the editor showed how cutting a paragraph in one post and restoring one in another could express the same preference. The examples stayed hypothetical, the automated reviews remained, and the editor described how a fresh test could work without claiming it had run.
+
+The darkroom pair also differed in how precisely it described the masking steps. These spot checks show what reviewers noticed, but they don’t isolate the effect of paragraph order.

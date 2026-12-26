@@ -2,7 +2,7 @@
 title: "Math Foundations for Deep Learning"
 date: "2026-02-07"
 updated: "2026-10-25"
-excerpt: "Part I of Deep Learning reviews the linear algebra, probability, and numerical computation that later chapters build on."
+excerpt: "Part I of Deep Learning shows two ways to fit the same line. One starts with squared errors and the other with an assumption about the noise."
 coverImage: "/assets/blog/deep-learning-part-1-review/cover.webp"
 coverAlt: "Illustration of Alex studying at a classroom desk in front of a chalkboard covered with math"
 tags:
@@ -12,12 +12,16 @@ series: "Deep Learning Notes"
 seriesOrder: 1
 ---
 
-I recently finished [Part I of _Deep Learning_](https://www.deeplearningbook.org/contents/part_basics.html) by Goodfellow, Bengio, and Courville.
+I recently finished [Part I of _Deep Learning_](https://www.deeplearningbook.org/contents/part_basics.html) by Goodfellow, Bengio, and Courville. I liked how quickly it got me back up to speed on linear algebra, probability, and numerical computation.
 
-## Shared vocabulary for later chapters
+## Two ways to look at linear regression
 
-What I got most from Part I was its quick pass through linear algebra, probability, and numerical computation, which put the background for the later chapters back in view without a long detour. Linear regression in [Chapter 5](https://www.deeplearningbook.org/contents/ml.html), for example, brings linear algebra and probability together. Writing the predictions as $Xw$ turns fitting the model into minimizing the squared distance between $Xw$ and the observed outputs $y$. Setting the gradient to zero gives the normal equations, $X^\top Xw = X^\top y$. The probability view reaches the same fitted weights by maximizing likelihood under independent Gaussian output noise with a shared, fixed variance.
+Linear regression in [Chapter 5](https://www.deeplearningbook.org/contents/ml.html) brings linear algebra and probability together. Given the inputs $X$ and the observed outputs $y$, how should we choose the weights $w$?
+
+With least squares, we minimize the sum of squared differences between our predictions $Xw$ and $y$. Setting the gradient to zero gives the normal equations, $X^\top Xw = X^\top y$.
+
+Now suppose the output noise is independent and Gaussian with mean zero and a shared, fixed variance. The log likelihood of observing $y$ is a constant minus a positive multiple of that same sum of squared errors. So the weights that minimize the error also maximize the likelihood.
 
 ## Keeping the foundations light
 
-I would have liked to spend more time on the proofs, but in retrospect it is probably good that Part I stays light. It gives me enough background to move on to the models, where I can see which results I want to return to in more depth.
+I would’ve liked to spend more time on the proofs. In retrospect, it’s probably good that Part I moves along as quickly as it does. It gives me enough background to move on to the models, where I can see which results I want to come back to.
