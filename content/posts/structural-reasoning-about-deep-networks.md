@@ -2,7 +2,7 @@
 title: "Structure and Optimization in Deep Networks"
 date: "2026-02-15"
 updated: "2026-10-25"
-excerpt: "Knowing a neural network can approximate a function tells me very little about how big it needs to be or whether I can train it."
+excerpt: "Adding layers to a neural network can sometimes reduce the number of parameters it needs to represent the same function."
 coverImage: "/assets/blog/structural-reasoning-about-deep-networks/cover.webp"
 coverAlt: "Illustration of Alex studying neural network diagrams beside a lake"
 tags:
@@ -12,7 +12,7 @@ series: "Deep Learning Notes"
 seriesOrder: 2
 ---
 
-[Chapter 6 of _Deep Learning_](https://www.deeplearningbook.org/contents/mlp.html) separates three questions about feedforward networks. Can a network represent the function I want? How many parameters would it take? And could I find those parameters by training the network?
+What struck me in [Chapter 6 of _Deep Learning_](https://www.deeplearningbook.org/contents/mlp.html) was that knowing a feedforward network can represent a function only gets me so far. I still have to figure out how many parameters it takes and whether I can find the right values through training.
 
 ## The width of a single hidden layer
 

@@ -28,9 +28,9 @@ export async function generateStaticParams() {
 
 To build the page, `blogApi.ts` reads the file and uses `gray-matter` to parse the frontmatter, the few lines at the top that include the title and date. `markdownToHtml.ts` converts the rest to HTML with `remark` and `rehype`.
 
-The build highlights code like the example above with `rehype-pretty-code`. I use `@tailwindcss/typography` for the prose, with the default backticks removed from inline code.
+In `next.config.mjs`, `output: "export"` tells Next.js to write a [static export](https://nextjs.org/docs/app/guides/static-exports). With `trailingSlash: true`, each post gets an `index.html` in its own directory. The build writes this post to `out/blog/boring-blog-architecture/index.html`. GitHub Pages serves it at `/blog/boring-blog-architecture/` without a Next.js server.
 
-In `next.config.mjs`, `output: "export"` tells Next.js to write a [static export](https://nextjs.org/docs/app/guides/static-exports). With `trailingSlash: true`, each post gets an `index.html` in its own directory. The build writes this post to `out/blog/boring-blog-architecture/index.html`. GitHub Pages serves it without a Next.js server.
+The build highlights code like the example above with `rehype-pretty-code`. I use `@tailwindcss/typography` for the prose, with the default backticks removed from inline code.
 
 ## Publishing from the same files
 
