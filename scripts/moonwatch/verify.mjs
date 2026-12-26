@@ -16,9 +16,11 @@ import {
   escapeLevels,
   rearSeat as flatDistance,
   initialClock,
+  innerGuide,
   keyless,
   minuteSeatAngle,
   minutesEdge,
+  pawlPivot,
   pivots,
   plunger,
   pose,
@@ -820,8 +822,8 @@ const surfaceChecks = [
   ["Retaining screw slot", 611.54, 282.74, "bridge", "black"],
   ["Recessed train jewel", 547, 285, "intermediateBridge", "ruby"],
   ["Crown of retaining screw", 617.54, 279.74, "bridge", "polish"],
-  ["Channel floor", 646, 285, "bridge", "brushed"],
-  ["Channel edge", 655, 287, "bridge", "dark"],
+  ["Deck beside split pivot", 646, 285, "centerBridge", "stripes"],
+  ["Deck toward side port", 655, 287, "centerBridge", "stripes"],
   ["Rail by driving wheel", 622, 359, "arm", "brushed"],
   ["Chronograph bridge elbow", 328, 259, "works", "stripes"],
   ["Beyond cock seat", 233, 157, "plate", "pearls"],
@@ -831,7 +833,10 @@ const surfaceChecks = [
   ["Balance well floor", 458, 117, "escapeBridge", "silver"],
   ["Blade below the fork", 185, 449, "upperLever"],
   ["Inner guide in open fork", 183, 463, "startPivot", "polish"],
-  ["Slot beside inner guide", 175, 459, "upperLever"],
+  // The rectangular end extends past the old semicircle. Check the
+  // exposed bridge and the metal just outside the slot separately.
+  ["Through inner guide slot", 175, 459, "bridge"],
+  ["Edge beside inner guide", 173, 459, "upperLever", "brushed"],
   ["Reset heel", 179, 487, "hammer", "brushed"],
   ["Brake stud", 292, 478, "brake", "chrome"],
   ["Right mounting screw", 658, 482, "levers", "black"],
@@ -1010,6 +1015,15 @@ const support = scene.getObjectByName("intermediateBridge");
     [-0.71, -7.59],
     [-4.69, -6.6],
     [-7.99, 0.96],
+    // Follow the striped face beneath the coupling yoke, around the
+    // pivot and across the former rectangular step beside the port.
+    [8.72, 1.84],
+    [9.74, 2.48],
+    [10.56, 3.22],
+    [10.82, 1.28],
+    [11.06, 3.92],
+    [11.32, 3.64],
+    [12.14, 3.47],
   ];
   for (const [x, y] of field) {
     ray.ray.origin.set(x, y, 4);
@@ -1748,6 +1762,59 @@ assert.equal(headCount, 47);
 assert(!fittings.has("Recessed support screw"));
 assert.equal(fittings.get("Inner yoke guide"), "startPivot");
 assert.equal(fittings.get("Outer yoke guide"), "startPivot");
+// Only the shoe below the train bridge stays behind when the lever lifts.
+// Check both sides of the joint so the slotted arm and its cup lift together.
+const lever = scene.getObjectByName("upperLever");
+const blade = lever.children.filter((m) => m.material.name === "brushed");
+assert.equal(blade.length, 1);
+assert.equal(
+  blade[0].userData.solidFaces.length,
+  1,
+  "Overlapping lever plates"
+);
+for (const [x, y] of [pivots.operating, innerGuide]) {
+  sightLine.ray.origin.set(x, y, 3);
+  assert(
+    !sightLine.intersectObjects(blade, false).length,
+    "Blocked guide slot"
+  );
+}
+// Follow the flat between the two slots across the former step.
+for (let i = 2; i <= 6; i++) {
+  const [x, y] = pivots.operating.map(
+    (p, j) => p + ((innerGuide[j] - p) * i) / 10
+  );
+  assert(
+    Math.abs(topAt(lever, x, y).point.z - 2.76) < 1e-5,
+    "Split lever face"
+  );
+}
+// At the mouth the two tines must be solid with an open notch between.
+const angle = Math.atan2(
+  pawlPivot[1] - innerGuide[1],
+  pawlPivot[0] - innerGuide[0]
+);
+for (const side of [-0.64, 0, 0.64]) {
+  sightLine.ray.origin.set(
+    pawlPivot[0] + 0.24 * Math.cos(angle) - side * Math.sin(angle),
+    pawlPivot[1] + 0.24 * Math.sin(angle) + side * Math.cos(angle),
+    3
+  );
+  assert.equal(
+    sightLine.intersectObjects(blade, false).length > 0,
+    side !== 0,
+    "Pawl notch"
+  );
+}
+for (const mesh of lever.children) {
+  const { min, max } = new Box3().setFromObject(mesh);
+  if (mesh.userData.seat === "bridge")
+    assert(max.z <= 0.852 + 1e-5, "Operating lever left on the train bridge");
+  else {
+    assert.equal(mesh.userData.seat, undefined);
+    assert(min.z >= 0.852 - 1e-5, "Pusher shoe lifted through the bridge");
+  }
+}
 const supports = scene.getObjectByName("levers").children;
 assert(
   !supports.some((mesh) => mesh.userData.contact === "boltGuide"),
@@ -2925,14 +2992,24 @@ const seatProbe = new Raycaster();
 // DTK 24 exposes the threads and heads. The second service shows
 // the yoke opening with the pivot out. Test the actual removable pieces.
 {
-  const body = trainBridge.children.filter((m) => !m.userData.fixed);
-  const pin = trainBridge.children.filter((m) => m.userData.fixed);
+  const body = trainBridge.children.filter((m) => m.userData.seat !== "arm");
+  const pin = trainBridge.children.filter((m) => m.userData.seat === "arm");
+  assert(pin.length && pin.every((m) => m.userData.fixed));
+  seatProbe.set(new Vector3(shoulder.x, shoulder.y, 3), new Vector3(0, 0, -1));
+  assert.equal(
+    seatProbe.intersectObjects(pin, false)[0].object.material.name,
+    "black"
+  );
+  assert(
+    !seatProbe.intersectObjects(body, false).length,
+    "Head left on bridge"
+  );
   for (let j = 0; j < 120; j++) {
     const a = (Math.PI * j) / 60,
       d = new Vector3(Math.cos(a), Math.sin(a), 0);
     const axis = new Vector3(shoulder.x, shoulder.y, 1.96);
     seatProbe.set(axis, d);
-    // The 0.024 edge bevel on the 0.406 cut sits just inside the turned lip.
+    // The turned lip sets the bore below the mouth of the pivot seat.
     assert(
       Math.abs(seatProbe.intersectObjects(body, false)[0].distance - 0.382) <
         0.002,

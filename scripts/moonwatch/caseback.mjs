@@ -606,84 +606,18 @@ function bridges() {
   // The running clearance and axial section are modeled.
   ring(...p.fourth, 1.082, 0.653, 0.508, 0.25, "polish", 0.012, 96);
   ring(...p.fourth, 1.077, 0.522, 0.288, 0.261, "ruby", 0.008, 96);
-  // The end of the channel sits under the moving shoulder. The low
-  // floor clears the fork. The raised lip starts outside its sweep.
-  drawnBridge(
-    [
-      [563, 300],
-      [578, 244],
-      [611, 251],
-      [683, 247],
-      [707, 325],
-      [688, 342],
-      [655, 323],
-      [631, 331],
-      [596, 324],
-      [578, 304],
-    ],
-    1.832,
-    0.243,
-    "steel"
-  );
-  drawnBridge(
-    [
-      [638, 273],
-      [641, 267, 659, 263, 686, 260],
-      [694, 284],
-      [662, 285, 646, 292, 638, 293],
-    ],
-    2.075,
-    0.058,
-    "dark"
-  );
-  drawnBridge(
-    [
-      [639, 275],
-      [641, 268, 670, 264, 688, 264],
-      [692, 282],
-      [671, 282, 643, 289, 639, 291],
-    ],
-    2.131,
-    0.021,
-    "brushed",
-    0.006
-  );
-  drawnBridge(
-    [
-      [644, 295],
-      [651, 293, 672, 284, 693, 286],
-      [699, 331],
-      [689, 330],
-      [671, 300, 672, 288, 655, 297],
-      [642, 309],
-    ],
-    2.071,
-    0.265,
-    "stripes"
-  );
-  drawnBridge(
-    [
-      [644, 306],
-      [654, 297],
-      [672, 288, 673, 309, 684, 325],
-      [664, 317, 649, 332, 648, 322],
-    ],
-    2.162,
-    0.105,
-    "brushed"
-  );
-
   // A round lip remains around the empty pivot in DTK 23 and 28.
   // Keep the whole split shoulder supported at the edge of the well.
-  // The exposed circular opening measures about 0.39 in DTK 21, 23
-  // and the second service. Its width below the rim is estimated.
-  ring(...clutchPivot, 1.832, 0.71, 0.388, 0.243, "steel", 0.009, 96);
+  // The exposed radius measures about 0.39 in DTK 21 and 23. Keep the
+  // 0.382 running bore formerly set by the bevel on the steel overlay.
+  ring(...clutchPivot, 1.832, 0.71, 0.382, 0.243, "steel", 0.009, 96);
   // The split eye runs on the fixed cylindrical shoulder, not the short
   // bevel around a generic screw. The depth of the shoulder is inferred.
-  // Keep it below the moving face so it cannot clamp the carrier.
+  // DTK 20 shows the fitting still in the detached split eye. The
+  // open bore in DTK 21 stays on the bridge when the yoke lifts.
   fixedHead(() => {
     const radius = 0.663;
-    const seat = 2.068;
+    const seat = 2.075;
     const head = 2.185;
     fitting(
       ...clutchPivot,
@@ -695,11 +629,11 @@ function bridges() {
     );
     // Keep the stem clear of the intermediate wheel under the bridge.
     disc(...clutchPivot, 1.455, 0.338, 0.62, "steel", 0.008);
-    disc(...clutchPivot, seat, radius, 0.084, "steel", 0.008);
+    disc(...clutchPivot, seat, radius, 2.152 - seat, "steel", 0.008);
     ring(...clutchPivot, 2.152, radius, 0.603, 0.214, "dark", 0.007, 80);
     disc(...clutchPivot, 2.152, 0.601, 0.061, "black", 0.002);
     slottedHead(...clutchPivot, head, 0.586, -0.748);
-  });
+  }, "arm");
   // DTK 18, 21, 23 and 29 show the same continuous face past
   // the counter. The higher scallops in the assembled outline
   // disappear with the chronograph parts. Keep the socket itself.
@@ -742,15 +676,9 @@ function bridges() {
     circle([-12.07, 1.7], 0.666),
     circle([2.124, -8.162], 0.713),
     circle(p.counter, 0.39),
-    circle(clutchPivot, 0.75),
-    [
-      [
-        [8.4, 1.22],
-        [14, 1.22],
-        [14, 6],
-        [8.4, 6],
-      ],
-    ],
+    // Keep the deck continuous under the split yoke. Only the round
+    // pivot seat breaks the face between the well and the side port.
+    circle(clutchPivot, 0.715),
     ...Object.values(seats).map(({ at, bore }) => circle(at, bore + 0.04))
   );
   machineDeck(top, 1.752, 0.314, "silver", 0);
@@ -912,8 +840,12 @@ function bridges() {
       ring(...xy, 2.067, radius, bore, 0.066, "ruby", 0.008, 96);
     }
   }
+  // The stripe runs to the balance well. Only the circular port has
+  // a polished bevel, flush with the surrounding face (DTK 21 and 29).
+  const sidePort = [12.16, 1.61];
+  ring(...sidePort, 2.066, 0.861, 0.792, 0.055, "polish", 0.021, 80);
   machineDeck(
-    difference(top, ...bearingHoles),
+    difference(top, ...bearingHoles, circle(sidePort, 0.862)),
     2.066,
     0.055,
     "stripes",
@@ -1778,56 +1710,85 @@ function controls() {
 
   brakeLever();
 
-  // The reference distinguishes an upper blade with a circular recess
-  // from the short lower piece under the hammer. The pivot screws stay put.
-  // The 3861 without its hammer exposes two guide screws over slots.
-  // Sweep both guide centers in the rocking blade frame.
+  // The loose 3861 lever has one continuous face around both slots.
+  // Only the shoe stays below the train bridge when the lever lifts.
   part("upperLever", 2, p.operating, 0, "upperLever");
   const [ox, oy] = p.operating;
   const [shoeX, shoeY] = [leverPad[0] - ox, leverPad[1] - oy];
   const [studX, studY] = [bladeStud[0] - ox, bladeStud[1] - oy];
   disc(shoeX, shoeY, 0.58, plunger.pad, 0.266, "polish", 0.025);
   bar(shoeX, shoeY, studX, studY, 0.586, 0.644, 0.266, "steel");
-  // The shoe sits under the bridge. Its vertical stud lifts out with the lever.
+  seatWith("bridge");
+  disc(studX, studY, 0.852, 0.306, 1.678, "steel");
 
-  function guideSlot(x, y, r, hole = new Path()) {
+  // The loose lever has short, nearly square slot ends. Round the
+  // corners inside the envelope of the two end positions of each guide.
+  function guideSlot(x, y, r) {
     const [dx, dy] = operatingOffset(1, [ox + x, oy + y]);
     const slotX = dx * Math.cos(bladeSwing) + dy * Math.sin(bladeSwing);
     const slotY = dy * Math.cos(bladeSwing) - dx * Math.sin(bladeSwing);
-    const a = Math.atan2(slotY, slotX) + Math.PI / 2;
-    hole.absarc(x, y, r, a, a - Math.PI, true);
-    hole.absarc(x - slotX, y - slotY, r, a - Math.PI, a - 2 * Math.PI, true);
+    const hole = new Path();
+    const angle = Math.atan2(slotY, slotX);
+    const corner = 0.125;
+    for (let i = 0; i < 4; i++) {
+      const end = i < 2 ? 0 : 1;
+      const a = angle - (i * Math.PI) / 2;
+      const d = (r - corner) * Math.SQRT2;
+      hole.absarc(
+        x - end * slotX + d * Math.cos(a + Math.PI / 4),
+        y - end * slotY + d * Math.sin(a + Math.PI / 4),
+        corner,
+        a + Math.PI / 2,
+        a,
+        true
+      );
+    }
     hole.closePath();
     return hole;
   }
-  // The lower web continues past the second shoulder screw. The V
-  // receives the short connecting piece, which tips as the cam changes.
+
   const [gx, gy] = innerGuide.map((n, i) => n - p.operating[i]);
   const [qx, qy] = pawlPivot.map((n, i) => n - p.operating[i]);
-  const web = new Shape();
-  // Preserve the web around the outer end of the longer slot. Cutting
-  // a hole across the edge triangulates the face across the guide post.
-  web.moveTo(-1.46, 0.37);
-  web.quadraticCurveTo(-1.42, 1.42, 0.27, 0.84);
-  web.lineTo(gx + 0.32, gy + 1.08);
-  web.lineTo(qx + 0.29, qy + 0.85);
-  web.lineTo(qx + 0.08, qy + 0.54);
-  web.lineTo(qx - 0.47, qy + 0.23);
-  web.lineTo(qx - 0.43, qy - 0.19);
-  web.lineTo(qx - 0.33, qy - 0.91);
-  web.lineTo(gx - 0.47, gy - 0.67);
-  web.lineTo(-0.58, -0.82);
-  web.quadraticCurveTo(-1.46, -0.46, -1.46, 0.37);
-  web.closePath();
-  web.holes.push(guideSlot(0, 0, 0.457), guideSlot(gx, gy, 0.384));
-  // The old web passed through the extended bridge during start.
-  // Keep the web just above the face and below the pawl. The cup
-  // reaches around the pawl nose. These thin sections are inferred.
-  slab(web, 2.131, 0.05, "brushed", 0.006);
-  // An open cup bears against the rounded point. Do not attach the
-  // connector to the far end of the blade or to either guide screw.
+  const local = (x, y) => photoPoint(x, y).map((n, i) => n - p.operating[i]);
+  const blade = new Shape();
+  blade.moveTo(...local(66, 222));
+  blade.bezierCurveTo(...local(73, 217), ...local(100, 225), ...local(96, 240));
+  blade.bezierCurveTo(...local(88, 288), ...local(79, 324), ...local(86, 363));
+  blade.bezierCurveTo(0.56, 0.42, 1.36, 0.31, 2.05, -0.26);
+  blade.lineTo(gx + 0.32, gy + 1.08);
+  // Two rounded prongs flank the pawl. Lay them out along the line
+  // from the inner guide to the contact, independent of the blade angle.
+  const axis = Math.atan2(qy - gy, qx - gx);
+  const c = Math.cos(axis),
+    s = Math.sin(axis);
+  const tip = (u, v) => [qx + u * c - v * s, qy + u * s + v * c];
+  blade.lineTo(...tip(0.15, 0.89));
+  blade.quadraticCurveTo(...tip(0.44, 0.87), ...tip(0.41, 0.64));
+  blade.quadraticCurveTo(...tip(0.39, 0.5), ...tip(0.18, 0.42));
+  blade.lineTo(...tip(-0.11, 0.31));
+  blade.quadraticCurveTo(...tip(-0.34, 0.22), ...tip(-0.34, 0));
+  blade.quadraticCurveTo(...tip(-0.34, -0.22), ...tip(-0.11, -0.31));
+  blade.lineTo(...tip(0.18, -0.42));
+  blade.quadraticCurveTo(...tip(0.39, -0.5), ...tip(0.41, -0.64));
+  blade.quadraticCurveTo(...tip(0.44, -0.87), ...tip(0.15, -0.89));
+  blade.lineTo(gx - 0.47, gy - 0.67);
+  blade.lineTo(0.05, -1.23);
+  blade.quadraticCurveTo(-0.32, -1.1, ...local(48, 424));
+  blade.bezierCurveTo(...local(16, 416), ...local(18, 376), ...local(26, 334));
+  blade.bezierCurveTo(...local(32, 289), ...local(46, 245), ...local(66, 222));
+  blade.closePath();
+  const bore = new Path();
+  bore.absarc(...local(53, 327), 0.625, 0, tau, true);
+  blade.holes.push(bore, guideSlot(0, 0, 0.459), guideSlot(gx, gy, 0.384));
+  slab(blade, 2.53, 0.23, "brushed", 0.024);
+  ring(...local(53, 327), 2.757, 0.629, 0.589, 0.022, "chrome", 0.006);
+  disc(studX, studY, 2.76, 0.338, 0.045, "dark");
+  disc(studX, studY, 2.805, 0.219, 0.07, "polish");
+
+  // The hidden cup reaches down from the notch to the rounded point
+  // of the separate pawl. Keep its working radius through the stroke.
   const cup = new Shape();
-  const cupAngle = Math.atan2(gy - qy, gx - qx);
+  const cupAngle = axis + Math.PI;
   cup.absarc(qx, qy, 0.593, cupAngle - 0.94, cupAngle + 0.94, false);
   cup.absarc(
     qx,
@@ -1838,42 +1799,8 @@ function controls() {
     true
   );
   cup.closePath();
-  slab(cup, 2.168, 0.067, "steel", 0, 0, 0, 0, 18);
-  seatWith("bridge");
-  disc(studX, studY, 0.852, 0.306, 1.678, "steel");
+  slab(cup, 2.168, 0.375, "steel", 0, 0, 0, 0, 18);
 
-  const local = (x, y) => photoPoint(x, y).map((n, i) => n - p.operating[i]);
-  const bore = new Path();
-  bore.absarc(...local(53, 327), 0.625, 0, tau, true);
-  const seat = guideSlot(0, 0, 0.459);
-  trace(
-    [
-      [66, 222],
-      [73, 217, 100, 225, 96, 240],
-      [88, 288, 79, 324, 86, 363],
-      [93, 392, 105, 400, 117, 424],
-      [119, 433, 119, 439, 112.8, 446.5],
-      [106, 451, 71, 430, 48, 424],
-      [16, 416, 18, 376, 26, 334],
-      [32, 289, 46, 245, 66, 222],
-    ],
-    2.53,
-    0.23,
-    "brushed",
-    p.operating,
-    0.036,
-    false,
-    [bore, seat]
-  );
-  ring(...local(53, 327), 2.757, 0.629, 0.589, 0.022, "chrome", 0.006);
-  const bladePin = bladeStud.map((n, i) => n - p.operating[i]);
-  disc(...bladePin, 2.76, 0.338, 0.045, "dark");
-  disc(...bladePin, 2.805, 0.219, 0.07, "polish");
-  // A common slotted shoulder keeps the two heights aligned with the
-  // outer screw. Only the slot and exposed edges can be measured.
-  const shoulder = guideSlot(0, 0, 0.665, new Shape());
-  shoulder.holes.push(guideSlot(0, 0, 0.459));
-  slab(shoulder, 2.181, 0.349, "brushed", 0);
   // Keep the original survey IDs for the operating yoke and return spring.
   // The short lever in the exposed view bears on the connector post.
   part("resetTrip", 2, p.resetTrip, 0, "upperLever");

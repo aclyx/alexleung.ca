@@ -3365,8 +3365,9 @@ export function Moonwatch() {
                         })}
                         {view.spaceAround === "Cam and clutch" && (
                           <span>
-                            The drive and coupling wheel stay in mesh as they
-                            lift with the carrier.
+                            The drive and coupling wheel stay in mesh. The
+                            slotted pivot lifts with the split end of the yoke,
+                            leaving a round opening in the train bridge.
                           </span>
                         )}
                         {view.spaceAround ===
@@ -3392,9 +3393,9 @@ export function Moonwatch() {
                         )}
                         {view.spaceAround === "Operating lever" && (
                           <span>
-                            The blade lifts off its pin. The two guide screws
-                            sit above the blade and lift out with the lower
-                            pusher lever.
+                            Follow the two slots to the forked end of the lever.
+                            Its prongs cradle the pawl. The pusher shoe stays
+                            under the train bridge.
                           </span>
                         )}
                         {view.spaceAround === "Balance assembly" &&

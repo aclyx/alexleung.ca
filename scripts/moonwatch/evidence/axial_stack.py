@@ -118,6 +118,7 @@ def assembled(p, catch_only=False):
 boundary = {
     ("barrel", "barrel", "lid"),
     ("buttonScrews", "bridge", "buttonScrews"),
+    ("bridge", "bridge", "arm"),
     ("upperLever", "bridge", "upperLever"),
 }
 
@@ -309,9 +310,9 @@ def check(mode, stack, meshes, digests, bodies):
         seated += ns
         contacts += tr
         worst = max(e, worst)
-    # The yoke and return spring now lift independently of each other
-    # and of ten other members of the original cam layer.
-    assert pairs == {"back": 5287, "face": 25, "crown": 251}[mode]
+    # The split-end fitting leaves its seat on the bridge with the yoke.
+    # This adds 95 pairs across layers in the caseback stack.
+    assert pairs == {"back": 5382, "face": 25, "crown": 251}[mode]
     return [
         mode,
         len(layers),
