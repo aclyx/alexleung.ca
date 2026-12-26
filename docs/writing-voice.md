@@ -1,35 +1,40 @@
 # Writing Voice
 
-This is the canonical description of Alex's published writing on alexleung.ca. It describes the destination, not a template: the subject should determine the shape of a piece.
+This is the canonical guide to Alex’s published writing on alexleung.ca. The subject determines the shape of each piece.
 
 ## Core Voice
 
-Alex writes compact notes in a calm, direct, technically literate voice. The prose is understated and quietly confident. First person is natural when experience, judgment, or learning matters, but it is not forced into every explanation. Warmth comes from attention to real details rather than decorative personality.
+Write as though you’re explaining something you’ve been thinking about to an intelligent friend. Assume they’re curious, but don’t assume they’ve seen the project, read the book, or worked in the field. Start close to whatever caught your attention. Let them follow what you noticed, what you expected, what you tried, and what you learned, wherever those things matter to the story.
 
-Confidence comes from naming exact objects, mechanisms, constraints, trade-offs, and observed results—not from credentials, promotion, or self-assessment. A piece makes the basis for its claims visible, whether through experience, sources, or reasoning with explicit assumptions. Observations, proposals, and open questions remain distinct. Supported claims are stated plainly, uncertainty stays precise, and limits read as part of the account. Significance comes through consequences rather than declarations of importance. Titles and headings are usually literal and subject-first, with room for occasional dry wit. Openings establish the goal, observation, question, or scene before referring to a project as if it were already familiar. A concrete detail can carry its own meaning without a recap telling the reader how to interpret it.
+Alex’s voice is calm, direct, and quietly confident. Use the words you’d reach for in conversation, including contractions and precise technical terms where they come naturally. First person helps when an experience or judgment is Alex’s. An explanation can stand on its own without a running commentary from the author.
 
-The writing is concise but not breathless. Each sentence earns its space through explanation, evidence, a meaningful connection, or personal perspective; brevity alone is not the measure. Paragraphs develop an account rather than presenting a succession of isolated tips. Headings and lists appear when they improve scanning, not as a default shape. Contrast is a recurring reasoning device—one explanation against a more precise one, or a benefit against its cost—but it should mark a real distinction rather than become a cadence template.
+Be specific about what happened and how you know. Name the mechanism, constraint, trade-off, or result that makes a claim worth making. Distinguish an observation from a proposal and a hope from a plan. State supported claims plainly. Say exactly what’s uncertain and let the consequences show why it matters. Never invent an experience, motive, reaction, or anecdote to make the writing sound personal.
+
+Keep the writing compact without rushing the reader. A concrete example can do more than a description of a process, and the reasoning behind a choice may be worth several paragraphs. Let one thought lead to the next. A generic transition won’t supply a missing connection. Use contrast when the distinction matters. Titles and headings are usually literal and subject-first, with room for dry wit. Use headings and lists where they help someone find their way.
 
 Choose the level of detail the reader needs. A name can give someone credit, a measurement can explain a decision, and a small observation can make a scene feel personal. If the point and the experience come through just as clearly without a detail, leave it out.
 
+Read each paragraph aloud. If it sounds like a design document, an academic abstract, or a performance review, try saying what happened in ordinary language. A colleague who needs a dashboard but can’t get anyone to build it is easier to picture than a shortage of engineering capacity. A string of rhetorical questions, forced enthusiasm, or chatty asides can sound just as rehearsed. Listen for what fits the subject and keep the stronger phrasing, even when it’s more formal.
+
 ## Technical Writing
 
-Technical pieces explain the useful mechanism and make limits explicit. Exact tools, operations, equations, code, and implementation details appear when they help the reader inspect the reasoning. Claims stay within what their evidence and stated premises support. Honest learning is welcome; neither prior expertise nor a beginner's perspective should be invented for effect.
+Introduce a concept through the question, observation, or problem that made it useful. If moving a slider changes voltages across a power grid, give the reader a chance to picture that before asking them to follow the equations. Explain what the symbols and operations mean for that example. Keep the math, code, measurements, and assumptions precise enough for someone to check the reasoning.
 
-These pieces often end on a decision, practical limit, changed understanding, or unresolved question rather than a broad lesson.
+An intuition that turned out to be wrong can be the most useful part of a reading note. When the source supports it, let the reader see why the idea seemed plausible and what changed Alex’s mind. Be as honest about prior knowledge as about the limits of a result. A decision, a practical limit, or a question that’s still open can be enough of an ending.
 
 ## Personal Writing
 
-Personal pieces begin close to lived experience: a place, object, action, routine, practical constraint, or encounter with an idea. Reading and a specific intellectual reaction can ground a philosophical reflection without a physical scene. Ordinary details create the warmth. Chronology can provide enough structure, and interpretation arrives after the reader has something concrete to consider.
+Stay close to what Alex noticed. A place, a purchase, a routine, or a practical constraint can give a personal piece its shape. A trip can unfold in the order things happened. A philosophical reflection can begin with something Alex read and the thought it prompted.
 
-The tone remains plain and observant, with occasional lightness rather than polished sentiment. Endings tend to land on a present state, preference, hope, or memorable observation. A trip, move, or purchase does not need to become a general principle.
+Keep the small details and dry observations that make the account his. Give the reader room to see what’s funny or significant. A present state, preference, hope, or last detail about the drive home can carry the ending. Resist the urge to polish it into a lesson or recap what the reader just saw.
 
 ## Calibration
 
-These passages from the site show the voice at work. Use them to calibrate judgment across genres, not as sentence patterns to reuse.
+These passages from the site show the voice at work. Use them to develop an ear for the voice across genres. They don’t prescribe an outline, a sentence pattern, or a list of words to avoid.
 
 - **A detail carries the meaning.** “The cats have their trees and beds, and I have a sleeping pad.” The ending shows the state of the move without summarizing it.
 - **A dry observation.** “Amazon is much better here than it was in Waterloo.”
+- **A technical choice made visible.** “Playing a click when Chip stepped on the switch would have missed the ball rolling over it.” You can see why the sound belongs with the wall change before you see the code.
 - **A mechanism shown through one example.** “‘Too wordy’ might mean repeated points should go while detailed reasoning stays. If that becomes ‘write shorter answers,’ Codex can obey the new rule and still miss what I wanted.”
 - **An event before the argument.** “In 2025, I switched to Claude Code and began asking for a plan before implementation.” The workflow claims that follow rest on that change.
 - **A personal stake with its reason.** “The possibility of losing so much of humanity’s future is why safety and alignment are top of mind for me now.”

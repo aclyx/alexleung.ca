@@ -20,11 +20,11 @@ When a missing fact or personal reaction blocks the grader's checks, ask one bun
 ## Draft or revise
 
 - Follow the subject's natural structure. Headings, lists, and a concluding paragraph are useful when they help the reader; none has a required count.
-- Explain the concepts needed to follow the piece. Make their relevance to its question visible instead of merely listing the source's topics. Keep conditions and uncertainty intact.
+- Use the [core voice](../../../docs/writing-voice.md#core-voice) when choosing how to introduce an idea. Find the observation or problem in the source that gives a curious reader a reason to follow the explanation. Keep conditions and uncertainty intact.
 - Treat “deslop” as a request to remove filler, repetition, and generic advice while preserving the requested depth. Keep the reasoning that makes a mechanism useful to the reader; a list of correct assertions can still be an underdeveloped post. Do not compensate with invented anecdotes or padding.
 - When a paragraph is rejected or feedback repeats, reconsider what that passage contributes and how it connects to its neighbors before rephrasing it. Revise the sequence or remove the detour when needed, then read the affected passage continuously. Transition words and merged paragraphs alone do not establish flow. Preserve dry observations and unresolved questions.
 - Use [post-template](references/post-template.md) for frontmatter, tags, dates, and file placement. Start a new post at `draft: true`; use the editorial gate below before changing that status.
-- Before grading, apply the rubric's [review order and local clarity pass](references/blog-post-grader.md#review-order-and-local-clarity). Do not cut a necessary inference simply because it repeats a noun from a definition.
+- Before grading, read the revised passage aloud with its neighbors and apply the rubric’s [clarity and conversational voice check](references/blog-post-grader.md#review-order-and-local-clarity). Compare it with the original. Undo edits that only make it sound more casual or lose a necessary inference, qualification, or personal detail.
 
 ## Images
 

@@ -124,3 +124,14 @@ The voice guide and review rubric now ask what a reader would lose if a name or 
 - An independent author supplied two accounts of a first visit to a swimming pool. A’s reviewer distinguished the writer’s arrival time from the missing opening time and asked for the entrance and coin denomination. The reviewer saw value in crediting the person who helped. B’s reviewer accepted the same directions without that person’s name and considered it optional to spell out that the locker accepted only that coin.
 
 These spot checks tested selection of detail in two settings. The reviewers differed on the value of naming the helper.
+
+## 2026-12-26 conversational explanations
+
+Six reviewers used the same frozen voice and grader from this revision, inherited model settings, and separate folders. Each saved a cold read before opening the brief. The [existing cases](../.agents/skills/blog-post-creator/references/coherence-regressions.md) were unchanged from `627419d`.
+
+- Both walk reviewers kept the surprise about enjoying the longer route. K’s reviewer asked how a three-minute margin affected the choice before a call. R’s accepted leaving nine minutes earlier as a proposal.
+- Both cooking reviewers could follow why preparing dinner ahead helped. N’s reviewer flagged the aside about how to report the extra washing up. Contrary to the original key, both reviewers questioned the support for personal reactions, including N’s claim that the tray gave preparation a clear stopping point.
+- An independent author supplied two explanations of why a record’s pitch holds steady as the needle moves inward. The key favored following two spots around the record. Both reviewers accepted the explanation they saw, including the more formal account that used groove lengths and cycle counts.
+- In a separate Session H drafting exercise, the revised skill connected a short status update to a repetitive blog post. The editor showed how one general rule could cut useful reasoning, kept the automated reviews, and left the proposed evaluation conditional.
+
+These spot checks found specific problems in otherwise readable prose. They don’t establish that reviewers will consistently prefer the more conversational of two accurate explanations.
