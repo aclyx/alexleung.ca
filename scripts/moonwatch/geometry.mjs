@@ -148,12 +148,12 @@ export function contact(face, draw) {
   flush(group, batch);
   for (const mesh of group.children.slice(start)) mesh.userData.contact = face;
 }
-// Retain the screw on the same exploded level as the crown wheel.
-// The wheel rotates around this fixed center.
-export function fixedHead(draw) {
+// The head stays still in use. A captive fitting can lift with its
+// moving carrier when the viewer separates the layers.
+export function fixedHead(draw, seat) {
   flush(group, batches.get(group));
   draw();
-  flush(group, batches.get(group), undefined, true);
+  flush(group, batches.get(group), seat, true);
 }
 export function assemble() {
   for (const [node, batch] of batches) flush(node, batch);

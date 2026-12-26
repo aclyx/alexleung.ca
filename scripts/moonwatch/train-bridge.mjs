@@ -35,7 +35,9 @@ function contour() {
   path.bezierCurveTo(-8.73, 8.81, -6.17, 8.22, -4.24, 7.82);
   path.lineTo(0, 8.6);
   path.lineTo(8.5, 7.8);
-  path.lineTo(11.02, 3.86);
+  // Leave stock beyond the balance well so its curve alone sets the
+  // edge from the side port to the split pivot (DTK 21 and 29).
+  path.lineTo(11.02, 4.12);
   path.closePath();
   return [path.getPoints(16).map(({ x, y }) => [x, y])];
 }
