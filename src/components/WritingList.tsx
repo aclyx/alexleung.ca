@@ -8,6 +8,7 @@ import {
   getCoverVariantSourceSet,
 } from "@/lib/coverVariants";
 import { formatIsoDateForDisplay } from "@/lib/date";
+import { getImagePlaceholder } from "@/lib/imageVariantManifest";
 
 type WritingListPost = Pick<
   Post,
@@ -56,6 +57,7 @@ export function WritingList({
                   post.coverImage
                 }
                 srcSet={getCoverVariantSourceSet(post.coverImage, "card")}
+                placeholder={getImagePlaceholder(post.coverImage)}
                 alt=""
                 width={1200}
                 height={800}

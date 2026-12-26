@@ -5,6 +5,25 @@ import styles from "./articleClips.module.css";
 const clipSelector = "[data-clip] > video";
 const threshold = 0.25;
 
+function keepPosterUntilFirstFrame(
+  clip: HTMLVideoElement,
+  signal: AbortSignal
+) {
+  if (clip.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) return;
+  const box = clip.parentElement!;
+  box.classList.add(styles.pending);
+  const reveal = () => box.classList.remove(styles.pending);
+
+  if (typeof clip.requestVideoFrameCallback === "function") {
+    const id = clip.requestVideoFrameCallback(reveal);
+    signal.addEventListener("abort", () => clip.cancelVideoFrameCallback(id));
+  } else {
+    clip.addEventListener("loadeddata", reveal, { once: true, signal });
+    clip.addEventListener("playing", reveal, { once: true, signal });
+  }
+  signal.addEventListener("abort", reveal);
+}
+
 function addPlaybackButton(clip: HTMLVideoElement, signal: AbortSignal) {
   const box = clip.parentElement!;
   const name = box.dataset.clip;
@@ -94,6 +113,7 @@ export function useArticleClips(
 
     for (const clip of clips) {
       clip.muted = true;
+      keepPosterUntilFirstFrame(clip, signal);
       addPlaybackButton(clip, signal);
       clip.addEventListener(
         "pause",

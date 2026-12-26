@@ -1354,7 +1354,7 @@ body:has(.classic) > a[href="#main-content"] {
     object-fit: contain;
     cursor: zoom-in;
     margin: 0 auto;
-    background: #101010;
+    background-color: #101010;
   }
   figcaption {
     margin-top: 9px;

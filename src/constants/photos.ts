@@ -11,6 +11,8 @@ export const extraPhotos: readonly {
   title: string;
   alt: string;
   src: string;
+  width: number;
+  height: number;
   thumb?: string;
 }[] = [
   {
@@ -19,6 +21,8 @@ export const extraPhotos: readonly {
     title: "In the studio",
     alt: "Alex Leung in a striped sweater beside a jar of paintbrushes in an art studio",
     src: "/assets/alex_vibing.webp",
+    width: 1536,
+    height: 1024,
   },
   {
     key: "mountain-portrait",
@@ -26,5 +30,7 @@ export const extraPhotos: readonly {
     title: "Above the lake",
     alt: "Alex Leung in a suit overlooking a mountain lake",
     src: "/assets/alex_mountain.webp",
+    width: 2048,
+    height: 1366,
   },
 ];

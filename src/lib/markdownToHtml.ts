@@ -10,6 +10,7 @@ import remarkRehype from "remark-rehype";
 
 import { BASE_URL } from "@/constants";
 import {
+  getImagePlaceholder,
   getImageVariantSourceSet,
   getInlineContentVariantProfile,
   getLargestImageVariant,
@@ -114,6 +115,14 @@ function videoSource(src: string, type: string): Element {
   };
 }
 
+// Only interpolate build-generated assets into CSS, never a Markdown URL.
+function previewStyle(src: string, poster?: string) {
+  const preview = getImagePlaceholder(src);
+  if (!preview) return;
+  const layers = poster ? `url("${poster}"), ` : "";
+  return `--media-preview: ${layers}url(${preview})`;
+}
+
 function rehypePostLinksAndMedia() {
   const inlineContentVariantProfile = getInlineContentVariantProfile();
 
@@ -154,13 +163,18 @@ function rehypePostLinksAndMedia() {
       ) {
         const label = String(poster.properties.alt || "Play video");
         const clip = articleClips.get(href);
+        const src = poster.properties.src;
+        const still = getLargestImageVariant(src, inlineContentVariantProfile);
+        const style = previewStyle(src, still?.path);
         node.tagName = "video";
         node.properties = {
           controls: true,
           playsInline: true,
           preload: "none",
-          ...(clip ? { muted: true, width: 1280, height: 720 } : { src: href }),
-          poster: poster.properties.src,
+          ...(clip ? { muted: true } : { src: href, style }),
+          width: still?.width,
+          height: still?.height,
+          poster: still?.path ?? src,
           ariaLabel: label,
         };
         node.children = [
@@ -181,7 +195,7 @@ function rehypePostLinksAndMedia() {
           );
           const video = { ...node };
           node.tagName = "span";
-          node.properties = { dataClip: clip.name };
+          node.properties = { dataClip: clip.name, style };
           node.children = [video];
         }
         return;
@@ -208,6 +222,7 @@ function rehypePostLinksAndMedia() {
       );
       const primarySrc = primaryVariant?.path || src;
       properties.src = primarySrc;
+      properties.style = previewStyle(src);
       properties.loading = "lazy";
       properties.decoding = "async";
       properties.fetchPriority = "low";

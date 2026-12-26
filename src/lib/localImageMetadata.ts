@@ -1,4 +1,8 @@
-import { getImageVariant, type VariantInfo } from "@/lib/imageVariantManifest";
+import {
+  getImagePlaceholder,
+  getImageVariant,
+  type VariantInfo,
+} from "@/lib/imageVariantManifest";
 
 type StaticImageProfile = {
   source: string;
@@ -44,9 +48,10 @@ export function getStaticImageSourceSet(
     .join(", ");
 }
 
-export function getStaticImageFallback(
-  profile: StaticImageProfileName
-): VariantInfo {
+export function getStaticImageFallback(profile: StaticImageProfileName) {
   const { source, fallbackVariant } = staticImageProfiles[profile];
-  return getRequiredVariant(source, fallbackVariant);
+  return {
+    ...getRequiredVariant(source, fallbackVariant),
+    placeholder: getImagePlaceholder(source),
+  };
 }

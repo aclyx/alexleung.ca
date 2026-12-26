@@ -9,6 +9,17 @@
   margin: 0;
 }
 
+/* A native poster can disappear as soon as play() is requested. */
+.pending::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--media-preview);
+  background-position: center;
+  background-size: cover;
+}
+
 /* Make the whole illustration tappable. Keep the symbol clear of the gears. */
 .clip > button {
   position: absolute;

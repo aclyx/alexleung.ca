@@ -632,10 +632,16 @@ async function buildImageVariantManifest(generatedPaths) {
       }
 
       // Use the same bytes as the manifest, including during staged-only builds.
-      if (!placeholder && coverVariantProfiles.hero.includes(variant)) {
+      const inline = inlineImageVariants.includes(variant);
+      if (
+        !placeholder &&
+        (inline || coverVariantProfiles.hero.includes(variant))
+      ) {
         // A light tint keeps white diagrams visible against the page.
         const preview = await sharp(buffer)
-          .resize(32)
+          .resize(
+            inline ? { width: 64, height: 64, fit: "inside" } : { width: 32 }
+          )
           .blur(0.65)
           .modulate({ brightness: 0.92 })
           .webp({ quality: 35 })
