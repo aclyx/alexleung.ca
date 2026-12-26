@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 type ResponsiveImageProps = {
   src: string;
   srcSet?: string;
@@ -6,7 +8,6 @@ type ResponsiveImageProps = {
   height: number;
   sizes: string;
   placeholder?: string;
-  onComplete?: () => void;
   className?: string;
   pictureClassName?: string;
   loading?: "eager" | "lazy";
@@ -17,20 +18,15 @@ type ResponsiveImageProps = {
 // GitHub Pages serves pre-generated variants, so the browser selects from srcSet.
 export function ResponsiveImage({
   placeholder,
-  onComplete,
   pictureClassName,
   ...image
 }: ResponsiveImageProps) {
+  const style: CSSProperties & { "--media-preview"?: string } = {
+    "--media-preview": placeholder ? `url(${placeholder})` : undefined,
+  };
   return (
     <picture className={pictureClassName}>
-      <img
-        {...image}
-        style={
-          placeholder ? { backgroundImage: `url(${placeholder})` } : undefined
-        }
-        onLoad={onComplete}
-        onError={onComplete}
-      />
+      <img key={image.src} {...image} style={style} />
     </picture>
   );
 }

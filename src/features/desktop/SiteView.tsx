@@ -73,6 +73,36 @@ export function SiteView({
 }: PropsWithChildren<{ catalog: Catalog }>) {
   const items = useMemo(() => makeItems(catalog), [catalog]);
   const [view, setView] = useState<View>("document");
+
+  useEffect(() => {
+    if (typeof HTMLImageElement.prototype.decode !== "function") return;
+
+    // Keep the preview until the image can paint, then clear it so it
+    // doesn't show through diagrams with transparent backgrounds.
+    async function reveal(image: HTMLImageElement) {
+      try {
+        await image.decode();
+        image.dataset.loaded = "";
+      } catch {
+        // A new source or a failed decode should keep its preview.
+      }
+    }
+    function loaded(event: Event) {
+      if (event.target instanceof HTMLImageElement) void reveal(event.target);
+    }
+    document.addEventListener("load", loaded, true);
+    // Only enable image backgrounds while their cleanup handler is installed.
+    document.documentElement.dataset.imagePreviews = "";
+    // Cached images may have finished before hydration.
+    for (const image of document.images) {
+      if (image.complete && image.naturalWidth) void reveal(image);
+    }
+    return () => {
+      delete document.documentElement.dataset.imagePreviews;
+      document.removeEventListener("load", loaded, true);
+    };
+  }, []);
+
   useEffect(() => {
     if (window.self !== window.top) {
       if (!window.frameElement?.hasAttribute("data-desktop-application"))
