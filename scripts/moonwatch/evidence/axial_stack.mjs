@@ -14,7 +14,9 @@ registerHooks({
     );
   },
 });
-const { explosion, initialView } = await import(parts);
+const { explosion, initialView, openingDuration, openingOffset } = await import(
+  parts
+);
 const {
   initialClock,
   advance,
@@ -123,6 +125,10 @@ for (const [mode, options] of Object.entries({
     }
   stacks[mode] = { layers, offsets, checked };
 }
+// The frame replay needs the layers and their easing, without serializing
+// the geometry for the separate mesh checks through a child process.
+export { stacks, openingDuration, openingOffset };
+
 const states = {};
 function save(name, c) {
   const p = pose(c);
@@ -182,16 +188,17 @@ const pressedTravel = Math.hypot(
   pressed[0] - latch.bolt[0],
   pressed[1] - latch.bolt[1]
 );
-console.log(
-  JSON.stringify({
-    catchFaces,
-    slot,
-    pressedTravel,
-    stacks,
-    states,
-    rearSeatAngle,
-    minuteSeatAngle,
-    rearSeat,
-    faces: ribbonIndices(hairspring.segments),
-  })
-);
+if (import.meta.main)
+  console.log(
+    JSON.stringify({
+      catchFaces,
+      slot,
+      pressedTravel,
+      stacks,
+      states,
+      rearSeatAngle,
+      minuteSeatAngle,
+      rearSeat,
+      faces: ribbonIndices(hairspring.segments),
+    })
+  );

@@ -823,82 +823,95 @@ function layer(
 }
 const stemParts = "crown stem windingPinion slidingPinion";
 const assemblies = [
-  layer("Front crystal", -38, "frontGlass"),
-  layer("Bezel", -34.5, "bezel"),
-  layer("Chronograph seconds", -31.5, "sweep", { dial: -10 }),
-  layer("Minute hand", -30, "minute", { dial: -7.2 }),
-  layer("Hour hand", -28.5, "hour", { dial: -4.4 }),
-  layer("Subdial hands", -27, "second minutes hours", { dial: -1.6 }),
-  layer("Black step dial", -24.1, "dial", { dial: 4 }),
-  layer("White register plate", -21.6, "subplate", { dial: 13 }),
-  layer("Dial supports", -19.8, "dialSupport settingBridge"),
-  layer("Hour lock and spring", -18.55, "hourLock lockSpring"),
-  layer("Hour bridge", -17.3, "hourBridge"),
-  layer("Hour recorder", -16, "hourSwitch hourHammer hourSlide hourRecorder"),
-  layer("Hour wheel", -14.1, "hourWheel", { crown: -14 }),
-  layer("Setting lever and yoke", -12.3, "settingLever yoke yokeSpring", {
+  // Crystal and bezel
+  layer("Front crystal", -50, "frontGlass"),
+  layer("Bezel", -48, "bezel"),
+
+  // Hands
+  layer("Chronograph seconds", -43, "sweep", { dial: -10 }),
+  layer("Minute hand", -42, "minute", { dial: -7.2 }),
+  layer("Hour hand", -41, "hour", { dial: -4.4 }),
+  layer("Subdial hands", -40, "second minutes hours", { dial: -1.6 }),
+
+  // Dial, registers and the works on the dial side of the mainplate
+  layer("Black step dial", -28, "dial", { dial: 4 }),
+  layer("White register plate", -27.5, "subplate", { dial: 13 }),
+  layer("Dial supports", -24, "dialSupport settingBridge"),
+  layer("Hour lock and spring", -23, "hourLock lockSpring"),
+  layer("Hour bridge", -22, "hourBridge"),
+  layer("Hour recorder", -21, "hourSwitch hourHammer hourSlide hourRecorder"),
+  layer("Hour wheel", -19.5, "hourWheel", { crown: -14 }),
+  layer("Setting lever and yoke", -18, "settingLever yoke yokeSpring", {
     crown: -11,
   }),
   layer(
     "Motion and setting wheels",
-    -10.4,
+    -16.5,
     "cannon motion settingGear settingIdler",
     { crown: -8 }
   ),
-  layer("Mainplate", -8.6, "dialPlate plate"),
+  layer("Mainplate", -15, "dialPlate plate"),
+
+  // Case, crown and pushers
   layer(
     "Case and controls",
-    -6,
+    -5,
     "caseBand upperSleeve lowerSleeve upperPusher lowerPusher upperPusherRod lowerPusherRod " +
       stemParts,
     { crown: -5 }
   ),
-  layer("Balance stop", -4.2, "balanceStop", { crown: -2 }),
+
+  // Barrel, going train and escapement
+  layer("Balance stop", 1, "balanceStop", { crown: -2 }),
   // The recorder's friction drive is captive under the barrel.
-  layer("Barrel cover and hour clutch", -2.5, "barrel hourClutch", {
+  layer("Barrel cover and hour clutch", 2, "barrel hourClutch", {
     crown: 0,
   }),
-  layer("Mainspring", -0.6, "coil", { crown: 2.5 }),
-  layer("Drum and toothed rim", 1, "lid"),
-  layer("Crown wheel", 2.8, "windingWheel", { crown: 4 }),
-  layer("Ratchet and click", 4.4, "arbor ratchet click clickSpring", {
+  layer("Mainspring", 3.5, "coil", { crown: 2.5 }),
+  layer("Drum and toothed rim", 5, "lid"),
+  layer("Crown wheel", 6.5, "windingWheel", { crown: 4 }),
+  layer("Ratchet and click", 8, "arbor ratchet click clickSpring", {
     crown: 5.5,
   }),
   // Rear to plate, each rim clears the next pinion on its way out.
-  layer("Escapement wheels", 5.8, "intermediate escape"),
-  layer("Fourth wheel", 7.2, "fourth"),
-  layer("Third wheel", 8.6, "third"),
-  layer("Pallet fork", 10, "fork"),
-  layer("Escapement bridge", 12.6, "escapeBridge"),
-  layer("Balance assembly", 14.4, "balance roller spring", { crown: 11 }),
-  layer("Center wheel", 14.9, "center"),
+  layer("Escapement wheels", 10, "intermediate escape"),
+  layer("Fourth wheel", 11.5, "fourth"),
+  layer("Third wheel", 13, "third"),
+  layer("Pallet fork", 14.5, "fork"),
+  layer("Escapement bridge", 16.5, "escapeBridge"),
+  layer("Balance assembly", 18, "balance roller spring", { crown: 11 }),
+  layer("Center wheel", 18.5, "center"),
   // The bearings and the outer rim lift together in DTK 29.
-  layer("Train bridge", 15.3, "bridge centerBridge"),
+  layer("Train bridge", 19, "bridge centerBridge"),
   // The support lip projects over the balance. Straight axial separation
   // lifts it first. DTK 23 shows a different service removal sequence.
-  layer("Intermediate wheel bridge", 15.7, "intermediateBridge"),
-  layer("Balance cock", 17, "balanceCock"),
+  layer("Intermediate wheel bridge", 19.5, "intermediateBridge"),
+  layer("Balance cock", 20.5, "balanceCock"),
+
+  // Chronograph
   // Keep the drive in mesh with the coupling wheel as the carrier lifts.
   // The pawl, cam and clutch carrier interlock with their supports.
   layer(
     "Cam and clutch",
-    19.3,
+    29,
     "pawl cam camPivot levers camJumper arm clutchSpring drive coupling boltSpring boltGuide hammerBolt"
   ),
-  layer("Transfer wheel", 21, "transfer"),
-  layer("Chronograph wheels", 22.7, "runner counter finger heart minuteHeart"),
-  layer("Operating lever", 24.4, "upperLever"),
-  layer("Yoke return spring", 24.7, "tripSpring"),
-  layer("Operating yoke", 25, "resetTrip"),
-  layer("Minute jumper", 25.2, "minuteLeaf minuteJumper jumperSeat"),
-  layer("Pusher and guide screws", 26.1, "lowerLever startPivot buttonScrews"),
-  layer("Chronograph brake", 27.8, "brake brakePivot"),
-  layer("Reset hammer", 29.5, "hammer hammerFeet"),
-  layer("Hammer spring", 30.2, "hammerSpring"),
-  layer("Hour recorder yoke", 30.9, "switchTail supports"),
-  layer("Chronograph bridge", 31.6, "works"),
-  layer("Caseback", 35, "rim"),
-  layer("Rear crystal", 38, "rearGlass"),
+  layer("Transfer wheel", 30, "transfer"),
+  layer("Chronograph wheels", 31, "runner counter finger heart minuteHeart"),
+  layer("Operating lever", 32, "upperLever"),
+  layer("Yoke return spring", 32.3, "tripSpring"),
+  layer("Operating yoke", 32.6, "resetTrip"),
+  layer("Minute jumper", 32.8, "minuteLeaf minuteJumper jumperSeat"),
+  layer("Pusher and guide screws", 33.7, "lowerLever startPivot buttonScrews"),
+  layer("Chronograph brake", 35, "brake brakePivot"),
+  layer("Reset hammer", 36, "hammer hammerFeet"),
+  layer("Hammer spring", 36.7, "hammerSpring"),
+  layer("Hour recorder yoke", 37.4, "switchTail supports"),
+  layer("Chronograph bridge", 38.1, "works"),
+
+  // Caseback
+  layer("Caseback", 48, "rim"),
+  layer("Rear crystal", 50, "rearGlass"),
 ];
 export function explosion(v: View) {
   const section = v.dial
@@ -930,4 +943,15 @@ export function explosion(v: View) {
       offsets[id] = part[section]! * v.spread + gap;
   });
   return { layers, offsets };
+}
+
+export const openingDuration = 1350;
+
+// The outer layers lift first. A larger displacement always starts earlier
+// on the same side, so shafts and seats cannot overtake one another.
+export function openingOffset(distance: number, progress: number) {
+  const reach = Math.min(1, Math.abs(distance) / 50);
+  const start = 0.44 - 0.36 * reach;
+  const t = Math.max(0, Math.min(1, (progress - start) / (1 - start)));
+  return distance * (t * t * (3 - 2 * t));
 }
