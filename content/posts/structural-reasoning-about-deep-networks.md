@@ -2,7 +2,7 @@
 title: "Structure and Optimization in Deep Networks"
 date: "2026-02-15"
 updated: "2026-10-25"
-excerpt: "I expected softplus to be easier to train with than ReLU. The experiments cited in Chapter 6 of Deep Learning gave me a reason to reconsider."
+excerpt: "Knowing a neural network can approximate a function tells me very little about how big it needs to be or whether I can train it."
 coverImage: "/assets/blog/structural-reasoning-about-deep-networks/cover.webp"
 coverAlt: "Illustration of Alex studying neural network diagrams beside a lake"
 tags:

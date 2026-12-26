@@ -2,7 +2,7 @@
 title: "The Review Bottleneck in AI-Assisted Coding"
 date: "2026-02-03"
 updated: "2026-10-24"
-excerpt: "Agents can implement tasks in parallel; reviewing plans, checking edge cases, and coordinating the work still fall to me."
+excerpt: "I can have several agents writing code at once. I still have to review each plan and check what the agent actually did."
 coverImage: "/assets/blog/from-coder-to-orchestrator/cover.webp"
 coverAlt: "Illustration of Alex reviewing code, test results, and a written plan at his desk"
 tags:

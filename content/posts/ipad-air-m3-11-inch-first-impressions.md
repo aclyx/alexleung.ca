@@ -2,7 +2,7 @@
 title: "An 11-Inch M3 iPad Air for Studying"
 date: "2026-03-05"
 updated: "2026-08-29"
-excerpt: "My wife and I both noticed how light the iPad Air felt compared with a laptop. That’s already changed how often she reaches for it."
+excerpt: "We bought last year’s iPad Air. My wife wanted something light to read and take notes on, and she can connect to a full computer when she needs one."
 coverImage: "/assets/blog/ipad-air-m3-11-inch-first-impressions/cover.webp"
 coverAlt: "Illustration of Alex and his wife using an iPad and remote development setup at a desk"
 tags:

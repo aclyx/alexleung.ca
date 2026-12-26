@@ -2,7 +2,7 @@
 title: "Math Foundations for Deep Learning"
 date: "2026-02-07"
 updated: "2026-10-25"
-excerpt: "I would’ve liked more time with the proofs in Part I of Deep Learning, but I can see the appeal of getting to the models sooner."
+excerpt: "Part I of Deep Learning shows two ways to fit the same line. One starts with squared errors and the other with an assumption about the noise."
 coverImage: "/assets/blog/deep-learning-part-1-review/cover.webp"
 coverAlt: "Illustration of Alex studying at a classroom desk in front of a chalkboard covered with math"
 tags:

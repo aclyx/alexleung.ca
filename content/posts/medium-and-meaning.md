@@ -2,7 +2,7 @@
 title: "Medium and Meaning"
 date: "2026-02-22"
 updated: "2026-10-25"
-excerpt: "Making every part myself matters less to me when AI tools still let me express my ideas and taste."
+excerpt: "I can ask Codex to adjust the spacing on this site. The part I care about is deciding when it looks right."
 coverImage: "/assets/blog/medium-and-meaning/cover.webp"
 coverAlt: "Illustration of Alex holding a phone at a sunny train platform with a laptop showing code"
 tags:

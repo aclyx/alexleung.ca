@@ -2,7 +2,7 @@
 title: "Farming Expensive Agent Sessions"
 date: "2026-06-14"
 updated: "2026-10-24"
-excerpt: "I’m using expensive agent sessions to refine the instructions that tell Codex how I want the work done."
+excerpt: "I ask Codex to turn my corrections into instructions for next time. “Too wordy” might mean cut the repetition and keep the reasoning."
 coverImage: "/assets/blog/farming-expensive-coding-agent-sessions/cover.webp"
 coverAlt: "Illustration of Alex in a straw hat holding a basket of vegetables in a sunlit field"
 tags:

@@ -2,7 +2,7 @@
 title: "Dropout as Shared-Parameter Bagging"
 date: "2026-03-07"
 updated: "2026-10-12"
-excerpt: "The comparison with bagging helped me see how dropout can approximate an average over many networks that share the same weights."
+excerpt: "Each time dropout switches off a different set of units, you get a different network. They all share one set of weights."
 coverImage: "/assets/blog/dropout-as-implicit-bagging/cover.webp"
 coverAlt: "Illustration of Alex drawing glowing neural network diagrams beside an open Deep Learning book"
 tags:

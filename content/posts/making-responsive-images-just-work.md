@@ -2,7 +2,7 @@
 title: "One Manifest for Responsive Images"
 date: "2026-03-04"
 updated: "2026-10-24"
-excerpt: "I can change how I name the smaller versions of a photo without having to change every page that uses it."
+excerpt: "The script that resizes images already knows what it named each file. Now it writes the names and widths to a manifest the whole site can use."
 coverImage: "/assets/blog/making-responsive-images-just-work/cover.webp"
 coverAlt: "Illustration of Alex measuring framed landscape images labeled sm, md, and lg"
 tags:

@@ -2,7 +2,7 @@
 title: "Make Internal Tools Cheap to Try"
 date: "2026-02-28"
 updated: "2026-10-24"
-excerpt: "Could the person who needs an internal dashboard use AI to try out the idea before asking an engineer to build it?"
+excerpt: "It’s easier to argue about what belongs on a dashboard when you have one to look at. A rough version made with AI might be enough."
 coverImage: "/assets/blog/everyone-is-a-builder/cover.webp"
 coverAlt: "Illustration of Alex and two colleagues talking over drinks above a glowing San Francisco skyline"
 tags:
