@@ -10,6 +10,8 @@ const items = makeItems({
       title: "Morning",
       alt: "An empty trail",
       src: "/assets/photos/morning.webp",
+      width: 1200,
+      height: 800,
       thumb: "/assets/photos/morning-small.webp",
     },
   ],

@@ -42,13 +42,16 @@ export function buildCatalog() {
             ),
             ([, alt, src], index) => {
               const profiles = getInlineContentVariantProfile();
+              const image = getLargestImageVariant(src, profiles);
               return {
                 alt,
                 album: postAlbums[slug],
                 title: postAlbums[slug] + " " + (index + 1),
                 key:
                   src.split("/").pop()?.replace(".webp", "") ?? String(index),
-                src: getLargestImageVariant(src, profiles)?.path ?? src,
+                src: image?.path ?? src,
+                width: image?.width,
+                height: image?.height,
                 thumb: getImageVariant(src, profiles[0])?.path ?? src,
               };
             }

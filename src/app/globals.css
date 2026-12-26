@@ -15,6 +15,28 @@
     @apply h-auto max-w-full;
   }
 
+  /* WebKit can use a 300 × 150 fallback until the media arrives. */
+  .prose :where(img, video) {
+    aspect-ratio: var(--media-ratio, revert);
+  }
+
+  /* Static pages can show posters, but cannot clear previews behind transparent images. */
+  :where(html[data-image-previews]) img:where(:not([data-loaded])),
+  video:where([poster]) {
+    background-color: #e6e8eb;
+    /* A quiet ellipsis for assets without a generated preview. */
+    --dot: #838a96 2px, transparent 2.5px;
+    background-image: var(
+      --media-preview,
+      radial-gradient(circle at calc(50% - 10px) center, var(--dot)),
+      radial-gradient(circle, var(--dot)),
+      radial-gradient(circle at calc(50% + 10px) center, var(--dot))
+    );
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+
   body {
     @apply bg-paper text-ink relative leading-normal antialiased;
   }

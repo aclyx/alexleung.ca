@@ -39,6 +39,7 @@
       }
     },
     "/assets/blog/a-desktop-for-my-website/desktop-runtime.webp": {
+      "placeholder": "data:image/webp;base64,UklGRvQAAABXRUJQVlA4IOgAAADwCQCdASpAADAAPuFmnk6opiKiN/46qRAcCWkA1FAs24OIqywgSQqLcuzdoRsYimEmsWoUqWBuih5EUf+lLdW9BYWtxUIx2P2/CYW4atQIcvH1jCDtf2DAAP7tQ11RrK2sl3BMLxexsjlpC0BibctcRSpvgo1lBRdb/KoS5xAedYBDbEPb6oIihP6UbFy7Hd9RK/sNIs/51NaSZNuRaAZorcfWzMgDRXFOtAAi+nsJgqf0OvJhQlI1Bx1G29t/Zhn8d+9AsAP1Sn6pGmBIIfK5BUc9L6V+Sx91EgwhUiYJ4aLlPJF4mkAA",
       "variants": {
         "content": {
           "path": "/assets/blog/a-desktop-for-my-website/desktop-runtime-content.webp",
@@ -53,6 +54,7 @@
       }
     },
     "/assets/blog/a-desktop-for-my-website/links-and-history.webp": {
+      "placeholder": "data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAACQBwCdASpAACIAPvlop06qpiMiMB1cAVAfCWcA0UQcbeVIX1iaFTrFU5Uiusm683N7wcfoBGvJTHe96YyhM5vqEbn/YwAA/up5/8xZsivK5vDBI4RgSSr6NT/5GM/pW9NBSU6cxhIlj+oo4jCr9SuIA2zb4IEA07du6C3b+IvXtwDI2LM2V12WOo4M6cw8kyM/9QzD228A+/E19Y+yJEMrpd4SCI5LHeoPZEAAAAA=",
       "variants": {
         "content": {
           "path": "/assets/blog/a-desktop-for-my-website/links-and-history-content.webp",
@@ -67,6 +69,7 @@
       }
     },
     "/assets/blog/a-desktop-for-my-website/one-site-two-views.webp": {
+      "placeholder": "data:image/webp;base64,UklGRtoAAABXRUJQVlA4IM4AAAAQCgCdASpAADAAPuVcok6pJSMiOrgMASAciWkA1I8c8J6xkUCE8dmU98we/PHBw2J+mmPzbSVcevzmpO3B5GVoLY+i7DnLlqmD/YhqwvR+GGYxNjgqC7gGcAD+7TdQfInz0aFvWIbUVGDu25l/iFh6NbwKQ3EeBcWJhfXw977KlJdNpKlLj2xhiO+O7mwlEojR+QWD956VCrzxOwmtzWp5ODal5m6bSvB4Zvzze5sr3/iOOnVoal6nc5LeWT2J/qA0SBY2P8pl1zSUQIAAAA==",
       "variants": {
         "content": {
           "path": "/assets/blog/a-desktop-for-my-website/one-site-two-views-content.webp",
@@ -111,6 +114,7 @@
       }
     },
     "/assets/blog/ac-load-flow-newton-raphson/ieee-9-bus-reactive.webp": {
+      "placeholder": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAABQBACdASpAACwAPwFsrVErJaQirVZraWAgCWlsrQAQ6RbE4X6X5uBHkUIAAP7uwru1I7JGWi7okk54pUqM7whJci26XJOfMnw6ulTsmhRt+V6KnEhSpGskMJxl7EvVQJWAAAAA",
       "variants": {
         "content": {
           "path": "/assets/blog/ac-load-flow-newton-raphson/ieee-9-bus-reactive-content.webp",
@@ -125,6 +129,7 @@
       }
     },
     "/assets/blog/ac-load-flow-newton-raphson/load-slider-sequence.webp": {
+      "placeholder": "data:image/webp;base64,UklGRuYAAABXRUJQVlA4INoAAABQCACdASozAEAAPwFsrlIrJaQiqBv8qWAgCWcA09qv8GfWoENCP9vHXQyw9tECKyyp8mTK6OlyMUQZDpadPSr/Vm6VDS4ZJUbU7IAA/u2+mhv9WRvR//lcrWEhb6oTtl3Bm7qY02Nd75tzI5CPB0upPhF8TeNDY35TZfojdGOBlAqXpGMMaYroBo3g7IHpEUOzAztzR4sc0xWKKnGEBMuj0VXCzdNfediB5Vl995s/zhxujDnKZapja+vRUwdhktwPndDADfDyBysDr2MVYL7sMNVXWIS76YAAAA==",
       "variants": {
         "content": {
           "path": "/assets/blog/ac-load-flow-newton-raphson/load-slider-sequence-content.webp",
@@ -139,6 +144,7 @@
       }
     },
     "/assets/blog/ac-load-flow-newton-raphson/solver-architecture.webp": {
+      "placeholder": "data:image/webp;base64,UklGRggBAABXRUJQVlA4IPwAAABQCACdASo5AEAAPvloq06qpiQiMfHO2VAfCWlqtGU0flbrEcAC2ukcZfEESnzvmwUFJL6UdLzrKpf1keb+C5kg1Y/AcVqUULa1EAAA/u6eLkVOaiBSaLNqFUJBjgvn+qVN8DuriNRvMbQM4VKQz9omAIw4yp0Ebr/fWsvPYL4z7kEvghao0K6RQcrduWU5Jbz1hIzeUWFPZ7SlmIng1HOydS77yCuRTtDoQHDbb5n79HTaHfZxm4zKNl3xh5Vdz/FDAx214xw4nyOfPYs5S2LHub2exa/L6fgRK6K4mypoz8JYTWkW+K6GL2PhCHUiPLAQ4F7lePwMN62QAAA=",
       "variants": {
         "content": {
           "path": "/assets/blog/ac-load-flow-newton-raphson/solver-architecture-content.webp",
@@ -183,6 +189,7 @@
       }
     },
     "/assets/blog/camping-indoors-in-san-francisco/corona-heights-view.webp": {
+      "placeholder": "data:image/webp;base64,UklGRuAAAABXRUJQVlA4INQAAAAwBwCdASpAADAAPv1orU6rP6SpsBgMA/AfiWMAxYw6x+d/TzRrLrYQG6jrRKOFZBGaEki64mVuAUmqKWNDtiFxqgAA/uU0fgwXxafF3YjjJ4fBskU3E65HrcjvxdIqoWr7xZte0HVG+N4m4xqU6Vfh3dqRl3i4Ep7DZ46YFsAREw+O8csWtwMvZESKvc5nRhufFwXhMr3GdDLMzrzxAqlXgNEEHRXTt9/CzZ5al2p0vVb/bKCDZr0GBaNZodEO+7xkSovpapt9cCFedYZXvKveYgAAAA==",
       "variants": {
         "content": {
           "path": "/assets/blog/camping-indoors-in-san-francisco/corona-heights-view-content.webp",
@@ -227,6 +234,7 @@
       }
     },
     "/assets/blog/chips-challenge-engine-in-the-browser/chiller-poster.webp": {
+      "placeholder": "data:image/webp;base64,UklGRpYBAABXRUJQVlA4IIoBAAAwCgCdASpAADUAPu1oqk6ppqQiMfVe2TAdiUAYQACAnI4IsA70JCq00yrEo0VJ6MWDKoSqqUecQp2UOCQTncxypYYNpxwv5Ucxxs+bFiWovZ4es1gyCwDwHQAA/uCm0pDKjs68jAORbQJl+PXvmFMAPClQolUy7wPMCByl+XbYKjvNP9wyhdSR7LMelE1EJroolvV6oXxnWDcE4JWZK+sR3hoq6i1MEyJPB6tashJogyALimIHIwO6giaud9Pdcbqk2GORe286/rJu7x0jjz2/HAFNUWxGmDALj6z2prdDz1D0fgShf1IqpQntxVTXhHDyD/UiyRV0oKKMD9ot3xFi0bXBg5XtxhpwAN/iCQlRuTeq8nKk691tevqFAbPBVRzQKnNh6GpvKKvC3eSQUWTZyTo1EEjNBBQZTmqMZV09vINPfhMuzCb3MYeFe0UGGd87oIoF4r6C6ZtuUs35Hz206QsKvxiM94rHLiIYm9WBG9zG/DfuAaXP4UaP4ZRC5Ron3lDGY750gAAA",
       "variants": {
         "content": {
           "path": "/assets/blog/chips-challenge-engine-in-the-browser/chiller-poster-content.webp",
@@ -271,6 +279,7 @@
       }
     },
     "/assets/blog/chips-challenge-engine-in-the-browser/engine.webp": {
+      "placeholder": "data:image/webp;base64,UklGRqQBAABXRUJQVlA4WAoAAAAQAAAAPQAAPwAAQUxQSCgAAAABHyAkIP7P9ELiRkTECdS0bQR1uv+OP+MAuCWi/xPQgmck9b6NZJMDVlA4IFYBAAAQCwCdASo+AEAAPvlmrU6qpaSiMfVdsVAfCWVemFovlmST1/+xN8Oro61jcPM5ED37eVLR0WbM3I3JEOHAopBzJUubwqHFWw69pZJc67gOPmYpNYGJf6tFAD9xsnimksoAAP7rJd8+eqMm4ygWhSJFmWW72Ph9cw41hYMROAHPV1vyJYW9enyHymDWIsxSAIEy2/1Tn1C44Q21uSDpqcEtUbNWRItkIQ62hvPPMQ76Vgow4YFHUqAXN0g0zCJ6Dp9RT5bJAQHnbLd6dktfxacRBFyVUrOQl2qjQv2OVXXTxalmSbiruf064ZlOLCNrEjPdQUPt4/op4++01Fo+upEOxDs/sbbmGvo4COoY6XEubbWM2NMxzB7mMIp79fXaf96vF1PL+IAV9PGCMFbOAwVL1OOgQA8FfYd9EAe4cICG6HdUTWxYxRT2hFvBMcke3uqlOWpgAAA=",
       "variants": {
         "content": {
           "path": "/assets/blog/chips-challenge-engine-in-the-browser/engine-content.webp",
@@ -285,6 +294,7 @@
       }
     },
     "/assets/blog/chips-challenge-engine-in-the-browser/tick.webp": {
+      "placeholder": "data:image/webp;base64,UklGRigBAABXRUJQVlA4IBwBAACwCACdASo0AEAAPuFep06opaOiOfsaqRAcCWVrT1iJnzBcwEuC2YlDh25GrF5+r411x8a2sPr6ockwc7hqSklJZOV7A6EsI4iLf1XtiCAA/u70VR0BKDSgsfrNUwn1FPtQjOt80uMQAO2mj1AWezG4enawHzhL/flcsR8uo6ldn93guD625D4uVT8B9tu76/5/6rFLC0ABIcHR6PP+Qu9bVaYe6EnYhtoVehML3W9nSijoTUrnv8clVCW3y64ZjBK7N2NAi197lEVAEalraCrEDmIpmE8eLK3JX3KOPlj944VoVb5+ftZECp0CEz1QwiLaFPvuDbcteNku6AudrCe+s4hUFMJhMyZvz9JcdnkDiPSIjkdY1Ta7UyAQAA==",
       "variants": {
         "content": {
           "path": "/assets/blog/chips-challenge-engine-in-the-browser/tick-content.webp",
@@ -389,6 +399,7 @@
       }
     },
     "/assets/blog/exploring-the-omega-speedmaster/assembly.webp": {
+      "placeholder": "data:image/webp;base64,UklGRt4AAABXRUJQVlA4INIAAAAwCACdASpAACQAPwFws1KrJiSiqBVbiWAgCWcA0fg6bUK0ekQ1Khq6chktzfs8n9DzsKJ4ruaaopO3uPL6dte3O2jbh1eSWvcZ4AD+9WlKBmxEAPWDcpqVT9cLgwA/RB0PxK2wGUti8u+x/XY+f/zgBmT9sGO05dlXD/NUxKUjxEohly8wW/HCkQ95abINS9horNzxkerOXN3VmygdaPagfb7IUWVobiuV2jFjxeI5CKcU61nM4wMxWAATIrhG/xPXN0tc1FbeJmvKzz4X+4+AAAA=",
       "variants": {
         "content": {
           "path": "/assets/blog/exploring-the-omega-speedmaster/assembly-content.webp",
@@ -403,6 +414,7 @@
       }
     },
     "/assets/blog/exploring-the-omega-speedmaster/beat.webp": {
+      "placeholder": "data:image/webp;base64,UklGRi4BAABXRUJQVlA4ICIBAABwCQCdASpAACQAPwFqq0+rJaOiMBVdUWAgCWMAwKMsAlLhKRKjWkghLQBKoFjdeCgJZ8hmJv/yLVawCGHU7zOQ8WqvSvAm9uRBo+CV+CxIqRJqKBAA/vQk7BkJ0Pm3cUCyB3L/WCM8wI8WiduSNdBhRRtFADTwSNAPQ/5m1fk9pNly16xSCgrDli37tALMILfl63k3iSeBBA383xEktatLIzNuZz8ru6S3SoIMg58kSn27T1wUcKzsv+hTEu5FzSMmi0eEP4uBmGf08KM+CKoPW5PWZCy+gFcANEkXpS9dBClAqJBAef7kuVPyYARxbz5TYMj+bGxTNG7ewpcXPCIp0cSLNJTaP2HdRZGAR0+Y+KEBSA8PYM54W7EjxwYtqgAAAA==",
       "variants": {
         "content": {
           "path": "/assets/blog/exploring-the-omega-speedmaster/beat-content.webp",
@@ -447,6 +459,7 @@
       }
     },
     "/assets/blog/exploring-the-omega-speedmaster/reset.webp": {
+      "placeholder": "data:image/webp;base64,UklGRiIBAABXRUJQVlA4IBYBAACQCQCdASpAACQAPv1oqk6rJiOiMrScyWAfiWUAyjw0bzMHQnT8BuTQZ0wUS8FNZITVfYiUGzFY12sat2mIYkd2DvYlY6LKuwtHTEd1SeCRsB+kPKUAAP70JdYloW72qowGFL3gyiCkQ+ARXOizqHs30gfN8b0cSxERSlGqCAkC87ZYpbzmHZzrOYyhkX7jpN4JS5CT1zFTtfPUNZ391yzrvfXOobSQ6QTorwOczn4hOV0dkfoXDrOlPmgjYQT4mbJx3w6sUcmgT3Q6Sh0eLJGhc6PvtabGXCETOwkrPkjhKzzhkyZhHiCkuZVli9UFL1jvLTnFcwZiVLtDvEvH19C2cZSJJOjX2AbW0hoU8q449M8AXcbIAA==",
       "variants": {
         "content": {
           "path": "/assets/blog/exploring-the-omega-speedmaster/reset-content.webp",
@@ -461,6 +474,7 @@
       }
     },
     "/assets/blog/exploring-the-omega-speedmaster/winding.webp": {
+      "placeholder": "data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAABwBwCdASpAACQAPuFipk6opiOiN/46qRAcCWMAzrBlM4YvuL5b35ujrGtP6AZ3CYhXTcXjVOuAU97tgxH4ccX5ixckAAD+8Vmeer1xtto8+Ik5aMV4kAAVclZ/dE/soMAJQWfivGHvPQUo/goOX19drYLUnrGm9FFs9G5Uzbb04yeT6s4zhzWFQNBBEgS+JjCBl1FtRBddpQmMIuClhkzx6r4R/rVDZvK5THVughMS/AJ8fVMAAAAA",
       "variants": {
         "content": {
           "path": "/assets/blog/exploring-the-omega-speedmaster/winding-content.webp",
@@ -475,6 +489,7 @@
       }
     },
     "/assets/blog/exploring-the-omega-speedmaster/wrist.webp": {
+      "placeholder": "data:image/webp;base64,UklGRlQBAABXRUJQVlA4IEgBAABwCQCdASowAEAAPwFqsFCrJaSiqrgM+WAgCUAW/XNxcRHNyWYdDzvp04ziCJKo6nh6Yq6KW5df/zW94q/OQiRV3JrG5nxgiLx4YJrHOylcbMMZWZAA/u7d7gjoeLbR2x35MEJsTlxyu+9aFZRTOF2jpFRJoHd8+2Jw3Ze8EkvRPC+KR/croLXUqssfDven2GVSsotWQpaAq07mPDeD3X2iu180r/xXdlSK03Dw2zilr9llyDqQreJSvqYyzeTWvmlTEI3R+wlXy4zMWKefBIStwzfx7vg74tNteR/L1fp6YutQVau782NiGwdFaW+/TKprCBLIsR1lDG4IsFYEdMaaAOe9SJ39Nb0harUm9DXfGpL+hXBu/lSMSTJ2MV8RILYoUBkPUwdgJYA+6Fr5W5Sd0TuTYV2cnSdBgwYjUQELcBfmUd6dUaAA",
       "variants": {
         "content": {
           "path": "/assets/blog/exploring-the-omega-speedmaster/wrist-content.webp",
@@ -729,6 +744,7 @@
       }
     },
     "/assets/blog/trip-to-southern-utah/bryce-amphitheater-overlook.webp": {
+      "placeholder": "data:image/webp;base64,UklGRiABAABXRUJQVlA4IBQBAABQCgCdASpAADAAPvFopU6ppiOiNVv4ATAeCWMAxuxIC5P9pLs5eIAoIgoZ4CwQ5+WFurWZdZrXNXlyODAF6rXW805PDDZdqnEtrK7lgxiXXfhVcLnmMb+o9qZAAP7wAaeZyz0McDaHH/CwfENETUJS2VECV32hINoRsVgEE8tjipps5HdZCbXZX4fbEqnLjPTYdSY4fDOFBx9oImxRNvs/+WdqHN4nDkT3PCte6sJscBFrD6S6Fu3PnlGxIbBdpoJc+a1wFPVW2XkuAFhT1dOIwJfFM2bhPrfjcngU0qY+pnn3yauB1QB5GWIP0i6Ju15/lIxtdc8EFa+UEwWOGS60ZOy8nE025TeJfhZJu4lzBQJTAAA=",
       "variants": {
         "content": {
           "path": "/assets/blog/trip-to-southern-utah/bryce-amphitheater-overlook-content.webp",
@@ -743,6 +759,7 @@
       }
     },
     "/assets/blog/trip-to-southern-utah/bryce-hoodoo-columns.webp": {
+      "placeholder": "data:image/webp;base64,UklGRogBAABXRUJQVlA4IHwBAACQCgCdASowAEAAPtlgp06oJiQiN/49UQAbCUAXjg2ZLoPgRF8tO5J6STu7Rvzwqpn2tjU/EcjSd9H2tUJHNVV0z5oAZzpRu06YrT+a73SCtWSGKbvjcoTJxsRRhgAA/sdl7qru+N6b3k34a1CA1MqebWFYhkvxo3VEdvLfey5P2WNlG9HnjfEhUF0UpiLspY36qhNqrNXXnWqQkpoaL6uG41FHXOaEzF6Tt3XOsSzzZz9QdH6vN0Dl6uX8g4Qx/5yrj91eEcl3hCA7tFTZbcJeNSecB96djShQ24kWTy3qbiBFttZBePisKzukTnGdn0qlzcyufn0gpfT8G13I+4FvVrbuJXHngWbqxs5O9wPpla9nnAzHVLUVmkVNFw0aCwqcjChp8d1Yq4LFkKUXmHPdKm78lklOxzzljtIJ0j8SDhCQxSxYXyo2MMD+v7e9jL2X3IKq1EUzl2Cf65Ha8cCWoS26BqwpWPLfzmq78KkE5vv5Q99c5f1spQAAAA==",
       "variants": {
         "content": {
           "path": "/assets/blog/trip-to-southern-utah/bryce-hoodoo-columns-content.webp",
@@ -757,6 +774,7 @@
       }
     },
     "/assets/blog/trip-to-southern-utah/bryce-hoodoo-wall.webp": {
+      "placeholder": "data:image/webp;base64,UklGRk4BAABXRUJQVlA4IEIBAABQCQCdASpAACAAPvVgqU6qpSOiN/gIAVAeiUAYYynBAFS4zVApCjUpIYp8aZ0pRJe0Dm15+wf0q6Z4L7RVGj+jpHjJ2t9YK98fpXM0Z5dOayp8QAD5vqVN7WyBhrcsYcEXYbk60JF84W7BOkl/BrT1ReYe46iODL5xPbuy9o+gazB7+Iv1GTCFtwaSzz8HvkDxXNY0f8rXTk5qVDhwt03K6c0pCSzlu+S3PYia07SM+JznHL4CfZRXPTPJba4M9ZEPy9x5WckrYbtaBBLG9Xd8yUZ/Imglt1rw30tSKYZUA2ND+4kuokMick/Gv9b4AvAJ35dwZsazbxdikN1AwyALG34qqAqOpJ/h0pAj/qP/d+A6qYK/3Zb5mQenoYl9xjgKIAu9jolagHY6XCjK9HVIVnlblrYaDenzIEcZgigAAAAA",
       "variants": {
         "content": {
           "path": "/assets/blog/trip-to-southern-utah/bryce-hoodoo-wall-content.webp",
@@ -771,6 +789,7 @@
       }
     },
     "/assets/blog/trip-to-southern-utah/bryce-hoodoos-clouds.webp": {
+      "placeholder": "data:image/webp;base64,UklGRoQBAABXRUJQVlA4IHgBAACQCgCdASowAEAAPvFmq06ppaQiMrbcyTAeCUAWo4FBow9ZD13GP0m3L8yavU6vLkwUr9G+d2oEeyz2Eqri5Yu9EtGXUwtfiXqVLjK/dmLDc9s7UQHYGtj4Nt1tReAA/ujQG0Ls58Uoscli6mjsW/FI7xNH/VyZ0poTziLPcmRn4wB+dTzDpWHm3o2fQvlyqPVb67eiBqZ/ivDnK1ET8B4ESuNkKf2QdjtvMzKIrnT4EuTp4Co5pdN871u3lscgxzxGl+bXRkbW0Oc+66Amitu2O3M5eYJ8vLoPPGrub+/JpmZSptwYhyKatb4zk00QAqEIx+icF5pdHf8Ffhrmu8PnF3HHB/7YX/fAgWcn5PT9GqHFO+HpVOHxRo19iL6GLkCJV6rPAiPLO0+xTLgHW9CwU4coVxqrHUFC9nQBCUGZrgZt0BgAqICa0ZSao2LpuM+7tOSWD29ozjWHtboOXrKENj1eUZ3XZjLPHO8D7cmkKc5IDf9KjAAA",
       "variants": {
         "content": {
           "path": "/assets/blog/trip-to-southern-utah/bryce-hoodoos-clouds-content.webp",
@@ -815,6 +834,7 @@
       }
     },
     "/assets/blog/trip-to-southern-utah/lower-calf-creek.webp": {
+      "placeholder": "data:image/webp;base64,UklGRkoBAABXRUJQVlA4ID4BAACQCQCdASowAEAAPvFkpk6ppaOiNVgMATAeCWYAwNoSJaSjmK5xe9g4Y6uZJT4ijh1aJ+kuBhHitYGJH1muZLE+IiWbyfb0NhhQHfaM4qPJPls0MEWYAP60MWheXq77H/hQgmbeRvAIZEKk7YctBZxqf0OeNDl8GTwSKcdGnCGeJIQ3aZz5J7XyyrElVmE1m0z33NDtMh9Kw2OZoywa3Z7/F2txXCCzCusNcSbAe2KzqtcaBGYxwWnkpsdFXZsqv0NL9GORcWZOKDvU/kvF4ZE4OsupVG3as+xlUQneSITZJi71VNdJbHsJW10mwqIUSlww8tDVLnHK2+nvwT7W4pNMTLawF088PS00Ig9SeXeIo6GL4Q3qKQo03T00oCL6gmonI5p+XKrw8+YyZV+C90JRJp9eUh9Cz4KcPkcoAAA=",
       "variants": {
         "content": {
           "path": "/assets/blog/trip-to-southern-utah/lower-calf-creek-content.webp",
@@ -829,6 +849,7 @@
       }
     },
     "/assets/blog/trip-to-southern-utah/mossy-cave.webp": {
+      "placeholder": "data:image/webp;base64,UklGRlABAABXRUJQVlA4IEQBAACwCQCdASowAEAAPvFqqk6ppqQiMrksyTAeCUAXmwhoPti10zeSCAmmODXNGlzFRG6avQ1+fw0fOPS4AOGxpAzSr4DjXvpE2C4nfbMnllINFDtvu56AAAD+Um3Px27gH9KdQaO+cj0w3lO7x15HVNnYNyvrZxpW6YGaSrsH1jW295KHOOcDIIxKSvYkWS2FTqnbPPMqT5nlyJC5dRMq8Wh5mv8i2tRQYN4AA1orWCLOIDs3UmI5nyxB0AYy10XLlGy0Ei6wCOZ7xiEkX0swzoowHkI4PUOlxQCBH0YCpSarbddAjmThg7OHzBvmAI4dk+z8bgagzzn3/COps35j04NtFiDVHfYNRbKOwLFLM6w+IJf+IzYTFAG62eGNB/YBExhrrNYfxOGNd/citx5TQsY4IzKN/uov+dTwGmlAfSMbTsKAAAA=",
       "variants": {
         "content": {
           "path": "/assets/blog/trip-to-southern-utah/mossy-cave-content.webp",
@@ -843,6 +864,7 @@
       }
     },
     "/assets/blog/trip-to-southern-utah/ofland-airstream.webp": {
+      "placeholder": "data:image/webp;base64,UklGRvoAAABXRUJQVlA4IO4AAAAwCQCdASpAADAAPu1gpk6ppaOiOrZoATAdiWMAt3xaemlPRWRvldS3RPV3Xx/FqFNsdT5XtSop/ec4ReZa4gPfUD7kdYhvLPTiWGQielBgm/QAAP7iHfUQgfe9xW6T9T/RYuGPvmUMwDKCx1rUECR49pHqWUnppdETVWLfrC4cRiIxnu52IIDSDtD6G3XZqIbELLbYjrdOexUO1u0pn+FtNMsz1GJsmBBryjmazItRKVkVURNJTCrWjI896rgELd/+n/aPI5leDu/8HZuF1EP60mm1RmGC9zDpLJ2+1WikzCfJZgDxdZwJroSgAAAA",
       "variants": {
         "content": {
           "path": "/assets/blog/trip-to-southern-utah/ofland-airstream-content.webp",
@@ -857,6 +879,7 @@
       }
     },
     "/assets/blog/trip-to-southern-utah/red-canyon-pink-ridge.webp": {
+      "placeholder": "data:image/webp;base64,UklGRqwBAABXRUJQVlA4IKABAABwCwCdASowAEAAPtlank6oJSKjOrzMAQAbCWgAuzkAOjNNw7z65LmThuFEf77X27Z+vxgJZMNI6JYJs2NXPg9jXfPJ/+H7fhQs9dubRafVrLv9Sz/hT/FWLIicl9VD/voofaQAAPnCRl3gSPmY2VtZ6uXXc9V/iC+IKl3Q9FfBqKt8AO0VVSnQ2QHBZqc3ywobF5lzpT2OoGY3BZDcJRSpsDdKmP1NiJAS8mHzNd1V8NaBOGpuWdAtoBXW16kYskeKp47AfZsxMHlHvAlyja+fBAzt+93q52nDm8kpTDnt6MsZKzEhzgO+QFCeFGVERj7hFCrLmb80atwhaMotpVNSjzrWg6j0bupD9Vk7HlHx9ecSIDLz2GmEH87EO6AznxBKZQeqbOZ5zdwBwGtC9WyGVhDkb/rGuV72l7L9DwhxpipQs1e6jlWPaHQpX/5EBNcwgDE9GSvvN/zSe0Xdetmx9RsCNuLXSTqZ9N0RjqKrpT68UNcGZp3B0PH6znaOfe+KU+oRSBGebdTL+mbo5JaFJGgQefA2kdljFlIZiwAAAA==",
       "variants": {
         "content": {
           "path": "/assets/blog/trip-to-southern-utah/red-canyon-pink-ridge-content.webp",
@@ -871,6 +894,7 @@
       }
     },
     "/assets/blog/trip-to-southern-utah/zion-watchman.webp": {
+      "placeholder": "data:image/webp;base64,UklGRvIAAABXRUJQVlA4IOYAAABwBwCdASowAEAAPwFyslKrJqSvrVZoAfAgCWIAxnoAA0hMsSY6+1GnpbjytuK3ifFWsBPgGNooZFgYsBUroLBhAUa/gAD4VpSireHPtj97JX84d2fEXU2JnXkQYPY6fGIxiUdZ/TBZcGhWWUvnYFIsMdrF7yJAcATfy2nwNNTEcT6go1+h3BLzhjvcihNcoEoiujRODQ4Rcgi3QjBFN1EbmlRRz2boSBCs2z7oS4KCw4rTzIEd6xSwR6UL5vZxlDpbkRQ+0iUkbJSBqiRXy+guzgf3KNF/Smqr2uWqAh9bM0sDwAAAAA==",
       "variants": {
         "content": {
           "path": "/assets/blog/trip-to-southern-utah/zion-watchman-content.webp",
@@ -915,6 +939,7 @@
       }
     },
     "/assets/blog/two-nights-in-desolation-wilderness/desolation-granite-trail.webp": {
+      "placeholder": "data:image/webp;base64,UklGRoIBAABXRUJQVlA4IHYBAAAwCwCdASpAADAAPvloqE6qpiOmN/HKqVAfCWIAyQhUvthOYHgEFCDfEpjdBUog6o+Q0CaoV/+WQfDAAfJxTnYW9vVTntQFWlkkWV26OwwNCKtDu7vwiOrI6LtYfEIayQZCUAD9UJsR/QlFMNdZdVu1mkk0+Q6qAOnOMBakLboRZleJcRH3DEfyym5zmpH6HIh7/Zp1vhHLgAXNzBbmN7mDnWMErNaYBRTPglLbIfFtRiy5UgaA8vKhzyOq01l/h7/Snv67egPh5Pi6k+/47kR2wsKi7p5yk1zG7MY+Ux30Bhs62nTN9+q3mPZA85qinOdEMVLCWS5aN5XbGCs+zdLLbzU166x25t17sHY6ZANy1hY02/3opJi/Rax9quMmnS56ZVKwEM9dj8wXnS1WPtfX2EonETrRJa6c3Q1ttI+6DJOLHv8R9XBNl34GXyeixultaikOppxxdzk/zSn2hNblYpjOaZaMfeoxcuLIDdVJwmbBElYAAA==",
       "variants": {
         "content": {
           "path": "/assets/blog/two-nights-in-desolation-wilderness/desolation-granite-trail-content.webp",
@@ -929,6 +954,7 @@
       }
     },
     "/assets/blog/two-nights-in-desolation-wilderness/granite-lake-camp.webp": {
+      "placeholder": "data:image/webp;base64,UklGRmABAABXRUJQVlA4IFQBAABQCwCdASpAADAAPvFmpU6ppaMiNVgMATAeCWMAt/IA+P2kCAUqXb/ONl6Nkgj6e9+LqX+IbnylZZwjDzGNWqPFYkUztpbuJdpf9yvbhd4FUM3krcR4JeeBq/N16Ybx32L8dAAA25u3xHm9MjNj8UILY+xiG/9vmEMPXggsVf0+DDGSyMnskXMspm3zOAN7hyGUXTkdW3usUKwTcNw4WhsXSeHVHXp980uIu1paRaop/Im99lxH7fQIXvNZxQ5vAzY2lr2JmipDHd+oVsD8GNS9XFqrSrP/OQxeLI6NmdK0u+fKRLkaARchRkZHPVwQPKIq2D93QvQix4pKBNM5K8c7SiJFAPWu/pnKQ0brwHo6tELpl6J5ddsyGH3BGBMu44OIqkqrXRfTJ3tqQRNBntY85F9Ar9BVd+GR70Txfhjo4NDfPBwo6D654a7jltHAZKFNzgAA",
       "variants": {
         "content": {
           "path": "/assets/blog/two-nights-in-desolation-wilderness/granite-lake-camp-content.webp",
@@ -943,6 +969,7 @@
       }
     },
     "/assets/blog/two-nights-in-desolation-wilderness/upper-velma-morning.webp": {
+      "placeholder": "data:image/webp;base64,UklGRpoBAABXRUJQVlA4II4BAAAQDACdASpAACsAPwFyr1QrJiOjKBVbiWAgCUAYTwtgjj4Z9AWxsB83gl3UxfNRdS60xp+fNlNL8Ks7ZN1t3X6ZRgdXwiDaqeajSC+kZjsCd+nE9vqzw7fGG4rD5x8/6RWGZmjdmpeApQAA7QV3vv+d+U7KZAobvtLmYd/7s7BJKEl1+vVKVAeSHc/iccDVW1MFnR9N87ChooZRKSsapr1aQvRfTqtWBSsuDmdh0VRfqZta3c0UiEJ9ii/pSvDvts04XgM3oN3R+kKAlVZHER2krCtH/R2IzBvgJi0Vk7NwdcXtNJf5oWDcE4wUMIk5sDLg7IGPETZzLlhsuaOMm+WuBHgwo0+P4FzovNngsUnEKtVTUjhBbltm/Jq0LC5ADpVGXgErjvoK+44OLsmkhBfQXDpnp2+80fuSi5ZZQZNRjg08OUflGuo/qXFKXnKM9GYp/oz/Ov/3ycm2nqQ2bH5pt1fWDWBdB2hetoRKxGRECxEaUvE5rJJLeHj9vTOYchiujFALqSemKBjupAAAAA==",
       "variants": {
         "content": {
           "path": "/assets/blog/two-nights-in-desolation-wilderness/upper-velma-morning-content.webp",

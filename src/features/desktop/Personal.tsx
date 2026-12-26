@@ -270,6 +270,9 @@ export function Photos(props: ContentProps) {
     >
       <figure className="photograph">
         <img
+          key={current.photo.src}
+          width={current.photo.width}
+          height={current.photo.height}
           style={{
             width: zoom * 100 + "%",
             maxWidth: "none",

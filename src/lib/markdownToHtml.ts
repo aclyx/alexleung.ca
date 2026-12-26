@@ -10,9 +10,11 @@ import remarkRehype from "remark-rehype";
 
 import { BASE_URL } from "@/constants";
 import {
+  getImagePlaceholder,
   getImageVariantSourceSet,
   getInlineContentVariantProfile,
   getLargestImageVariant,
+  type VariantInfo,
 } from "@/lib/imageVariantManifest";
 
 const sanitizeSchema: Schema = {
@@ -114,6 +116,16 @@ function videoSource(src: string, type: string): Element {
   };
 }
 
+// Only interpolate build-generated assets into CSS, never a Markdown URL.
+function mediaStyle(src: string, variant?: VariantInfo, poster = false) {
+  if (!variant) return;
+  const ratio = `--media-ratio: ${variant.width} / ${variant.height}`;
+  const preview = getImagePlaceholder(src);
+  if (!preview) return ratio;
+  const layers = poster ? `url("${variant.path}"), ` : "";
+  return `${ratio}; --media-preview: ${layers}url(${preview})`;
+}
+
 function rehypePostLinksAndMedia() {
   const inlineContentVariantProfile = getInlineContentVariantProfile();
 
@@ -154,13 +166,18 @@ function rehypePostLinksAndMedia() {
       ) {
         const label = String(poster.properties.alt || "Play video");
         const clip = articleClips.get(href);
+        const src = poster.properties.src;
+        const still = getLargestImageVariant(src, inlineContentVariantProfile);
+        const style = mediaStyle(src, still, true);
         node.tagName = "video";
         node.properties = {
           controls: true,
           playsInline: true,
           preload: "none",
-          ...(clip ? { muted: true, width: 1280, height: 720 } : { src: href }),
-          poster: poster.properties.src,
+          ...(clip ? { muted: true } : { src: href, style }),
+          width: still?.width,
+          height: still?.height,
+          poster: still?.path ?? src,
           ariaLabel: label,
         };
         node.children = [
@@ -181,7 +198,7 @@ function rehypePostLinksAndMedia() {
           );
           const video = { ...node };
           node.tagName = "span";
-          node.properties = { dataClip: clip.name };
+          node.properties = { dataClip: clip.name, style };
           node.children = [video];
         }
         return;
@@ -208,6 +225,7 @@ function rehypePostLinksAndMedia() {
       );
       const primarySrc = primaryVariant?.path || src;
       properties.src = primarySrc;
+      properties.style = mediaStyle(src, primaryVariant);
       properties.loading = "lazy";
       properties.decoding = "async";
       properties.fetchPriority = "low";

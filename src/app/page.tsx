@@ -67,6 +67,7 @@ export default function Page() {
           <ResponsiveImage
             src={photo.path}
             srcSet={getStaticImageSourceSet("homeFeature")}
+            placeholder={photo.placeholder}
             alt="Campsite beside Granite Lake, with backpacks and cooking gear on the granite"
             width={photo.width}
             height={photo.height}
@@ -134,6 +135,8 @@ export default function Page() {
                 <img
                   loading="lazy"
                   src={photo.src}
+                  width={photo.width}
+                  height={photo.height}
                   alt={photo.alt}
                   className="mx-auto max-h-[75vh]"
                 />

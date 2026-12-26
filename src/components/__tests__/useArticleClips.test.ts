@@ -1,5 +1,6 @@
 import { renderHook } from "@testing-library/react";
 
+import styles from "../articleClips.module.css";
 import { useArticleClips } from "../useArticleClips";
 
 const originalObserver = window.IntersectionObserver;
@@ -87,6 +88,43 @@ function setup() {
 afterEach(() => {
   window.IntersectionObserver = originalObserver;
   jest.restoreAllMocks();
+});
+
+it("keeps the poster through play until a frame is presented", () => {
+  const { clip, hook, scrollTo } = setup();
+  const box = clip.parentElement!;
+  hook.rerender(false);
+  const request = jest.fn().mockReturnValue(9);
+  clip.requestVideoFrameCallback = request;
+  clip.cancelVideoFrameCallback = jest.fn();
+  hook.rerender(true);
+  scrollTo(1);
+  clip.dispatchEvent(new Event("loadeddata"));
+  expect(box).toHaveClass(styles.pending);
+  request.mock.calls[0][0]();
+  expect(box).not.toHaveClass(styles.pending);
+
+  hook.rerender(false);
+  hook.rerender(true);
+  expect(box).toHaveClass(styles.pending);
+  hook.unmount();
+  expect(clip.cancelVideoFrameCallback).toHaveBeenCalledWith(9);
+  expect(box).not.toHaveClass(styles.pending);
+});
+
+it("falls back to loadeddata without frame callbacks and keeps an existing frame", () => {
+  const { clip, hook, scrollTo } = setup();
+  const box = clip.parentElement!;
+  scrollTo(1);
+  expect(box).toHaveClass(styles.pending);
+  clip.dispatchEvent(new Event("loadeddata"));
+  expect(box).not.toHaveClass(styles.pending);
+  hook.rerender(false);
+  Object.defineProperty(clip, "readyState", {
+    value: HTMLMediaElement.HAVE_CURRENT_DATA,
+  });
+  hook.rerender(true);
+  expect(box).not.toHaveClass(styles.pending);
 });
 
 it("loops only the silent clips in view and preserves a reader's pause", () => {
