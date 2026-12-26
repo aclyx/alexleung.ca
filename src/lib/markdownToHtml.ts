@@ -174,7 +174,7 @@ function rehypePostLinksAndMedia() {
           controls: true,
           playsInline: true,
           preload: "none",
-          ...(clip ? { muted: true } : { src: href, style }),
+          ...(clip ? { muted: true } : { src: href }),
           width: still?.width,
           height: still?.height,
           poster: still?.path ?? src,
@@ -196,15 +196,25 @@ function rehypePostLinksAndMedia() {
             ),
             videoSource(href, "video/mp4")
           );
-          const video = { ...node };
-          node.tagName = "span";
-          node.properties = { dataClip: clip.name, style };
-          node.children = [video];
         }
+
+        // Print engines can omit both video frames and CSS backgrounds.
+        // Keep the Markdown image and reuse the video’s cached poster.
+        const video = { ...node };
+        poster.properties = {
+          dataPrintPoster: true,
+          src: video.properties.poster,
+          alt: label,
+          width: still?.width,
+          height: still?.height,
+        };
+        node.tagName = "span";
+        node.properties = { dataClip: clip?.name, style };
+        node.children = [poster, video];
         return;
       }
 
-      if (node.tagName !== "img") {
+      if (node.tagName !== "img" || node.properties.dataPrintPoster) {
         return;
       }
 

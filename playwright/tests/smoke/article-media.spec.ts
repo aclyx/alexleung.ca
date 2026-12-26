@@ -49,6 +49,33 @@ for (const reader of [true, false]) {
     await image.evaluate((img: HTMLImageElement) => img.decode());
     await expect(image).toHaveCSS("background-image", "none");
   });
+
+  test(`${reader ? "Reader" : "Standard view"} prints stills for all three animations before playback`, async ({
+    page,
+  }) => {
+    await page.route("**/*.mp4", (route) => route.abort());
+    await page.goto(reader ? post : post + "?view=page");
+    const body = page.locator(
+      reader ? ".window.front .bodytext" : "main .prose"
+    );
+    const clips = body.locator("[data-clip]");
+    await expect(clips.locator("button")).toHaveCount(3);
+    await expect(clips.locator("img:visible")).toHaveCount(0);
+
+    await page.emulateMedia({ media: "print" });
+    await expect(clips.locator("video:visible, button:visible")).toHaveCount(0);
+    await expect(clips.locator("img:visible")).toHaveCount(3);
+    for (const clip of await clips.all()) {
+      const poster = clip.locator("img");
+      const src = await clip.locator("video").getAttribute("poster");
+      await expect(poster).toHaveAttribute("src", src!);
+      await poster.evaluate((img: HTMLImageElement) => img.decode());
+    }
+
+    await page.emulateMedia({ media: "screen" });
+    await expect(clips.locator("img:visible")).toHaveCount(0);
+    await expect(clips.locator("video:visible")).toHaveCount(3);
+  });
 }
 
 for (const javaScriptEnabled of [false, true]) {

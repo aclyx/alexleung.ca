@@ -78,6 +78,7 @@
 }
 
 @media print {
+  .pending::before,
   .clip > button {
     display: none;
   }
