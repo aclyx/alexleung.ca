@@ -16,9 +16,9 @@ Now the generator writes the paths to a manifest when it creates the images. Thi
 
 ## Generate files and metadata together
 
-For a blog cover, I add a WebP source under `public/assets/`, reference it in the post’s `coverImage` frontmatter, and run `yarn image:variants`. The same command discovers local images referenced in Markdown. `yarn build` runs it before the static export, so adding a post does not require a separate list of images to process.
+For a blog cover, I put a WebP file under `public/assets/`, set `coverImage` in the frontmatter, and run `yarn image:variants`. It also finds local images in Markdown. `yarn build` runs the command before the static export, so I don’t keep a separate list of images.
 
-The generator defines profiles for different uses: three card widths, two hero widths, and two inline-content widths. It uses those definitions both to generate the files with `cwebp` and to populate the manifest. Each source path maps to the available variants, with dimensions read from the files themselves. For example, the hero entry for this post’s cover is:
+I use three widths for cards, two for hero images, and two for inline images. The generator uses those profiles to resize the images with `cwebp` and write the manifest. It reads the dimensions from the files themselves. Here’s the entry for the larger of this post’s two hero images.
 
 ```json
 "hero": {
@@ -28,12 +28,14 @@ The generator defines profiles for different uses: three card widths, two hero w
 }
 ```
 
-For this cover, I can ask for the hero profile using the original image path. The manifest tells me which files to use (`hero-sm` and `hero`) and how wide they are. If I change the widths in the generator, `srcSet` picks up the change on the next build.
+I can ask for the hero profile using the original cover image path. The manifest tells me which files to use (`hero-sm` and `hero`) and how wide they are. If I change the widths in the generator, `srcSet` picks up the change on the next build.
 
 ## How wide will the image be on the page?
 
-Cover helpers select the largest available variant in the requested profile for `src` and build a width-based `srcSet` from the available entries. `ResponsiveImage` passes those values to a native `img`. For inline images, the Markdown conversion applies the same lookup before producing HTML, adding dimensions and lazy loading along with the responsive sources. The post itself keeps an ordinary Markdown image reference.
+The generator knows how wide each file is, but it doesn’t know whether I’ll use the same photo as a thumbnail or stretch it across the page as a cover. That’s why I left `sizes` in the rendering code. It tells the browser how much room the page has for the image.
 
-I left `sizes` in the rendering code. The generator knows how wide each file is, but it doesn’t know whether I’ll use the same photo as a thumbnail or stretch it across the page as a cover.
+For this cover, the image helpers use the largest available hero image for `src` and build `srcSet` from the filenames and widths in the manifest. `ResponsiveImage` passes both to an `img` element along with `sizes`.
 
-A broken manifest and a missing variant fail differently. The loader rejects missing or empty `cover.card`, `cover.hero`, and `inlineContent` profile definitions. An individual blog image can fall back to its source when no matching variant is available. With fewer than two available variants, it gets no `srcSet`. The page can look fine even when the browser has downloaded the large original.
+For inline images, I write ordinary Markdown. The converter does the same lookup and adds the dimensions, responsive sources, and lazy loading.
+
+The loader rejects a manifest with a missing or empty `cover.card`, `cover.hero`, or `inlineContent` profile. But even with all three profiles defined, a particular image can be missing variants. With fewer than two widths to choose from, the page leaves out `srcSet`. With none, the browser can end up downloading the large original and the page still looks fine.

@@ -14,9 +14,9 @@ I felt like doing something nostalgic, so I revisited two old interests by build
 
 ## Load flow in the browser
 
-Earlier in my career, I was more drawn to electrical power engineering than to software. I was especially fascinated by power-system analysis tools like PSS/E. The core problem was interesting: solve for voltages, phase angles, and power flows in a nonlinear system. The real utility models I had seen were much larger than the IEEE reference cases I used, so I carried the impression that the solvers themselves were heavy, specialized systems.
+Earlier in my career, I was more drawn to electrical power engineering than to software. I was especially fascinated by power-system analysis tools like PSS/E. The problem that interested me was solving a system of nonlinear equations to find the voltages, phase angles, and power flows in a grid. The utility models I’d seen were so large that I pictured the solvers themselves as heavy, specialized systems.
 
-The browser tool used a Newton–Raphson solver on reference networks ranging from 9 to 118 buses. I put the network, editable inputs, solver, and results in one place. I could change a bus input, run the calculation, and inspect the resulting voltages and branch flows without moving between a model and a separate output view. That made load flow easier to reason about than equations alone.
+My browser tool used Newton–Raphson on IEEE reference networks ranging from 9 to 118 buses. A bus is a point where lines, loads, or generators connect. I could change an input at one bus, run the calculation, and see the voltages and branch flows without switching views. That made load flow easier to reason about than equations alone.
 
 The reference cases converged quickly, but they were small next to the utility models I had seen in PSS/E, and I did not try anything that large in the browser.
 

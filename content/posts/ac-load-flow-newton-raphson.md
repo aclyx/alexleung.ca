@@ -1,7 +1,7 @@
 ---
 title: "Solving AC Load Flow with Newton–Raphson in the Browser"
 date: "2026-11-07"
-excerpt: "I built a browser tool so I could change one load and see how voltages and power flows change across the grid."
+excerpt: "Changing one load can shift voltages across the grid. I find it much easier to see what’s happening on a diagram than in the equations."
 coverImage: "/assets/blog/ac-load-flow-newton-raphson/cover.webp"
 coverAlt: "The Load Flow Analysis tool showing a three-bus single-line diagram with power-flow arrows between the slack, generator, and load buses"
 tags:
@@ -84,7 +84,7 @@ $$
 
 We add the correction to the guess and recalculate the mismatch and Jacobian at the new point.
 
-The tool works in per unit, where 1 pu of voltage is nominal and 1 pu of power is 100 MVA in its reference cases. It begins from a flat start, with every unknown magnitude at 1 pu and every unknown angle at zero, and stops when the largest mismatch falls to $10^{-6}$ pu.
+The tool works in per unit. In the reference cases, 1 pu of voltage is nominal and 1 pu of power is 100 MVA. A flat start puts unknown magnitudes at 1 pu and unknown angles at zero. The solver allows up to 30 iterations and reports convergence when the largest absolute mismatch is at most $10^{-6}$ pu.
 
 ## Which edits need a new solution?
 
@@ -94,7 +94,7 @@ Moving a bus across the diagram shouldn’t change the voltage anywhere. Moving 
 
 ![Data flow through the tool. Reference cases and user edits feed the editor state. toLoadFlowCase reduces it to the electrical model as a JSON string called modelKey, and the load slider scales that into the model. The solver validates the model and runs Newton–Raphson on the main thread. A converged check then passes results to the single-line diagram, summary strip, and tables. A dashed path carries bus positions and selection from the editor state straight to the single-line diagram, with no solve.](/assets/blog/ac-load-flow-newton-raphson/solver-architecture.webp)
 
-`toLoadFlowCase` copies just the electrical model out of that state, leaving out bus positions and the current selection. I use a JSON string of that copy, `modelKey`, and the load slider’s value to memoize the model.
+`toLoadFlowCase` leaves out bus positions and the current selection. I turn the result into a JSON string, `modelKey`, so I can reuse the electrical model until that string or the slider setting changes.
 
 The slider scales every load’s $P$ and $Q$ together and leaves generator $P$ setpoints fixed. The slack bus makes up the difference in real power, including any change in line losses.
 
@@ -110,7 +110,9 @@ On an Apple M4 in Chromium, a slider step takes about 50 ms when the 118-bus cas
 
 A single-line diagram draws each balanced three-phase circuit as one line. In the tool, each bus is a card showing its type, voltage magnitude, and angle relative to the slack bus. Its color shows a voltage band, a visual guide rather than an equipment limit. Real power is drawn in solid blue and reactive power in dashed purple, together or one at a time.
 
-Try reducing the reactive power at the Load Bus by 30 MVAr in the default three-bus network. Reset the network and reduce the real power by 30 MW instead. The first change raises the voltage at that bus more than twice as much as the second.
+In the default three-bus network, select the Load Bus and open “Edit selected element” below the diagram. The tool only shows the current solution, so note the voltage at that bus before and after each change.
+
+Try reducing the reactive load by 30 MVAr. Reset the network and reduce the real load at the same bus by 30 MW instead. The first change raises the voltage more than twice as much as the second.
 
 Each line is drawn as two halves with separate arrows, because the power at its two ends can differ. The tool reports power as positive into the line at each end, following [MATPOWER’s branch convention](https://matpower.org/docs/ref/matpower7.1/lib/idx_brch.html), and the sum of the two is what the line absorbs. In the IEEE 9-bus case below, the arrows on the Bus 2–Bus 8 branch meet in the middle, with reactive power entering from both ends.
 
@@ -120,16 +122,16 @@ The diagram, including dragging buses and arranging them automatically, was [the
 
 ## Limits of the tool
 
-To compare the two changes at the Load Bus, you have to note the voltages as you go. The tool only shows the current solution. If I could save a solution, I could shade each bus by how far its voltage moved after an edit.
+With a saved solution, I could shade each bus by how far its voltage moved. That would make the Load Bus comparison much easier.
 
-Editing the network is awkward, too. I can select and arrange buses on the diagram, but I have to edit them one bus or line at a time in a form below it. That form and the separate panel for adding and connecting buses both start collapsed. I can’t enter shunt capacitors there, though the solver models the ones in the IEEE cases. It would help to edit the network right on the diagram.
+Editing is awkward, too. I can arrange buses on the diagram, but I have to edit one bus or line at a time in the form below it. That form and the panel for adding and connecting buses both start collapsed. I can’t enter shunt capacitors there, though the solver models the ones in the IEEE cases. It would help to edit the network right on the diagram.
 
 Even healthy voltages can be misleading. At a PV bus, the solver lets the generator supply whatever reactive power $Q$ it takes to hold the voltage. The case data includes reactive power limits, but the solver doesn’t enforce them.
 
-In the IEEE 14-bus case at 150% load, the tool reports “Converged” with every bus at 1.00 pu or above. All four PV generators are past their limits. The one at Bus 2 supplies 101 MVAr against a limit of 50. Holding those four at their limits and solving again, with the slack bus still unlimited, drops Bus 14 to 0.903 pu.
+In the IEEE 14-bus case at 150% load, the tool reports “Converged” with every bus at 1.00 pu or above. All four PV generators are past their limits. The one at Bus 2 supplies 101 MVAr against a limit of 50. In a separate calculation with those four held at their limits and the slack bus still unlimited, the voltage at Bus 14 drops to 0.903 pu.
 
 “Converged” tells me the power balances at every bus. It doesn’t tell me whether the generators are within their limits or the lines are within their thermal ratings.
 
-Each bus connects to only a few others, so most of the Jacobian is zero. The solver still stores it as a dense matrix and solves it by Gaussian elimination. On the 118-bus case, this fits within the slider-step time above, but a network with 100 times as many unknowns would need about a million times the work per iteration.
+Each bus connects to only a few others, so most of the Jacobian is zero. The solver still uses Gaussian elimination on a dense matrix. That’s fast enough for 118 buses, but the work per iteration grows roughly as the cube of the number of unknowns. With 100 times as many, that’s about a million times the work.
 
 The tool’s cases are small next to the utility models I had seen in PSS/E. I did not try one that large in the browser, and with a dense solver I doubt it would run well.

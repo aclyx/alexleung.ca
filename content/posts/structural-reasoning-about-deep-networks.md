@@ -30,6 +30,8 @@ The same idea shows up in LoRA, a way of adapting large language models. There, 
 
 ## Softplus vs ReLU
 
-I expected softplus to be easier to train with than ReLU. That intuition came from smooth optimization. Softplus is differentiable everywhere and its derivative is never zero. ReLU is flat for negative inputs and isn’t differentiable at zero.
+Softplus and ReLU are two nonlinear activation functions we can put between layers. I expected softplus to make the network easier to train.
+
+That intuition came from smooth optimization. Softplus is differentiable everywhere and its derivative is never zero. ReLU is flat for negative inputs and isn’t differentiable at zero.
 
 In the experiments Chapter 6 cites, ReLU outperformed softplus. The chapter points out that for positive inputs, ReLU has a constant derivative of one, so the activation passes the gradient through unchanged. For negative inputs it returns zero. Which units are active depends on the input, so each input effectively selects a subnetwork. I’d put too much weight on smoothness.

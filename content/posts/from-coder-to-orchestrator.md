@@ -12,7 +12,7 @@ series: "AI Tools and Workflows"
 seriesOrder: 1
 ---
 
-In early 2024, I used AI mostly for snippets, error explanations, and small refactors. By 2026, I was handing agents larger tasks and spending more of my attention on constraints, review, and the edge cases they missed. Implementation could run in parallel, but the plans and finished changes still came back to me.
+In early 2024, I used AI mostly for snippets, error explanations, and small refactors. By 2026, I could have several agents working on larger tasks at once. Each plan still came back to me, and so did the code. I was spending more of my time spelling out constraints and looking for edge cases the agents had missed.
 
 ## Reviewing the plan before the code
 
@@ -22,8 +22,8 @@ I could often tell from the plan that the agent was proposing much more than I n
 
 ## Repository context and checkpoints
 
-A lot of the mistakes came down to things the agent didn’t know about the repository. I keep my architectural preferences, testing requirements, and coding conventions in the repository so I don’t have to repeat them on every task. In the brief for a particular task, I can explain what I want to change, what constraints I’m working with, and what I’d like left alone.
+A lot of the mistakes came down to things the agent didn’t know about the repository. It’s hard for an agent to work out why a decision was made if nobody wrote it down. I keep my architectural preferences, testing requirements, and coding conventions in the repository so I don’t have to repeat them on every task.
 
-I often separate planning from implementation and turn the brief into checkpoints, running build, lint, and tests at each one. That gives me intermediate results to inspect.
+In the brief for a particular task, I can stick to what I want to change, what constraints I’m working with, and what I’d like left alone. I often turn that brief into checkpoints so I can review the work as I go. I run the build, linter, and tests at each one.
 
-This works best when the repository records the context behind its decisions. Agents still struggle with undocumented history, and frequent tool calls and retries add to the cost of a session. But that cost is worth it: delegating implementation leaves more of my time for the plan, the review, and the judgment calls that shape the result.
+Frequent tool calls and retries make a session more expensive. For me it’s worth the cost. Having an agent write the code leaves me more time to think through the plan and judge whether the changes solve the problem.

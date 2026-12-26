@@ -16,9 +16,11 @@ I recently finished [Part I of _Deep Learning_](https://www.deeplearningbook.org
 
 ## Two ways to look at linear regression
 
-Linear regression in [Chapter 5](https://www.deeplearningbook.org/contents/ml.html) brings linear algebra and probability together. With least squares, we choose the weights that minimize the squared distance between the predictions $Xw$ and the observed outputs $y$. Setting the gradient to zero gives the normal equations, $X^\top Xw = X^\top y$.
+Linear regression in [Chapter 5](https://www.deeplearningbook.org/contents/ml.html) brings linear algebra and probability together. Given the inputs $X$ and the observed outputs $y$, how should we choose the weights $w$?
 
-Now suppose the output noise is independent and Gaussian with a shared, fixed variance. The smaller that sum of squared errors, the higher the likelihood. Maximizing it gives the same fitted weights.
+With least squares, we minimize the sum of squared differences between our predictions $Xw$ and $y$. Setting the gradient to zero gives the normal equations, $X^\top Xw = X^\top y$.
+
+Now suppose the output noise is independent and Gaussian with mean zero and a shared, fixed variance. The log likelihood of observing $y$ is a constant minus a positive multiple of that same sum of squared errors. So the weights that minimize the error also maximize the likelihood.
 
 ## Keeping the foundations light
 

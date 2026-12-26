@@ -13,11 +13,9 @@ I wanted a place for my technical notes without another system to maintain. I al
 
 ## How this post gets its own URL
 
-The file for this post starts with a few lines of frontmatter, including the title and date. When I build the site, `blogApi.ts` reads the Markdown files and parses that frontmatter with `gray-matter`.
+The Markdown file for this post is `boring-blog-architecture.md`. Take off the `.md` and you have the slug, the part of the URL that comes after `/blog/`.
 
-`markdownToHtml.ts` converts the body to HTML with `remark` and `rehype`. I use `@tailwindcss/typography` for the prose, with the default backticks removed from inline code. The build also highlights code blocks like the one below with `rehype-pretty-code`.
-
-Next.js needs a list of slugs to know which URLs to build. I include unlisted posts in `generateStaticParams` because anyone with a link still needs a page to read.
+Next.js asks `generateStaticParams` which slugs to build pages for. I include unlisted posts here, too. Even if a post doesn’t appear in the blog index, anyone with the link should still be able to read it.
 
 ```typescript
 export async function generateStaticParams() {
@@ -28,13 +26,16 @@ export async function generateStaticParams() {
 }
 ```
 
-`output: "export"` in `next.config.mjs` tells Next.js to write a [static export](https://nextjs.org/docs/app/guides/static-exports), and `trailingSlash: true` gives each post an `index.html` inside its route directory. The build writes this post to `out/blog/boring-blog-architecture/index.html`. GitHub Pages serves it without a Next.js server.
+To build the page, `blogApi.ts` reads the file and uses `gray-matter` to parse the frontmatter, the few lines at the top that include the title and date. `markdownToHtml.ts` converts the rest to HTML with `remark` and `rehype`.
+
+The build highlights code like the example above with `rehype-pretty-code`. I use `@tailwindcss/typography` for the prose, with the default backticks removed from inline code.
+
+In `next.config.mjs`, `output: "export"` tells Next.js to write a [static export](https://nextjs.org/docs/app/guides/static-exports). With `trailingSlash: true`, each post gets an `index.html` in its own directory. The build writes this post to `out/blog/boring-blog-architecture/index.html`. GitHub Pages serves it without a Next.js server.
 
 ## Publishing from the same files
 
-The title and dates at the top of the file also show up elsewhere on the site.
+The title and dates in the frontmatter also go into the page’s SEO tags and JSON-LD structured data.
 
-- **Metadata**: Each post generates its own SEO tags and JSON-LD structured data.
-- **Sitemap**: A force-static Next.js metadata route uses the post loader to include listed posts and their publication or update dates in `sitemap.xml`.
+I call `getAllPosts` again for `sitemap.xml`, this time leaving out unlisted posts. I set the Next.js route to `force-static` so it builds the sitemap along with the pages. Each listed post gets its last update date or, if there isn’t one, its publication date.
 
 I publish a post the same way I’d ship a code change. I edit the files in the repository, rebuild the site, and deploy it.
