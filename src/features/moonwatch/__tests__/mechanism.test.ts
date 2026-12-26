@@ -159,6 +159,7 @@ import {
   handPaths,
   initialView,
   isHand,
+  openingOffset,
   rateFor,
   rateRows,
   runnerStudy,
@@ -178,6 +179,31 @@ test("the underside keeps the runner in place until it is explicitly lifted", ()
   expect(open.target).toEqual(under.target);
   expect(open.span).toBe(under.span);
   expect(open.highlight).toBe("finger");
+});
+
+it("opens seven groups from the outside in without reversing any layers", () => {
+  const { layers } = explosion({ ...initialView, spread: 1 });
+  expect(layers).toHaveLength(48);
+  const starts = layers.filter(
+    (layer, i) => !i || layer.z - layers[i - 1].z >= 5
+  );
+  expect(starts.map((layer) => layer.name)).toEqual([
+    "Front crystal",
+    "Chronograph seconds",
+    "Black step dial",
+    "Case and controls",
+    "Balance stop",
+    "Cam and clutch",
+    "Caseback",
+  ]);
+  expect(openingOffset(layers[0].z, 0.25)).toBeLessThan(0);
+  expect(openingOffset(2, 0.25)).toBe(0);
+  for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+    const positions = layers.map(({ z }) => openingOffset(z, t));
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+    if (t === 0) expect(positions.every((z) => z === 0)).toBe(true);
+    if (t === 1) expect(positions).toEqual(layers.map(({ z }) => z));
+  }
 });
 
 it("keeps linked parts together when opening a single exploded layer", () => {
