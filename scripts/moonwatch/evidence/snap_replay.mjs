@@ -1,18 +1,14 @@
 // Replay the axial interpolation block directly, excluding camera framing.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 
-const { stacks } = JSON.parse(
-  execFileSync(
-    process.execPath,
-    [fileURLToPath(new URL("axial_stack.mjs", import.meta.url))],
-    { maxBuffer: 3e6 }
-  )
-);
+import { openingDuration, openingOffset, stacks } from "./axial_stack.mjs";
+
 const ts = readFileSync("src/features/moonwatch/viewer.ts", "utf8");
-const begin = ts.indexOf("      let mix = separating ? 0");
+const begin = ts.indexOf(
+  "      const offset =",
+  ts.indexOf("    if (separating) {")
+);
 const end = ts.indexOf(
   "      if (!v.spread && !separating && springRelease",
   begin
@@ -24,6 +20,8 @@ const frame = Function(
   "layerOffsets",
   "dt",
   "T",
+  "opening",
+  "openingOffset",
   `
  let separating=false;
  const reduced={matches:false};
@@ -69,10 +67,28 @@ for (const [name, s] of Object.entries(stacks)) {
           ])
         )
       );
-      for (const offsets of [open, {}]) {
+      // Replay the staged overview once per frame rate as well as the
+      // existing maximum separation and focused layer checks.
+      const sequence =
+        name === "back" && focus === -1
+          ? [s.offsets, {}, open, {}]
+          : [open, {}];
+      for (const offsets of sequence) {
         let n = 0;
         for (;;) {
-          const more = frame(nodes, seats, offsets, dt, math);
+          const opening =
+            offsets === s.offsets
+              ? Math.min(1, (n * dt) / openingDuration)
+              : undefined;
+          const more = frame(
+            nodes,
+            seats,
+            offsets,
+            dt,
+            math,
+            opening,
+            openingOffset
+          );
           let prev = -Infinity;
           for (const layer of s.layers) {
             const z = nodes[layer.members[0]].position.z;

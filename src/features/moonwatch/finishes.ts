@@ -457,6 +457,7 @@ export const finishes = [
 export function finish(
   source: T.MeshStandardMaterial,
   depth: T.DepthTexture,
+  plates: T.Vector4,
   group: string,
   contact?: string,
   underside?: T.DepthTexture
@@ -474,6 +475,7 @@ export function finish(
     transparent: kind === "sapphire",
     depthWrite: kind !== "sapphire",
     uniforms: {
+      plates: { value: plates },
       pulse: { value: 0 },
       caseback: { value: group === "rim" },
       hairspring: { value: group === "spring" },
@@ -549,6 +551,7 @@ export function finish(
       uniform bool movement,caseback,hairspring,recessed;
       uniform int sectioned;
       uniform vec3 tint,highlight;
+      uniform vec4 plates;
       uniform float shade, occlusion,pulse;
       float band(float x){float v=clamp(1.-abs(x),0.,1.);return v*v;}
       float blocked(vec2 offset){
@@ -578,7 +581,10 @@ export function finish(
           float boxes=.105*band((axis+.43)*4.)+.065*band((axis-.31)*5.)
             +.25*band((axis-.76)*14.)+.16*band((axis+.78)*12.);
           float rim=smoothstep(.956,1.,length(local.xy)/(local.z<0.?16.83:13.33));
-          gl_FragColor=vec4(mix(vec3(.4,.47,.57),vec3(.82,.89,.94),min(1.,.26+boxes*6.+edge)),min(.78,.036+boxes+edge*.65+rim*.14));
+          // Let the detached hands show through the front crystal.
+          boxes*=1.-.51*plates.w;
+          float alpha=.036+boxes+edge*.65+rim*.14;
+          gl_FragColor=vec4(mix(vec3(.4,.47,.57),vec3(.82,.89,.94),min(1.,.26+boxes*6.+edge)),min(.78,alpha*(1.-.27*plates.w)));
           return;
         }
         float grain=fract(52.982*fract(dot(floor(local.xy*78.),vec2(.06711,.005837))))-.5;
@@ -813,6 +819,28 @@ export function finish(
           rgb*=(.711+.289*smoothstep(.11,3.05,world.z))
               *(1.-.30*smoothstep(11.18,13.66,r));
           if(hairspring)rgb=mix(rgb,vec3(.64,.625,.63),.86);
+        }
+        if(plates.w>0.) {
+          vec3 studio=rgb;
+          if(finish==5 || finish==6) {
+            studio=rgb*vec3(1.08,1.035,.86)+vec3(.026,.021,.008);
+          } else if(finish==17) {
+            // Diffuse brushing next to the narrow strip on the mirror bevels.
+            studio=rgb*vec3(.78,.815,.86)+.052*grain;
+          } else if(finish==18 || finish==2 || finish==11) {
+            studio=1.14*rgb-.06+.22*band(7.*(u+.26));
+          }
+          if(movement) {
+            // Approximate the soft shadow of the three broad plates on
+            // nearby faces. Unlike the assembled depth map, the light
+            // returns as each gap opens, even when the camera orbits.
+            vec3 dz=plates.xyz-world.z;
+            float axial=dot(N,viewMatrix[2].xyz);
+            vec3 facing=smoothstep(vec3(.5),vec3(3.),axial*dz);
+            float blockedLight=dot(facing,1./(1.+.012*dz*dz));
+            studio*=1.-.21*blockedLight*(1.-smoothstep(11.,16.,length(world.xy)));
+          }
+          rgb=mix(rgb,studio,plates.w);
         }
         rgb = mix(rgb,vec3(dot(rgb,vec3(.3,.6,.1)))*.68,1.-shade);
         gl_FragColor=vec4(mix(rgb+highlight,vec3(.19,.94,.80)*(.6+.5*f),pulse),1.);
