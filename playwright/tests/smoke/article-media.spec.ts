@@ -38,9 +38,9 @@ for (const reader of [true, false]) {
       await image.scrollIntoViewIfNeeded();
       await expect(image).toHaveJSProperty("naturalWidth", 0);
       await expect(image).toHaveCSS("background-image", preview);
-      for (const element of [image, video]) {
+      for (const [name, element] of Object.entries({ image, video })) {
         const box = await element.boundingBox();
-        expect(box!.width / box!.height).toBeCloseTo(16 / 9);
+        expect(box!.width / box!.height, name).toBeCloseTo(16 / 9);
       }
     } finally {
       media.resolve();
@@ -49,4 +49,35 @@ for (const reader of [true, false]) {
     await image.evaluate((img: HTMLImageElement) => img.decode());
     await expect(image).toHaveCSS("background-image", "none");
   });
+}
+
+for (const javaScriptEnabled of [false, true]) {
+  test.describe(
+    javaScriptEnabled ? "Blocked app bundle" : "JavaScript disabled",
+    () => {
+      test.use({ javaScriptEnabled });
+
+      test("transparent diagrams have no preview behind the artwork", async ({
+        page,
+      }) => {
+        if (javaScriptEnabled) {
+          await page.route("**/_next/static/**/*.js*", (route) =>
+            route.abort()
+          );
+        }
+        await page.goto(
+          "/blog/chips-challenge-engine-in-the-browser/?view=page"
+        );
+        const diagram = page.locator('main img[src*="/engine-content"]');
+        await diagram.scrollIntoViewIfNeeded();
+        await expect
+          .poll(() =>
+            diagram.evaluate((img: HTMLImageElement) => img.naturalWidth)
+          )
+          .toBeGreaterThan(0);
+        await expect(diagram).toHaveCSS("background-image", "none");
+        await expect(diagram).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      });
+    }
+  );
 }

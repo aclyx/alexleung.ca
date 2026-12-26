@@ -14,6 +14,7 @@ import {
   getImageVariantSourceSet,
   getInlineContentVariantProfile,
   getLargestImageVariant,
+  type VariantInfo,
 } from "@/lib/imageVariantManifest";
 
 const sanitizeSchema: Schema = {
@@ -116,11 +117,13 @@ function videoSource(src: string, type: string): Element {
 }
 
 // Only interpolate build-generated assets into CSS, never a Markdown URL.
-function previewStyle(src: string, poster?: string) {
+function mediaStyle(src: string, variant?: VariantInfo, poster = false) {
+  if (!variant) return;
+  const ratio = `--media-ratio: ${variant.width} / ${variant.height}`;
   const preview = getImagePlaceholder(src);
-  if (!preview) return;
-  const layers = poster ? `url("${poster}"), ` : "";
-  return `--media-preview: ${layers}url(${preview})`;
+  if (!preview) return ratio;
+  const layers = poster ? `url("${variant.path}"), ` : "";
+  return `${ratio}; --media-preview: ${layers}url(${preview})`;
 }
 
 function rehypePostLinksAndMedia() {
@@ -165,7 +168,7 @@ function rehypePostLinksAndMedia() {
         const clip = articleClips.get(href);
         const src = poster.properties.src;
         const still = getLargestImageVariant(src, inlineContentVariantProfile);
-        const style = previewStyle(src, still?.path);
+        const style = mediaStyle(src, still, true);
         node.tagName = "video";
         node.properties = {
           controls: true,
@@ -222,7 +225,7 @@ function rehypePostLinksAndMedia() {
       );
       const primarySrc = primaryVariant?.path || src;
       properties.src = primarySrc;
-      properties.style = previewStyle(src);
+      properties.style = mediaStyle(src, primaryVariant);
       properties.loading = "lazy";
       properties.decoding = "async";
       properties.fetchPriority = "low";

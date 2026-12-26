@@ -15,8 +15,13 @@
     @apply h-auto max-w-full;
   }
 
-  /* The initial HTML can paint these before the first media request completes. */
-  img:where(:not([data-loaded])),
+  /* WebKit can use a 300 × 150 fallback until the media arrives. */
+  .prose :where(img, video) {
+    aspect-ratio: var(--media-ratio, revert);
+  }
+
+  /* Static pages can show posters, but cannot clear previews behind transparent images. */
+  :where(html[data-image-previews]) img:where(:not([data-loaded])),
   video:where([poster]) {
     background-color: #e6e8eb;
     /* A quiet ellipsis for assets without a generated preview. */

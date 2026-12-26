@@ -75,6 +75,8 @@ export function SiteView({
   const [view, setView] = useState<View>("document");
 
   useEffect(() => {
+    if (typeof HTMLImageElement.prototype.decode !== "function") return;
+
     // Keep the preview until the image can paint, then clear it so it
     // doesn't show through diagrams with transparent backgrounds.
     async function reveal(image: HTMLImageElement) {
@@ -89,11 +91,16 @@ export function SiteView({
       if (event.target instanceof HTMLImageElement) void reveal(event.target);
     }
     document.addEventListener("load", loaded, true);
+    // Only enable image backgrounds while their cleanup handler is installed.
+    document.documentElement.dataset.imagePreviews = "";
     // Cached images may have finished before hydration.
     for (const image of document.images) {
       if (image.complete && image.naturalWidth) void reveal(image);
     }
-    return () => document.removeEventListener("load", loaded, true);
+    return () => {
+      delete document.documentElement.dataset.imagePreviews;
+      document.removeEventListener("load", loaded, true);
+    };
   }, []);
 
   useEffect(() => {
