@@ -2,7 +2,7 @@
 title: "Load Flow and Mandelbrot in the Browser"
 date: "2026-04-10"
 updated: "2026-10-29"
-excerpt: "A browser-based load-flow solver and Mandelbrot explorer let me revisit power-system analysis, numerical precision, and the limits of small client-side tools."
+excerpt: "I built a power grid simulator and a Mandelbrot explorer out of nostalgia. Drawing the grid gave me more trouble than solving the equations."
 coverImage: "/assets/blog/small-interactive-tools-with-a-coding-agent/cover.webp"
 coverAlt: "Illustration of Alex using load-flow and Mandelbrot tools across three screens"
 tags:
@@ -10,13 +10,13 @@ tags:
   - "Reflection"
 ---
 
-I felt like doing something nostalgic, so I revisited two old interests by building a [load-flow solver](/experimental/load-flow/) and a [Mandelbrot explorer](/experimental/mandelbrot/). Both ran entirely in the browser, but they put different pressure on it. Load Flow solved nonlinear equations over a small electrical network. The Mandelbrot explorer performed many per-pixel calculations while keeping viewport coordinates at higher precision than ordinary JavaScript numbers allow. A coding agent helped me get started and scaffold both interfaces; I used the running tools to check the models and find their limits.
+I felt like doing something nostalgic, so I revisited two old interests by building a [load-flow solver](/experimental/load-flow/) and a [Mandelbrot explorer](/experimental/mandelbrot/). A coding agent helped me get both interfaces started. I used the tools to check the models and see how far I could get with the calculations running entirely in the browser.
 
 ## Load flow in the browser
 
-Earlier in my career, I was more drawn to electrical power engineering than to software. I was especially fascinated by power-system analysis tools like PSS/E. The core problem was interesting: solve for voltages, phase angles, and power flows in a nonlinear system. The real utility models I had seen were much larger than the IEEE reference cases I used, so I carried the impression that the solvers themselves were heavy, specialized systems.
+Earlier in my career, I was more drawn to electrical power engineering than to software. I was especially fascinated by power-system analysis tools like PSS/E. The problem that interested me was solving a system of nonlinear equations to find the voltages, phase angles, and power flows in a grid. The utility models I’d seen were so large that I pictured the solvers themselves as heavy, specialized systems.
 
-The browser tool used a Newton–Raphson solver on reference networks ranging from 9 to 118 buses. I put the network, editable inputs, solver, and results in one place. I could change a bus input, run the calculation, and inspect the resulting voltages and branch flows without moving between a model and a separate output view. That made load flow easier to reason about than equations alone.
+My browser tool used Newton–Raphson on IEEE reference networks ranging from 9 to 118 buses. A bus is a point where lines, loads, or generators connect. I could change an input at one bus, run the calculation, and see the voltages and branch flows without switching views. That made load flow easier to reason about than equations alone.
 
 The reference cases converged quickly, but they were small next to the utility models I had seen in PSS/E, and I did not try anything that large in the browser.
 
@@ -26,4 +26,6 @@ The harder part for me was the single-line diagram. Its drag-and-drop behavior, 
 
 The Mandelbrot explorer came from a master’s degree course, ECE 8893 at Georgia Tech. In the course version, we used CUDA with one thread per pixel and the GNU Multiple Precision Arithmetic Library (GMP) to draw the set. I still like zooming into its edges, where each level reveals patterns that are related but not identical.
 
-The first browser version, which this post describes, had to handle the same two constraints with a simpler implementation: many per-pixel computations and viewport coordinates that need more precision as the view gets narrower. It kept those coordinates in arbitrary-precision decimals, rendered asynchronously, and used lower resolutions to keep interaction usable. To keep the workload bounded, I also limited resolution at deep zooms and capped the iteration setting at 4,000, limits I don’t remember needing in my C++ version with GMP. It was slower than the CUDA version, but it was enough to keep zooming into the edges in the browser.
+The first browser version was simpler, but it still had to do a lot of work per pixel. The further I zoomed in, the more digits I needed to tell nearby points apart. Ordinary JavaScript numbers weren’t precise enough for the viewport coordinates, so I used arbitrary-precision decimals.
+
+I rendered asynchronously and used lower resolutions to keep the explorer responsive. I also limited the resolution at deep zooms and capped the iteration setting at 4,000. I don’t remember needing either limit in my C++ version with GMP. The browser version was slower than the CUDA one, but it was fast enough for me to keep exploring the edges.

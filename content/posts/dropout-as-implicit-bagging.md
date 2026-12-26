@@ -2,7 +2,7 @@
 title: "Dropout as Shared-Parameter Bagging"
 date: "2026-03-07"
 updated: "2026-10-12"
-excerpt: "A concrete way to understand dropout in deep learning: sampled subnetworks with shared weights, standing in for a much more expensive ensemble."
+excerpt: "With dropout, you can approximate the average prediction of many neural networks without training each one separately. They share the same weights."
 coverImage: "/assets/blog/dropout-as-implicit-bagging/cover.webp"
 coverAlt: "Illustration of Alex drawing glowing neural network diagrams beside an open Deep Learning book"
 tags:
@@ -12,16 +12,18 @@ series: "Deep Learning Notes"
 seriesOrder: 3
 ---
 
-When I worked through [Chapter 7 of _Deep Learning_](https://www.deeplearningbook.org/contents/regularization.html), the bagging interpretation of dropout was the most useful part. The shortcut explanation treats dropout as random noise that helps regularization. Chapter 7 gives a more precise model: dropout works like a relatively inexpensive form of model averaging, close in spirit to bagging.
+What I found most useful in [Chapter 7 of _Deep Learning_](https://www.deeplearningbook.org/contents/regularization.html) was the comparison between dropout and bagging. It gave me a way to think about dropout beyond just adding noise during training.
 
 ## Dropout approximates model averaging
 
-Bagging reduces variance by averaging predictions from models trained on resampled data. Training and serving separate networks is expensive. Dropout instead samples thinned networks that share parameters, then uses the full network to approximate their combined predictions. These are not independently trained models, and the approximation is not generally an exact average.
+With bagging, you train models on resampled data and average their predictions to reduce variance. Training and running that many neural networks separately gets expensive.
 
-The [original dropout paper](https://www.jmlr.org/papers/v15/srivastava14a.html) scales weights at inference. Inverted dropout, used by [PyTorch](https://docs.pytorch.org/docs/stable/generated/torch.nn.Dropout), scales retained activations during training instead, so no dropout scaling is needed at inference.
+During training, dropout uses a random binary mask to switch off some of the units. Different masks give us different subnetworks that share weights. At inference time, the full network approximates their combined predictions. In general, you don’t get an exact average.
+
+With dropout off, all the units are available again. To account for that, the [original dropout paper](https://www.jmlr.org/papers/v15/srivastava14a.html) scales down the weights at inference. [PyTorch](https://docs.pytorch.org/docs/stable/generated/torch.nn.Dropout) uses inverted dropout. It scales up the activations it keeps during training, so there’s nothing to rescale at inference.
 
 ## Changing masks discourages co-adaptation
 
-The bagging interpretation also makes another part of dropout easier to think about: the apparent paradox that it can widen the set of subnetworks seen during training while still regularizing. Each binary mask defines a different thinned network, but those networks share weights. At the same time, any one unit cannot rely on a specific partner always being present, so representations are pushed to be useful across many subnet configurations.
+Suppose two units work particularly well together. The next time we draw a mask, one of them might have to get by without the other.
 
-That pressure reduces fragile co-adaptation. Features that only work in one narrow pathway get penalized indirectly, while more robust features survive across many sampled masks. I like this framing because it explains dropout through the training setup itself, not just through the shortcut phrase “add noise.”
+Since the subnetworks share weights, a feature that works with many different partners has an advantage over one that depends on a particular partner. That’s one way dropout regularizes the network.
