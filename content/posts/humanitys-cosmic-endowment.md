@@ -26,7 +26,7 @@ This is one example of [instrumental convergence](https://nickbostrom.com/superi
 
 If such an AI were conscious, though, would it have a claim of its own? I sometimes wonder what would make an AI conscious, and whether such minds could be a continuation of our evolution, eventually becoming a species of their own.
 
-That question extends to conscious minds we might create inside simulations. If their lives mattered, we would have responsibilities toward them. Subjecting them to suffering would be an example of a [mind crime](https://nickbostrom.com/papers/aipolicy.pdf): harm within a computation, even if its outputs harmed no one outside it. Running, copying, or shutting down such a simulation could become decisions about those lives.
+We might also create conscious minds inside a simulation. If their lives mattered, we’d have responsibilities toward them. We could cause them to suffer even if nothing the simulation produced hurt anyone outside it. That would be an example of a [mind crime](https://nickbostrom.com/papers/aipolicy.pdf). Deciding whether to run, copy, or shut down the simulation could mean deciding what happens to the minds in it.
 
 ## A future for humanity
 

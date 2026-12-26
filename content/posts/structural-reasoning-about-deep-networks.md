@@ -2,7 +2,7 @@
 title: "Structure and Optimization in Deep Networks"
 date: "2026-02-15"
 updated: "2026-10-25"
-excerpt: "Notes from Chapter 6 of Deep Learning on representational capacity, low-rank parameterizations, and the choice of activation function."
+excerpt: "I expected softplus to be easier to train with than ReLU. The experiments cited in Chapter 6 of Deep Learning gave me a reason to reconsider."
 coverImage: "/assets/blog/structural-reasoning-about-deep-networks/cover.webp"
 coverAlt: "Illustration of Alex studying neural network diagrams beside a lake"
 tags:
@@ -12,24 +12,24 @@ series: "Deep Learning Notes"
 seriesOrder: 2
 ---
 
-[Chapter 6, _Deep Feedforward Networks_](https://www.deeplearningbook.org/contents/mlp.html), separates what a network can represent from how efficiently it can represent it and whether optimization can find the parameters.
+[Chapter 6 of _Deep Learning_](https://www.deeplearningbook.org/contents/mlp.html) separates three questions about feedforward networks. Can a network represent the function I want? How many parameters would it take? And could I find those parameters by training the network?
 
-## Existence does not imply learnability
+## The width of a single hidden layer
 
-The common shorthand for the Universal Approximation Theorem is that neural networks can approximate any function. Chapter 6 makes the constraint explicit: this is an existence result about representational capacity, not a statement about efficiency or trainability.
+When the Universal Approximation Theorem applies, it tells us there’s a network with a single hidden layer that can approximate the function as closely as we like. It doesn’t tell us how many units we’ll need or whether training will find the right weights.
 
-A single hidden layer network can approximate complex structured functions, but the width required may scale exponentially for certain compositional forms. Depth can reduce parameter count by reusing intermediate computations. In that sense, depth changes scaling behavior, not just capacity.
+For some functions built by composing simpler ones, a network with a single hidden layer may need exponentially many units. A deeper network can reuse intermediate results, so it can represent the same function with far fewer parameters.
 
-## A linear bottleneck imposes a rank constraint
+## Why keep two linear layers?
 
-When we stack linear layers without nonlinearities between them, two consecutive linear transformations collapse into a single linear transformation. Functionally, nothing changes, but the parameterization does.
+If there’s no nonlinearity between two linear layers, we can multiply their weight matrices together and get a single linear layer. Keeping the two matrices separate gives us a way to limit the number of parameters.
 
-If a weight matrix $W \in \mathbb{R}^{m \times n}$ is factored as $W = AB$ with $A \in \mathbb{R}^{m \times r}$ and $B \in \mathbb{R}^{r \times n}$, we have expressed the same linear map with a rank constraint and potentially far fewer parameters when $r \ll \min(m, n)$. In other words, a linear path with a narrow intermediate layer induces a low-rank factorization.
+Suppose we write a weight matrix $W \in \mathbb{R}^{m \times n}$ as $W = AB$ with $A \in \mathbb{R}^{m \times r}$ and $B \in \mathbb{R}^{r \times n}$. The intermediate layer has just $r$ units. When $r \ll \min(m, n)$, the two matrices together have far fewer entries than $W$. The trade-off is that the rank of $W$ can’t exceed $r$.
 
-The same structure shows up in LoRA-style adaptation for large language models. Inserting a bottleneck linear path imposes a low-rank constraint on the effective weight update. The connection is basic linear algebra: the architecture changes the parameterization of the update.
+The same idea shows up in LoRA, a way of adapting large language models. There, it’s the update to the weight matrix that we write as the product of two smaller matrices. The weight matrix itself can have full rank.
 
 ## Softplus vs ReLU
 
-The comparison between softplus and ReLU corrected an intuition I had inherited from smooth optimization: smoother functions should be easier to train. Softplus is differentiable everywhere with nonzero gradient, while ReLU is nondifferentiable at zero and flat for negative inputs. By a classical smoothness criterion, softplus seems preferable.
+I expected softplus to be easier to train with than ReLU. That intuition came from smooth optimization. Softplus is differentiable everywhere and its derivative is never zero. ReLU is flat for negative inputs and isn’t differentiable at zero.
 
-Chapter 6 cites experiments in which ReLU outperformed softplus. It also explains why ReLU’s linear behavior on positive inputs can help optimization: its derivative is constant there, so the activation does not shrink the gradient as its input grows. On negative inputs, it outputs zero, effectively selecting a subnetwork for each input. These properties matter alongside smoothness; being differentiable everywhere does not by itself make an activation easier to train.
+In the experiments Chapter 6 cites, ReLU outperformed softplus. The chapter points out that for positive inputs, ReLU has a constant derivative of one, so the activation passes the gradient through unchanged. For negative inputs it returns zero. Which units are active depends on the input, so each input effectively selects a subnetwork. I’d put too much weight on smoothness.

@@ -2,7 +2,7 @@
 title: "Make Internal Tools Cheap to Try"
 date: "2026-02-28"
 updated: "2026-10-24"
-excerpt: "A rough prototype of an internal tool lets people test their understanding of a workflow before anyone commits engineering time to it."
+excerpt: "Could the person who needs an internal dashboard use AI to try out the idea before asking an engineer to build it?"
 coverImage: "/assets/blog/everyone-is-a-builder/cover.webp"
 coverAlt: "Illustration of Alex and two colleagues talking over drinks above a glowing San Francisco skyline"
 tags:
@@ -12,8 +12,8 @@ series: "AI Tools and Workflows"
 seriesOrder: 3
 ---
 
-Over drinks, a few colleagues and I kept circling a practical internal-tools problem: small workflow ideas often wait behind engineering capacity. We wondered whether AI tools let someone who understands the workflow make a rough prototype while the idea is still cheap to change or discard.
+Over drinks, a few colleagues and I got to talking about internal tools. Say you know just what you’d use a dashboard for, but nobody in engineering has time to build it. Could you use AI to put together a rough version yourself?
 
-A dashboard mock, for example, makes a vague request concrete enough to argue about: people can point to what is missing and explain how they would use it. If that exposes a misunderstanding, revising the mock is cheaper than carrying the mistake into a finished tool. A lightweight intake form or a script for a recurring spreadsheet does the same job by making enough of the workflow tangible to show whether the proposed tool is useful.
+A dashboard mockup gives you and your colleagues something to argue about. They can point to what’s missing and explain how they’d use the numbers. If you’ve misunderstood what they need, it’s still cheap to change the mockup or throw it away. You could try the same thing with a simple intake form or a script for a spreadsheet someone updates regularly.
 
-A prototype like that is not something people can depend on. Work such as permissions, reliability, edge cases, and maintenance remains, and the first pass helps decide whether that investment is warranted. Someone asking for engineering time can bring a version of the workflow they have tried, along with a clearer account of what it needs to do.
+I wouldn’t want anyone depending on that first version. There’s still the work of sorting out permissions, handling edge cases, making it reliable, and maintaining it. But now you can show an engineer what you’ve tried and decide together whether it’s worth doing all that work.

@@ -2,7 +2,7 @@
 title: "One Manifest for Responsive Images"
 date: "2026-03-04"
 updated: "2026-10-24"
-excerpt: "This site generates responsive image variants and their lookup metadata together, so components and Markdown do not have to reconstruct filenames."
+excerpt: "I can change how I name the smaller versions of a photo without having to change every page that uses it."
 coverImage: "/assets/blog/making-responsive-images-just-work/cover.webp"
 coverAlt: "Illustration of Alex measuring framed landscape images labeled sm, md, and lg"
 tags:
@@ -10,9 +10,9 @@ tags:
   - "Developer Workflow"
 ---
 
-I wanted images on this site to load faster by generating smaller versions and using `srcSet` and `sizes` to let the browser choose a suitable file. The scripts and components repeated assumptions about variant names and paths, so renaming a generated image meant updating every place that constructed its path.
+I wanted the images on this site to load faster, so I started generating smaller versions and letting the browser choose a file with `srcSet` and `sizes`. If I changed how the generator named those files, though, I had to track down every script and component that pieced together a filename.
 
-I moved those assumptions into the generator and had it write a manifest alongside the images. This site exports static files for GitHub Pages, so the variants exist before deployment. During rendering, components and the Markdown pipeline look up those files in `src/generated/imageVariantManifest.json`.
+Now the generator writes the paths to a manifest when it creates the images. This site exports static files for GitHub Pages, so the variants exist before deployment. During rendering, components and the Markdown pipeline look up those files in `src/generated/imageVariantManifest.json`.
 
 ## Generate files and metadata together
 
@@ -28,12 +28,12 @@ The generator defines profiles for different uses: three card widths, two hero w
 }
 ```
 
-The manifest also records that the hero profile contains `hero-sm` and `hero`. A caller can request that profile using the original source path; it does not need to know the filename suffixes or repeat the widths. Changing the generator’s profile changes the metadata used to construct `srcSet` as well.
+For this cover, I can ask for the hero profile using the original image path. The manifest tells me which files to use (`hero-sm` and `hero`) and how wide they are. If I change the widths in the generator, `srcSet` picks up the change on the next build.
 
-## Resolve by use, keep layout with the page
+## How wide will the image be on the page?
 
 Cover helpers select the largest available variant in the requested profile for `src` and build a width-based `srcSet` from the available entries. `ResponsiveImage` passes those values to a native `img`. For inline images, the Markdown conversion applies the same lookup before producing HTML, adding dimensions and lazy loading along with the responsive sources. The post itself keeps an ordinary Markdown image reference.
 
-The manifest describes the files, while `sizes` remains with the rendering code that knows the layout. A thumbnail and a full-width cover can use the same source without claiming the same display width. This keeps layout decisions out of the generator while removing filename conventions from its consumers.
+I left `sizes` in the rendering code. The generator knows how wide each file is, but it doesn’t know whether I’ll use the same photo as a thumbnail or stretch it across the page as a cover.
 
-A broken manifest and a missing variant fail differently. The loader rejects missing or empty `cover.card`, `cover.hero`, and `inlineContent` profile definitions. An individual blog image can fall back to its source when no matching variant is available; fewer than two available variants means no `srcSet`. Those fallbacks keep a missing resize from becoming a broken image, but they can leave the original, larger file in use, and the page looks the same either way.
+A broken manifest and a missing variant fail differently. The loader rejects missing or empty `cover.card`, `cover.hero`, and `inlineContent` profile definitions. An individual blog image can fall back to its source when no matching variant is available. With fewer than two available variants, it gets no `srcSet`. The page can look fine even when the browser has downloaded the large original.

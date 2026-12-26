@@ -18,11 +18,11 @@ In early 2024, I used AI mostly for snippets, error explanations, and small refa
 
 With Cline, I kept to straightforward work such as boilerplate, test scaffolding, and repetitive refactors. Larger tasks took too much prompt back-and-forth, and code that looked reasonable could still be wrong in ways that were hard to spot. In 2025, I switched to Claude Code and began asking for a plan before implementation.
 
-Reviewing the plan gave me an earlier chance to challenge the scope. Plans were often overbuilt for the problem; questioning the approach before implementation meant I could address that without first reviewing the code it produced. But the agent would still report “done” before handling edge cases. Agreeing on a plan settled what to attempt, while reviewing the result was how I checked whether it had actually been done.
+I could often tell from the plan that the agent was proposing much more than I needed. It was easier to talk through a simpler approach before the agent wrote any code. Even with a good plan, though, the agent would still tell me it was “done” when it had missed an edge case.
 
 ## Repository context and checkpoints
 
-Many mistakes came from missing repository context, so I keep architecture preferences, testing requirements, and coding conventions in the repository guidance. Those instructions carry decisions that apply across tasks. The task brief can then concentrate on the particular change, including its constraints and non-goals, instead of making the agent infer both the local conventions and the request at once.
+A lot of the mistakes came down to things the agent didn’t know about the repository. I keep my architectural preferences, testing requirements, and coding conventions in the repository so I don’t have to repeat them on every task. In the brief for a particular task, I can explain what I want to change, what constraints I’m working with, and what I’d like left alone.
 
 I often separate planning from implementation and turn the brief into checkpoints, running build, lint, and tests at each one. That gives me intermediate results to inspect.
 
