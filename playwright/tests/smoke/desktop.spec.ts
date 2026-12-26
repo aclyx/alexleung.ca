@@ -756,7 +756,7 @@ test("Restore Layout keeps live apps and Undo restores their positions", async (
   await expect(slider).toHaveValue("105");
 });
 
-test("highlighted code keeps its background when switching to the desktop", async ({
+test("switching to the desktop preserves code backgrounds and a monospace fallback", async ({
   page,
 }) => {
   await page.goto("/blog/boring-blog-architecture/?view=page");
@@ -768,6 +768,10 @@ test("highlighted code keeps its background when switching to the desktop", asyn
   await expect(page.locator(".bodytext pre").first()).toHaveCSS(
     "background-color",
     background
+  );
+  await expect(page.locator(".bodytext p code").first()).toHaveCSS(
+    "font-family",
+    /\bmonospace$/
   );
 });
 

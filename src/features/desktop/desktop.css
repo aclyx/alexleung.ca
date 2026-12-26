@@ -1185,7 +1185,9 @@ body:has(.classic) > a[href="#main-content"] {
     margin-left: auto;
   }
   .docbar .type {
-    font: 17px/1 Georgia;
+    font:
+      17px/1 Georgia,
+      serif;
     width: 32px;
     min-height: 28px;
   }
@@ -1271,7 +1273,9 @@ body:has(.classic) > a[href="#main-content"] {
       monospace;
   }
   .paper :not(pre) > code {
-    font: 0.9em plex;
+    font:
+      0.9em plex,
+      monospace;
     background: #eee;
     padding: 1px 3px;
   }
@@ -1374,7 +1378,9 @@ body:has(.classic) > a[href="#main-content"] {
     border: 2px solid;
     padding: 7px 10px;
     overflow-wrap: anywhere;
-    font: 25px/1 plex;
+    font:
+      25px/1 plex,
+      monospace;
     text-align: right;
     user-select: text;
     -webkit-user-select: text;
