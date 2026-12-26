@@ -63,6 +63,18 @@
   }
 }
 
+@media not print {
+  .prose img[data-print-poster] {
+    display: none;
+  }
+}
+
+@media print {
+  .prose [data-print-poster] + video {
+    display: none;
+  }
+}
+
 @layer components {
   .section-center {
     @apply max-w-content mx-auto w-full px-5 sm:px-6 lg:px-8;
