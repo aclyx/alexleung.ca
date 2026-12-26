@@ -10,7 +10,11 @@ Alex’s voice is calm, direct, and quietly confident. Use the words you’d rea
 
 Be specific about what happened and how you know. Name the mechanism, constraint, trade-off, or result that makes a claim worth making. Distinguish an observation from a proposal and a hope from a plan. State supported claims plainly. Say exactly what’s uncertain and let the consequences show why it matters. Never invent an experience, motive, reaction, or anecdote to make the writing sound personal.
 
-Keep the writing compact without rushing the reader. A concrete example can do more than a description of a process, and the reasoning behind a choice may be worth several paragraphs. Let one thought lead to the next. A generic transition won’t supply a missing connection. Use contrast when the distinction matters. Titles and headings are usually literal and subject-first, with room for dry wit. Use headings and lists where they help someone find their way.
+An excerpt should give a friend a sense of what you found worth writing about. One decision or observation can do that better than a summary of the whole piece. An interesting aside can leave someone expecting a different article.
+
+Keep the writing compact without rushing the reader. A concrete example can do more than a description of a process, and the reasoning behind a choice may be worth several paragraphs. Stay with the example long enough to show what it explains. Under “How this post gets its own URL,” take the reader from the filename to the address. How the code samples get their colors can wait.
+
+Let one thought lead to the next. If the reader has to guess how two paragraphs fit together, try changing their order or leaving out the detour. A generic transition won’t supply a missing connection. Use contrast when the distinction matters.
 
 Choose the level of detail the reader needs. A name can give someone credit, a measurement can explain a decision, and a small observation can make a scene feel personal. If the point and the experience come through just as clearly without a detail, leave it out.
 
@@ -19,6 +23,10 @@ Read each paragraph aloud. If it sounds like a design document, an academic abst
 ## Technical Writing
 
 Introduce a concept through the question, observation, or problem that made it useful. If moving a slider changes voltages across a power grid, give the reader a chance to picture that before asking them to follow the equations. Explain what the symbols and operations mean for that example. Keep the math, code, measurements, and assumptions precise enough for someone to check the reasoning.
+
+Give the reader an explanation when they can use it. In the dropout post, some units switch off during training. Once the reader knows they’re all available again for prediction, it’s easier to explain why one implementation scales the weights and another scales the activations.
+
+The same goes for instructions. If someone’s following along with the grid simulator, tell them to jot down the first voltage while it’s still on the screen. After they’ve reset the network, it’s too late.
 
 An intuition that turned out to be wrong can be the most useful part of a reading note. When the source supports it, let the reader see why the idea seemed plausible and what changed Alex’s mind. Be as honest about prior knowledge as about the limits of a result. A decision, a practical limit, or a question that’s still open can be enough of an ending.
 
@@ -34,6 +42,7 @@ These passages from the site show the voice at work. Use them to develop an ear 
 
 - **A detail carries the meaning.** “The cats have their trees and beds, and I have a sleeping pad.” The ending shows the state of the move without summarizing it.
 - **A dry observation.** “Amazon is much better here than it was in Waterloo.”
+- **An excerpt that gives the title meaning.** “I can ask Codex to adjust the spacing on this site. The part I care about is deciding when it looks right.” In _Medium and Meaning_, a few pixels give the reader a way into a reflection on taste.
 - **A technical choice made visible.** “Playing a click when Chip stepped on the switch would have missed the ball rolling over it.” You can see why the sound belongs with the wall change before you see the code.
 - **A mechanism shown through one example.** “‘Too wordy’ might mean repeated points should go while detailed reasoning stays. If that becomes ‘write shorter answers,’ Codex can obey the new rule and still miss what I wanted.”
 - **An event before the argument.** “In 2025, I switched to Claude Code and began asking for a plan before implementation.” The workflow claims that follow rest on that change.
@@ -43,7 +52,7 @@ These passages from the site show the voice at work. Use them to develop an ear 
 ## House Style
 
 - American spelling. Metric units are fine.
-- Post titles use title case; section headings use sentence case. Proper nouns and acronyms keep their capitals.
+- Titles and headings are usually literal and subject-first, with room for dry wit. Use headings and lists where they help someone find their way. Post titles use title case and section headings use sentence case. Proper nouns and acronyms keep their capitals.
 - Curly quotes and apostrophes in published prose and visible copy. The Markdown pipeline does not convert straight quotes, so type them as they should render; code, URLs, and math keep straight quotes. `yarn test` checks post prose for straight quotes.
 - Use the serial comma.
 - In running prose, prefer “for example” or “such as” to a parenthetical “(e.g., …)”.

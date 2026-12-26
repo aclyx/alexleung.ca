@@ -20,11 +20,11 @@ When a missing fact or personal reaction blocks the grader's checks, ask one bun
 ## Draft or revise
 
 - Follow the subject's natural structure. Headings, lists, and a concluding paragraph are useful when they help the reader; none has a required count.
-- Use the [core voice](../../../docs/writing-voice.md#core-voice) when choosing how to introduce an idea. Find the observation or problem in the source that gives a curious reader a reason to follow the explanation. Keep conditions and uncertainty intact.
+- Use the [core voice](../../../docs/writing-voice.md#core-voice) to find the observation or problem that gives a curious reader a reason to follow the explanation. Check the [title and excerpt](references/voice-and-structure.md#surfaces) against the finished piece, especially after changing its emphasis.
 - Treat “deslop” as a request to remove filler, repetition, and generic advice while preserving the requested depth. Keep the reasoning that makes a mechanism useful to the reader; a list of correct assertions can still be an underdeveloped post. Do not compensate with invented anecdotes or padding.
-- When a paragraph is rejected or feedback repeats, reconsider what that passage contributes and how it connects to its neighbors before rephrasing it. Revise the sequence or remove the detour when needed, then read the affected passage continuously. Transition words and merged paragraphs alone do not establish flow. Preserve dry observations and unresolved questions.
+- Read through the headings with the prose. If the thread breaks, try moving the example, explanation, or aside before rewriting sentences. For a [technical walkthrough](../../../docs/writing-voice.md#technical-writing), follow the steps in the order given. Check what the reader can still see or compare after each action. Distinguish what the tool shows from a separate calculation.
 - Use [post-template](references/post-template.md) for frontmatter, tags, dates, and file placement. Start a new post at `draft: true`; use the editorial gate below before changing that status.
-- Before grading, read the revised passage aloud with its neighbors and apply the rubric’s [clarity and conversational voice check](references/blog-post-grader.md#review-order-and-local-clarity). Compare it with the original. Undo edits that only make it sound more casual or lose a necessary inference, qualification, or personal detail.
+- Before grading, read the revised passage aloud with its neighbors and apply the [conversational voice check](references/blog-post-grader.md#review-order-and-local-clarity). If feedback repeats, reconsider the passage’s purpose and sequence. Compare with the original and undo edits that only make it sound more casual or lose an inference, qualification, personal detail, or open question.
 
 ## Images
 

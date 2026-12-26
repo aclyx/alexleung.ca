@@ -4,11 +4,15 @@ Apply the canonical [writing voice](../../../../docs/writing-voice.md). This ref
 
 ## Surfaces
 
-Titles and excerpts should identify the subject or question without requiring the body. A short active claim, concrete object, or named-tool contrast can work. A concise conceptual title can name the idea while the excerpt supplies concrete context; the title need not list the tools used. A title that gives advice needs a body that commits to it; when the material is a proposal or an open question, title it as one. Avoid `Why…` or `Using…` packaging when it adds formality without information. Choose headings that show a section's contribution; a concept name can hide why the section belongs in an argument.
+Read the title and excerpt together as they’ll appear in the blog index. What does the excerpt add? In a note about linear regression, the fact that two approaches give the same answer may tell a reader more than how quickly the book went through the proofs. A plain explanation can sound natural on its own. Adding “I found” or turning it into a question can make it sound forced.
 
-Read the title and excerpt together in the blog index. What would you tell a friend about this particular post that the title hasn’t already said? Choose a detail that gets at the point of the piece. In a note about linear regression, the fact that two approaches give the same answer may tell a reader more than how quickly the book went through the proofs. A plain explanation can sound natural on its own. Adding “I found” or turning it into a question can make it sound forced.
+Then open the post as someone following a direct link would. The opening has to make sense without the excerpt. It can return to the same detail and take it further. Read several neighboring excerpts together when editing a group. Listen for a repeated pitch that makes different posts sound interchangeable, while leaving natural similarities alone.
 
-Keep the title, excerpt, headings, and ending aligned with the user's meaning without repeating one takeaway formulation everywhere. Preserve an explicitly requested mechanism, scope, or aspiration wherever the reasoning needs it. A stated interest in AI workflows, for example, may depend on explaining the actual tests, prompts, graders, or feedback loop.
+A concise title can name the idea while the excerpt supplies context. A title that gives advice needs a body that commits to it. Keep a proposal or an open question tentative. Avoid `Why…` or `Using…` packaging when it adds formality without information.
+
+Choose headings that help readers follow the thought. If the heading asks how wide an image will be on the page, a thumbnail and a full-width cover illustrate why the layout matters. A list of file widths answers a different question.
+
+Keep the title, excerpt, headings, and ending aligned with the author’s meaning without repeating one takeaway everywhere. Preserve an explicitly requested mechanism, scope, or aspiration wherever the reasoning needs it. A stated interest in AI workflows, for example, may depend on explaining the actual tests, prompts, graders, or feedback loop.
 
 When the user asks for plainer wording, name the subject directly rather than inventing a metaphor. A rejected phrase is evidence about that passage, not a universal word ban. Honest first encounters and changes of mind belong in learning notes; do not imply previous knowledge to make Alex sound experienced.
 
