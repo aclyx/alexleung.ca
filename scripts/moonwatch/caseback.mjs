@@ -1144,16 +1144,18 @@ function couplingCap(path, z, h, metal, edge) {
   const plate = new Shape(rim);
   plate.holes = path.holes;
 
-  // Deepening the bevel by the same amount would consume the entire
-  // straight wall. Keep its original depth and both corner positions.
+  // The bright edge continues toward the screw through the end of
+  // the diagonal. Ease out around the turn, retaining the original
+  // wall and bevel depth. The 0.55 mm transition is an estimate.
   const inset = (x, y) => {
     const delta = new Vector2(x, y).sub(a);
-    if (Math.abs(delta.dot(normal)) > 1e-5) return [x, y];
     const s = delta.dot(axis) / (length * length);
-    const d =
-      0.16 *
-      MathUtils.smoothstep(s, 0.14, 0.75) *
-      MathUtils.smoothstep(1 - s, 0, 0.2);
+    const across = delta.dot(normal);
+    let d;
+    if (Math.abs(across) < 1e-5) d = 0.16 * MathUtils.smoothstep(s, 0.14, 0.75);
+    else if (s > 1 && across > 0 && across < 0.55)
+      d = 0.16 * (1 - MathUtils.smoothstep(across, 0, 0.55));
+    else return [x, y];
     return [x + normal.x * d, y + normal.y * d];
   };
   beveledPlate(plate, z, h, metal, edge, inset, () => 0);

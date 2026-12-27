@@ -388,8 +388,8 @@ function checkCouplingCap() {
     [5.087689, -4.216361, -0.043741, 0.018923],
     [5.68043, -4.70636, -0.119343, -0.019971],
     [6.273171, -5.196358, -0.159709, -0.038],
-    [6.717726, -5.563857, -0.079653, 0.005745],
-    [6.954822, -5.759857, -0.006606, 0.04053],
+    [6.717726, -5.563857, -0.159709, -0.038],
+    [6.954822, -5.759857, -0.159709, -0.038],
   ]) {
     for (const [z, offset] of [
       [3.2099, face],
@@ -402,6 +402,27 @@ function checkCouplingCap() {
       const hit = ray.intersectObjects(cap, false)[0];
       assert(hit, "Missing coupling cap at " + [x, y, z]);
       nearSurface(0.3 - hit.distance, offset, "Coupling cap at " + [x, y, z]);
+    }
+  }
+
+  // Past the diagonal, cut the rounded end across X. The upper face
+  // eases back to its original outline. The lower two rays stay put.
+  for (const [y, face, bevel, wall, base] of [
+    [-5.98, 6.942561, 7.070563, 7.165574, 7.081335],
+    [-6.14, 6.997326, 7.082586, 7.147065, 7.061071],
+    [-6.32, 6.976123, 7.027953, 7.078542, 6.984158],
+    [-6.5, 6.869092, 6.920854, 6.972741, 6.869092],
+  ]) {
+    for (const [z, x] of [
+      [3.2099, face],
+      [3.168, bevel],
+      [3.1, wall],
+      [2.9101, base],
+    ]) {
+      const ray = new Raycaster(new Vector3(8, y, z), new Vector3(-1, 0, 0));
+      const hit = ray.intersectObjects(cap, false)[0];
+      assert(hit, "Missing coupling cap turn at " + [y, z]);
+      nearSurface(hit.point.x, x, "Coupling cap turn at " + [y, z]);
     }
   }
 }
