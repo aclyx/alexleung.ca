@@ -25,7 +25,7 @@ import {
   trainPinions,
 } from "../../src/features/moonwatch/mechanism.ts";
 import { balanceWell, trainPocket, wellFixings } from "./balance-well.mjs";
-import { caseback } from "./caseback.mjs";
+import { caseback, orientBladeWalls } from "./caseback.mjs";
 import { controls } from "./controls.mjs";
 import { dial } from "./dial.mjs";
 import {
@@ -461,5 +461,7 @@ globalThis.FileReader = class {
     this.onloadend();
   }
 };
-const file = await new GLTFExporter().parseAsync(assemble(), { binary: true });
+const movement = assemble();
+orientBladeWalls(movement.getObjectByName("upperLever"));
+const file = await new GLTFExporter().parseAsync(movement, { binary: true });
 await writeFile("public/assets/moonwatch/movement.glb", new Uint8Array(file));
