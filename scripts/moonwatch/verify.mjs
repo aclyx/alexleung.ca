@@ -3,7 +3,14 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-import { Box3, DoubleSide, Raycaster, Triangle, Vector3 } from "three";
+import {
+  Box3,
+  DoubleSide,
+  FrontSide,
+  Raycaster,
+  Triangle,
+  Vector3,
+} from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 import {
@@ -166,6 +173,62 @@ function checkOperatingSurfaces() {
   }
 
   checkProngProfile(blade, steel, cup);
+  checkBladeWalls(blade[0]);
+}
+
+// Test the same one-sided triangles as the viewer. A two-sided reference
+// locates the first wall even if a reversed face would otherwise be culled.
+function checkBladeWalls(blade) {
+  assert.equal(blade.material.side, FrontSide);
+  const reference = blade.clone();
+  reference.material = blade.material.clone();
+  reference.material.side = DoubleSide;
+  const ray = new Raycaster();
+  for (const [label, x, y] of [
+    ["inner slot", -6.777, -4.347],
+    ["outer slot", -11.394, -1.08],
+    ["round bore", -12.34876, 1.73686],
+  ]) {
+    for (let i = 0; i < 120; i++) {
+      // Offset the spokes to avoid hitting a seam between facets.
+      const a = ((i + 0.37) * Math.PI) / 60;
+      const direction = new Vector3(Math.cos(a), Math.sin(a), 0);
+      ray.set(new Vector3(x, y, 2.645), direction);
+      const wall = ray.intersectObject(reference, false)[0];
+      assert(wall && wall.distance < 1.4, "Missing " + label);
+      for (const z of [0, 1, -1]) {
+        if (z) {
+          const origin = wall.point.clone().addScaledVector(direction, -1);
+          origin.z += z;
+          ray.set(origin, wall.point.clone().sub(origin).normalize());
+        }
+        const hit = ray.intersectObject(blade, false)[0];
+        assert(
+          hit && hit.point.distanceTo(wall.point) < 1e-5,
+          "Culled operating lever wall at " + label
+        );
+      }
+    }
+  }
+  // Also check the bevels and the authored normals. Three.js can flip
+  // an interpolated hit normal toward the ray, hiding a shading error.
+  const {
+    index,
+    attributes: { position, normal },
+  } = blade.geometry;
+  const tri = new Triangle(),
+    face = new Vector3(),
+    n = new Vector3();
+  for (let i = 0; i < index.count; i += 3) {
+    const corners = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+    tri.setFromAttributeAndIndices(position, ...corners).getNormal(face);
+    for (const j of corners)
+      assert(
+        n.fromBufferAttribute(normal, j).dot(face) > 0.9999,
+        "Operating lever normal disagrees with winding"
+      );
+  }
+  console.log("Operating lever plate normals and 1080 front-face wall rays");
 }
 
 function checkProngProfile(blade, steel, cup) {
@@ -199,17 +262,12 @@ function checkProngProfile(blade, steel, cup) {
   // u points away from the inner guide, v to the left, origin at the pawl.
   // Allow 0.001 mm for rounded samples and chord interpolation on the
   // tessellated curves. Each lateral ray starts in air, clear of the bevels.
-  // Include back-facing triangles on the guide-slot wall without
-  // changing the material used for the later visibility probes.
-  const profile = blade[0].clone();
-  profile.material = blade[0].material.clone();
-  profile.material.side = DoubleSide;
   const section = (u, v, du, dv) => {
     const ray = new Raycaster(
       new Vector3(...point(u, v), 2.645),
       new Vector3(du * c - dv * s, du * s + dv * c, 0)
     );
-    const hit = ray.intersectObject(profile, false)[0];
+    const hit = ray.intersectObject(blade[0], false)[0];
     assert(hit, "Missing prong section at " + [u, v] + " toward " + [du, dv]);
     return hit.distance;
   };
