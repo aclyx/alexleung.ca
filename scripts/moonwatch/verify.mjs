@@ -466,6 +466,38 @@ function checkWestFitting() {
 }
 checkWestFitting();
 
+// Fixed cross-sections of the rib spanning the runner's crescent.
+// Stay inside both openings and just below the top to avoid edge hits.
+function checkRunnerRib() {
+  const brass = scene
+    .getObjectByName("runner")
+    .children.filter((mesh) => mesh.material.name === "brass");
+  const axis = new Vector3(0.7312334, 0.68212734, 0).normalize();
+  for (const along of [-0.25, 0, 0.25]) {
+    for (const side of [-1, 1]) {
+      const normal = new Vector3(-axis.y, axis.x, 0).multiplyScalar(side);
+      for (const [z, halfWidth] of [
+        [2.7709, 0.1401],
+        [2.67, 0.1652],
+        [2.5601, 0.1401],
+      ]) {
+        const start = new Vector3(1.488651, 1.419513, z)
+          .addScaledVector(axis, along)
+          .addScaledVector(normal, 0.25);
+        const ray = new Raycaster(start, normal.clone().negate());
+        const hit = ray.intersectObjects(brass, false)[0];
+        assert(hit, "Missing runner rib at " + [along, side, z]);
+        nearSurface(
+          0.25 - hit.distance,
+          halfWidth,
+          "Runner rib at " + [along, side, z]
+        );
+      }
+    }
+  }
+}
+checkRunnerRib();
+
 // Inspect one closed plate at a time, keeping co-batched solids separate.
 // Match the local axial limits in model mm instead of relying on mesh
 // order. Joining exact Float32 positions reconnects sharp normal seams.

@@ -1342,7 +1342,7 @@ function wheels() {
     disc(u, v, 2.548, 0.319, 0.012, "polish");
   }
   // Thin rib across the crescent, also visible in the uncased view.
-  bar(-0.178, -1.54, -0.309, -2.545, 2.56, 0.155, 0.211, "brass");
+  bar(-0.178, -1.54, -0.309, -2.545, 2.56, 0.28, 0.211, "brass");
 
   rotatePart(webAngle);
   // The hand, heart and staff turn as one. Only the pictured teeth
