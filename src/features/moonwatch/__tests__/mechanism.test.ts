@@ -1437,6 +1437,18 @@ it("seats the rear pair first, then presses and releases the dial-side hammer", 
 });
 
 it("keeps the third heart clear until contact, including on release", () => {
+  // The hammer is still tilted at the high point. Both readings are
+  // beyond six hours but the flat catches them on opposite sides.
+  expect(heartReset(22_369, 0).hours).toBeGreaterThan(0);
+  expect(heartReset(22_371, 0).hours).toBeLessThan(0);
+  // Bracket the former 27° jump at 6 h 10 m as the hammer descends.
+  const at = (ms: number) =>
+    heartReset(22_200, 0.61 + (0.19 * (ms - 72)) / 40).hours;
+  const before = at(96.6585);
+  const after = at(96.658501);
+  expect(after).toBeGreaterThan(0);
+  expect(after).toBeLessThan(before);
+  expect(before - after).toBeLessThan((0.01 * tau) / 360);
   for (const time of [0, 600, 7200, 11298, 21600, 30700, 42000]) {
     const initial = heartReset(time, 0).hours;
     for (let i = 0; i <= 100; i++) {
@@ -1560,6 +1572,44 @@ it("keeps the hour recorder and pinion in ratio when reset back-drives the slipp
       8
     );
     expect(a.hours).toEqual(a.hourRecorder);
+  }
+});
+
+it("keeps the marked hour pinion and minute transfer continuous across Reset", () => {
+  // A full tooth pitch is invisible if we compare only meshing teeth.
+  const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+  const c = initialClock();
+  c.speed = 900;
+  push(c, "toggle", 0);
+  push(c, "toggle", 28_000);
+  advance(c, 28_700);
+  const held = pose(c).rotation;
+  push(c, "reset", 28_700);
+  const pressed = pose(c).rotation;
+  expect(wrap(pressed.hourClutch - held.hourClutch)).toBeCloseTo(0, 9);
+  expect(wrap(pressed.hourRecorder - held.hourRecorder)).toBeCloseTo(0, 9);
+  advance(c, 29_000);
+  const home = pose(c).rotation.hourClutch;
+  expect(wrap(home + (72 * tau) / 43)).toBeCloseTo(0, 9);
+  expect(pose(c, 1).rotation.hourClutch).toBe(0);
+  push(c, "reset", 29_000);
+  push(c, "toggle", 29_700);
+  expect(pose(c).rotation.hourClutch).toBeCloseTo(home, 9);
+
+  // The first stop is at 15 minutes. The second catches the indexing
+  // finger partway through the next step. Both straddle hammer contact.
+  for (const stop of [901_200, 959_000]) {
+    const clock = initialClock();
+    push(clock, "toggle", 0);
+    push(clock, "toggle", stop);
+    push(clock, "reset", stop + 700);
+    advance(clock, stop + 752);
+    const a = pose(clock).rotation;
+    advance(clock, stop + 752.1);
+    const b = pose(clock).rotation;
+    const counter = wrap(b.counter - a.counter);
+    expect(counter).toBeLessThan(0);
+    expect(wrap(b.transfer - a.transfer)).toBeCloseTo(-1.5 * counter, 9);
   }
 });
 
@@ -2518,6 +2568,29 @@ it("indexes both ends of the sliding pinion after partial wind and reverse setti
     );
     const teeth = (pushed.slidingPinion - pushed.windingPinion) / pitch;
     expect(teeth).toBeCloseTo(Math.round(teeth), 9);
+  }
+});
+
+it("retraces a partial crown shift when the running train passes half a pitch", () => {
+  for (const repull of [false, true]) {
+    const c = initialClock(36);
+    c.speed = 60;
+    if (repull) selectCrown(c, true, 2130);
+    selectCrown(c, !repull, 2450);
+    advance(c, 2530);
+    const before = pose(c);
+    selectCrown(c, repull, 2530);
+    const after = pose(c);
+    expect(after.axial).toEqual(before.axial);
+    expect(after.translation.slidingPinion).toEqual(
+      before.translation.slidingPinion
+    );
+    advance(c, 2850);
+    const { axial, rotation } = pose(c);
+    const phase = repull
+      ? 12 * axial.slidingPinion + 14 * rotation.settingGear
+      : 12 * (axial.slidingPinion - axial.windingPinion);
+    expect(Math.sin(phase / 2)).toBeCloseTo(0, 9);
   }
 });
 

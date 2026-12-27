@@ -157,7 +157,7 @@ const beatTargets: Parameters<typeof inspectBeat>[1][] = [
   "Direct",
   "Lever",
 ];
-// The contacts alternate six times a second. Describe a single contact only
+// The impulses alternate six times a second. Describe a single impulse only
 // when the visitor has stopped the movement to inspect it.
 function pausedBeat(clock: Clock, spring: boolean) {
   if (!clock.paused) return null;
@@ -185,12 +185,12 @@ function pausedBeat(clock: Clock, spring: boolean) {
     return {
       target: "Direct",
       label: "Direct impulse",
-      text: "The lever unlocks the wheel. A long gold tooth pushes a jewel on the balance roller.",
+      text: "In the watch, a long gold tooth pushes the jewel on the balance roller. The model leaves a small gap between them.",
     };
   return {
     target: "Lever",
     label: "Lever impulse",
-    text: "The smaller star pushes the middle jewel. The fork passes the impulse to the balance roller.",
+    text: "The smaller star acts on the middle jewel, and the fork passes the impulse to the balance roller. The model leaves a small gap at the jewel.",
   };
 }
 function isSection(id: string): id is Section {
@@ -2704,7 +2704,7 @@ export function Moonwatch() {
                 {hair
                   ? "The inner end turns with the balance. The outer stud stays fixed. The spacing between coils changes as the balance swings."
                   : (beat?.text ??
-                    "The entry and exit jewels take turns locking the escape wheel. On one beat the wheel pushes the balance directly. On the next, the fork passes the impulse to the balance.")}
+                    "The entry and exit jewels take turns locking the escape wheel. The impulse reaches the balance directly on one beat and through the fork on the next. The model leaves a small gap at each impulse jewel.")}
               </p>
               <details className={s.more}>
                 <summary>How the watch keeps time</summary>
@@ -2722,7 +2722,8 @@ export function Moonwatch() {
                   Six releases per second advance the eight-tooth star by three
                   teeth. A full turn takes 16 beats, about 2.67 seconds. Each
                   impulse replaces energy lost to friction. The model sets the
-                  beat rate explicitly.
+                  beat rate and the motion of the parts. It shows the path of
+                  each impulse without calculating the force at the jewel.
                 </p>
               </details>
             </section>
