@@ -3144,6 +3144,7 @@ __metadata:
     katex: "npm:^0.18.5"
     knip: "npm:^6.7.0"
     manifold-3d: "npm:3.0.1"
+    meshoptimizer: "npm:0.25.0"
     next: "npm:^16.4.5"
     polyclip-ts: "npm:0.16.8"
     postcss: "npm:^8.5.32"
@@ -7265,6 +7266,13 @@ __metadata:
   version: 1.4.1
   resolution: "merge2@npm:1.4.1"
   checksum: 10c0/254a8a4605b58f450308fc474c82ac9a094848081bf4c06778200207820e5193726dc563a0d2c16468810516a5c97d9d3ea0ca6585d23c58ccfff2403e8dbbeb
+  languageName: node
+  linkType: hard
+
+"meshoptimizer@npm:0.25.0":
+  version: 0.25.0
+  resolution: "meshoptimizer@npm:0.25.0"
+  checksum: 10c0/2d6a5b8a306a3cb615de94e9dab9623d117f456c0bc55bff29ab9fd261971ffc0e5236c20753851774ef15e55b1a44c35f69a80801bf5f1a34ea7db5d70c6273
   languageName: node
   linkType: hard
 

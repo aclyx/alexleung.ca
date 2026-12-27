@@ -1,5 +1,6 @@
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 import { decals, finish, finishes } from "./finishes";
@@ -549,7 +550,16 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
     dirty = true;
   };
   controls.addEventListener("change", invalidate);
-  const loader = new GLTFLoader();
+  const loader = new GLTFLoader(new T.LoadingManager()).setMeshoptDecoder(
+    MeshoptDecoder
+  );
+  const compressed = MeshoptDecoder.supported;
+  // FileLoader counts decoded bytes even when Content-Length counts gzip bytes.
+  const bytes = Number(
+    compressed
+      ? process.env.MOONWATCH_VIEWER_BYTES
+      : process.env.MOONWATCH_SOURCE_BYTES
+  );
   let lastPercent: number | undefined;
   // The complete GLB is available before scene construction, even when
   // a cache hit or a missing Content-Length skipped byte progress.
@@ -565,7 +575,9 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
     },
   }));
   loader.load(
-    "/assets/moonwatch/movement.glb",
+    compressed
+      ? "/assets/moonwatch/movement.viewer.glb"
+      : "/assets/moonwatch/movement.glb",
     (gltf) => {
       if (disposed) {
         dispose(gltf.scene);
@@ -632,12 +644,9 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       watch.add(gltf.scene);
       loaded = true;
     },
-    ({ lengthComputable, loaded, total }) => {
-      if (disposed || loaded === total) return;
-      const percent =
-        lengthComputable && total > loaded
-          ? Math.floor((loaded * 100) / total)
-          : undefined;
+    ({ lengthComputable, loaded }) => {
+      if (disposed || !lengthComputable || !(bytes > loaded)) return;
+      const percent = Math.floor((loaded * 100) / bytes);
       if (percent === lastPercent) return;
       lastPercent = percent;
       events.progress(percent);
@@ -2234,6 +2243,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
   }
   function destroy() {
     disposed = true;
+    loader.manager.abort();
     canvas.removeEventListener("pointerdown", down);
     canvas.removeEventListener("pointerup", up);
     canvas.removeEventListener("webglcontextlost", events.failure);
