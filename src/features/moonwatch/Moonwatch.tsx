@@ -57,7 +57,6 @@ import {
   hookRadius,
   hourLink,
   hourSwing,
-  indexingMinute,
   indicatedElapsed,
   initialClock,
   inspectBeat,
@@ -70,6 +69,7 @@ import {
   lockProfile,
   lockRamp,
   lockStuds,
+  minuteInspection,
   minutesPerWind,
   motionWorks,
   pinionPhase,
@@ -79,6 +79,7 @@ import {
   push,
   pusherSlope,
   reading,
+  rearResetting,
   recorder,
   recorderMarks,
   registers,
@@ -373,6 +374,16 @@ const chronoText = {
     "The spring holds the coupling in mesh. The broad screw stays still while the smaller screw on the jewel bridge travels with the wheel.",
   Stopped:
     "The lower cam has pushed the arm back against its spring. The coupling spins clear of the runner. The brake holds the reading until Start or Reset.",
+};
+const clutchMotion = {
+  Engaging: {
+    title: "Closing the gap",
+    text: "The brake lifts as the coupling wheel moves toward the runner.",
+  },
+  Disengaging: {
+    title: "Releasing the runner",
+    text: "The coupling wheel moves away as the brake returns to the rim.",
+  },
 };
 const rearStages: readonly [string, number, string][] = [
   [
@@ -1422,6 +1433,7 @@ export function Moonwatch() {
           last.paused === c.paused &&
           last.status === c.status &&
           last.recorded === c.recorded &&
+          last.minuteCarry === c.minuteCarry &&
           last.draining === c.draining &&
           last.turns === c.turns &&
           last.turnsTarget === c.turnsTarget &&
@@ -1663,6 +1675,10 @@ export function Moonwatch() {
     });
   }
   const clutch = clutchState(display);
+  const transition =
+    clutch === "Engaging" || clutch === "Disengaging"
+      ? clutchMotion[clutch]
+      : null;
   const closeUp = mode === "Chronograph" && !dial;
   const partLabels = (
     <button
@@ -1721,6 +1737,7 @@ export function Moonwatch() {
   );
   const running = display.status === "Running";
   const driving = transmitting(display);
+  const minuteStep = view.hand === "minutes" ? minuteInspection(display) : null;
   const crownMode = mode === "Crown" || explorerCrown;
   const layers = spread ? explosion(view).layers : [];
   const layerIndex = layers.findIndex((a) => a.name === view.spaceAround);
@@ -2112,15 +2129,17 @@ export function Moonwatch() {
                 </div>
               ) : brakes ? (
                 <div className={s.indicator} role="status">
-                  {clutch === "Disengaging"
-                    ? "Brake returning"
-                    : clutch === "Engaging"
-                      ? "Brake lifting"
-                      : display.status === "Stopped"
-                        ? "Brake applied"
-                        : display.status === "Running"
-                          ? "Brake clear"
-                          : "Hammer holds zero"}
+                  {rearResetting(display)
+                    ? "Resetting"
+                    : clutch === "Disengaging"
+                      ? "Brake returning"
+                      : clutch === "Engaging"
+                        ? "Brake lifting"
+                        : display.status === "Stopped"
+                          ? "Brake applied"
+                          : display.status === "Running"
+                            ? "Brake clear"
+                            : "Hammer holds zero"}
                 </div>
               ) : crownMode ? (
                 <span className={s.indicator} aria-hidden="true">
@@ -2979,15 +2998,19 @@ export function Moonwatch() {
               />
               {["sweep", "minutes", "hours"].includes(view.hand) && (
                 <p className={s.footnote}>
-                  {running
-                    ? "Chronograph running."
-                    : display.pusher === "lower" && display.stroke > 0
-                      ? display.hammer > 0
-                        ? "The hammer is returning the hands to zero."
-                        : "The hands stay at zero during another press."
-                      : view.hand === "hours"
-                        ? "The lock holds the recorder. The barrel spring slips over the pinion."
-                        : "The coupling spins clear of the runner. The hand is stationary."}
+                  {transition
+                    ? transition.text
+                    : running
+                      ? "Chronograph running."
+                      : display.pusher === "lower" && display.stroke > 0
+                        ? display.hammer > 0
+                          ? "The hammer is returning the hands to zero."
+                          : "The hands stay at zero during another press."
+                        : view.hand === "hours"
+                          ? "The lock holds the recorder. The barrel spring slips over the pinion."
+                          : view.hand === "minutes"
+                            ? "The runner has stopped. If the tooth has passed the halfway point, the spring finishes the step."
+                            : "The coupling spins clear of the runner. The hand is stationary."}
                 </p>
               )}
               {view.hand === "minutes" && (
@@ -3036,14 +3059,13 @@ export function Moonwatch() {
                   )}
                   <button
                     className={s.link}
-                    disabled={
-                      display.status !== "Running" ||
-                      display.setting ||
-                      display.engaged < 1 ||
-                      !reserveHours
-                    }
+                    disabled={!minuteStep}
                     onClick={() => {
-                      inspectMinute(clock.current, performance.now());
+                      inspectMinute(
+                        clock.current,
+                        performance.now(),
+                        minuteStep?.minute
+                      );
                       show({ ...clock.current });
                       if (!runner)
                         update({
@@ -3051,13 +3073,13 @@ export function Moonwatch() {
                         });
                     }}
                   >
-                    {display.paused && indexingMinute(display)
+                    {minuteStep?.finish
                       ? "Finish the step"
                       : "Pause on the next minute step"}
                     <FiArrowRight />
                   </button>
                   <p className={s.footnote}>
-                    {display.paused && indexingMinute(display)
+                    {display.paused && minuteStep?.halfway
                       ? runner
                         ? "The finger has pushed the tooth halfway through the step. Watch the transfer wheel as you finish it."
                         : "The tooth has lifted the jumper. Finish the step to see the long spring push the pointed end into the next gap."
@@ -3173,22 +3195,22 @@ export function Moonwatch() {
                                       ? "Reset hammer"
                                       : "Reset at zero"
                                     : "Hands at zero"
-                                  : display.status === "Running"
-                                    ? "Cam engaged"
-                                    : display.status === "Stopped"
-                                      ? "Brake applied"
-                                      : "The two pushers"
+                                  : transition
+                                    ? transition.title
+                                    : display.status === "Running"
+                                      ? "Cam engaged"
+                                      : display.status === "Stopped"
+                                        ? "Brake applied"
+                                        : "The two pushers"
                                 : mode === "Explore"
                                   ? cutaway.title
-                                  : clutch === "Engaging"
-                                    ? "Closing the gap"
-                                    : clutch === "Disengaging"
-                                      ? "Releasing the runner"
-                                      : running
-                                        ? "Runner driven"
-                                        : display.status === "Stopped"
-                                          ? "Runner held"
-                                          : "Runner at rest"}
+                                  : transition
+                                    ? transition.title
+                                    : running
+                                      ? "Runner driven"
+                                      : display.status === "Stopped"
+                                        ? "Runner held"
+                                        : "Runner at rest"}
               </h2>
               <p>
                 {mainspring || mode === "Escapement"
@@ -3220,15 +3242,16 @@ export function Moonwatch() {
                                   ? display.hammer > 0
                                     ? "The brake lifts. The rear hammer drops onto the seconds and minute hearts. The hour hammer follows under the dial."
                                     : "Press Reset again to move the bolt and the hour hammer. The rear hammer holds both hearts at zero until you press Start. Choose Reset cams for a slower look."
-                                  : display.status === "Stopped"
-                                    ? "The upper pusher opened the clutch and applied the brake. Press Reset to see the pusher release the hammer and return the hands to zero."
-                                    : display.status === "Running"
-                                      ? "The lower cam turned away and the spring brought the coupling wheel into mesh. Press Stop to withdraw it and apply the brake."
-                                      : "The upper pusher slides the lever on the left. Its pawl turns the cam, which lifts the hammer off both hearts. The footage hides the exact contact between the pawl and cam."
+                                  : transition
+                                    ? transition.text
+                                    : display.status === "Stopped"
+                                      ? "The upper pusher opened the clutch and applied the brake. Press Reset to see the pusher release the hammer and return the hands to zero."
+                                      : display.status === "Running"
+                                        ? "The lower cam turned away and the spring brought the coupling wheel into mesh. Press Stop to withdraw it and apply the brake."
+                                        : "The upper pusher slides the lever on the left. Its pawl turns the cam, which lifts the hammer off both hearts. The footage hides the exact contact between the pawl and cam."
                                 : mode === "Explore"
                                   ? cutaway.text
-                                  : clutch === "Engaging" ||
-                                      clutch === "Disengaging"
+                                  : transition
                                     ? "The arm swings about the split pivot beside the balance."
                                     : chronoText[display.status]}
               </p>

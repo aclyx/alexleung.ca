@@ -1402,6 +1402,9 @@ function ease(t: number, from: number, to: number) {
 // Positions along the lower pusher stroke, shared by live Reset and replay.
 const brakeClear = 1 / 6;
 const rearSeated = 0.61;
+export function rearResetting(clock: Clock) {
+  return 1 - clock.hammer < rearSeated;
+}
 function hammerDrop(progress: number) {
   return ease(progress, 0.12, rearSeated);
 }
@@ -2249,25 +2252,43 @@ export function indexingMinute(clock: Clock) {
   const index = drivenIndex(clock);
   return Math.abs(index - Math.round(index)) > 1e-8;
 }
-// Pause at release or finish an index already in progress. Both spend
-// real reserve and advance all the other wheels by the same interval.
-export function inspectMinute(clock: Clock, now: number) {
-  advance(clock, now);
+// Use the same next reachable event for the button and the command. A
+// manual pause can land anywhere on the tooth, including before release.
+export function minuteInspection(clock: Clock) {
   if (
+    clock.pending ||
     clock.setting ||
     clock.status !== "Running" ||
     clock.engaged < 1 ||
     !reserveSeconds(clock)
   )
-    return;
-  // Choose the next unvisited index on the forward stroke. During
-  // recoil the runner can be just behind a tick already counted.
-  const ahead = indexingMinute(clock) ? 0 : 1;
-  const lap = Math.floor((clock.indicated + ahead + 1e-8) / beatsPerLap) + 1;
-  const target = releaseAtTravel(
-    shaftTravel(clock) - clock.recorded + lap * beatsPerLap - ahead
-  );
+    return null;
+  const index = drivenIndex(clock);
+  const next = Math.floor(index + 1e-8) + 1;
+  const halfway = Math.abs(index - (next - 0.5)) < 1e-8;
+  const finish = halfway ? clock.paused : index > next - 0.5;
+  return { halfway, finish, minute: next };
+}
+export function inspectMinute(
+  clock: Clock,
+  now: number,
+  displayedMinute?: number
+) {
+  advance(clock, now);
+  const step = minuteInspection(clock);
+  if (!step) return;
   clock.draining = false;
+  // The step may have finished between rendering the button and clicking
+  // it. Pause in place then, or if the finger is recoiling at release.
+  if (
+    (displayedMinute !== undefined && step.minute !== displayedMinute) ||
+    (step.halfway && !step.finish)
+  ) {
+    clock.paused = true;
+    return;
+  }
+  const travel = step.minute * beatsPerLap - (step.finish ? 0 : 1);
+  const target = releaseAtTravel(shaftTravel(clock) - clock.recorded + travel);
   clock.paused = false;
   advance(
     clock,
@@ -2317,6 +2338,8 @@ export type Clock = {
   // Maximum travel transmitted to the one-way finger and tick display.
   // The runner itself follows the small signed movement on each release.
   indicated: number;
+  // Equivalent runner travel in beats reached by the free minute jumper.
+  minuteCarry: number;
   draining: boolean;
   last: number;
   speed: Speed;
@@ -2355,6 +2378,7 @@ export function initialClock(hours: number = calibre.reserveHours): Clock {
     releases: 0,
     recorded: 0,
     indicated: 0,
+    minuteCarry: 0,
     draining: false,
     last: 0,
     speed: 1,
@@ -2442,6 +2466,16 @@ function driveTrain(clock: Clock, duration: number, wind: number) {
       available,
       clock.releases + duration * rate * beatsPerSecond
     );
+    // After separation the finger can no longer drive the last part of
+    // a released step. Let the jumper finish on the same one-beat curve.
+    // Keep its lead through restart until the runner catches up. At or
+    // before half pitch the finger still holds the tooth.
+    if (!transmitting(clock) || clock.minuteCarry > clock.indicated) {
+      const from = Math.max(clock.indicated, clock.minuteCarry);
+      const seat = Math.ceil(from / beatsPerLap) * beatsPerLap;
+      if (from > seat - 1 + 1e-8 && from < seat)
+        clock.minuteCarry = Math.min(seat, from + (clock.releases - start));
+    }
     if (transmitting(clock)) {
       // A frame can cross a lock and end partway into the next recoil.
       // Include that peak even if no frame happened to land on it.
@@ -2752,6 +2786,7 @@ function actuate(clock: Clock, action: "toggle" | "reset") {
     clock.status = "Ready";
     clock.recorded = 0;
     clock.indicated = 0;
+    clock.minuteCarry = 0;
     clock.hammer = 1;
   } else {
     clock.stroke = 1;
@@ -2831,7 +2866,8 @@ function meshRegistration(engaged: number) {
 // within the pickup clearance. Assume the jumper holds the attained
 // position until the finger catches up. See evidence/pickup.py.
 function drivenIndex(clock: Clock) {
-  return minutePosition((clock.indicated * tau) / beatsPerLap);
+  const travel = Math.max(clock.indicated, clock.minuteCarry);
+  return minutePosition((travel * tau) / beatsPerLap);
 }
 export function indicatedElapsed(clock: Clock) {
   return clock.indicated / beatsPerSecond;
@@ -3018,6 +3054,7 @@ export function pose(clock: Clock, replay?: number) {
       indexBeforeReset: 3 * 60 + 8,
       recorded: 0,
       indicated: 0,
+      minuteCarry: 0,
       status: "Ready",
       rimOffset: 0,
       engaged: 0,

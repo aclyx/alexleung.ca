@@ -72,6 +72,7 @@ import {
   mainspringIndices,
   mainspringRibbon,
   minuteIndex,
+  minuteInspection,
   minutesPerWind,
   motionWorks,
   mountReturnLeaf,
@@ -90,6 +91,7 @@ import {
   reading,
   rearContact,
   rearLeaves,
+  rearResetting,
   recordedSeconds,
   recorder,
   registers,
@@ -1416,6 +1418,22 @@ it("turns the hands only when the hammer faces reach the hearts", () => {
     }
   }
 });
+it("reports Reset until the rear hammer seats, even at slow speed", () => {
+  const c = initialClock();
+  push(c, "toggle", 0);
+  push(c, "toggle", 18000);
+  advance(c, 19000);
+  c.speed = 0.1;
+  push(c, "reset", 19000);
+  advance(c, 19300);
+  expect(rearResetting(c)).toBe(true);
+  expect(pose(c).rotation.sweep).toBeCloseTo((108 * tau) / 360, 9);
+  advance(c, 19720);
+  expect(rearResetting(c)).toBe(false);
+  expect(pose(c).rotation.sweep).toBe(0);
+  expect(pose(c).rotation.hours).toBeGreaterThan(0);
+});
+
 it("seats the rear pair first, then presses and releases the dial-side hammer", () => {
   const c = initialClock();
   const held = pose(c, 0).rotation;
@@ -2726,6 +2744,88 @@ it("holds each partly indexed reading through stop and the start of reset", () =
       expect(pose(c).rotation.counter).toBeCloseTo(0, 8);
     }
   }
+});
+
+it("finishes a released minute on Stop while the sweep stays put", () => {
+  const c = initialClock();
+  push(c, "toggle", 54);
+  push(c, "toggle", 59950);
+  const skipped = { ...c };
+  advance(c, 60050);
+  expect(transmitting(c)).toBe(false);
+  const mid = pose(c).rotation;
+  expect(mid.minutes).toBeGreaterThan(tau / 60);
+  expect(mid.minutes).toBeLessThan(tau / 30);
+  c.paused = true;
+  advance(c, 61050);
+  expect(pose(c).rotation.minutes).toBe(mid.minutes);
+  c.paused = false;
+  advance(c, 61550);
+  advance(skipped, 60550);
+  const seat = pose(c).rotation;
+  expect(seat.minutes).toBeCloseTo(tau / 30, 9);
+  expect(seat.minutes).toBe(pose(skipped).rotation.minutes);
+  expect(seat.minuteHeart).toBe(seat.minutes);
+  expect(seat.transfer).toBeCloseTo(-tau / 20, 9);
+  expect(seat.minuteJumper).toBeCloseTo(jumperAngle(0), 9);
+  expect(seat.sweep).toBe(mid.sweep);
+  expect(indicatedElapsed(c)).toBeCloseTo(59.928839, 5);
+  push(c, "toggle", c.last);
+  advance(c, c.last + 700);
+  expect(pose(c).rotation.minutes).toBeCloseTo(seat.minutes, 9);
+  push(skipped, "reset", skipped.last);
+  expect(pose(skipped).rotation.minutes).toBeCloseTo(seat.minutes, 9);
+  advance(skipped, skipped.last + 500);
+  expect(pose(skipped).rotation.minutes).toBe(0);
+});
+
+it("inspects the next reachable point even if the tooth is already moving", () => {
+  const c = initialClock();
+  push(c, "toggle", 0);
+  advance(c, 59000);
+  expect(indexingMinute(c)).toBe(true);
+  for (const paused of [false, true]) {
+    const early = { ...c, paused };
+    expect(minuteInspection(early)).toMatchObject({
+      halfway: false,
+      finish: false,
+    });
+    inspectMinute(early, early.last);
+    expect(early.paused).toBe(true);
+    expect(indicatedElapsed(early)).toBeCloseTo(359 / 6, 8);
+    expect(minuteInspection(early)).toMatchObject({
+      halfway: true,
+      finish: true,
+    });
+  }
+  advance(c, 59840);
+  const atRelease = { ...c };
+  inspectMinute(atRelease, atRelease.last);
+  expect(atRelease.paused).toBe(true);
+  expect(atRelease.releases).toBe(c.releases);
+  advance(c, 59999);
+  const offered = minuteInspection(c);
+  expect(offered).toMatchObject({ halfway: false, finish: true });
+  const late = { ...c };
+  inspectMinute(late, 60005, offered?.minute);
+  expect(late.paused).toBe(true);
+  expect(indicatedElapsed(late)).toBeCloseTo(60, 9);
+  expect(runningSeconds(late)).toBeCloseTo(60.005, 9);
+  inspectMinute(c, c.last);
+  expect(indicatedElapsed(c)).toBeCloseTo(60, 9);
+});
+
+it("blocks minute inspection while Stop is queued", () => {
+  const c = initialClock();
+  push(c, "toggle", 0);
+  push(c, "toggle", 220);
+  advance(c, 300);
+  expect(c.pending).toBe("toggle");
+  expect(c.engaged).toBe(1);
+  expect(minuteInspection(c)).toBeNull();
+  const before = { ...c };
+  inspectMinute(c, 300);
+  expect(c).toEqual(before);
 });
 
 it("can pause halfway up the tooth and finish the step using the same reserve", () => {

@@ -185,10 +185,10 @@ function counterPrint(c: Ink, marks: number, labels: readonly number[]) {
   for (let i = 0; i < marks; i++) {
     const numbered = i % (marks / labels.length) === 0;
     const major = marks === 30 && i % 5 === 0;
-    // The ten and twenty on the minute recorder sit farther in.
-    // Their ticks have room for a normal division, but no long stroke.
+    // At 10 and 20 minutes the marks are wide like the other five-minute
+    // divisions, but only as long as an ordinary tick.
     const short = numbered && (marks !== 30 || i === 0);
-    const w = short || (major && !numbered) ? 1.54 : 1.02;
+    const w = short || major ? 1.54 : 1.02;
     const length = short ? 6.45 : major && !numbered ? 19 : 13.65;
     c.fillRect(-w / 2, -59.25, w, length);
     c.rotate(tau / marks);

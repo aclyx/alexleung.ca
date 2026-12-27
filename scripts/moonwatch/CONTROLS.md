@@ -77,6 +77,12 @@ In **Hands**, **Rate · Escape wheel** traces the six beats per second back thro
 
 Two hands can share an axis without one hand moving the other. The rear train carries small seconds and the front motion works divide the minute rate by twelve. The chrono minute counter takes one step per lap of the central runner. The hour recorder has a separate drive from the barrel. The model releases its brake on Start while the lateral clutch travels. The relative timing is an estimate.
 
+In **Hands → Elapsed minutes**, choose **Pause on the next minute step** to stop playback with the tooth halfway past the jumper. **Finish the step** advances to the next mark. If the tooth has already passed halfway, only the finish is still ahead. The control waits for the clutch to engage and stays unavailable while a pusher command is queued.
+
+**Pause** freezes the whole movement. **Stop** leaves the watch running. When the coupling separates, the finger holds a tooth that has reached at most half a step. Beyond halfway the jumper spring finishes the step while the sweep stays still. The model uses the remainder of one beat for this motion. The actual spring timing is unknown. On restart the finger catches up without advancing the minute hand twice.
+
+During **Reset**, the **Brakes** view shows **Resetting** until the rear hammer seats on the seconds and minute hearts. The dial-side hour hammer reaches zero later.
+
 ## Sharing a view
 
 Copy the URL to share a tab, an exploded layer or a step in a hand’s trace. The link also remembers which side is facing you, whether the setting spring is lifted, the runner view and the selected reset cams. It omits the clock, camera position and replay progress.
@@ -210,6 +216,8 @@ For the 820 × 1100 source, use a 650 × 590 crop starting at (150, 185). Set th
 | 30 minutes, 3 o’clock    | 353.1, 300.5         | 353.2, 300.5           |                 0.10 |
 | 12 hours, 6 o’clock      | 259.5, 394.6         | 259.5, 394.2           |                 0.40 |
 
+On the 30-minute register, the marks beside **10** and **20** have the width of the five-minute divisions and the length of an ordinary division. Compare the strokes on either side of each number. The model uses 1.54 and 1.02 artwork units for the wide and narrow strokes. Both are 13.65 units long at these positions and their neighbors.
+
 The white register radius measures about 62.3 pixels. The model cuts openings of radius 62.65 and adds a fine metal rim. The step and minute track radii are 171 and 205 pixels. These are fits to the image used to construct the dial. The differences describe projection agreement only. Perspective, reflections and the crystal affect the measurements. The cutout construction, plate depths, type, finishes, crown, case band and button dimensions are estimates. No factory drawing or disassembly of the reference establishes these dimensions.
 
 ## Motion and evidence
@@ -341,6 +349,8 @@ The jewel poses a registration problem. Its center in the upright photo is near 
 Select a screw in Explore to see its job. A head can clamp two pieces together, retain a moving piece on a shoulder, or provide a point of adjustment. The four timing screws on the balance set the distribution of mass. The two screws on the barrel carry the clutch spring around with the cover. The crown wheel turns on a hollow, fixed bearing around the separate minute recorder arbor. The ratchet screw turns with the arbor.
 
 The GLB stores 47 local picking regions across 24 groups. These include the four timing masses, two low escapement bridge heads, two barrel spring screws, seven dial-side cover screws and the lock, switch and spring fixings. Geometry and roles belong to the same generated groups in the assembled and separated views. Use the layers to reach a buried head. A seat reconstructed from a partly visible head is labeled as such. The count describes the illustration. Threads, movements inside the jewels and the complete factory bill of materials are outside the available evidence.
+
+The chronograph bridge screw and the two round features beside it show only the visible tops. The model leaves the bridge solid beneath all three. The two round features suggest locating pins, but the photographs do not show where the pins seat or how far they extend. The minute jumper moves under one of them.
 
 ### What moves around the split head
 
