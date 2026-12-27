@@ -140,8 +140,7 @@ function profile(
   metal = "silver",
   origin = [0, 0],
   edge = 0.055,
-  deck = false,
-  holes = []
+  { deck = false, holes = [], draw = slab } = {}
 ) {
   const path = new Shape();
   const at = (x, y) => {
@@ -156,7 +155,7 @@ function profile(
   path.closePath();
   if (!deck) {
     path.holes.push(...holes);
-    slab(path, z, h, metal, edge);
+    draw(path, z, h, metal, edge);
     return;
   }
   const outer = intersection(
@@ -165,7 +164,9 @@ function profile(
   );
   const footprint =
     trainDeck === "broad" ? intersection(outer, bridgeBlank(z)) : outer;
-  machineDeck(footprint, z, h, metal, edge);
+  machineDeck(footprint, z, h, metal, edge, false, (cut) =>
+    plateSolids(cut, z, h, metal, edge, draw)
+  );
 }
 function machineDeck(
   outer,
@@ -433,13 +434,13 @@ function underside(deck, z, h, metal, edge) {
   plateSolids(rim, z + socket, wheelFloor - socket + 0.002, metal, edge);
   plateSolids(difference(rim, ...mouths), z, socket + 0.002, metal, edge);
 }
-function plateSolids(deck, z, h, metal, edge) {
+function plateSolids(deck, z, h, metal, edge, draw = slab) {
   const vectors = (ring) =>
     ring.slice(0, -1).map(([x, y]) => new Vector2(x, y));
   for (const [outline, ...holes] of deck) {
     const solid = new Shape(vectors(outline));
     for (const hole of holes) solid.holes.push(new Path(vectors(hole)));
-    slab(solid, z, h, metal, Math.min(edge, 0.028));
+    draw(solid, z, h, metal, Math.min(edge, 0.028));
   }
 }
 function drivingWheel(drivePhase) {
@@ -598,7 +599,7 @@ function bridges() {
   // The bright edge rolls into a recessed jewel seat. A separate split
   // collar runs down the outside of the driving wheel.
   const drawnBridge = (outline, z, h, finish, edge = 0.024) =>
-    trace(outline, z, h, finish, [0, 0], edge, true);
+    trace(outline, z, h, finish, [0, 0], edge, { deck: true });
   // The arbor seats opposite the hour bridge. The transfer runs on the upper ledge.
   ring(...p.barrel, 1.035, 0.803, 0.698, 0.341, "polish", 0.009, 96);
   ring(...p.barrel, 1.047, 0.71, 0.243, 0.325, "ruby", 0.017, 96);
@@ -889,7 +890,7 @@ function bridges() {
     "polish",
     [0, 0],
     0.015,
-    true
+    { deck: true }
   );
   trace(
     [
@@ -909,7 +910,7 @@ function bridges() {
     "stripes",
     [0, 0],
     0.044,
-    true
+    { deck: true }
   );
   balanceFoot();
   pin(670, 225, 2.68, 13, "polish");
@@ -1015,6 +1016,54 @@ function bridges() {
     );
   }
 }
+// Retain the lower face and mitered wall from the standard extrusion.
+// Moving the top edge can turn diagonals of the old triangulation inside
+// out. Triangulate the new face with the original bores and join it to
+// the bevel at identical Float32 coordinates.
+function beveledPlate(path, z, h, metal, edge, inset, drop) {
+  const { geo, bevel } = slabGeometry(path, h, edge);
+  const { position } = geo.attributes;
+  const top = Math.fround(h - bevel);
+  const shoulder = Math.fround(h - 2 * bevel);
+  const vertices = [];
+  for (let i = 0; i < position.count; i += 3) {
+    const face = [i, i + 1, i + 2];
+    if (face.every((j) => position.getZ(j) === top)) continue;
+    for (const j of face) {
+      const x = position.getX(j),
+        y = position.getY(j),
+        level = position.getZ(j);
+      if (level === top) vertices.push(...inset(x, y), level);
+      else if (level === shoulder) vertices.push(x, y, level - drop(x, y));
+      else vertices.push(x, y, level);
+    }
+  }
+  const { shape, holes } = path.extractPoints(
+    geo.parameters.options.curveSegments
+  );
+  const rim = shape.map(
+    ({ x, y }) => new Vector2(...inset(Math.fround(x), Math.fround(y)))
+  );
+  const faces = ShapeUtils.triangulateShape(rim, holes);
+  const corners = rim.concat(...holes);
+  for (const face of faces)
+    for (const j of face) vertices.push(corners[j].x, corners[j].y, top);
+  geo.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+  geo.computeVertexNormals();
+  add(geo, metal, 0, 0, z + bevel);
+}
+
+// The lit edge beside the balance narrows in all three views. The far
+// side of the dark band is ambiguous, so keep the wall in place. Sample
+// the estimated taper on the existing rim between Y = 3 and 6.
+function chronographPlate(path, z, h, metal, edge) {
+  const taper = (x, y) => {
+    if (x < -1.6) return 0;
+    const t = Math.max(0, 1 - Math.abs(y - 4.5) / 1.5);
+    return 0.12 * t * t * (3 - 2 * t);
+  };
+  beveledPlate(path, z, h, metal, edge, (x, y) => [x - taper(x, y), y], taper);
+}
 function chronographBridge() {
   part("works", 2.9, [0, 0], 0, "bridge");
   // The beak above the minute register clears the recessed screw
@@ -1043,7 +1092,7 @@ function chronographBridge() {
     "stripes",
     [0, 0],
     0.043,
-    true
+    { deck: true, draw: chronographPlate }
   );
   for (const xy of [p.center, p.counter]) {
     ring(...xy, 3.794, 1.126, 0.751, 0.089, "chrome", 0.031);
@@ -1137,8 +1186,7 @@ function wheels() {
     "brushed",
     clutchPivot,
     0.009,
-    false,
-    [bore(axle, 0.279), bore(hold, 0.635)]
+    { holes: [bore(axle, 0.279), bore(hold, 0.635)] }
   );
   ring(...axle, 2.379, 0.475, 0.235, 0.102, "steel");
   ring(...heel, 2.382, heelRadius, 0, 0.563, "steel", 0.052, 96);
@@ -1185,8 +1233,7 @@ function wheels() {
     "stripes",
     clutchPivot,
     0.084,
-    false,
-    [bore(axle, 0.255)]
+    { holes: [bore(axle, 0.255)] }
   );
   ring(...axle, 3.2, 0.866, 0.67, 0.09, "chrome");
   bearing(...axle, 3.21, 0.62, 0.486, 0.121);
@@ -1541,11 +1588,13 @@ function controls() {
     path.absarc(x, y, radius, 0, tau, true);
     return path;
   }
-  profile(lowerCam, 2.35, 0.46, "steel", p.cam, camTeeth.bevel, false, [
-    ...shoulderBore(0.34),
-    camBore(hammerPin, 0.234),
-    camBore(lowerPin, 0.193),
-  ]);
+  profile(lowerCam, 2.35, 0.46, "steel", p.cam, camTeeth.bevel, {
+    holes: [
+      ...shoulderBore(0.34),
+      camBore(hammerPin, 0.234),
+      camBore(lowerPin, 0.193),
+    ],
+  });
   profile(
     [
       [418, 843],
@@ -1565,8 +1614,7 @@ function controls() {
     "steel",
     p.cam,
     0.036,
-    false,
-    shoulderBore(0.34)
+    { holes: shoulderBore(0.34) }
   );
   // Shallow register on the common hub couples the upper and lower
   // plates. Keep the bore free for the stationary shoulder screw.
@@ -1655,8 +1703,7 @@ function controls() {
     "brushed",
     p.hammer,
     0,
-    false,
-    shoulderBore(0.332)
+    { holes: shoulderBore(0.332) }
   );
   // Gold-colored collar with a steel pin at the hammer pivot.
   ring(0, 0, 3.36, 0.65, 0.327, 0.044, "dark");
@@ -2111,8 +2158,7 @@ function controls() {
     "brushed",
     tail,
     0.055,
-    false,
-    shoulderBore(0.34)
+    { holes: shoulderBore(0.34) }
   );
   const [tx, ty] = p.hourStud;
   // Visible cap and concealed through-pin are concentric. The pin lifts

@@ -348,12 +348,40 @@ function checkProngProfile(blade, steel, cup) {
     assert(!ray.intersectObjects(blade, false).length, "Closed prong end");
   }
 }
+// Fixed sections of the exported bridge in model mm. The upper ray
+// sits 0.0001 below the face to avoid grazing its shared triangle edges.
+function checkBridgeBevel() {
+  const rim = scene
+    .getObjectByName("works")
+    .children.filter((mesh) => mesh.material.name === "stripes");
+  for (const [y, face, bevel, wall] of [
+    [2.8, -0.813595, -0.7855, -0.7855],
+    [3.75, -0.884711, -0.824785, -0.796968],
+    [4.5, -0.890345, -0.830452, -0.746509],
+    [5.25, -0.950912, -0.886615, -0.857062],
+    [6.1, -1.528263, -1.492399, -1.492399],
+  ]) {
+    for (const [z, x] of [
+      [3.7999, face],
+      [3.74, bevel],
+      [3.5, wall],
+    ]) {
+      const ray = new Raycaster(new Vector3(0, y, z), new Vector3(-1, 0, 0));
+      const hit = ray.intersectObjects(rim, false)[0];
+      assert(hit, "Missing bridge edge at " + [y, z]);
+      nearSurface(hit.point.x, x, "Bridge profile at " + [y, z]);
+    }
+  }
+}
+checkBridgeBevel();
+
 // Inspect one closed plate at a time, keeping co-batched solids separate.
 // Match the local axial limits in model mm instead of relying on mesh
 // order. Joining exact Float32 positions reconnects sharp normal seams.
 function checkBoreWalls() {
   const fixtures = [
     // Part, material, lower and upper faces, number of through openings.
+    ["works", "stripes", 3.37, 3.8, 4],
     ["arm", "brushed", 2.164, 2.383, 2],
     ["arm", "stripes", 2.91, 3.21, 1],
     ["minuteJumper", "brushed", 2.68, 2.778, 1],
