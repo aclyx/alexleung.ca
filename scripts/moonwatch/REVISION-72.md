@@ -8,6 +8,16 @@ The prongs flank the pawl. The model adds a socket below them to reach the round
 
 ![The operating lever and exposed guide seats before and after revision 72](evidence/72-operating-lever.png)
 
+### Looking into the guide slots
+
+Tilt the isolated lever and look along the far wall of the inner slot. The original export showed the background through the metal. Both guide slots and the round bore had triangles facing into the metal. The viewer draws only the front of each triangle.
+
+![The background shows through the far wall on the left. The same view on the right shows the steel wall and bevel.](evidence/72-lever-walls.png)
+
+The follow-up reverses 912 triangles and their shading normals after extrusion. Reversing the paths before extrusion would narrow the inner slot from 1.62050 to 1.52374 model mm at mid-height. The exported vertex positions, bevels and pivot centers stay unchanged.
+
+The comparison uses the Moonwatch finish at 49° from the face normal with the surrounding assemblies hidden. The standalone verifier checks 120 directions inside each opening at mid-height and from 45° above and below. All 1,080 one-sided rays must reach the first wall seen by a two-sided reference.
+
 ## Comparing the ends
 
 One quick image check uses a line through the inner guide slot toward the notch. Divide the width of the metal from the near edge of the slot to the notch root by the length of the slot along that same line. The center is in pixels from the top left. Angles run from positive X toward positive image Y. The middle grayscale threshold gives the nominal reading.
