@@ -71,7 +71,7 @@ The initial preload represents 36 hours. The model uses a 14-tooth winding pinio
 
 The two packed regions of the strip have a pitch of 0.094 model units. A smooth bend transfers turns between them. The model solves for the position of that bend to preserve strip length. Over the nominal reserve the drum makes 300/43 turns with the proposed 86 to 12 pair. The rendered strip starts with 10.5 turns at zero reserve. The strip dimensions, hook positions and shape of the free bend are teaching choices. There is no spring torque or friction solver.
 
-Choose **Follow the gears** from the open barrel or **Escapement → Gear train** (`?view=page&detail=train`). Expand **Gear ratios and rates** for the speed of each wheel. **Impulse** and **Balance spring** keep the labels steady during playback. Pause or choose a phase to see the current contact or spring position. Choose **Lock** twice to compare the entry and exit jewels.
+Choose **Follow the gears** from the open barrel or **Escapement → Gear train** (`?view=page&detail=train`). Expand **Gear ratios and rates** for the speed of each wheel. **Impulse** and **Balance spring** keep the labels steady during playback. Pause or choose a phase to see the impulse path or spring position. Choose **Lock** twice to compare the entry and exit jewels.
 
 In **Hands**, **Rate · Escape wheel** traces the six beats per second back through the train to the branch that sets the hand’s speed. **Power · Mainspring** follows the drive from the barrel. The selection applies to all six hands and stays in place when you switch hands. Select a row in the table to highlight the part and read its rate and role. The mainspring has no fixed rotation period. Expand **Compare all six hand drives** to see where the paths branch.
 
@@ -117,7 +117,33 @@ Each heart is fixed to the same shaft as one elapsed-time hand. The replay highl
 
 The reset does not count backwards through the elapsed time. The shape of each heart determines where it stops. Choose **Elapsed hours** and select **Trip**. At this point both rear faces are seated and the hour hand at six still reads just over three hours. Switch between the two sides without moving the slider. **Press** moves a second hammer against a third heart, and **Zero** shows the seat. Move the slider to the end to see that hammer withdraw. The replay shows one limiting case, with the minimum slide travel needed to turn the hour hammer. The rod reaches the folded slide at 48% of the estimated stroke. The slide presses against the curved heel, leaving the hammer pin to lift the lock before the hammer turns the heart. On release, the heel pushes the slide back until the hammer stops. The rod continues outward, leaving room for the slide to move farther. The bridge hides where the real slide rests and what finishes lifting the hammer.
 
-The replay and live reset share the same contact calculation. `heartOutline` defines each solid and the vertices used by `heartReach`. While there is a gap, the shaft stays at its stopped angle. Once a pad touches, `resetAngle` searches for the angle that lets the edge of that heart fit the moving face. The two rear pads pivot together. A separate pivot and opening angle drive the hour hammer. When fully seated they both reach the same support distance. This is a geometric constraint model. It does not calculate impact, rebound or spring force.
+### Which way does each hand turn?
+
+The replay and live Reset use the same contact calculation. While there is a gap, the hand stays at its stopped reading. The two rear pads pivot together. A separate hammer turns the hour heart. The angle of each face when it can first touch the highest point of a heart decides which flank brings that hand home.
+
+On the minute counter the dividing line is about 184.09°. At 15 minutes the hand sits at 180°. Choosing the return direction at 180° used to leave the transfer wheel half a turn out of step. Now the hand and transfer wheel use the same dividing line. The hour drive also keeps track of the turns its pinion has made, including after another Start.
+
+![At Reset the hour drive keeps its mark, and reversing a partial crown pull keeps the same tooth.](evidence/reset-crown.png)
+
+In **Chronograph → Brakes → Hours**, choose 900×, start at 0 s, stop at 28 s and press Reset at 28.7 s. Watch the marks at the instant of the press, before the hammer reaches the heart. The relative angle stays at 9.0°. The lower row shows a separate check on the crown. At 60×, start with 36 hours of reserve, pull at 2.45 s and push back at 2.53 s. The stem now keeps the same tooth when you reverse direction partway through a shift.
+
+### Why 6 hours 10 minutes matters
+
+The hour hammer is still tilted by 6.42° at the first possible contact. The hand can therefore be past six and still return toward six. The dividing line lies near 6 h 12 min 50 s. At 6 h 10 min, the old calculation jumped nearly 27° across the top of the heart.
+
+![Hour hand near the start of its return. The revised path follows the near flank at 6 hours 10 minutes.](evidence/hour-contact.png)
+
+Near the top, successive corners of the 144-point outline can each give a local maximum. The solver now follows the tangent to the curve that defines those vertices. At the 120° vertex it rejoins the polygon and follows the original facets down to the flat seat. Over 18,107 poses, the largest gap between the moving heart and the exported hammer was 0.000336 model mm. The ideal return is still very steep near the high point. The model omits impact, inertia and spring force.
+
+Run the optional [continuity sweep](evidence/continuity.mjs) locally with Node 24. It reads the clock from the current directory. For a comparison with the original clock, set `$BASE` to a checkout of [f6748c1](https://github.com/aclyx/alexleung.ca/commit/f6748c1bb16e3897840b291a5e9e8ede497dce9e) and run these commands from the revised repository root.
+
+```sh
+probe="$PWD/scripts/moonwatch/evidence/continuity.mjs"
+(cd "$BASE" && node "$probe")
+node "$probe"
+```
+
+The two runs cover 196 direct and queued hour resets, all 30 minute readings, 54 stops near minute changes and 162,000 crown reversals. The number of jumps fell from 174 to zero for the hour pinion, from 1 to zero for the minute readings, from 18 to zero near minute changes and from 674 to zero for the crown. The cases deliberately include difficult positions. Their frequency says little about how often someone using the controls might see a jump.
 
 ## Steel reverse panda caseback
 
@@ -285,7 +311,7 @@ The [exposed train at 3:36](https://www.youtube.com/watch?v=gJDGvSYPijA&t=216s) 
 
 The [front reference](#front-reference) shows the stopwatch near 37 seconds. The [oblique dial photo](https://thecalibratedwrist.com/2026/01/13/omega-speedmaster-2026-reverse-panda-dial-moonwatch-in-steel-moonshine-gold/) resolves the central hand’s short solid tail. Its luminous diamond lies on the pointer. The needle continues to the outer track. In reference-image pixels, the targets from the arbor are 205 for the sweep, 204 for the minute hand, 133 for the hour hand and about 56 for each register. The sweep counterweight broadens to 4.8 pixels on either side at radius 50 and tapers to a point at 55. At radii 50–55 the exposed catalogue edge fits this shorter taper better than the old 59-pixel outline. Four of five [Xbiao observations](https://www.youtube.com/watch?v=aXo58ITFG7c&t=85s) on another watch also favour the shorter tail. The 91-second observation still favours 59. The geometry check reads those dimensions from the exported asset. The unit test checks the six rates and the jump on the completed lap.
 
-Selecting a phase in **Escapement → Impulse** pauses the simulated watch at either impulse or a lock. Compare the [exposed 3861 star and lever at 3:11](https://www.youtube.com/watch?v=gJDGvSYPijA&t=191s) with [Omega’s general inspection diagram](https://www.cousinsuk.com/PDF/categories/8649_WI_54_E.CHECKING%20THE%20CO-AXIAL%20ESCAPEMENT%20FUNCTIONSpdf.pdf#page=8). The long teeth give the roller a direct impulse. The smaller star drives the lever on the alternate beat. The 4% release interval, pallet positions and lift are illustrative. **Balance spring** moves the inner end through the balance angle and holds the outer end at a fixed stud. A radial bow and a numerical solve preserve the length of each centerline segment. The assembly audit samples the same dynamic ribbon. The 13 turns, dimensions and amplitude are modeling choices. This model does not calculate elastic stresses or free oscillation from torque.
+Selecting a phase in **Escapement → Impulse** pauses the simulated watch at either impulse or a lock. Compare the [exposed 3861 star and lever at 3:11](https://www.youtube.com/watch?v=gJDGvSYPijA&t=191s) with [Omega’s general inspection diagram](https://www.cousinsuk.com/PDF/categories/8649_WI_54_E.CHECKING%20THE%20CO-AXIAL%20ESCAPEMENT%20FUNCTIONSpdf.pdf#page=8). The long teeth give the roller a direct impulse. The smaller star drives the lever on the alternate beat. The model prescribes the motion and leaves a small gap at each impulse jewel. At the two paused impulse positions the gaps measure about 0.010 and 0.014 model mm respectively. The 4% release interval, pallet positions and lift are illustrative. **Balance spring** moves the inner end through the balance angle and holds the outer end at a fixed stud. A radial bow and a numerical solve preserve the length of each centerline segment. The assembly audit samples the same dynamic ribbon. The 13 turns, dimensions and amplitude are modeling choices. This model does not calculate elastic stresses or free oscillation from torque.
 
 For direct access append `&detail=start`, `&detail=brakes`, `&detail=hours`, `&detail=escapement` or `&detail=spring` to the page URL ending in `?view=page`.
 

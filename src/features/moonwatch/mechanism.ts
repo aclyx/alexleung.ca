@@ -1177,11 +1177,16 @@ const fullLift = hammerSwing + runningLift;
 // The hammer holds the lever farther clear at zero than the cam does on Start.
 export const brakeSwing = (1.54 * tau) / 360;
 export const resetBrakeSwing = (2.8 * tau) / 360;
+const hourRise = 1.01;
+const hourExponent = 4.3;
+function hourRadius(a: number) {
+  return 0.405 + hourRise * (1 - (1 - a / Math.PI) ** hourExponent);
+}
 export const heartOutline: Point[] = Array.from(
   { length: 144 },
   (_, i): Point => {
     const a = tau * (i / 144 - 0.5);
-    const r = 0.405 + 1.01 * (1 - (1 - Math.abs(a) / Math.PI) ** 4.3);
+    const r = hourRadius(Math.abs(a));
     return [Math.max(-seat, -r * Math.cos(a)), r * Math.sin(a)];
   }
 );
@@ -1302,18 +1307,25 @@ export function rearContact(axis: Point, angle: number, opening: number) {
 // Find the cam orientation with its high point at the nearest point
 // on the finite edge. This divides the two directions of return.
 function turnLimit(axis: Point) {
+  const front = axis === pivots.hourRecorder;
   const radius = Math.max(
     ...camOutline(axis).map(([u, v]) => Math.hypot(u, v))
   );
   let lo = 0,
-    hi = hammerSwing;
+    hi = front ? hourSwing : hammerSwing;
   for (let i = 0; i < 40; i++) {
-    const mid = (lo + hi) / 2,
-      { low, high } = edgeFrame(axis, mid);
-    if (Math.hypot(faceDistance(axis, mid), Math.max(low, 0, -high)) < radius)
-      lo = mid;
+    const mid = (lo + hi) / 2;
+    // The full hour heart fits on its flat. The shorter rear ends
+    // can meet a cam at a corner before reaching its tangent.
+    let d = faceDistance(axis, mid, front ? pivots.hourHammer : pivots.hammer);
+    if (!front) {
+      const { low, high } = edgeFrame(axis, mid);
+      d = Math.hypot(d, Math.max(low, 0, -high));
+    }
+    if (d < radius) lo = mid;
     else hi = mid;
   }
+  if (front) return Math.PI + hi;
   const { low, high } = edgeFrame(axis, hi);
   return (
     hi + Math.atan2(Math.max(low, Math.min(high, 0)), -faceDistance(axis, hi))
@@ -1321,6 +1333,36 @@ function turnLimit(axis: Point) {
 }
 const secondsLimit = turnLimit(pivots.center);
 const minutesLimit = turnLimit(pivots.counter);
+// At the high end of the hour heart, successive polygon corners
+// create local peaks in the support distance. Follow the tangent of
+// the same radius law used to cut the outline. Its normal lags the
+// radius by atan(r'/r), and its distance increases up to the tip.
+function hourTangent(a: number) {
+  const r = hourRadius(a);
+  const slope =
+    ((hourRise * hourExponent) / Math.PI) *
+    (1 - a / Math.PI) ** (hourExponent - 1);
+  const offset = Math.atan(slope / r);
+  return { angle: a - offset, distance: r * Math.cos(offset) };
+}
+// Join on the 120° vertex, before the first local peak at 122.5°.
+// Here the tangent supports the polygon and analytic curve together.
+const hourArcStart = tau / 3;
+const hourArcDistance = hourTangent(hourArcStart).distance;
+function hourArc(initial: number, opening: number, distance: number) {
+  if (distance >= hourRadius(Math.PI)) return initial;
+  let lo = hourArcStart,
+    hi = Math.PI;
+  for (let i = 0; i < 32; i++) {
+    const mid = (lo + hi) / 2;
+    if (hourTangent(mid).distance <= distance) lo = mid;
+    else hi = mid;
+  }
+  const angle = hourTangent(lo).angle;
+  return initial > 0
+    ? Math.min(initial, opening + angle)
+    : Math.max(initial, opening - angle);
+}
 // Until the edge reaches this heart the hand stays at the stopped reading.
 // After contact solve for the first permissible angle towards the zero seat.
 function resetAngle(
@@ -1331,9 +1373,12 @@ function resetAngle(
 ) {
   if (opening <= 1e-9) return 0;
   const front = pivot === pivots.hourHammer;
+  const distance = front ? faceDistance(axis, opening, pivot) : 0;
+  if (front && distance >= hourArcDistance)
+    return hourArc(initial, opening, distance);
   const gap = (angle: number) =>
     front
-      ? faceDistance(axis, opening, pivot) - heartReach(angle - opening)
+      ? distance - heartReach(angle - opening)
       : rearContact(axis, angle, opening).gap;
   if (gap(initial) >= 0) return initial;
   const limit = axis[0] === pivots.counter[0] ? minutesLimit : secondsLimit;
@@ -1369,6 +1414,12 @@ export const hourSwing = 0.33;
 // before even the maximum heart radius reaches the flat.
 export const hourSeatAngle = (-49 * tau) / 360;
 export const hourFlat = { start: -1.47, end: 1.45 };
+// At first possible contact the flat is still tilted. Keep the same
+// side of its high point for both the recorder and its meshed pinion.
+const hoursLimit = turnLimit(pivots.hourRecorder);
+function hourResetTurns(elapsed: number) {
+  return Math.ceil(elapsed / 43200 - hoursLimit / tau);
+}
 // The hammer carries the pin. It first crosses free space, then slides
 // on the inclined end of the lock. Solve the position of that face
 // directly from the pin center. See SERVICE-REVIEW for the two views.
@@ -1985,6 +2036,12 @@ export function resetStroke(progress: number) {
     ease(progress, 0.84, 1)
   );
 }
+// The finite rear hammer edge decides which way the minute heart returns.
+// Use the same branch before contact and when counting the turns retained
+// by the transfer wheel at zero.
+function minuteResetTurns(index: number) {
+  return Math.ceil(index / minuteIndex.teeth - minutesLimit / tau);
+}
 export function heartReset(
   elapsed: number,
   progress: number,
@@ -2006,7 +2063,7 @@ export function heartReset(
         ? 0
         : resetAngle(
             pivots.counter,
-            shortest(index / minuteIndex.teeth),
+            (index / minuteIndex.teeth - minuteResetTurns(index)) * tau,
             opening
           ),
     hourOpening,
@@ -2015,7 +2072,7 @@ export function heartReset(
         ? 0
         : resetAngle(
             pivots.hourRecorder,
-            shortest(elapsed / 43200),
+            (elapsed / 43200 - hourResetTurns(elapsed)) * tau,
             hourOpening,
             pivots.hourHammer
           ),
@@ -2286,6 +2343,7 @@ export type Clock = {
   beforeReset: number;
   indexBeforeReset: number;
   transferHome: number;
+  hourPinionHome: number;
 };
 export function initialClock(hours: number = calibre.reserveHours): Clock {
   return {
@@ -2322,6 +2380,7 @@ export function initialClock(hours: number = calibre.reserveHours): Clock {
     beforeReset: 0,
     indexBeforeReset: 0,
     transferHome: 0,
+    hourPinionHome: 0,
   };
 }
 // Dimensionless work per barrel revolution. The reserve and beat rate
@@ -2589,6 +2648,8 @@ function approach(from: number, to: number, step: number) {
   return from + Math.max(-step, Math.min(to - from, step));
 }
 const stemPitch = tau / keyless.slidingLeaves;
+// In the neutral part of the slide neither set of teeth constrains the stem.
+const settingWeight = (lift: number) => ease(lift, 0.21, 0.45);
 const settingTurn = (cannon: number) =>
   (cannon * motionWorks[0].leaves) / keyless.slidingLeaves;
 export function selectCrown(clock: Clock, setting: boolean, now: number) {
@@ -2598,15 +2659,18 @@ export function selectCrown(clock: Clock, setting: boolean, now: number) {
   // Reversing a partly completed setting turn must leave the hands
   // exactly where the friction joint reached, without a final jump.
   clock.offsetTarget = clock.offset;
-  // Pick the nearest gap on the incoming side once, before the yoke
-  // shifts. Keep this tooth index until the next shift, even on reversal.
+  // Only choose a new gap while that side contributes nothing to the
+  // stem angle. A reversal partway through the shift retraces the same
+  // teeth even if the running train has crossed a half-pitch boundary.
+  const weight = settingWeight(ease(clock.lift, 0, 1));
   const winding = windingTrain(clock.turns).pinion;
   const settingAngle = settingTurn(angles(clock).cannon);
   if (setting) {
     clock.settingOrigin = clock.offset;
-    clock.settingSeat =
-      clock.windingSeat + Math.round((winding - settingAngle) / stemPitch);
-  } else {
+    if (weight === 0)
+      clock.settingSeat =
+        clock.windingSeat + Math.round((winding - settingAngle) / stemPitch);
+  } else if (weight === 1) {
     clock.windingSeat =
       clock.settingSeat + Math.round((settingAngle - winding) / stemPitch);
   }
@@ -2672,13 +2736,17 @@ function actuate(clock: Clock, action: "toggle" | "reset") {
     // hammer is already seated. Only Start can lift it off the hearts.
     if (clock.status === "Ready") return;
     clock.beforeReset = recordedSeconds(clock);
-    // The heart takes the shorter path. Each full counter revolution
-    // leaves the 20-tooth transfer half a turn farther round at zero.
+    // Both counters stay meshed on return. A whole turn dropped from
+    // a hand still advances its mating wheel by that many tooth pitches.
     const index = drivenIndex(clock);
     clock.indexBeforeReset = index;
-    const turns = Math.floor(index / minuteIndex.teeth + 0.5);
+    const turns = minuteResetTurns(index);
     clock.transferHome =
       (clock.transferHome - turns * tau * minuteIndex.ratio) % tau;
+    clock.hourPinionHome =
+      (clock.hourPinionHome -
+        (hourResetTurns(clock.beforeReset) * tau) / recorder.ratio) %
+      tau;
     // The release boundary can be within rounding error of zero.
     clock.engaged = 0;
     clock.status = "Ready";
@@ -2821,7 +2889,7 @@ export function angles(clock: Clock) {
     cannon,
     motion,
     hourWheel,
-    hourClutch,
+    hourClutch: hourClutch + clock.hourPinionHome,
     hourRecorder,
     transfer: transfer + clock.transferHome,
     balance,
@@ -2945,6 +3013,7 @@ export function pose(clock: Clock, replay?: number) {
       pending: null,
       pusher: "lower",
       transferHome: 0,
+      hourPinionHome: 0,
       beforeReset: 3 * 3600 + 8 * 60 + 18,
       indexBeforeReset: 3 * 60 + 8,
       recorded: 0,
@@ -2954,7 +3023,7 @@ export function pose(clock: Clock, replay?: number) {
       engaged: 0,
     };
   const { runnerRim, ...a } = angles(clock);
-  const lift = clock.lift * clock.lift * (3 - 2 * clock.lift);
+  const lift = ease(clock.lift, 0, 1);
   const {
     pinion: windTurn,
     wheel: driver,
@@ -2993,10 +3062,9 @@ export function pose(clock: Clock, replay?: number) {
   // The setting wheel has kept turning while the pinion was withdrawn.
   const windAngle = windTurn + stemPitch * clock.windingSeat;
   const setAngle = settingTurn(cannon) + stemPitch * clock.settingSeat;
+  const weight = settingWeight(lift);
   const stemAngle =
-    lift >= 0.45
-      ? setAngle
-      : windAngle + (setAngle - windAngle) * ease(lift, 0.21, 0.45);
+    weight === 1 ? setAngle : windAngle + (setAngle - windAngle) * weight;
   const settingIdler = -a.motion / keyless.minutePair.ratio;
   const settingGear = -settingIdler / keyless.settingPair.ratio;
   // A pusher returns under spring pressure. The cam remains indexed.
