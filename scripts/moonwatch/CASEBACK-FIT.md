@@ -43,3 +43,21 @@ The two smaller fittings appear to have similar outer diameters in the upright a
 Fit the camera to the two large jewel centers and the north fitting. Sample outward every degree on the west fitting, using the rise from the dark surround to the bright deck. Compare the same accepted edge points with the projected polygons of each export. With 0.45 px Gaussian smoothing and half contrast, the RMS error fell from 3.536 to 2.975 px upright and from 2.808 to 2.383 px uncased. All 36 local and 15 movement-wide settings in each readable view favored the wider ring. The rear view had insufficient contrast.
 
 The photographed boundary can include a reflection or a shadow. The residual center error remains. Moving the fitting as well risks leaving too little supporting metal. These comparisons do not establish the diameter or depth of any hidden pin.
+
+## Rib across the chronograph runner
+
+![The brass strip below the central ruby widens in the right column. Both views show the runner at 220 degrees.](evidence/runner-rib.jpg)
+
+The rib spans the crescent in the chronograph runner. The flat widens from 0.155 to 0.280 model mm and the full width including bevels from 0.1829 to 0.3304. Both end centers, wheel phase, teeth and Z range (2.560–2.771) stay fixed. The rounded ends reach farther into the existing brass web. The images use the production movement at 36⅔ seconds, with the crystals hidden.
+
+Measure the strip along transverse lines centered at (793, 1036) upright, (606, 584) uncased and (994, 980) in the review photo. The strip runs at 97°, 92° and 181° respectively, clockwise from image X. Scan the red minus blue channel on both sides at half local contrast with 0.45 px Gaussian blur. Compare the median width with a projection of the complete exported rib, including the bevel, using the surrounding landmarks to set scale.
+
+| Native pixels | Upright | Uncased | Review |
+| ------------- | ------: | ------: | -----: |
+| Photo         |    8.80 |    6.80 |  11.98 |
+| Before        |    4.60 |    3.24 |   7.86 |
+| After         |    8.29 |    5.83 |  12.01 |
+
+Across eight camera fits per image, three angles, three blur widths and three contrast thresholds, the new width agreed more closely in 648 of 648 comparisons. A second check using brightness improved in 574 of 576 usable comparisons. These settings reuse three images. They test width with centers aligned. Registering instead on the ruby and adjacent round port still leaves edge errors of 6.52, 9.23 and 2.33 px. The evidence does not settle the wheel angle.
+
+The verifier measures both sides at three positions and three heights. The rib retains 0.008 mm clearance to the gold lip. The closest external surface in the assembled view is a teaching scale 0.019 mm above it. A conservative check across 3,276 sampled poses kept the entire rotating rib at least 0.089 mm from the other physical groups. The sweep cannot exclude interference between samples.
