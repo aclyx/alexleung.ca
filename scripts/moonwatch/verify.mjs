@@ -375,6 +375,38 @@ function checkBridgeBevel() {
 }
 checkBridgeBevel();
 
+// Fixed stations along the jewel-to-screw diagonal. Cast back along
+// its normal at the face, halfway down the bevel, on the straight wall
+// and just above the underside. Offsets are signed model mm.
+function checkCouplingCap() {
+  const cap = scene
+    .getObjectByName("arm")
+    .children.filter((mesh) => mesh.material.name === "stripes");
+  const outward = new Vector3(0.63714689, 0.7707424, 0).normalize();
+  for (const [x, y, face, bevel] of [
+    [4.257853, -3.530363, 0.0001, 0.042],
+    [5.087689, -4.216361, -0.043741, 0.018923],
+    [5.68043, -4.70636, -0.119343, -0.019971],
+    [6.273171, -5.196358, -0.159709, -0.038],
+    [6.717726, -5.563857, -0.079653, 0.005745],
+    [6.954822, -5.759857, -0.006606, 0.04053],
+  ]) {
+    for (const [z, offset] of [
+      [3.2099, face],
+      [3.168, bevel],
+      [3.1, 0.084],
+      [2.9101, 0.0001],
+    ]) {
+      const start = new Vector3(x, y, z).addScaledVector(outward, 0.3);
+      const ray = new Raycaster(start, outward.clone().negate());
+      const hit = ray.intersectObjects(cap, false)[0];
+      assert(hit, "Missing coupling cap at " + [x, y, z]);
+      nearSurface(0.3 - hit.distance, offset, "Coupling cap at " + [x, y, z]);
+    }
+  }
+}
+checkCouplingCap();
+
 // Inspect one closed plate at a time, keeping co-batched solids separate.
 // Match the local axial limits in model mm instead of relying on mesh
 // order. Joining exact Float32 positions reconnects sharp normal seams.
