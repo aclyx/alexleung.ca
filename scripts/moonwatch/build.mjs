@@ -47,6 +47,7 @@ import {
   trainWheel,
 } from "./geometry.mjs";
 import { dialBores, dialWorks, indexWheel, regulator } from "./internals.mjs";
+import { original, writeViewer } from "./pack.mjs";
 import { trainReceivers, trainSeats } from "./train-fasteners.mjs";
 
 part("plate", -2);
@@ -462,4 +463,5 @@ globalThis.FileReader = class {
   }
 };
 const file = await new GLTFExporter().parseAsync(assemble(), { binary: true });
-await writeFile("public/assets/moonwatch/movement.glb", new Uint8Array(file));
+await writeFile(original, new Uint8Array(file));
+await writeViewer();

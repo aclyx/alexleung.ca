@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 import { Box3, DoubleSide, Raycaster, Triangle, Vector3 } from "three";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 import {
@@ -34,12 +35,27 @@ import {
   trainLevels,
   trainPinions,
 } from "../../src/features/moonwatch/mechanism.ts";
+import { control, original, viewer } from "./pack.mjs";
+import { compareScenes } from "./verify-viewer.mjs";
 
-const bytes = await readFile("public/assets/moonwatch/movement.glb");
-const { scene } = await new GLTFLoader().parseAsync(
-  bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
-  ""
-);
+async function load(path) {
+  const bytes = await readFile(path);
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  return loader.parseAsync(
+    bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+    ""
+  );
+}
+
+const exact = process.argv.includes("--exact");
+const file = exact
+  ? control
+  : process.argv.includes("--viewer")
+    ? viewer
+    : original;
+const model = await load(file);
+if (file !== original) compareScenes(await load(original), model, exact);
+const { scene } = model;
 scene.updateMatrixWorld();
 
 // R72 regression dimensions in model mm. Float32 rounding at this scale

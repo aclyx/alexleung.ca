@@ -1,6 +1,6 @@
 # Moonwatch movement study
 
-The [explorer](../../src/app/experimental/moonwatch/page.tsx) uses the revision 72 model. Open **Crown → Mainspring** to wind or run down the barrel. **Escapement → Gear train** shows how power reaches the escape wheel. **Hands** traces the drive and rate of each hand. See the [controls guide](CONTROLS.md) for direct links and the chronograph sequences. To check the geometry of the committed movement, run `yarn moonwatch:verify` from the repository root.
+The [explorer](../../src/app/experimental/moonwatch/page.tsx) uses the revision 72 model. Open **Crown → Mainspring** to wind or run down the barrel. **Escapement → Gear train** shows how power reaches the escape wheel. **Hands** traces the drive and rate of each hand. See the [controls guide](CONTROLS.md) for direct links and the chronograph sequences. To check the geometry of the committed movement, run `yarn moonwatch:pack` and `yarn moonwatch:verify` from the repository root.
 
 The model reconstructs the 3861 from photographs and video. Of 288 reference points, 22 fall outside the 20-pixel tolerance. Multiple points can belong to the same part. A passing geometry test checks the reconstruction against its recorded targets. The references leave some depths, clearances and contact surfaces uncertain.
 
@@ -78,13 +78,21 @@ The notes record the evidence available at each step. Later measurements superse
 
 Start with [the ratchet click and its two supports](REVISION-10.md), [the seven photographed rims and both hour drives](REVISION-9.md), [the winding pinion, transfer and hour slide](REVISION-8.md), [the hour lock and return spring](REVISION-7.md) and [the minute change and reset](REVISION-6.md). See [the loose wheels and winding seat](REVISION-5.md) for the current counts and phase checks. Then see [the stem, selector and hour slide](REVISION-4.md), [the spring and split pivots](REVISION-3.md) and [the earlier work and reset models](REVISION-2.md).
 
-The route `/experimental/moonwatch/` loads the assembled geometry from `public/assets/moonwatch/movement.glb`. Use `?view=page` to open the full page outside the site's desktop window. The standard site build serves the checked-in GLB without generating any geometry.
+Use `/experimental/moonwatch/?view=page` to open the full page outside the site's desktop window.
+
+## Explorer download
+
+Keep `public/assets/moonwatch/movement.glb` as the checked-in Three.js export. The notes page, evidence scripts and browsers without WebAssembly use this file. The explorer normally requests only `movement.viewer.glb`. Next dev and build pack it from the checked-in bytes and supply both decoded sizes for download progress. Restart the dev server after changing the model to refresh these sizes.
+
+- `yarn moonwatch:pack` replaces the ignored viewer file without rebuilding geometry. It preserves the separate views and index order. Static normals use normalized 16-bit components. The four spring groups retain float attributes for animation.
+- `yarn moonwatch:verify` runs the mechanical checks on both files and compares their scenes through the viewer's Three.js decoder. Run `yarn moonwatch:pack --exact` and `node scripts/moonwatch/verify.mjs --exact` for the Float32 control in `.cache/`.
+- `yarn build` ends with a freshness check and the deploy marker. Run `yarn moonwatch:check` to repeat the byte comparison against the static export.
 
 See [the current tooth-count analysis](TOOTH-COUNTS.md) for the revised intermediate wheel and measured timing patterns. See [the dial and controls study](CONTROLS.md) for the front reference, crown, pushers and updated geometry checks. See the [original clutch and layer audit](AUDIT.md) for measured playback, photo comparisons, the list of unverified interfaces and the sampled surface tests.
 
 ## Rebuilding the model
 
-Use the Node version in `.nvmrc` and the repository's Yarn setup. From the repository root run `yarn moonwatch:build` after editing the geometry or changing pivot positions. Check the resulting asset into the same revision as the source changes.
+Use the Node version in `.nvmrc` and the repository's Yarn setup. From the repository root run `yarn moonwatch:build` after editing the geometry or changing pivot positions. Check only the canonical GLB into the same revision as the source changes.
 
 - `scripts/moonwatch/build.mjs` defines the illustrative parts and starting positions. `caseback.mjs` builds the window surround, bridge profiles, balance cock, and chronograph works. `internals.mjs` builds the proposed escapement, minute transfer and dial works. `geometry.mjs` builds the solids with Three.js and merges surfaces by part and finish.
 - `src/features/moonwatch/mechanism.ts` supplies the pitch circles, timing, and clutch travel for the generator and viewer. Positive Z faces the caseback. Pivot coordinates are in model units. Each mesh turns with its named parent group. In the exploded view, the two-slot operating lever lifts with its socket and stud. The pusher shoe stays under the train bridge. The pivot at the split end of the coupling yoke stays still during operation and lifts with the yoke during separation. The GLB stores the exploded layer in `seat` independently of the rotation flag `fixed`.
