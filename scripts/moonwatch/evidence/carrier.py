@@ -31,24 +31,57 @@ def rotate(obj, center, theta):
     obj.setTransform(fcl.Transform(rotation, center - rotation @ center))
 
 
-def geometry(scene):
-    owners = {"carrierNose": "arm", "carrierCam": "cam", "bridgeEccentric": "bridge"}
-    tagged = {key: [] for key in owners}
-    bulk = {name: [] for name in owners.values()}
+# One contact can span several material batches. Count solids per finish
+# before merging so an unrelated solid cannot share the banking exception.
+CONTACTS = {
+    "carrierNose": ("arm", {"brushed": 1}, [1.855, -9.64]),
+    "carrierCam": ("cam", {"steel": 1}, [1.0, -9.0]),
+    "bridgeEccentric": (
+        "bridge", {"black": 1, "brushed": 1, "polish": 2, "steel": 2}, [2.12, -8.16]
+    ),
+}
+
+
+def partition(scene, enforce=True):
+    tagged = {key: [] for key in CONTACTS}
+    bulk = {name: [] for name, _, _ in CONTACTS.values()}
     for node in scene.graph.nodes_geometry:
         part = scene.graph.transforms.parents[node]
-        tag = scene.graph.transforms.edge_data[part, node]["metadata"].get("contact")
-        if part not in bulk and tag not in owners:
+        meta = scene.graph.transforms.edge_data[part, node].get("metadata", {})
+        tag = meta.get("contact")
+        if part not in bulk and not (enforce and tag in CONTACTS):
             continue
         mat, key = scene.graph[node]
         mesh = scene.geometry[key].copy().apply_transform(mat)
-        if tag in owners:
-            assert part == owners[tag], (tag, part)
+        mesh.metadata["feature"] = "/".join(
+            filter(None, [part, tag, meta.get("seat"), mesh.visual.material.name])
+        )
+        if enforce and tag in CONTACTS:
+            owner, finishes, xy = CONTACTS[tag]
+            assert part == owner, (tag, part)
+            assert meta.get("fixed", False) is (owner == "bridge"), tag
+            assert "seat" not in meta, (tag, meta["seat"])
+            counts = meta.get("solidFaces", [])
+            assert len(counts) == finishes.get(mesh.visual.material.name), (tag, counts)
+            assert sum(counts) == len(mesh.faces), (tag, counts)
+            # Reference XY must lie in each batch's footprint bounds.
+            # This also catches a tag moved to a sibling of the same finish.
+            lo, hi = mesh.bounds[:, :2]
+            assert np.all(lo <= xy) and np.all(xy <= hi), (tag, mesh.bounds)
             tagged[tag].append(mesh)
         else:
             bulk[part].append(mesh)
+    if enforce:
+        for tag, (_, finishes, _) in CONTACTS.items():
+            actual = sorted(m.visual.material.name for m in tagged[tag])
+            assert actual == sorted(finishes), (tag, actual, finishes)
+    return bulk, tagged
+
+
+def geometry(scene):
+    bulk, tagged = partition(scene)
     objects = {}
-    for tag, part in owners.items():
+    for tag, (part, _, _) in CONTACTS.items():
         objects[tag] = solid(tagged[tag])
         # The tongue reaches its heel, the flank joins the cam and the base
         # of the eccentric sits on the bridge. Check exported triangles.

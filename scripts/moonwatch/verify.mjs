@@ -3,13 +3,14 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-import { Box3, Raycaster, Triangle, Vector3 } from "three";
+import { Box3, DoubleSide, Raycaster, Triangle, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 import {
   addendum,
   advance,
   backOffset,
+  bladeStud,
   couplingCenter,
   dialScale,
   dogFace,
@@ -40,6 +41,245 @@ const { scene } = await new GLTFLoader().parseAsync(
   ""
 );
 scene.updateMatrixWorld();
+
+// R72 regression dimensions in model mm. Float32 rounding at this scale
+// is below 0.000002 mm. Allow 0.00001 for transformed planar surfaces.
+function nearSurface(actual, expected, label, tolerance = 1e-5) {
+  assert(
+    Math.abs(actual - expected) < tolerance,
+    `${label}: ${actual} expected ${expected}`
+  );
+}
+
+function axialHit(meshes, [x, y], up = false) {
+  const ray = new Raycaster(
+    new Vector3(x, y, up ? 0 : 4),
+    new Vector3(0, 0, up ? 1 : -1)
+  );
+  const hit = ray.intersectObjects(meshes, false)[0];
+  assert(hit, "Missing surface at " + [x, y]);
+  return hit;
+}
+
+function checkSplitEye() {
+  const bridge = scene.getObjectByName("bridge");
+  const eye = scene.getObjectByName("arm");
+  const pin = bridge.children.filter((m) => m.userData.seat === "arm");
+  assert.deepEqual(pin.map((m) => m.material.name).sort(), [
+    "black",
+    "dark",
+    "polish",
+    "steel",
+  ]);
+  assert(pin.every((m) => m.userData.fixed === true && !m.userData.contact));
+  const at = (r) => [
+    eye.position.x - r * Math.sin(-0.748),
+    eye.position.y + r * Math.cos(-0.748),
+  ];
+  const groove = axialHit(pin, at(0));
+  assert.equal(groove.object.material.name, "black");
+  nearSurface(groove.point.z, 2.283, "Pivot groove floor");
+  for (const sign of [-1, 1]) {
+    const flat = axialHit(pin, at(sign * 0.25));
+    const rim = axialHit(eye.children, at(sign * 0.85));
+    assert.equal(flat.object.material.name, "polish");
+    assert.equal(rim.object.material.name, "brushed");
+    nearSurface(flat.point.z, 2.37, "Pivot head flat");
+    nearSurface(rim.point.z, 2.383, "Split eye face");
+    nearSurface(rim.point.z - flat.point.z, 0.013, "Pivot recess");
+    nearSurface(flat.point.z - groove.point.z, 0.087, "Pivot slot depth");
+  }
+  const screw = axialHit(
+    scene.getObjectByName("levers").children,
+    [7.155, -4.32]
+  );
+  assert.equal(screw.object.userData.contact, "carrierScrew");
+  assert.equal(screw.object.userData.fixed, true);
+}
+
+function checkOperatingSurfaces() {
+  const lever = scene.getObjectByName("upperLever");
+  const pawl = scene.getObjectByName("pawl");
+  const blade = lever.children.filter((m) => m.material.name === "brushed");
+  const web = pawl.children.filter((m) => m.material.name === "brushed");
+  const shoe = lever.children.filter((m) => m.userData.seat === "bridge");
+  const link = shoe.filter((m) => m.material.name === "steel");
+  const steel = lever.children.filter(
+    (m) => m.material.name === "steel" && !m.userData.seat
+  );
+  assert.deepEqual(shoe.map((m) => m.material.name).sort(), [
+    "polish",
+    "steel",
+  ]);
+  assert(
+    lever.children.every((m) => !m.userData.fixed),
+    "Shoe and blade move together"
+  );
+  assert.equal(blade.length, 1);
+  assert.equal(web.length, 1);
+  assert.equal(steel.length, 1);
+  // Resolve the two solids by their indexed triangle ranges, in either
+  // order. The pusher lies entirely at positive Y and the fork at negative Y.
+  const [mesh] = steel;
+  const {
+    index,
+    attributes: { position },
+  } = mesh.geometry;
+  let start = 0;
+  const boxes = mesh.userData.solidFaces.map((count) => {
+    const box = new Box3();
+    const end = start + 3 * count;
+    for (; start < end; start++) {
+      box.expandByPoint(
+        new Vector3()
+          .fromBufferAttribute(position, index.getX(start))
+          .applyMatrix4(mesh.matrixWorld)
+      );
+    }
+    return box;
+  });
+  assert.equal(start, index.count);
+  assert.equal(boxes.length, 2);
+  const stud = boxes.find((b) => b.min.y > 0);
+  const cup = boxes.find((b) => b.max.y < 0);
+  assert(stud && cup, "Separate pusher stud and fork socket");
+  nearSurface(stud.min.z, 0.852, "Stud base");
+  nearSurface(stud.max.z, 2.53, "Stud top");
+  nearSurface(cup.min.z, 2.168, "Socket floor");
+  nearSurface(cup.max.z, 2.543, "Socket top");
+  const body = new Box3().setFromObject(web[0], true);
+  const plate = new Box3().setFromObject(blade[0], true);
+  nearSurface(body.min.z, 2.191, "Pawl web underside");
+  nearSurface(body.max.z, 2.446, "Pawl web face");
+  nearSurface(plate.min.z - body.max.z, 0.084, "Blade over pawl");
+  assert(cup.min.z < body.min.z && cup.max.z > body.max.z);
+  // Opposing rays on common footprints prove the pieces meet laterally
+  // as well as axially. The shoe separates at the bottom of the stud.
+  for (const dx of [-0.1, 0.1]) {
+    const point = [bladeStud[0] + dx, bladeStud[1]];
+    const bottom = axialHit(steel, point, true).point.z;
+    const top = axialHit(steel, point).point.z;
+    nearSurface(bottom, stud.min.z, "Stud underside");
+    nearSurface(top, stud.max.z, "Stud face");
+    nearSurface(axialHit(link, point).point.z, bottom, "Stud to shoe link");
+    nearSurface(axialHit(blade, point, true).point.z, top, "Stud to blade");
+  }
+
+  checkProngProfile(blade, steel, cup);
+}
+
+function checkProngProfile(blade, steel, cup) {
+  const angle = Math.atan2(
+    pawlPivot[1] - innerGuide[1],
+    pawlPivot[0] - innerGuide[0]
+  );
+  const c = Math.cos(angle),
+    s = Math.sin(angle);
+  const point = (u, v) => [
+    pawlPivot[0] + u * c - v * s,
+    pawlPivot[1] + u * s + v * c,
+  ];
+  for (const side of [-1, 1]) {
+    const seat = point(-0.47, side * 0.1);
+    nearSurface(
+      axialHit(steel, seat, true).point.z,
+      cup.min.z,
+      "Socket underside"
+    );
+    const top = axialHit(steel, seat).point.z;
+    nearSurface(top, cup.max.z, "Socket face");
+    nearSurface(
+      top - axialHit(blade, seat, true).point.z,
+      0.013,
+      "Socket to blade overlap"
+    );
+  }
+
+  // Independent section of the exported R72 plate at half thickness.
+  // u points away from the inner guide, v to the left, origin at the pawl.
+  // Allow 0.001 mm for rounded samples and chord interpolation on the
+  // tessellated curves. Each lateral ray starts in air, clear of the bevels.
+  // Include back-facing triangles on the guide-slot wall without
+  // changing the material used for the later visibility probes.
+  const profile = blade[0].clone();
+  profile.material = blade[0].material.clone();
+  profile.material.side = DoubleSide;
+  const section = (u, v, du, dv) => {
+    const ray = new Raycaster(
+      new Vector3(...point(u, v), 2.645),
+      new Vector3(du * c - dv * s, du * s + dv * c, 0)
+    );
+    const hit = ray.intersectObject(profile, false)[0];
+    assert(hit, "Missing prong section at " + [u, v] + " toward " + [du, dv]);
+    return hit.distance;
+  };
+  const root = -section(0, 0, -1, 0);
+  const slotCenter = -Math.hypot(
+    pawlPivot[0] - innerGuide[0],
+    pawlPivot[1] - innerGuide[1]
+  );
+  const edge = slotCenter + section(slotCenter, 0, 1, 0);
+  nearSurface(root, -0.31595, "Notch root", 0.001);
+  nearSurface(root - edge, 0.73869, "Slot to notch", 0.001);
+  // u, half opening, outside distance on the negative and positive sides.
+  for (const [u, inside, minus, plus] of [
+    [-0.28, 0.14584, 0.89447, 0.96445],
+    [-0.2, 0.23452, 0.89811, 0.95509],
+    [-0.11, 0.28363, 0.9022, 0.94457],
+    [0, 0.32606, 0.9072, 0.93171],
+    [0.1, 0.36399, 0.91175, 0.92001],
+    [0.24, 0.41933, 0.9007, 0.9007],
+    [0.32, 0.46578, 0.87292, 0.87292],
+    [0.39, 0.5328, 0.81836, 0.81836],
+    [0.416, 0.57776, 0.7773, 0.7773],
+  ]) {
+    for (const side of [-1, 1]) {
+      nearSurface(section(u, 0, 0, side), inside, "Prong inner wall", 0.001);
+      nearSurface(
+        1.2 - section(u, side * 1.2, 0, -side),
+        side < 0 ? minus : plus,
+        "Prong outside flank",
+        0.001
+      );
+    }
+  }
+  for (const side of [-1, 1]) {
+    for (const [v, end] of [
+      [0.5, 0.3613],
+      [0.6, 0.42529],
+      [0.69, 0.43633],
+      [0.8, 0.40462],
+      [0.87, 0.32648],
+    ]) {
+      nearSurface(
+        0.6 - section(0.6, side * v, -1, 0),
+        end,
+        "Rounded prong end",
+        0.001
+      );
+    }
+  }
+  const ray = new Raycaster(new Vector3(), new Vector3(0, 0, -1));
+  // Keep the original transverse occupancy probes as well.
+  for (const v of [-0.64, 0, 0.64]) {
+    ray.ray.origin.set(...point(0.24, v), 3);
+    assert.equal(
+      ray.intersectObjects(blade, false).length > 0,
+      v !== 0,
+      "Pawl notch"
+    );
+  }
+  for (let i = -50; i <= 50; i++) {
+    ray.ray.origin.set(...point(0.45, i / 50), 3);
+    assert(!ray.intersectObjects(blade, false).length, "Closed prong end");
+  }
+}
+checkSplitEye();
+checkOperatingSurfaces();
+console.log(
+  "Split-eye flats and groove, stud and socket joints, pawl web and fork profile"
+);
+
 // Separated parts expose faces that are normally buried. Within one
 // rigid group, two finishes on the same outward plane can fight for
 // depth. Sample the centroid of each flat triangle in both directions.
@@ -818,10 +1058,10 @@ const surfaceChecks = [
   ["Floor beside the balance well", 564, 226, "plate", "silver"],
   ["Balance well lip", 570, 226, "intermediateBridge", "chrome"],
   ["Balance well land", 581, 226, "intermediateBridge", "stripes"],
-  ["Former slot now on screw flat", 606, 289, "bridge", "polish"],
-  ["Retaining screw slot", 611.54, 282.74, "bridge", "black"],
+  ["Former slot now on pivot flat", 606, 289, "bridge", "polish"],
+  ["Split-eye pivot slot", 611.54, 282.74, "bridge", "black"],
   ["Recessed train jewel", 547, 285, "intermediateBridge", "ruby"],
-  ["Crown of retaining screw", 617.54, 279.74, "bridge", "polish"],
+  ["Split-eye pivot flat", 617.54, 279.74, "bridge", "polish"],
   ["Deck beside split pivot", 646, 285, "centerBridge", "stripes"],
   ["Deck toward side port", 655, 287, "centerBridge", "stripes"],
   ["Rail by driving wheel", 622, 359, "arm", "brushed"],
@@ -1787,23 +2027,6 @@ for (let i = 2; i <= 6; i++) {
   assert(
     Math.abs(topAt(lever, x, y).point.z - 2.76) < 1e-5,
     "Split lever face"
-  );
-}
-// At the mouth the two tines must be solid with an open notch between.
-const angle = Math.atan2(
-  pawlPivot[1] - innerGuide[1],
-  pawlPivot[0] - innerGuide[0]
-);
-for (const side of [-0.64, 0, 0.64]) {
-  sightLine.ray.origin.set(
-    pawlPivot[0] + 0.24 * Math.cos(angle) - side * Math.sin(angle),
-    pawlPivot[1] + 0.24 * Math.sin(angle) + side * Math.cos(angle),
-    3
-  );
-  assert.equal(
-    sightLine.intersectObjects(blade, false).length > 0,
-    side !== 0,
-    "Pawl notch"
   );
 }
 for (const mesh of lever.children) {

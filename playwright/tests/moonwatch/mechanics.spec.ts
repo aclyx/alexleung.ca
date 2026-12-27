@@ -890,7 +890,7 @@ test("shares a hand and its trace without leaving the full page", async ({
   expect(errors).toEqual([]);
 });
 
-test("shows the forked lever and captive pivot in their exploded layers", async ({
+test("shows the forked lever and split-eye fitting in their exploded layers", async ({
   page,
 }) => {
   const viewer = await openWatch(
@@ -900,9 +900,18 @@ test("shows the forked lever and captive pivot in their exploded layers", async 
   if (!viewer) return;
   const layer = page.getByLabel("Space around");
   await expect(layer).toHaveValue("Operating lever");
-  await expect(page.getByText(/prongs cradle the pawl/)).toBeVisible();
+  await expect(
+    page.getByText(/prongs flank the pawl\. The model adds a socket below them/)
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      /shoe moves with the lever during a press and stays under the train bridge/
+    )
+  ).toBeVisible();
   await layer.selectOption("Cam and clutch");
-  await expect(page.getByText(/slotted pivot lifts/)).toBeVisible();
+  await expect(
+    page.getByText(/slotted fitting lifts with the split end of the yoke/)
+  ).toBeVisible();
   expect(viewer.errors).toEqual([]);
 });
 
