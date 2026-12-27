@@ -3,6 +3,7 @@ import {
   BufferGeometry,
   ExtrudeGeometry,
   Float32BufferAttribute,
+  MathUtils,
   Path,
   Shape,
   ShapeUtils,
@@ -1113,6 +1114,48 @@ function chronographBridge() {
   pin(169, 396, 3.8, 10, "steel");
   ring(...onBack(434, 458), 3.799, 0.608, 0.562, 0.018, "polish", 0.006);
 }
+// The long straight side of the cap is a single chord in the trace.
+// Subdivide it before extrusion so the upper bevel can taper while
+// the outer wall and underside keep their original straight profile.
+function couplingCap(path, z, h, metal, edge) {
+  const rim = path.getPoints(8);
+  const i = rim.findIndex(
+    (a, j) => j + 1 < rim.length && a.distanceTo(rim[j + 1]) > 3
+  );
+  if (i < 0) throw Error("Missing coupling cap diagonal");
+  const a = rim[i],
+    b = rim[i + 1];
+  // Dyadic stations between Float32 endpoints keep the segments
+  // collinear when ExtrudeGeometry calculates its miter offsets.
+  for (const v of [a, b]) v.set(Math.fround(v.x), Math.fround(v.y));
+  const axis = b.clone().sub(a);
+  const length = axis.length();
+  const normal = new Vector2(axis.y, -axis.x).normalize();
+  const steps = 32;
+  rim.splice(
+    i + 1,
+    0,
+    ...Array.from({ length: steps - 1 }, (_, j) =>
+      a.clone().lerp(b, (j + 1) / steps)
+    )
+  );
+  const plate = new Shape(rim);
+  plate.holes = path.holes;
+
+  // Deepening the bevel by the same amount would consume the entire
+  // straight wall. Keep its original depth and both corner positions.
+  const inset = (x, y) => {
+    const delta = new Vector2(x, y).sub(a);
+    if (Math.abs(delta.dot(normal)) > 1e-5) return [x, y];
+    const s = delta.dot(axis) / (length * length);
+    const d =
+      0.16 *
+      MathUtils.smoothstep(s, 0.14, 0.75) *
+      MathUtils.smoothstep(1 - s, 0, 0.2);
+    return [x + normal.x * d, y + normal.y * d];
+  };
+  beveledPlate(plate, z, h, metal, edge, inset, () => 0);
+}
 function wheels() {
   const [x, y] = couplingCenter(1);
   const contact = Math.atan2(y, x);
@@ -1233,7 +1276,7 @@ function wheels() {
     "stripes",
     clutchPivot,
     0.084,
-    { holes: [bore(axle, 0.255)] }
+    { holes: [bore(axle, 0.255)], draw: couplingCap }
   );
   ring(...axle, 3.2, 0.866, 0.67, 0.09, "chrome");
   bearing(...axle, 3.21, 0.62, 0.486, 0.121);
