@@ -652,14 +652,14 @@ export function chronoTooth(wheel: ChronographWheel): Point[] {
   }
   return [...side.map(([a, r]): Point => [-a, r]), ...side.reverse()];
 }
-function toothFlanks(teeth: number): Point[] {
+export function toothFlanks(teeth: number, segments = 7): Point[] {
   const root = 1 - dedendum / teeth,
     tip = 1 + addendum / teeth;
   const start = Math.max(Math.cos(pressureAngle), root);
   const side: Point[] = [];
   if (root < start) side.push([halfTooth(teeth, start), root]);
-  for (let i = 0; i <= 7; i++) {
-    const u = i / 7;
+  for (let i = 0; i <= segments; i++) {
+    const u = i / segments;
     const r = start + (tip - start) * u * (0.45 + 0.55 * u);
     side.push([halfTooth(teeth, r), r]);
   }

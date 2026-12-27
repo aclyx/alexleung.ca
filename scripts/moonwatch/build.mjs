@@ -20,12 +20,13 @@ import {
   springSpec,
   tau,
   thirdSeatDrop,
+  toothFlanks,
   train,
   trainLevels,
   trainPinions,
 } from "../../src/features/moonwatch/mechanism.ts";
 import { balanceWell, trainPocket, wellFixings } from "./balance-well.mjs";
-import { caseback, orientBladeWalls } from "./caseback.mjs";
+import { caseback } from "./caseback.mjs";
 import { controls } from "./controls.mjs";
 import { dial } from "./dial.mjs";
 import {
@@ -323,6 +324,9 @@ for (const [i, id] of ["center", "third", "fourth"].entries()) {
   const bore = id === "center" ? 0.141 : 0;
   const [low, high] = trainPinions[id] ?? [depths[i], depths[i] + 0.2];
   gear(a.pinion, a.leaves, low, high - low, "silver", 0, pinionPhase(a), {
+    // Subdivide only the fourth pinion to reduce variation in the angle
+    // needed to reach the driving flank of the 75-tooth third wheel.
+    flanks: id === "fourth" ? toothFlanks(a.leaves, 14) : undefined,
     bore,
   });
   trainWheel(
@@ -463,7 +467,6 @@ globalThis.FileReader = class {
   }
 };
 const movement = assemble();
-orientBladeWalls(movement.getObjectByName("upperLever"));
 const file = await new GLTFExporter().parseAsync(movement, { binary: true });
 await writeFile(original, new Uint8Array(file));
 await writeViewer();

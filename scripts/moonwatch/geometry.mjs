@@ -117,9 +117,102 @@ export function rotatePart(angle) {
   for (const surfaces of batches.get(group).values())
     for (const surface of surfaces) surface.rotateZ(angle);
 }
+// ExtrudeGeometry reverses clockwise holes only when it also reverses
+// the rim. Reversing the paths ourselves would alter the bevel offsets.
+// Keep the original positions and turn the finished walls toward the bore.
+function orientBores(geometry, items) {
+  const { position, normal } = geometry.attributes;
+  const indices = geometry.index.array;
+  const reversed = new Set();
+  let start = 0;
+  for (const item of items) {
+    const end = start + item.attributes.position.count;
+    const { shapes, options } = item.parameters ?? {};
+    if (shapes?.holes?.length) {
+      const { shape, holes } = shapes.extractPoints(options.curveSegments);
+      if (
+        T.ShapeUtils.isClockWise(shape) &&
+        holes.some(T.ShapeUtils.isClockWise)
+      ) {
+        const faces = indices.subarray(start, end);
+        for (const [t, change] of orientPlate(faces, position, normal)) {
+          if (change) reversed.add(start + 3 * t);
+        }
+      }
+    }
+    start = end;
+  }
+  if (!reversed.size) return;
+  // Indices can share a normal within this material batch, even across
+  // solids. Reject a mixed sign rather than changing a neighbour's finish.
+  const signs = new Map();
+  for (let t = 0; t < indices.length; t += 3) {
+    const flip = reversed.has(t);
+    const face = indices.subarray(t, t + 3);
+    if (flip) [face[0], face[1]] = [face[1], face[0]];
+    for (const i of face) {
+      if (signs.has(i) && signs.get(i) !== flip)
+        throw Error("Shared normal across bore crease");
+      signs.set(i, flip);
+    }
+  }
+  for (const [i, flip] of signs) {
+    if (flip)
+      normal.setXYZ(i, -normal.getX(i), -normal.getY(i), -normal.getZ(i));
+  }
+}
+
+// Match positions across sharp normal seams within one solid only.
+function orientPlate(indices, position, normal) {
+  const ids = new Map();
+  const vertex = Array.from({ length: position.count }, (_, i) => {
+    const key = [position.getX(i), position.getY(i), position.getZ(i)].join();
+    if (!ids.has(key)) ids.set(key, i);
+    return ids.get(key);
+  });
+  const edges = new Map();
+  const adjacent = Array.from({ length: indices.length / 3 }, () => []);
+  let lid;
+  for (let t = 0; t < adjacent.length; t++) {
+    const face = indices.subarray(3 * t, 3 * t + 3);
+    if (face.every((i) => normal.getZ(i) === 1)) lid = t;
+    for (let j = 0; j < 3; j++) {
+      const a = vertex[face[j]],
+        b = vertex[face[(j + 1) % 3]];
+      const key = Math.min(a, b) * position.count + Math.max(a, b);
+      if (a === b || edges.get(key) === null)
+        throw Error("Non-manifold pierced plate");
+      if (!edges.has(key)) edges.set(key, [t, a]);
+      else {
+        const [other, start] = edges.get(key);
+        adjacent[t].push([other, start === a]);
+        adjacent[other].push([t, start === a]);
+        edges.set(key, null);
+      }
+    }
+  }
+  if ([...edges.values()].some(Boolean) || lid === undefined)
+    throw Error("Open pierced plate");
+
+  // Start at the top face. Neighbors must traverse a shared edge in
+  // opposite directions, including at the junctions with both bevels.
+  const flip = new Map([[lid, false]]);
+  for (const [t, reversed] of flip) {
+    for (const [other, same] of adjacent[t]) {
+      const change = same !== reversed;
+      if (flip.has(other) && flip.get(other) !== change)
+        throw Error("Inconsistent pierced plate");
+      flip.set(other, change);
+    }
+  }
+  if (flip.size !== adjacent.length) throw Error("Disconnected pierced plate");
+  return flip;
+}
+
 function flush(node, batch, seat, fixed = false) {
   for (const [name, items] of batch) {
     const shape = mergeVertices(mergeGeometries(items), 1e-5);
+    orientBores(shape, items);
     if (!materials[name]) throw Error(name);
     const mesh = new T.Mesh(shape, materials[name]);
     // Batching by material should not erase the construction boundaries.

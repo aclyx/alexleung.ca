@@ -1780,7 +1780,7 @@ function controls() {
   const bore = new Path();
   bore.absarc(...local(53, 327), 0.625, 0, tau, true);
   // Keep the bevel offsets. Reversing these paths before extrusion
-  // narrows the slots. orientBladeWalls corrects the finished plate.
+  // narrows the slots. flush corrects the finished plate.
   blade.holes.push(bore, guideSlot(0, 0, 0.459), guideSlot(gx, gy, 0.384));
   slab(blade, 2.53, 0.23, "brushed", 0.024);
   ring(...local(53, 327), 2.757, 0.629, 0.589, 0.022, "chrome", 0.006);
@@ -2196,73 +2196,6 @@ export function caseback() {
   controls();
   chronographBridge();
   surround();
-}
-
-// The blade's clockwise holes have the same winding as its perimeter.
-// Match positions across sharp normal seams without welding the vertices.
-export function orientBladeWalls(lever) {
-  const plates = lever.children.filter((m) => m.material.name === "brushed");
-  if (plates.length !== 1) throw Error("Expected one operating blade");
-  const { geometry } = plates[0];
-  const { position, normal } = geometry.attributes;
-  const indices = geometry.index.array;
-  const ids = new Map();
-  const vertex = Array.from({ length: position.count }, (_, i) => {
-    const key = [position.getX(i), position.getY(i), position.getZ(i)].join();
-    if (!ids.has(key)) ids.set(key, i);
-    return ids.get(key);
-  });
-  const edges = new Map();
-  const adjacent = Array.from({ length: indices.length / 3 }, () => []);
-  let lid;
-  for (let t = 0; t < adjacent.length; t++) {
-    const face = indices.subarray(3 * t, 3 * t + 3);
-    if (face.every((i) => normal.getZ(i) === 1)) lid = t;
-    for (let j = 0; j < 3; j++) {
-      const a = vertex[face[j]],
-        b = vertex[face[(j + 1) % 3]];
-      const key = Math.min(a, b) * position.count + Math.max(a, b);
-      if (a === b || edges.get(key) === null)
-        throw Error("Non-manifold operating blade");
-      if (!edges.has(key)) edges.set(key, [t, a]);
-      else {
-        const [other, start] = edges.get(key);
-        adjacent[t].push([other, start === a]);
-        adjacent[other].push([t, start === a]);
-        edges.set(key, null);
-      }
-    }
-  }
-  if ([...edges.values()].some(Boolean) || lid === undefined)
-    throw Error("Open operating blade");
-
-  // Start at the top face. Neighbors must traverse a shared edge in
-  // opposite directions, including at the junctions with both bevels.
-  const flip = new Map([[lid, false]]);
-  for (const [t, reversed] of flip) {
-    for (const [other, same] of adjacent[t]) {
-      const change = same !== reversed;
-      if (flip.has(other) && flip.get(other) !== change)
-        throw Error("Inconsistent operating blade");
-      flip.set(other, change);
-    }
-  }
-  if (flip.size !== adjacent.length)
-    throw Error("Disconnected operating blade");
-  const signs = new Map();
-  for (const [t, reversed] of flip) {
-    const face = indices.subarray(3 * t, 3 * t + 3);
-    if (reversed) [face[0], face[1]] = [face[1], face[0]];
-    for (const i of face) {
-      if (signs.has(i) && signs.get(i) !== reversed)
-        throw Error("Shared normal across blade crease");
-      signs.set(i, reversed);
-    }
-  }
-  for (const [i, reversed] of signs) {
-    if (reversed)
-      normal.setXYZ(i, -normal.getX(i), -normal.getY(i), -normal.getZ(i));
-  }
 }
 
 function buildReturnLeaf() {
