@@ -13,9 +13,9 @@ The bright face ends sooner toward the balance in all three views. The opposite 
 Align the two large jewel centers and the north fitting. At 13 sections from Y = 3 to 4.5, scan along projected X for the first high-contrast transition off the lit face. With 0.95 px Gaussian smoothing and half contrast, the RMS errors changed as follows.
 
 | Native pixels | Upright | Uncased | Review |
-| --- | ---: | ---: | ---: |
-| Before | 7.83 | 6.31 | 9.17 |
-| After | 6.08 | 5.12 | 7.09 |
+| ------------- | ------: | ------: | -----: |
+| Before        |    7.83 |    6.31 |   9.17 |
+| After         |    6.08 |    5.12 |   7.09 |
 
 All 297 combinations of view, camera fit, blur and threshold improved at the bright edge. The far edge remains uncertain. Its median error in the review photo rose from 3.78 to 3.82 px under the movement-wide fits. The maximum width and depth are estimates. The top face needs fresh triangulation because moving the old vertices alone inverts three triangles.
 
@@ -28,9 +28,9 @@ The yoke carries a small triangular plate above the coupling wheel. The differen
 Align the jewel and screw centers, using the nearby driving wheel to estimate foreshortening. Sample 27 normals from 15% to 80% along the original edge. On the same scans, compare the drop in brightness with the intersection of each exported upper face. The nominal fit uses a Gaussian width of 0.85 px and a drop of 35 grayscale levels.
 
 | Native pixels | Upright | Uncased | Review |
-| --- | ---: | ---: | ---: |
-| Before | 5.62 | 2.73 | 5.07 |
-| After | 3.17 | 1.15 | 2.10 |
+| ------------- | ------: | ------: | -----: |
+| Before        |    5.62 |    2.73 |   5.07 |
+| After         |    3.17 |    1.15 |   2.10 |
 
 Of 3,159 settings, 68 lacked a stable edge. Among the remaining 3,091 settings, 3,088 improved and three uncased results worsened by at most 0.054 px. The return curve beyond 80% is inferred. At Z = 3.200 the cap section still supports 96.18% of the projected ring base. The slight overhang predates this change.
 
