@@ -412,9 +412,11 @@ checkCouplingCap();
 // shift slightly with an odd number of segments.
 function checkWestFitting() {
   const works = scene.getObjectByName("works");
-  for (const [finish, levels] of [
+  const point = new Vector3();
+  for (const [finish, sides, levels] of [
     [
       "dark",
+      21,
       [
         [3.8, 0.298],
         [3.826, 0.324],
@@ -424,6 +426,7 @@ function checkWestFitting() {
     ],
     [
       "steel",
+      20,
       [
         [3.862, 0.1694],
         [3.8924, 0.1998],
@@ -433,22 +436,31 @@ function checkWestFitting() {
     ],
   ]) {
     for (const [z, expected] of levels) {
-      let count = 0;
+      const angles = new Set();
       for (const mesh of works.children) {
         if (mesh.material.name !== finish) continue;
         const { position } = mesh.geometry.attributes;
         for (let i = 0; i < position.count; i++) {
-          if (Math.abs(position.getZ(i) - z) > 1e-5) continue;
-          const radius = Math.hypot(
-            position.getX(i) + 8.937,
-            position.getY(i) - 2.808
-          );
+          point.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
+          if (Math.abs(point.z - z) > 1e-5) continue;
+          const x = point.x + 8.937,
+            y = point.y - 2.808;
+          const radius = Math.hypot(x, y);
           if (radius < 1e-5 || radius > 0.5) continue;
           nearSurface(radius, expected, "West fitting " + finish + " at " + z);
-          count++;
+          angles.add(Math.atan2(y, x));
         }
       }
-      assert(count >= 20, "Missing west fitting rim at " + z);
+      // Seams repeat vertices. Check distinct directions all the way around.
+      const rim = [...angles].sort((a, b) => a - b);
+      assert.equal(rim.length, sides, "Missing west fitting rim at " + z);
+      rim.push(rim[0] + 2 * Math.PI);
+      for (let i = 0; i < sides; i++)
+        nearSurface(
+          rim[i + 1] - rim[i],
+          (2 * Math.PI) / sides,
+          "West rim pitch at " + z
+        );
     }
   }
 }
