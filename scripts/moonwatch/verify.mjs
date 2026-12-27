@@ -407,6 +407,53 @@ function checkCouplingCap() {
 }
 checkCouplingCap();
 
+// The dark surround widens independently of the steel center.
+// Measure about the original axis. A polygon's bounding box can
+// shift slightly with an odd number of segments.
+function checkWestFitting() {
+  const works = scene.getObjectByName("works");
+  for (const [finish, levels] of [
+    [
+      "dark",
+      [
+        [3.8, 0.298],
+        [3.826, 0.324],
+        [3.839, 0.324],
+        [3.865, 0.298],
+      ],
+    ],
+    [
+      "steel",
+      [
+        [3.862, 0.1694],
+        [3.8924, 0.1998],
+        [3.9076, 0.1998],
+        [3.938, 0.1694],
+      ],
+    ],
+  ]) {
+    for (const [z, expected] of levels) {
+      let count = 0;
+      for (const mesh of works.children) {
+        if (mesh.material.name !== finish) continue;
+        const { position } = mesh.geometry.attributes;
+        for (let i = 0; i < position.count; i++) {
+          if (Math.abs(position.getZ(i) - z) > 1e-5) continue;
+          const radius = Math.hypot(
+            position.getX(i) + 8.937,
+            position.getY(i) - 2.808
+          );
+          if (radius < 1e-5 || radius > 0.5) continue;
+          nearSurface(radius, expected, "West fitting " + finish + " at " + z);
+          count++;
+        }
+      }
+      assert(count >= 20, "Missing west fitting rim at " + z);
+    }
+  }
+}
+checkWestFitting();
+
 // Inspect one closed plate at a time, keeping co-batched solids separate.
 // Match the local axial limits in model mm instead of relying on mesh
 // order. Joining exact Float32 positions reconnects sharp normal seams.
