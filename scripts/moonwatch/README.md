@@ -6,7 +6,7 @@ The model reconstructs the 3861 from photographs and video. Of 288 reference poi
 
 ## Revision notes
 
-The notes record the evidence available at each step. Later measurements supersede earlier estimates. Recent changes include the [operating lever and coupling yoke](REVISION-72.md), [intermediate bridge](REVISION-71.md), and [reset timing](REVISION-70.md). Each numbered file in this directory describes one revision.
+The notes record the evidence available at each step. Later measurements supersede earlier estimates. See the [comparison of pierced plates and fourth pinion teeth](SURFACES.md) for the latest surface checks. Recent changes include the [operating lever and coupling yoke](REVISION-72.md), [intermediate bridge](REVISION-71.md), and [reset timing](REVISION-70.md). Each numbered file in this directory describes one revision.
 
 [Revision 44](REVISION-44.md) compares the two centre bushings and runner friction spring. The parked spring still conflicts with the brake post.
 
