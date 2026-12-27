@@ -1354,8 +1354,11 @@ function ease(t: number, from: number, to: number) {
   const d = Math.max(0, Math.min(1, (t - from) / (to - from)));
   return d * d * (3 - 2 * d);
 }
+// Positions along the lower pusher stroke, shared by live Reset and replay.
+const brakeClear = 1 / 6;
+const rearSeated = 0.61;
 function hammerDrop(progress: number) {
-  return ease(progress, 0.12, 0.61);
+  return ease(progress, 0.12, rearSeated);
 }
 // The stem first trips the spring-loaded rear hammer. Further depression
 // pushes the dial-side hammer against a third heart. The stroke fractions
@@ -1978,7 +1981,7 @@ export function hourHammerAngle(stroke: number) {
 export function resetStroke(progress: number) {
   return (
     takeUp * ease(progress, 0, 0.18) +
-    (1 - takeUp) * ease(progress, 0.61, 0.8) -
+    (1 - takeUp) * ease(progress, rearSeated, 0.8) -
     ease(progress, 0.84, 1)
   );
 }
@@ -1995,11 +1998,11 @@ export function heartReset(
     drop,
     opening,
     seconds:
-      progress >= 0.61
+      progress >= rearSeated
         ? 0
         : resetAngle(pivots.center, shortest(elapsed / 60), opening),
     minutes:
-      progress >= 0.61
+      progress >= rearSeated
         ? 0
         : resetAngle(
             pivots.counter,
@@ -2424,7 +2427,7 @@ const pressDuration = 0.58;
 const resetPath: readonly [number, number][] = [
   [0, 0],
   [0.04, 0.12],
-  [0.072, 0.61],
+  [0.072, rearSeated],
   [0.112, 0.8],
   [0.14, 0.84],
   [0.24, 1],
@@ -2576,7 +2579,10 @@ function stepClock(clock: Clock, delta: number) {
   } else if (clock.stroke > 0) {
     const t = resetTime(1 - clock.stroke) + elapsed;
     clock.stroke = t >= resetDuration - 1e-12 ? 0 : 1 - mapReset(t, 0);
-    if (clock.hammer > 0) clock.hammer = clock.stroke;
+    if (clock.hammer > 0) {
+      clock.hammer = clock.stroke;
+      if (1 - clock.hammer >= rearSeated) clock.rimOffset = 0;
+    }
   }
 }
 function approach(from: number, to: number, step: number) {
@@ -2679,7 +2685,6 @@ function actuate(clock: Clock, action: "toggle" | "reset") {
     clock.recorded = 0;
     clock.indicated = 0;
     clock.hammer = 1;
-    clock.rimOffset = 0;
   } else {
     clock.stroke = 1;
     clock.pusher = "upper";
@@ -2796,6 +2801,13 @@ export function angles(clock: Clock) {
   const transmitted = drumAngle(clock.recorded);
   const drive = goingTrain(transmitted).fourth;
   const runner = (-couplingRotation(drive) * couplingRadius) / driveRadius;
+  // The brake holds the indexed rim when Reset starts. Ease out its tooth
+  // offset only after release, using absolute stroke progress so a skipped
+  // frame gives the same angle. The hand and heart stay on the staff.
+  const rimOffset =
+    clock.hammer > 0
+      ? clock.rimOffset * (1 - ease(1 - clock.hammer, brakeClear, rearSeated))
+      : clock.rimOffset;
   const index = drivenIndex(clock);
   const transfer = (-tau * index) / minuteIndex.leaves;
   const counter = -transfer / minuteIndex.ratio;
@@ -2820,7 +2832,7 @@ export function angles(clock: Clock) {
       ((clutchAngle(clock.engaged) - clutchAngle(0)) * swingRadius) /
         couplingRadius,
     runner,
-    runnerRim: runner + clock.rimOffset + meshRegistration(clock.engaged),
+    runnerRim: runner + rimOffset + meshRegistration(clock.engaged),
     counter,
     hours: hourRecorder,
     hour: atStart / (motionWorks[0].ratio * motionWorks[1].ratio) + hourWheel,
@@ -3027,7 +3039,7 @@ export function pose(clock: Clock, replay?: number) {
       : switchStop;
   const brakeLift =
     clock.status === "Ready"
-      ? resetBrakeSwing * Math.min(1, (1 - clock.hammer) * 6)
+      ? resetBrakeSwing * Math.min(1, (1 - clock.hammer) / brakeClear)
       : starting
         ? resetBrakeSwing + (brakeSwing - resetBrakeSwing) * cam
         : brakeSwing * cam;
