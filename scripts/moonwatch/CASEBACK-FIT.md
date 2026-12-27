@@ -61,3 +61,20 @@ Measure the strip along transverse lines centered at (793, 1036) upright, (606, 
 Across eight camera fits per image, three angles, three blur widths and three contrast thresholds, the new width agreed more closely in 648 of 648 comparisons. A second check using brightness improved in 574 of 576 usable comparisons. These settings reuse three images. They test width with centers aligned. Registering instead on the ruby and adjacent round port still leaves edge errors of 6.52, 9.23 and 2.33 px. The evidence does not settle the wheel angle.
 
 The verifier measures both sides at three positions and three heights. The rib retains 0.008 mm clearance to the gold lip. The closest external surface in the assembled view is a teaching scale 0.019 mm above it. A conservative check across 3,276 sampled poses kept the entire rotating rib at least 0.089 mm from the other physical groups. The sweep cannot exclude interference between samples.
+
+## Where the coupling cap bevel ends
+
+![The wide bevel continues to the turn below the large screw in the right column. The vertical wall stays in place.](evidence/cap-return.jpg)
+
+The [first cap comparison](#coupling-jewel-cap) stopped at 80% of the diagonal. The 15–80% result also holds in the [three earlier construction views A, B and C](README.md#photographic-reconstruction). Those views were omitted from the initial bevel fit, though they contributed to the wider reconstruction. The original taper turned back toward the wall too early near the screw.
+
+Register the two centers as before, allowing for foreshortening from the screw rim in A, B and C. Extend the scan to seven more stations at 82.5–97.5% in steps of 2.5%. The table shows root mean square distance to the photographed light-to-dark transition on that end alone. The comparison starts from the first cap revision.
+
+| Native pixels | Upright | Uncased | Review |    A |    B |    C |
+| ------------- | ------: | ------: | -----: | ---: | ---: | ---: |
+| First taper   |    6.82 |    3.79 |   6.45 | 5.67 | 6.84 | 2.48 |
+| Later return  |    4.61 |    2.27 |   3.70 | 4.18 | 4.97 | 1.38 |
+
+All 72 combinations of six fixed camera fits, three blur widths and four edge tests improved. The upper face now keeps its 0.160 mm inset to the end of the diagonal. The return around the curve uses an estimated 0.55 mm transition measured perpendicular to that line. The photos support continuing the bevel along the diagonal. They do not establish the curve beyond it.
+
+Comparing the exported solids shows 0.00452 mm³ removed and no added material within numerical precision. The bore, lower bevel, underside, exterior wall and 96.18% ring support remain unchanged. The verifier checks the end of the diagonal and four further slices through the turn.
