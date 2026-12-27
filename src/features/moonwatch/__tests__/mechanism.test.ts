@@ -221,6 +221,11 @@ it("keeps linked parts together when opening a single exploded layer", () => {
       spaceAround: part.name,
       extraSpace: 24,
     }).offsets;
+    // The GLB seats the shoe on the bridge and the split-eye fitting on
+    // the arm. Both must separate from their mates for any selected layer.
+    expect(spaced.upperLever).toBeGreaterThan(spaced.bridge);
+    expect(spaced.arm).toBeGreaterThan(spaced.bridge);
+    expect(spaced.upperLever).toBeGreaterThan(spaced.pawl);
     for (const id of ids)
       expect(spaced[id] - offsets[id]).toBeCloseTo(
         Math.sign(offsets[id] - offsets[part.members[0]]) * 24

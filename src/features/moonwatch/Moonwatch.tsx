@@ -3366,8 +3366,9 @@ export function Moonwatch() {
                         {view.spaceAround === "Cam and clutch" && (
                           <span>
                             The drive and coupling wheel stay in mesh. The
-                            slotted pivot lifts with the split end of the yoke,
-                            leaving a round opening in the train bridge.
+                            slotted fitting lifts with the split end of the
+                            yoke, leaving a round opening in the train bridge.
+                            During operation, the model holds the fitting still.
                           </span>
                         )}
                         {view.spaceAround ===
@@ -3393,9 +3394,10 @@ export function Moonwatch() {
                         )}
                         {view.spaceAround === "Operating lever" && (
                           <span>
-                            Follow the two slots to the forked end of the lever.
-                            Its prongs cradle the pawl. The pusher shoe stays
-                            under the train bridge.
+                            The prongs flank the pawl. The model adds a socket
+                            below them. The pusher shoe moves with the lever
+                            during a press and stays under the train bridge when
+                            the lever lifts.
                           </span>
                         )}
                         {view.spaceAround === "Balance assembly" &&
