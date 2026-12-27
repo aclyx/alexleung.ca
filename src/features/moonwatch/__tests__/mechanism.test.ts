@@ -885,10 +885,17 @@ it("keeps the runner on the fourth wheel's beat after off-beat starts and resume
   push(c, "toggle", 62000);
   push(c, "reset", 62300);
   expect(c.pending).toBe("reset");
+  const stopped = pose(c).rotation;
+  expect(stopped.runner - stopped.sweep).toBeCloseTo(tau / 1440, 9);
   advance(c, 62350);
-  expect(pose(c).rotation.runner).toBeCloseTo(pose(c).rotation.sweep);
+  // The queued Reset drops one whole turn from the displayed angles.
+  // The rim must keep its quarter-degree offset while the brake holds it.
+  const onset = pose(c).rotation;
+  expect(onset.runner).toBeCloseTo(stopped.runner - tau, 9);
+  expect(onset.sweep).toBeCloseTo(stopped.sweep - tau, 9);
   advance(c, 62900);
   expect(pose(c).rotation.runner).toBe(0);
+  expect(c.rimOffset).toBe(0);
   expect(clutchState(c)).toBe("Disengaged");
 });
 
@@ -1447,13 +1454,14 @@ it("keeps the third heart clear until contact, including on release", () => {
 
 it("replays a reset without changing the live stopwatch", () => {
   const c = initialClock();
-  push(c, "toggle", 0);
+  push(c, "toggle", 120);
   advance(c, 2650);
   const live = pose(c);
   const held = pose(c, 0).rotation,
     released = pose(c, 0.2).rotation,
     seated = pose(c, 0.69).rotation;
   expect(held.heart).toBeCloseTo((tau * 18) / 60);
+  expect(held.runner).toBe(held.sweep);
   expect(held.minuteHeart).toBeCloseTo((tau * 8) / 30);
   expect(released.brake).toBeGreaterThan(held.brake);
   expect(released.heart).toBe(held.heart);
@@ -3160,20 +3168,28 @@ it.each([0.1, 1, 60] satisfies Speed[])(
   "separates a quick hammer fall from the return of the reset button at %s×",
   (speed) => {
     const c = initialClock(36);
-    push(c, "toggle", 0);
+    push(c, "toggle", 120);
     push(c, "toggle", 7998000);
     const t = 8000000;
     advance(c, t);
     c.speed = speed;
+    const offset = c.rimOffset;
+    expect(offset).toBeCloseTo(tau / 360, 9);
     push(c, "reset", t);
     const at = (ms: number) => {
       advance(c, t + ms / Math.min(speed, 1));
       return pose(c).rotation;
     };
-    expect(at(40).hammer).toBeCloseTo(0, 9);
-    expect(at(56).hammer).toBeCloseTo(-hammerSwing / 2, 9);
+    const held = at(40);
+    expect(held.hammer).toBeCloseTo(0, 9);
+    expect(held.runner - held.sweep).toBeCloseTo(offset, 9);
+    const falling = at(56);
+    expect(falling.hammer).toBeCloseTo(-hammerSwing / 2, 9);
+    expect(falling.runner - falling.sweep).toBeGreaterThan(0);
+    expect(falling.runner - falling.sweep).toBeLessThan(offset);
     const r = at(72);
     expect(r.hammer).toBeCloseTo(-hammerSwing, 9);
+    expect(r.runner).toBeCloseTo(0, 9);
     expect(r.sweep).toBeCloseTo(0, 9);
     expect(r.minutes).toBeCloseTo(0, 9);
     expect(Math.abs(r.hours)).toBeGreaterThan(0.1);
