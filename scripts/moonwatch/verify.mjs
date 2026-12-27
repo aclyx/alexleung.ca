@@ -348,6 +348,104 @@ function checkProngProfile(blade, steel, cup) {
     assert(!ray.intersectObjects(blade, false).length, "Closed prong end");
   }
 }
+// Inspect one closed plate at a time, keeping co-batched solids separate.
+// Match the local axial limits in model mm instead of relying on mesh
+// order. Joining exact Float32 positions reconnects sharp normal seams.
+function checkBoreWalls() {
+  const fixtures = [
+    // Part, material, lower and upper faces, number of through openings.
+    ["arm", "brushed", 2.164, 2.383, 2],
+    ["arm", "stripes", 2.91, 3.21, 1],
+    ["minuteJumper", "brushed", 2.68, 2.778, 1],
+    ["heart", "brushed", 2.88, 3.11, 1],
+    ["minuteHeart", "brushed", 2.88, 3.11, 1],
+    ["cam", "steel", 2.35, 2.81, 3],
+    ["cam", "steel", 2.82, 3.06, 1],
+    ["hammer", "brushed", 3.22, 3.36, 1],
+    ["brake", "steel", 2.64, 2.887, 2],
+    ["brake", "brushed", 2.89, 3.13, 1],
+    ["resetTrip", "brushed", 2.717, 2.878, 1],
+    ["switchTail", "brushed", 2.74, 3.09, 1],
+    ["dialSupport", "silver", -3.163, -3.075, 8],
+  ];
+  for (const [part, finish, low, high, holes] of fixtures) {
+    const label = [part, finish, low].join(" ");
+    let matches = 0;
+    for (const mesh of scene.getObjectByName(part).children) {
+      if (mesh.material.name !== finish) continue;
+      const {
+        index,
+        attributes: { position, normal },
+      } = mesh.geometry;
+      let end = 0;
+      for (const size of mesh.userData.solidFaces) {
+        const start = end;
+        end += 3 * size;
+        let lo = Infinity,
+          hi = -Infinity;
+        for (let i = start; i < end; i++) {
+          const z = position.getZ(index.getX(i));
+          lo = Math.min(lo, z);
+          hi = Math.max(hi, z);
+        }
+        if (Math.abs(lo - low) > 1e-5 || Math.abs(hi - high) > 1e-5) continue;
+        matches++;
+        assert.equal(mesh.material.side, FrontSide, label);
+        const vertices = new Map(),
+          sides = new Set();
+        const triangle = new Triangle(),
+          face = new Vector3(),
+          n = new Vector3();
+        let volume = 0;
+        for (let i = start; i < end; i += 3) {
+          const corners = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+          triangle
+            .setFromAttributeAndIndices(position, ...corners)
+            .getNormal(face);
+          const { a, b, c } = triangle;
+          volume += a.dot(n.crossVectors(b, c));
+          const ids = corners.map((j) => {
+            assert(
+              n.fromBufferAttribute(normal, j).dot(face) > 0.9999,
+              "Mismatched bore normal " + label
+            );
+            const key = [
+              position.getX(j),
+              position.getY(j),
+              position.getZ(j),
+            ].join();
+            if (!vertices.has(key)) vertices.set(key, vertices.size);
+            return vertices.get(key);
+          });
+          for (let k = 0; k < 3; k++) {
+            const edge = ids[k] * position.count + ids[(k + 1) % 3];
+            assert(!sides.has(edge), "Reversed bore wall " + label);
+            sides.add(edge);
+          }
+        }
+        for (const edge of sides) {
+          const from = Math.floor(edge / position.count),
+            to = edge % position.count;
+          assert(sides.has(to * position.count + from), "Open plate " + label);
+        }
+        assert(volume > 0, "Inverted plate " + label);
+        // Euler characteristic of a closed plate with h through holes.
+        assert.equal(
+          vertices.size - sides.size / 2 + size,
+          2 - 2 * holes,
+          "Opening count " + label
+        );
+      }
+    }
+    assert.equal(matches, 1, "Expected one pierced plate " + label);
+  }
+  console.log(
+    "Closed bore walls and bevels on",
+    fixtures.length,
+    "pierced plates"
+  );
+}
+checkBoreWalls();
 checkSplitEye();
 checkOperatingSurfaces();
 console.log(
@@ -1576,6 +1674,21 @@ function wheel(name, material, base, count) {
     }
   });
   const radii = Array.from(corners.values());
+  if (name === "fourth" && material === "silver") {
+    // At both ends of this pinion, each of the 20 flanks has a root
+    // and 15 points on the involute. These are exported radii in mm.
+    const levels = [
+      0.31451, 0.35383, 0.35773, 0.36225, 0.3674, 0.37318, 0.37959, 0.38662,
+      0.39428, 0.40256, 0.41147, 0.421, 0.43117, 0.44196, 0.45337, 0.46541,
+    ];
+    assert.equal(radii.length, 320, "Fourth pinion profile");
+    radii.sort((a, b) => a - b);
+    for (const [i, radius] of radii.entries())
+      assert(
+        Math.abs(radius - levels[Math.floor(i / 20)]) < 1e-5,
+        "Fourth pinion flank at " + base
+      );
+  }
   const max = Math.max(...radii);
   const measured = radii.filter((r) => max - r < 1e-5).length / 2;
   assert.equal(measured, count, name + " at z=" + base);
