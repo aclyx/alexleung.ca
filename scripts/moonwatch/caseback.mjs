@@ -500,8 +500,8 @@ function trace(points, ...args) {
 function bolt(x, y, z, r, angle, title, role) {
   screw(...onBack(x, y), z, r * unit, angle, title, role);
 }
-function pin(x, y, z, r, metal = "chrome") {
-  disc(...onBack(x, y), z, r * unit, 0.065, "dark");
+function pin(x, y, z, r, metal = "chrome", surround = r) {
+  disc(...onBack(x, y), z, surround * unit, 0.065, "dark");
   disc(...onBack(x, y), z + 0.062, r * unit * 0.74, 0.076, metal);
 }
 // DTK 23, 28 and 29 show a slotted post that stays on the broad
@@ -1111,7 +1111,9 @@ function chronographBridge() {
   );
   bearing(...p.transfer, 3.8, 0.56, 0.48, 0.074);
   pin(302, 231, 3.8, 12, "chrome");
-  pin(169, 396, 3.8, 10, "steel");
+  // The west fitting has a smaller steel center. The dark perimeter
+  // looks as wide as the northern one in both readable views.
+  pin(169, 396, 3.8, 10, "steel", 12);
   ring(...onBack(434, 458), 3.799, 0.608, 0.562, 0.018, "polish", 0.006);
 }
 // The long straight side of the cap is a single chord in the trace.

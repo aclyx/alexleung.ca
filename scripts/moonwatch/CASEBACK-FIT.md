@@ -33,3 +33,13 @@ Align the jewel and screw centers, using the nearby driving wheel to estimate fo
 | After         |    3.17 |    1.15 |   2.10 |
 
 Of 3,159 settings, 68 lacked a stable edge. Among the remaining 3,091 settings, 3,088 improved and three uncased results worsened by at most 0.054 px. The return curve beyond 80% is inferred. At Z = 3.200 the cap section still supports 96.18% of the projected ring base. The slight overhang predates this change.
+
+## West fitting on the chronograph bridge
+
+![The right column shows the wider dark surround at the original steel center.](evidence/west-surround.jpg)
+
+The two smaller fittings appear to have similar outer diameters in the upright and uncased photographs. The west fitting now matches the north surround at a radius of 0.324 mm. The previous radius was 0.270 mm. The steel center, height and position stay fixed. The nearest edge of the supporting deck is 0.095 mm beyond the new radius.
+
+Fit the camera to the two large jewel centers and the north fitting. Sample outward every degree on the west fitting, using the rise from the dark surround to the bright deck. Compare the same accepted edge points with the projected polygons of each export. With 0.45 px Gaussian smoothing and half contrast, the RMS error fell from 3.536 to 2.975 px upright and from 2.808 to 2.383 px uncased. All 36 local and 15 movement-wide settings in each readable view favored the wider ring. The rear view had insufficient contrast.
+
+The photographed boundary can include a reflection or a shadow. The residual center error remains. Moving the fitting as well risks leaving too little supporting metal. These comparisons do not establish the diameter or depth of any hidden pin.

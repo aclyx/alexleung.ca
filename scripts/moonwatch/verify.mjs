@@ -407,6 +407,65 @@ function checkCouplingCap() {
 }
 checkCouplingCap();
 
+// The dark surround widens independently of the steel center.
+// Measure about the original axis. A polygon's bounding box can
+// shift slightly with an odd number of segments.
+function checkWestFitting() {
+  const works = scene.getObjectByName("works");
+  const point = new Vector3();
+  for (const [finish, sides, levels] of [
+    [
+      "dark",
+      21,
+      [
+        [3.8, 0.298],
+        [3.826, 0.324],
+        [3.839, 0.324],
+        [3.865, 0.298],
+      ],
+    ],
+    [
+      "steel",
+      20,
+      [
+        [3.862, 0.1694],
+        [3.8924, 0.1998],
+        [3.9076, 0.1998],
+        [3.938, 0.1694],
+      ],
+    ],
+  ]) {
+    for (const [z, expected] of levels) {
+      const angles = new Set();
+      for (const mesh of works.children) {
+        if (mesh.material.name !== finish) continue;
+        const { position } = mesh.geometry.attributes;
+        for (let i = 0; i < position.count; i++) {
+          point.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
+          if (Math.abs(point.z - z) > 1e-5) continue;
+          const x = point.x + 8.937,
+            y = point.y - 2.808;
+          const radius = Math.hypot(x, y);
+          if (radius < 1e-5 || radius > 0.5) continue;
+          nearSurface(radius, expected, "West fitting " + finish + " at " + z);
+          angles.add(Math.atan2(y, x));
+        }
+      }
+      // Seams repeat vertices. Check distinct directions all the way around.
+      const rim = [...angles].sort((a, b) => a - b);
+      assert.equal(rim.length, sides, "Missing west fitting rim at " + z);
+      rim.push(rim[0] + 2 * Math.PI);
+      for (let i = 0; i < sides; i++)
+        nearSurface(
+          rim[i + 1] - rim[i],
+          (2 * Math.PI) / sides,
+          "West rim pitch at " + z
+        );
+    }
+  }
+}
+checkWestFitting();
+
 // Inspect one closed plate at a time, keeping co-batched solids separate.
 // Match the local axial limits in model mm instead of relying on mesh
 // order. Joining exact Float32 positions reconnects sharp normal seams.
