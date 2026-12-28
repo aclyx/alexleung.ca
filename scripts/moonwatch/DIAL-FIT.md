@@ -31,3 +31,22 @@ Fit ellipses to the white register rims. Use the three centers to align the dial
 The review informed the new radius, so the small error there reflects calibration. The lower resolution catalogue suggests a still larger radius, but shadow makes the silhouette ambiguous. Across camera, rim threshold, blur and edge choices, all 1,080 center comparisons and all 1,080 offset comparisons improved. Moving each observed edge inward by a pixel leaves 825 of the center comparisons improved. These are variations on two photographs. The physical radius and bevel depth remain uncertain.
 
 Only the three polished hub position arrays change. Over the full rotation, the new rims clear the hour, minute and sweep hands by at least 0.105, 0.338 and 0.590 model mm respectively. The dial gap is at least 0.140. The verifier measures both bevels and the rim in four directions per register. In catalogue units the rim now reaches about nine pixels behind the axis. Both blade layers still end seven pixels behind it and are checked separately.
+
+## Luminous inserts on the two long hands
+
+![The same hour and minute points before and after shortening the white strips](evidence/hand-inserts.jpg)
+
+Shorten the two luminous strips by 0.400 model mm at the pointed ends. The exposed metal measures about 1.270 mm along each blade, up from 0.870. Both metal outlines, the bend of the minute hand, the strip roots and widths and all hand axes stay in place.
+
+Use the same review and catalogue images linked above. Fit the scale on the three register centers and the angle on each blade. Measure from the exposed metal point back to the white transition, keeping that transition out of the alignment. Compare with the projected outlines in each exported model. Positive residuals mean the model shows too little metal. Values are native image pixels.
+
+| View      | Hand   | Metal reference | Before | After |
+| --------- | ------ | --------------- | -----: | ----: |
+| Review    | Hour   | Point           |   9.83 | -1.26 |
+| Review    | Minute | Point           |  10.61 | -0.73 |
+| Catalogue | Hour   | Point           |   6.31 |  0.77 |
+| Catalogue | Minute | Taper sides     |   7.27 |  1.74 |
+
+A white mark obscures the catalogue minute point. The last row uses a different reference and carries more uncertainty. Varying registration, blur and contrast thresholds reduced absolute error in all 1,584 readable point comparisons and 2,112 side comparisons. These settings reuse the same two photos. This local comparison does not establish the hand lengths relative to the outer scale.
+
+The verifier checks the exported metal points, strip roots, lateral extent, underside and exposed lengths. The 0.0002 model mm tolerance on exposed length includes the small difference in projection at the bent minute tip.

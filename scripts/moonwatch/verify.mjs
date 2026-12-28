@@ -2697,6 +2697,26 @@ for (const [name, length, tail] of [
   assert(Math.abs(reach - length) < 0.7);
   if (tail) assert(Math.abs(back - tail) < 1.2);
 }
+// Check the exported tips separately from the inlays. Both silhouettes
+// include their bevels, and the minute insert also follows the blade bend.
+for (const [name, tip, halfWidth, endZ] of [
+  ["hour", 9.627919, 0.198895, -4.065],
+  ["minute", 14.763106, 0.168518, -4.188396],
+]) {
+  const hand = scene.getObjectByName(name);
+  const span = (finish) =>
+    new Box3().setFromObject(
+      hand.children.find((m) => m.material.name === finish)
+    );
+  const blade = span("rhodium");
+  const insert = span("lume");
+  nearSurface(blade.max.y, tip, name + " metal point");
+  nearSurface(blade.max.y - insert.max.y, 1.27, name + " bare tip", 0.0002);
+  nearSurface(insert.min.y, 2.236124, name + " insert root");
+  nearSurface(insert.min.x, -halfWidth, name + " insert left");
+  nearSurface(insert.max.x, halfWidth, name + " insert right");
+  nearSurface(insert.max.z, endZ, name + " insert underside");
+}
 const luminous = scene
   .getObjectByName("sweep")
   .children.find((m) => m.material.name === "lume");
