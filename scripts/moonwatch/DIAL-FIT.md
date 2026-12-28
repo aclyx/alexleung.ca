@@ -1,4 +1,6 @@
-# Hour markers beside the registers
+# Dial geometry compared with photographs
+
+## Hour markers beside the registers
 
 ![Matched views of the inner ends beside the three white registers. The band of black dial widens in the right column.](evidence/register-markers.jpg)
 
@@ -12,3 +14,20 @@ Align on the three register centers. At each hour, locate the rise in brightness
 | Review    |   4.18 |  0.31 |
 
 All 612 readable comparisons improved across changes to registration, blur and contrast threshold. Another 36 lacked sufficient contrast. These settings reuse both photographs. Reflections and the bevel can move the bright edge, so the physical length is uncertain. At six, the revised end lies about half a pixel farther out than measured in each view. Each shortened solid lies inside its previous envelope. The smallest radial gap to the register rims increases from 0.0437 to 0.1956 model mm. The verifier checks both ends of all twelve metal markers and luminous inserts.
+
+## Subdial hand hubs
+
+![Running seconds, minute counter and hour counter at the same camera and clock settings before and after widening the polished discs.](evidence/register-hubs.jpg)
+
+Both photographs above show wider discs around the three center pins. The outer radius increases from 0.570 to 0.650 model mm and the radius of the flat from 0.534 to 0.614. Both versions have a 0.036 bevel, 28 sides and the same axial span of −3.860 to −3.770. The pins, sockets, blades and hand axes stay in place. The running seconds hand shows 24 seconds in both renders. The two counters are at zero.
+
+Fit ellipses to the white register rims. Use the three centers to align the dial and set the scale independently of the hubs. Read both edges of each hub along nine lines within 20° of horizontal. Intersect those same lines with the projected rim of each exported solid. Take the median signed width error per hub, then the root mean square over the three hubs in native pixels. Repeat with the line origins shifted up two catalogue units to test sensitivity to the pin and its shadow.
+
+| View      | Center before | Center after | Offset before | Offset after |
+| --------- | ------------: | -----------: | ------------: | -----------: |
+| Review    |          4.51 |         0.17 |          4.85 |         0.39 |
+| Catalogue |          3.66 |         1.46 |          3.36 |         1.09 |
+
+The review informed the new radius, so the small error there reflects calibration. The lower resolution catalogue suggests a still larger radius, but shadow makes the silhouette ambiguous. Across camera, rim threshold, blur and edge choices, all 1,080 center comparisons and all 1,080 offset comparisons improved. Moving each observed edge inward by a pixel leaves 825 of the center comparisons improved. These are variations on two photographs. The physical radius and bevel depth remain uncertain.
+
+Only the three polished hub position arrays change. Over the full rotation, the new rims clear the hour, minute and sweep hands by at least 0.105, 0.338 and 0.590 model mm respectively. The dial gap is at least 0.140. The verifier measures both bevels and the rim in four directions per register. In catalogue units the rim now reaches about nine pixels behind the axis. Both blade layers still end seven pixels behind it and are checked separately.
