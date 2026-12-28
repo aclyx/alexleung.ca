@@ -138,12 +138,15 @@ export function dial() {
       "rhodium",
       id
     );
+    // The photo fit calls for 0.40 model mm more bare metal at both
+    // points. Keep the insert root, one-unit taper and blade bend.
+    const insertTip = l - 12 - 0.4 / u;
     hand(
       [
         [-w * 0.42, 31],
-        [-w * 0.42, l - 13],
-        [0, l - 12],
-        [w * 0.42, l - 13],
+        [-w * 0.42, insertTip - 1],
+        [0, insertTip],
+        [w * 0.42, insertTip - 1],
         [w * 0.42, 31],
       ],
       z - 0.023,
