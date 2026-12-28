@@ -1,6 +1,6 @@
 # Caseback geometry compared with photographs
 
-The baseline is [e57a749](https://github.com/aclyx/alexleung.ca/commit/e57a7493d8c16d1a649f0dd0a7fc003dd97caff4). Each pair shows the packed models in the viewer with the rear glass hidden, from the same two angles at rest. The photographs informed model construction. Repeating fits on them tests sensitivity to alignment and edge detection. It cannot establish factory dimensions or the shape of a hidden face.
+The initial baseline is [e57a749](https://github.com/aclyx/alexleung.ca/commit/e57a7493d8c16d1a649f0dd0a7fc003dd97caff4). The paired screenshots use the packed models with the rear glass hidden. Each row keeps the camera and pose fixed. The photographs informed model construction. Repeating fits on them tests sensitivity to alignment and edge detection. It cannot establish factory dimensions or the shape of a hidden face.
 
 The comparisons use native pixels from the [upright](https://github.com/nmkr321/watchwireco/blob/af83392462460f79659637b1e5cdc50e8784a26b/watch-wire-engine/library/img/speedmaster-310/06.png), [uncased](https://github.com/nmkr321/watchwireco/blob/af83392462460f79659637b1e5cdc50e8784a26b/watch-wire-engine/library/img/speedmaster-310/04.jpg) and [review](https://github.com/nmkr321/watchwireco/blob/af83392462460f79659637b1e5cdc50e8784a26b/watch-wire-engine/library/img/omega-monochrome-watches-05.jpg) views. Lower root mean square (RMS) error means a closer fit to the selected edge. Distances are in model mm. Run `yarn moonwatch:pack` and `yarn moonwatch:verify` to check the exported surfaces in both assets.
 
@@ -48,7 +48,7 @@ The photographed boundary can include a reflection or a shadow. The residual cen
 
 ![The brass strip below the central ruby widens in the right column. Both views show the runner at 220 degrees.](evidence/runner-rib.jpg)
 
-The rib spans the crescent in the chronograph runner. The flat widens from 0.155 to 0.280 model mm and the full width including bevels from 0.1829 to 0.3304. Both end centers, wheel phase, teeth and Z range (2.560–2.771) stay fixed. The rounded ends reach farther into the existing brass web. The images use the production movement at 36⅔ seconds, with the crystals hidden.
+The first rib revision changed its width. The [placement study](#runner-rib-and-opening-placement) below addresses the remaining offset. The flat widened from 0.155 to 0.280 model mm and the full width including bevels from 0.1829 to 0.3304. Both end centers, wheel phase, teeth and Z range (2.560–2.771) stayed fixed at this step. The rounded ends reach farther into the existing brass web. The images use the production movement at 36⅔ seconds, with the crystals hidden.
 
 Measure the strip along transverse lines centered at (793, 1036) upright, (606, 584) uncased and (994, 980) in the review photo. The strip runs at 97°, 92° and 181° respectively, clockwise from image X. Scan the red minus blue channel on both sides at half local contrast with 0.45 px Gaussian blur. Compare the median width with a projection of the complete exported rib, including the bevel, using the surrounding landmarks to set scale.
 
@@ -78,3 +78,21 @@ Register the two centers as before, allowing for foreshortening from the screw r
 All 72 combinations of six fixed camera fits, three blur widths and four edge tests improved. The upper face now keeps its 0.160 mm inset to the end of the diagonal. The return around the curve uses an estimated 0.55 mm transition measured perpendicular to that line. The photos support continuing the bevel along the diagonal. They do not establish the curve beyond it.
 
 Comparing the exported solids shows 0.00452 mm³ removed and no added material within numerical precision. The bore, lower bevel, underside, exterior wall and 96.18% ring support remain unchanged. The verifier checks the end of the diagonal and four further slices through the turn.
+
+## Runner rib and opening placement
+
+![Two camera angles show the same wheel position before and after the rib moves clockwise and the crescent narrows.](evidence/runner-opening.jpg)
+
+Starting from [5ebc1ae](https://github.com/aclyx/alexleung.ca/commit/5ebc1ae51a93e3810026ebbbfb6e9b1e4cc1f975), align the toothed rim and the round port in each photograph. This leaves the rib and both ends of the opening free for comparison. The viewer pairs use the same 226° wheel position with the crystals hidden.
+
+Measure clockwise from the port in the brass plane. The rib center moves 8° to 117.43°. The walls move to 35.75° and 168°. The angle between the rib and far wall falls from 66.59° to 50.57°. Turning the entire wheel would leave that angle unchanged. The three photos give 50.90°, 50.70° and 49.91°. Varying the camera, contrast threshold and blur over 288 settings gives 48.56–55.29°.
+
+Fit the rim and port circles separately. Locate the rib center halfway between the two transitions in red minus blue. Scan across the near wall at radii 2.00–2.30 mm and the far wall at 2.22–2.42 mm. Compare the exported lines at those same radii, projected onto the original photographs. All 60 sampled rays were clear. The table shows RMS errors in native pixels at half contrast with 0.45 px smoothing.
+
+| Feature    |     Upright |     Uncased |       Review |
+| ---------- | ----------: | ----------: | -----------: |
+| Rib center | 8.01 → 0.30 | 6.19 → 0.39 |  8.15 → 0.79 |
+| Near wall  | 5.77 → 0.18 | 3.60 → 0.16 |  7.31 → 0.52 |
+| Far wall   | 7.29 → 2.00 | 4.85 → 1.17 | 12.50 → 2.60 |
+
+The same images informed the fit. The visible far edge spans only a short strip near the rim, so both walls remain radial. Their shape behind the heart is uncertain. The port, teeth, posts, staff, rib width and axial levels are unchanged. The rib still overlaps the web at both ends, clears the gold lip by 0.008 mm and stays at least 0.089 mm from other physical groups over 3,276 sampled poses.
