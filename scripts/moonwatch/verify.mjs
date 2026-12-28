@@ -3114,6 +3114,35 @@ console.log(
   bevelHits,
   "bevel samples"
 );
+// Cast along each baton midway up its vertical walls, clear of the
+// bevels. The luminous inserts and outer ends share one track.
+function checkDialBatons() {
+  const dial = scene.getObjectByName("dial");
+  for (let hour = 1; hour <= 12; hour++) {
+    const angle = (hour * Math.PI) / 6;
+    const axis = new Vector3(-Math.sin(angle), Math.cos(angle), 0);
+    const inner = [3, 6, 9].includes(hour) ? 11.516856 : 11.36497;
+    for (const [finish, z, start, end] of [
+      ["rhodium", -3.68, inner, 14.802784],
+      ["lume", -3.744, 14.228169, 14.738624],
+    ]) {
+      const meshes = dial.children.filter((m) => m.material.name === finish);
+      for (const [radius, sign, expected] of [
+        [11, 1, start],
+        [15, -1, end],
+      ]) {
+        const from = axis.clone().multiplyScalar(radius).setZ(z);
+        const ray = new Raycaster(from, axis.clone().multiplyScalar(sign));
+        const hit = ray.intersectObjects(meshes, false)[0];
+        const label = `Hour ${hour} ${finish} from ${radius}`;
+        assert(hit, "Missing " + label);
+        nearSurface(hit.point.dot(axis), expected, label);
+      }
+    }
+  }
+}
+checkDialBatons();
+
 // Check the raised signatures on the finished solids. Isolate the dial
 // mark between the lettering and the twin plots, clear of the hour hand.
 const emblem = new Box3();
