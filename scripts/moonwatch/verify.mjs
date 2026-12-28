@@ -2474,6 +2474,85 @@ assert.equal(fittings.get("Click spring post"), "clickSpring");
 assert.equal(fittings.get("Outer yoke guide"), "startPivot");
 assert.equal(fittings.get("Inner yoke guide"), "startPivot");
 assert.equal(fittings.get("Hour switch end screw"), "hourSwitch");
+// The dial faces -Z. Probe the first exported surfaces, including the
+// moving leaf behind the spring screw. Its edge must not fill the slot.
+function checkHourSlots() {
+  const caster = new Raycaster();
+  const { ray } = caster;
+  for (const [name, title, fixed, finish, angle, width, face, depth] of [
+    [
+      "hourSwitch",
+      "Hour switch end screw",
+      false,
+      "silver",
+      75.6,
+      0.087,
+      -2.891,
+      0.082,
+    ],
+    [
+      "hourSwitch",
+      "Hour switch pivot",
+      true,
+      "polish",
+      88.1,
+      0.11,
+      -2.81,
+      0.055,
+    ],
+    [
+      "hourLock",
+      "Hour lock pivot",
+      true,
+      "silver",
+      -44.4,
+      0.112,
+      -3.172,
+      0.024,
+    ],
+    [
+      "lockSpring",
+      "Hour lock spring screw",
+      true,
+      "chrome",
+      32.2,
+      0.102,
+      -3.229,
+      0.024,
+    ],
+  ]) {
+    const part = scene.getObjectByName(name);
+    const { x, y } = part.userData.fittings.find((f) => f.title === title);
+    const a = (angle * Math.PI) / 180;
+    const along = new Vector3(Math.cos(a), Math.sin(a), 0);
+    const across = new Vector3(-along.y, along.x, 0);
+    const hit = (material) => {
+      const first = caster.intersectObject(part, true)[0];
+      assert(first, title);
+      assert.equal(first.object.material.name, material, title);
+      assert.equal(Boolean(first.object.userData.fixed), fixed, title);
+      return first;
+    };
+    for (const offset of [-0.2, 0, 0.2]) {
+      const point = part
+        .localToWorld(new Vector3(x, y, -4))
+        .addScaledVector(along, offset);
+      caster.set(point, new Vector3(0, 0, 1));
+      nearSurface(hit("dark").point.z, face + depth, title + " floor");
+      for (const sign of [-1, 1]) {
+        ray.origin.copy(point).addScaledVector(across, sign * 0.16);
+        ray.direction.set(0, 0, 1);
+        nearSurface(hit(finish).point.z, face, title + " flat");
+        ray.origin.copy(point);
+        ray.origin.z = face + depth / 2;
+        ray.direction.copy(across).multiplyScalar(sign);
+        // Angles rounded to 0.1 degree can move the wall by 0.00018 mm.
+        nearSurface(hit(finish).distance, width / 2, title + " wall", 0.0003);
+      }
+    }
+  }
+}
+checkHourSlots();
 // The installed 3861 views have two different heads. Test the cap
 // edges in the saved mesh and distinguish stationary from moving faces.
 {

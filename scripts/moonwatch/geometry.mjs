@@ -262,8 +262,19 @@ export function ring(
   h,
   finish = "silver",
   edge = 0.045,
-  segments = Math.max(20, Math.ceil(36 * Math.sqrt(outer))),
+  segments,
   angle = 0
+) {
+  add(turned(outer, inner, h, edge, segments), finish, x, y, z, angle);
+}
+
+function turned(
+  outer,
+  inner,
+  h,
+  edge,
+  segments = Math.max(20, Math.ceil(36 * Math.sqrt(outer))),
+  openFace = false
 ) {
   const b = Math.min(edge, h * 0.4, (outer - inner) * 0.35);
   const profile = [
@@ -275,6 +286,8 @@ export function ring(
     [inner ? inner + b : 0, h],
   ];
   if (inner) profile.push([inner, h - b], [inner, 0]);
+  // A recessed head supplies its own pierced dial-side face.
+  if (openFace) profile.shift();
   const geo = new T.LatheGeometry(
     profile.map(([r, d]) => new T.Vector2(r, d)),
     segments
@@ -283,7 +296,7 @@ export function ring(
   // each flat annulus normal to the axis, even at the closing seam.
   const normals = geo.getAttribute("normal");
   for (let i = 0; i < normals.count; i++) {
-    const edge = i % profile.length;
+    const edge = (i % profile.length) + Number(openFace);
     if (edge < 2) normals.setXYZ(i, 0, -1, 0);
     else if (edge === 4 || edge === 5) normals.setXYZ(i, 0, 1, 0);
     else {
@@ -295,8 +308,79 @@ export function ring(
     }
   }
   geo.rotateX(Math.PI / 2);
-  add(geo, finish, x, y, z, angle);
+  return geo;
 }
+
+// The four dial-side caps have different amounts of metal above their
+// posts. Keep the turned shoulders and contact diameters intact, and
+// close the cut at both ends before it reaches the outer bevel.
+export function recessedHead(
+  x,
+  y,
+  z,
+  r,
+  h,
+  finish,
+  { axis, width, depth, edge = 0.045 }
+) {
+  const body = turned(r, 0, h, edge, undefined, true);
+  const rim = [];
+  const { position } = body.attributes;
+  for (let i = 0; i < body.parameters.segments; i++) {
+    const j = i * body.parameters.points.length;
+    rim.push(new T.Vector2(position.getX(j), position.getY(j)));
+  }
+  const angle = Math.atan2(axis[1], axis[0]);
+  const halfWidth = width / 2;
+  const length = Math.min(Math.hypot(...axis), r - 0.065 - halfWidth);
+  const slot = [],
+    inward = [];
+  for (const sign of [1, -1]) {
+    const center = new T.Vector2(...axis).setLength(length * sign);
+    for (let i = 0; i <= 12; i++) {
+      const a = angle + (i / 12 - 0.5) * Math.PI;
+      const radial = new T.Vector2(sign * Math.cos(a), sign * Math.sin(a));
+      slot.push(center.clone().addScaledVector(radial, halfWidth));
+      inward.push(radial.negate());
+    }
+  }
+
+  // Sharp edges at the face and bottom, smooth normals around each end.
+  const vertices = [],
+    normals = [];
+  function face(outline, holes, height) {
+    const points = outline.concat(...holes);
+    for (const triangle of T.ShapeUtils.triangulateShape(outline, holes)) {
+      for (const i of triangle.reverse()) {
+        vertices.push(points[i].x, points[i].y, height);
+        normals.push(0, 0, -1);
+      }
+    }
+  }
+  const bottom = depth + 0.005;
+  face(rim, [slot], 0);
+  face(slot, [], bottom);
+  function wall(i, height) {
+    vertices.push(slot[i].x, slot[i].y, height);
+    normals.push(inward[i].x, inward[i].y, 0);
+  }
+  for (let i = 0; i < slot.length; i++) {
+    const next = (i + 1) % slot.length;
+    wall(i, 0);
+    wall(i, bottom);
+    wall(next, bottom);
+    wall(i, 0);
+    wall(next, bottom);
+    wall(next, 0);
+  }
+  const cut = new T.BufferGeometry();
+  cut.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
+  cut.setAttribute("normal", new T.Float32BufferAttribute(normals, 3));
+  body.deleteAttribute("uv");
+  add(mergeGeometries([body.toNonIndexed(), cut]), finish, x, y, z);
+  slab(new T.Shape(slot), z + depth, bottom - depth, "dark", 0, x, y);
+}
+
 export function disc(x, y, z, r, h, finish, edge) {
   ring(x, y, z, r, 0, h, finish, edge);
 }

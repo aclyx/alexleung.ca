@@ -65,6 +65,7 @@ import {
   outline,
   part,
   plateHoles,
+  recessedHead,
   registerPostRadius,
   ring,
   slab,
@@ -497,8 +498,11 @@ export function dialWorks() {
       "Hour lock pivot",
       "The lock turns about this screw. The post in the smaller opening stays still as the tail pin moves against the curved return spring. The exact contact is estimated."
     );
-    disc(0, 0, -3.172, 0.793, 0.056, "silver");
-    bar(-0.49, 0.48, 0.49, -0.48, -3.182, 0.112, 0.021, "dark");
+    recessedHead(0, 0, -3.172, 0.793, 0.056, "silver", {
+      axis: [0.49, -0.48],
+      width: 0.112,
+      depth: 0.024,
+    });
   });
   // The lock carries the bearing face. The screw at the tip of
   // the rocker comes away with the rocker in the loose 3861 parts.
@@ -550,8 +554,12 @@ export function dialWorks() {
     "Hour switch end screw",
     "This screw travels with the short switch. Its rounded side lifts the lock to start the hour counter. The hammer pin can lift the same lock during reset. The contact face is reconstructed."
   );
-  disc(u, v, -2.891, switchRadius, 0.343, "silver", 0.015);
-  bar(u - 0.155, v - 0.604, u + 0.155, v + 0.604, -2.901, 0.087, 0.019, "dark");
+  recessedHead(u, v, -2.891, switchRadius, 0.343, "silver", {
+    axis: [0.155, 0.604],
+    width: 0.087,
+    depth: 0.082,
+    edge: 0.015,
+  });
   // The loose switch has a raised annular land around the pivot.
   disc(0, 0, -2.727, 0.517, 0.559, "steel");
   ring(0, 0, -2.726, 1.02, 0.502, 0.165, "brushed", 0.008);
@@ -565,8 +573,11 @@ export function dialWorks() {
       "Hour switch pivot",
       "The switch turns on this stationary screw between the rear yoke pin and the screw at its tip. The two ends move in opposite directions. The hidden pin contact is estimated."
     );
-    disc(0, 0, -2.81, switchPivotRadius, 0.094, "polish");
-    bar(-0.029, -0.853, 0.029, 0.853, -2.822, 0.11, 0.018, "dark");
+    recessedHead(0, 0, -2.81, switchPivotRadius, 0.094, "polish", {
+      axis: [0.029, 0.853],
+      width: 0.11,
+      depth: 0.055,
+    });
   });
 
   // Two locating studs and a pierced heel on the loose 3861 leaf.
@@ -586,8 +597,11 @@ export function dialWorks() {
       "Hour lock spring screw",
       "This screw and two studs locate the curved leaf. Its hooked end returns the lock toward the hour wheel. The spring travel is reconstructed."
     );
-    disc(0, 0, -3.229, 0.613, 0.161, "chrome");
-    bar(-0.46, -0.29, 0.46, 0.29, -3.24, 0.102, 0.018, "dark");
+    recessedHead(0, 0, -3.229, 0.613, 0.161, "chrome", {
+      axis: [0.46, 0.29],
+      width: 0.102,
+      depth: 0.024,
+    });
     for (const point of lockStuds)
       disc(...point, -3.206, 0.176, 0.107, "silver");
   });

@@ -100,7 +100,10 @@ for label, phase, rot in series:
     for seat, boss in bosses.items():
         group = bodies[seat if seat in moving else "hourBridge"]
         distance = min(gap(boss, b) for b in group.values())
-        assert .00499 < distance < .00501, (label, phase, seat, distance)
+        # Both bridge sockets end 0.069 below the seat. Their receivers
+        # start at 0.075. The three solid posts retain their 0.005 gap.
+        expected = .006 if seat in ("wing", "foot") else .005
+        assert abs(distance - expected) < .00001, (label, phase, seat, distance)
         seats.append(distance)
     writer.writerow([label, round(phase, 6), *[round(x, 9) for x in [
         rot["hourLock"], rot["lockSpring"], hook, shelf,
