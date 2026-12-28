@@ -70,7 +70,10 @@ export function dial() {
         0,
         a
       );
-    baton(3.65, 157.3, 204.5, -3.737, 0.108, "rhodium");
+    // The three batons beside the registers end about two catalogue
+    // pixels farther out. Their outer edges and luminous plots line up.
+    const inner = [3, 6, 9].includes(i) ? 159.4 : 157.3;
+    baton(3.65, inner, 204.5, -3.737, 0.108, "rhodium");
     baton(3.25, 196.8, 203.7, -3.754, 0.019, "lume");
   }
   for (const x of [-10.5, 10.5]) {
