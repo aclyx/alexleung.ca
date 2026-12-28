@@ -344,7 +344,7 @@ export function decals(nodes: Record<string, T.Object3D>) {
     for (let i = 0; i < text.length; i++) {
       const a = 2.994 - i * 0.0585;
       c.save();
-      c.translate(606 + 266 * Math.cos(a), 205 + 266 * Math.sin(a));
+      c.translate(618 + 266 * Math.cos(a), 215 + 266 * Math.sin(a));
       c.rotate(a - Math.PI / 2);
       c.fillText(text[i], 0, 0);
       c.restore();
