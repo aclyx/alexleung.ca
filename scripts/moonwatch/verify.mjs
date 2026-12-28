@@ -428,9 +428,8 @@ function checkCouplingCap() {
 }
 checkCouplingCap();
 
-// The dark surround widens independently of the steel center.
-// Measure about the original axis. A polygon's bounding box can
-// shift slightly with an odd number of segments.
+// The west fitting sits on the fixed bridge. Measure both rims about
+// the same center. An odd-sided rim has an asymmetric bounding box.
 function checkWestFitting() {
   const works = scene.getObjectByName("works");
   const point = new Vector3();
@@ -464,8 +463,8 @@ function checkWestFitting() {
         for (let i = 0; i < position.count; i++) {
           point.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
           if (Math.abs(point.z - z) > 1e-5) continue;
-          const x = point.x + 8.937,
-            y = point.y - 2.808;
+          const x = point.x + 9.099,
+            y = point.y - 2.673;
           const radius = Math.hypot(x, y);
           if (radius < 1e-5 || radius > 0.5) continue;
           nearSurface(radius, expected, "West fitting " + finish + " at " + z);
