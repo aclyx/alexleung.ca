@@ -38,11 +38,11 @@ Of 3,159 settings, 68 lacked a stable edge. Among the remaining 3,091 settings, 
 
 ![The right column shows the wider dark surround at the original steel center.](evidence/west-surround.jpg)
 
-The two smaller fittings appear to have similar outer diameters in the upright and uncased photographs. The west fitting now matches the north surround at a radius of 0.324 mm. The previous radius was 0.270 mm. The steel center, height and position stay fixed. The nearest edge of the supporting deck is 0.095 mm beyond the new radius.
+The two smaller fittings appear to have similar outer diameters in the upright and uncased photographs. The first revision widened the west surround from 0.270 to 0.324 mm to match the north one. It kept the steel center, height and position fixed. This left 0.095 mm of supporting metal at the nearest edge.
 
 Fit the camera to the two large jewel centers and the north fitting. Sample outward every degree on the west fitting, using the rise from the dark surround to the bright deck. Compare the same accepted edge points with the projected polygons of each export. With 0.45 px Gaussian smoothing and half contrast, the RMS error fell from 3.536 to 2.975 px upright and from 2.808 to 2.383 px uncased. All 36 local and 15 movement-wide settings in each readable view favored the wider ring. The rear view had insufficient contrast.
 
-The photographed boundary can include a reflection or a shadow. The residual center error remains. Moving the fitting as well risks leaving too little supporting metal. These comparisons do not establish the diameter or depth of any hidden pin.
+The photographed boundary can include a reflection or a shadow. The diameter change left a center error. The [position check](#west-fitting-position) below measures the available support after moving both discs. These comparisons do not establish the diameter or depth of any hidden pin.
 
 ## Rib across the chronograph runner
 
@@ -96,3 +96,20 @@ Fit the rim and port circles separately. Locate the rib center halfway between t
 | Far wall   | 7.29 → 2.00 | 4.85 → 1.17 | 12.50 → 2.60 |
 
 The same images informed the fit. The visible far edge spans only a short strip near the rim, so both walls remain radial. Their shape behind the heart is uncertain. The port, teeth, posts, staff, rib width and axial levels are unchanged. The rib still overlaps the web at both ends, clears the gold lip by 0.008 mm and stays at least 0.089 mm from other physical groups over 3,276 sampled poses.
+
+## West fitting position
+
+![The dark rim and steel center move together toward the middle of the rounded bridge tip.](evidence/west-position.jpg)
+
+The dark rim and steel center sit on the same flat. The model shifts both 0.162 mm west and 0.135 mm south to (−9.099, 2.673). These two model solids have no pivot or motion of their own. The bridge outline, diameters, heights and bearing centers stay fixed.
+
+Align the photographs on the runner jewel, minute counter jewel and north fitting. Fit the west rim from opposing pairs of light transitions. Measure its center error in the image. Then align the centers and compare the lit plate edge on up to 89 rays from 70° to 246° in the model plane. The second score isolates the spacing between the fitting and the plate edge.
+
+| Native pixels  |     Upright |     Uncased | [A](README.md#photographic-reconstruction) | [Larger C](https://github.com/nmkr321/watchwireco/blob/af83392462460f79659637b1e5cdc50e8784a26b/watch-wire-engine/library/img/speedmaster-310/02.png) |
+| -------------- | ----------: | ----------: | -----------------------------------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------: |
+| Center error   | 4.23 → 1.74 | 3.39 → 2.48 |                                5.07 → 1.68 |                                                                                                                                           5.21 → 1.59 |
+| Plate edge RMS | 4.04 → 1.28 | 2.98 → 0.80 |                                2.94 → 1.23 |                                                                                                                                           3.75 → 1.19 |
+
+Both errors fell in 225 of 225 readable fits across the first three views. Varying the registration, blur and thresholds left 18 settings unreadable. Larger C repeats a construction view at higher resolution and needed brighter thresholds. After shifting the three camera landmarks by ±1 px, the new position improved relative spacing in all 256 fits and center error in 227. Shifting the plate instead improved its absolute edge fit only in the uncased image. The exact position and hidden attachment remain estimates.
+
+The minimum supporting margin increased from 0.095 to 0.148 mm. The rim still meets the plate and overlaps the steel center by 0.003 mm. Across 3,276 sampled poses, the closest separate solid was the rear glass at 0.332 mm. The verifier checks the common center at all eight rim levels in both exports.

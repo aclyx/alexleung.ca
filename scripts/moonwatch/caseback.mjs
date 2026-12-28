@@ -1111,9 +1111,9 @@ function chronographBridge() {
   );
   bearing(...p.transfer, 3.8, 0.56, 0.48, 0.074);
   pin(302, 231, 3.8, 12, "chrome");
-  // The west fitting has a smaller steel center. The dark perimeter
-  // looks as wide as the northern one in both readable views.
-  pin(169, 396, 3.8, 10, "steel", 12);
+  // The west fitting sits near the middle of the rounded tip. Its
+  // dark rim matches the northern one around a smaller steel center.
+  pin(163, 401, 3.8, 10, "steel", 12);
   ring(...onBack(434, 458), 3.799, 0.608, 0.562, 0.018, "polish", 0.006);
 }
 // The long straight side of the cap is a single chord in the trace.
