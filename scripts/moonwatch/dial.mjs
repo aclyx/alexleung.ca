@@ -109,7 +109,9 @@ export function dial() {
       "dark"
     );
     hand(handProfile(id), -3.825, 0.052, "rhodium");
-    disc(0, 0, -3.86, 0.57, 0.09, "chrome");
+    // Retain the 28-sided profile and bevel when widening the three
+    // polished hubs. The pin and socket keep their own radii (DIAL-FIT).
+    ring(0, 0, -3.86, 0.65, 0, 0.09, "chrome", 0.036, 28);
     ring(
       0,
       0,

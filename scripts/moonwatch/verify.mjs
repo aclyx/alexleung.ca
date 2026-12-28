@@ -2606,9 +2606,9 @@ for (const [name, length, tail] of [
   ["sweep", 205, 55],
   ["minute", 204, 0],
   ["hour", 133, 0],
-  ["minutes", 56, 7],
-  ["hours", 56, 7],
-  ["second", 56, 7],
+  ["minutes", 56, 9],
+  ["hours", 56, 9],
+  ["second", 56, 9],
 ]) {
   const hand = scene.getObjectByName(name);
   const box = bounds(name);
@@ -2689,6 +2689,44 @@ for (const [id, drop] of [
     assert(gap > 0);
   }
 }
+// Check the visible register discs independently of the smaller center
+// pins and the sockets underneath. Aim at facet midpoints of the 28-sided
+// rim, 0.0001 mm inside each end of the bevel.
+function checkRegisterHubs() {
+  const ray = new Raycaster();
+  for (const id of ["second", "minutes", "hours"]) {
+    const hand = scene.getObjectByName(id);
+    // The hub now extends behind the seven-pixel blade tail. Check both
+    // layers separately from the complete nine-pixel envelope above.
+    for (const finish of ["dark", "rhodium"]) {
+      const layer = hand.children.find((m) => m.material.name === finish);
+      assert(layer, id + " missing " + finish + " blade");
+      const box = new Box3().setFromObject(layer);
+      const tail = (hand.position.y - box.min.y) / dialScale;
+      assert(Math.abs(tail - 7) < 1.2, id + " " + finish + " tail " + tail);
+    }
+    const hubs = hand.children.filter((m) => m.material.name === "chrome");
+    for (let i = 0; i < 4; i++) {
+      const angle = (i * Math.PI) / 2 + Math.PI / 28;
+      const x = Math.cos(angle),
+        y = Math.sin(angle);
+      ray.ray.direction.set(-x, -y, 0);
+      for (const [z, radius] of [
+        [-3.8599, 0.6141],
+        [-3.815, 0.65],
+        [-3.7701, 0.6141],
+      ]) {
+        ray.ray.origin.set(hand.position.x + x, hand.position.y + y, z);
+        const hit = ray.intersectObjects(hubs, false)[0];
+        const label = id + " register hub at " + [i, z];
+        assert(hit, "Missing " + label);
+        nearSurface(1 - hit.distance, radius * Math.cos(Math.PI / 28), label);
+      }
+    }
+  }
+}
+checkRegisterHubs();
+
 // A hand can clear all five others while floating just above its staff.
 // Require a receiving socket under each hub and measure the exported
 // radial clearance from inside the joint, including the closing seam.
