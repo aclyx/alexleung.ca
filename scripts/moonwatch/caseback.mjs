@@ -1313,12 +1313,17 @@ function wheels() {
   // DTK 18 places the round port 111–112 degrees ahead of the
   // seconds cam normal. Clock the entire web, including the posts
   // underneath it. Preserve the engagement phase of the teeth.
-  const webAngle = rearSeatAngle + (111.5 * tau) / 360 - Math.atan2(0.39, 1.74);
+  const portAngle = Math.atan2(0.39, 1.74);
+  const webAngle = rearSeatAngle + (111.5 * tau) / 360 - portAngle;
   const port = new Path();
   port.absarc(1.74, 0.39, 0.744, 0, tau, true);
   const sector = new Path();
-  sector.absarc(0, 0, 2.48, -0.295, -Math.PI + 0.29, true);
-  sector.absarc(0, 0, 1.605, -Math.PI + 0.29, -0.295, false);
+  // Measure clockwise from the port, independent of wheel rotation.
+  // The photos resolve the ends near the rim. Keep both walls radial.
+  const nearWall = portAngle - MathUtils.degToRad(35.75);
+  const farWall = portAngle - MathUtils.degToRad(168);
+  sector.absarc(0, 0, 2.48, nearWall, farWall, true);
+  sector.absarc(0, 0, 1.605, farWall, nearWall, false);
   sector.closePath();
   gear(
     driveRadius,
@@ -1343,8 +1348,13 @@ function wheels() {
     disc(u, v, 2.494, 0.399, 0.054, "dark");
     disc(u, v, 2.548, 0.319, 0.012, "polish");
   }
-  // Thin rib across the crescent, also visible in the uncased view.
-  bar(-0.178, -1.54, -0.309, -2.545, 2.56, 0.28, 0.211, "brass");
+  // The rib midpoint lies 117.43° clockwise from the port. Rotate
+  // both ends together to retain the width, skew and radial reach.
+  const origin = new Vector2();
+  const ribTurn = MathUtils.degToRad(-8);
+  const inner = new Vector2(-0.178, -1.54).rotateAround(origin, ribTurn);
+  const outer = new Vector2(-0.309, -2.545).rotateAround(origin, ribTurn);
+  bar(inner.x, inner.y, outer.x, outer.y, 2.56, 0.28, 0.211, "brass");
 
   rotatePart(webAngle);
   // The hand, heart and staff turn as one. Only the pictured teeth

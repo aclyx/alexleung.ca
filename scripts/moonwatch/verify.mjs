@@ -493,7 +493,31 @@ function checkRunnerRib() {
   const brass = scene
     .getObjectByName("runner")
     .children.filter((mesh) => mesh.material.name === "brass");
-  const axis = new Vector3(0.7312334, 0.68212734, 0).normalize();
+  // Probe both radial end walls in the rest assembly, at two distances
+  // from the staff. Cast from inside the opening toward the solid web.
+  for (const [degrees, side] of [
+    [117.32, 1],
+    [-14.93, -1],
+  ]) {
+    const angle = (degrees * Math.PI) / 180;
+    const radial = new Vector3(Math.cos(angle), Math.sin(angle), 0);
+    const direction = new Vector3(-radial.y, radial.x, 0).multiplyScalar(side);
+    for (const r of [1.75, 2.35]) {
+      const start = radial
+        .clone()
+        .multiplyScalar(r)
+        .setZ(2.72)
+        .addScaledVector(direction, -0.25);
+      const hit = new Raycaster(start, direction).intersectObjects(
+        brass,
+        false
+      )[0];
+      const label = "Runner crescent wall at " + [degrees, r];
+      assert(hit, label);
+      nearSurface(hit.distance, 0.25, label);
+    }
+  }
+  const axis = new Vector3(0.81905086, 0.5737209, 0).normalize();
   for (const along of [-0.25, 0, 0.25]) {
     for (const side of [-1, 1]) {
       const normal = new Vector3(-axis.y, axis.x, 0).multiplyScalar(side);
@@ -502,7 +526,7 @@ function checkRunnerRib() {
         [2.67, 0.1652],
         [2.5601, 0.1401],
       ]) {
-        const start = new Vector3(1.488651, 1.419513, z)
+        const start = new Vector3(1.671722, 1.198518, z)
           .addScaledVector(axis, along)
           .addScaledVector(normal, 0.25);
         const ray = new Raycaster(start, normal.clone().negate());
@@ -1380,8 +1404,10 @@ const surfaceChecks = [
   ["Runner port", 405, 369, "runner", "polish"],
   ["Left crescent", 332, 412, "centerBridge", "stripes"],
   ["Right crescent", 389, 416, "centerBridge", "stripes"],
-  ["Cam over inner rib", 358, 408, "heart", "brushed"],
-  ["Exposed rib in crescent", 359.5, 421, "runner", "brass"],
+  ["Cam over runner web", 358, 408, "heart", "brushed"],
+  ["Cam over inner rib", 353, 412, "heart", "brushed"],
+  ["Exposed rib in crescent", 352.5, 421, "runner", "brass"],
+  ["Opening beside relocated rib", 359.5, 421, "centerBridge", "stripes"],
   ["Coarse rim below runner", 365, 290, "center", "gold"],
   ["Coarse rim near drive", 428, 322, "center", "gold"],
   // DTK 23 and 28. The bore exposes a circular insert through the
@@ -1453,12 +1479,14 @@ console.log(
 );
 assert(
   sight(358, 408, [webParts[1]])[0]?.object.material.name === "brass",
-  "Rib below cam"
+  "Web below cam"
 );
+nearSurface(sight(353, 412, [webParts[1]])[0].point.z, 2.771, "Rib below cam");
 for (const [x, y] of [
   [405, 369],
   [332, 412],
   [389, 416],
+  [359.5, 421],
 ]) {
   const ray = sight(x, y, [scene.getObjectByName("runner")]);
   assert(
