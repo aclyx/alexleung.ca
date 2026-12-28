@@ -113,3 +113,20 @@ Align the photographs on the runner jewel, minute counter jewel and north fittin
 Both errors fell in 225 of 225 readable fits across the first three views. Varying the registration, blur and thresholds left 18 settings unreadable. Larger C repeats a construction view at higher resolution and needed brighter thresholds. After shifting the three camera landmarks by ±1 px, the new position improved relative spacing in all 256 fits and center error in 227. Shifting the plate instead improved its absolute edge fit only in the uncased image. The exact position and hidden attachment remain estimates.
 
 The minimum supporting margin increased from 0.095 to 0.148 mm. The rim still meets the plate and overlaps the steel center by 0.003 mm. Across 3,276 sampled poses, the closest separate solid was the rear glass at 0.332 mm. The verifier checks the common center at all eight rim levels in both exports.
+
+## Straight bevel between the chronograph jewels
+
+![The diagonal between the two jewel settings has a wider bevel on the right. The same edge appears dark in the top row and bright in the bottom row.](evidence/bridge-diagonal.jpg)
+
+The striped face ends sooner between the minute counter and the runner in all four views. Move the upper edge inward by 0.220 model mm and blend the offset back to zero over 0.65 mm of the perimeter at each end. The wall below stays fixed. The bevel is now 0.248 mm wide with the original 0.028 mm drop. The inset leaves 0.063 mm to the projected central rim. Larger offsets suggested by the first three views would extend under that rim.
+
+Align the two large jewel centers, north fitting and bridge screw. At 37 stations from 5% to 95% of the original diagonal, measure the first transition from the dark band to the striped face. Compare both exported edges with those same points. View [A](https://github.com/BankimKamila185/ecommerce-/blob/caa44c5917814287397aabaaba02b4f42ea834c4/media/image/Banner-Omega-Speedmaster-3861-Caseback_1100x.png) was held out when choosing this inset.
+
+| RMS in native pixels | Upright | Uncased | Review |    A |
+| -------------------- | ------: | ------: | -----: | ---: |
+| Before               |    8.95 |    6.51 |  10.38 | 4.26 |
+| After                |    3.45 |    2.90 |   3.39 | 1.10 |
+
+All 1,656 readable first-edge comparisons improved as the camera, blur, search width and contrast criteria varied. Another 126 lacked enough samples. Taking the strongest rise anywhere in the search window favored the earlier edge in 359 of 1,725 readable comparisons, mostly in the review view. Reflections and the second edge leave the slope uncertain.
+
+The exporter rebuilds the upper triangulation around the same four openings. Moving the original vertices without rebuilding would reverse seven triangles. Seven fixed sections check the upper edge, bevel, wall and underside on both decoded assets.
