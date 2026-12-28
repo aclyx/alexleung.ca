@@ -372,6 +372,30 @@ function checkBridgeBevel() {
       nearSurface(hit.point.x, x, "Bridge profile at " + [y, z]);
     }
   }
+  // Look north at the straight side between the jewels and both returns.
+  // The top moves inward. The wall and lower bevel stay on the old trace.
+  const ray = new Raycaster(new Vector3(), new Vector3(0, 1, 0));
+  for (const [x, face, bevel, wall, base] of [
+    [-5.16, 1.313172, 1.295532, 1.277766, 1.313172],
+    [-4.6, 1.516333, 1.433686, 1.345294, 1.37597],
+    [-4, 1.26911, 1.120885, 0.971595, 1.005185],
+    [-3, 0.598655, 0.450431, 0.30114, 0.33473],
+    [-1, -0.742254, -0.890479, -1.039769, -1.006179],
+    [-0.66, -1.015485, -1.116777, -1.19295, -1.163739],
+    [-0.36, -1.239257, -1.253359, -1.267573, -1.239458],
+  ]) {
+    for (const [z, y] of [
+      [3.7999, face],
+      [3.786, bevel],
+      [3.5, wall],
+      [3.3701, base],
+    ]) {
+      ray.ray.origin.set(x, -3, z);
+      const hit = ray.intersectObjects(rim, false)[0];
+      assert(hit, "Missing bridge diagonal at " + [x, z]);
+      nearSurface(hit.point.y, y, "Bridge diagonal at " + [x, z]);
+    }
+  }
 }
 checkBridgeBevel();
 

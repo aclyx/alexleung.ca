@@ -1063,7 +1063,36 @@ function chronographPlate(path, z, h, metal, edge) {
     const t = Math.max(0, 1 - Math.abs(y - 4.5) / 1.5);
     return 0.12 * t * t * (3 - 2 * t);
   };
-  beveledPlate(path, z, h, metal, edge, (x, y) => [x - taper(x, y), y], taper);
+  // Between the two large jewels the bright face ends inside the wall.
+  // Move only the upper edge. Ease back along 0.65 mm of the perimeter
+  // at each end so the bevel clears the central setting (CASEBACK-FIT).
+  const rim = path.getPoints();
+  const i = rim.findIndex(
+    (a, j) => j + 1 < rim.length && a.distanceTo(rim[j + 1]) > 4
+  );
+  if (i < 0) throw Error("Missing chronograph bridge diagonal");
+  const axis = rim[i + 1].clone().sub(rim[i]);
+  const normal = new Vector2(-axis.y, axis.x).normalize();
+  const offsets = [];
+  for (const step of [-1, 1]) {
+    let j = step < 0 ? i : i + 1;
+    let run = 0;
+    while (run < 0.65) {
+      const a = rim[j];
+      offsets.push({
+        x: Math.fround(a.x),
+        y: Math.fround(a.y),
+        inset: 0.22 * (1 - MathUtils.smoothstep(run, 0, 0.65)),
+      });
+      j = (j + step + rim.length) % rim.length;
+      run += a.distanceTo(rim[j]);
+    }
+  }
+  const inset = (x, y) => {
+    const d = offsets.find((p) => p.x === x && p.y === y)?.inset ?? 0;
+    return [x - taper(x, y) + d * normal.x, y + d * normal.y];
+  };
+  beveledPlate(path, z, h, metal, edge, inset, taper);
 }
 function chronographBridge() {
   part("works", 2.9, [0, 0], 0, "bridge");
