@@ -19,3 +19,13 @@ Run `node scripts/moonwatch/build.mjs`, then `node scripts/moonwatch/verify.mjs`
 ## Check what the assembled view hides
 
 A first trial passed solid clearance checks but left the dial support projecting over the fixed head. In the assembled photograph, the support edge lies near x = 261 on the horizontal row through the pivot at y = 350. The head ends near x = 250. The model now uses a shallower curve beside that screw, preserving the three support fastenings and the escapement window. The script casts 540 sightlines through the pivot area and checks both sides of the expected plate edge. Run the test with the dial and hands lifted. The solid dial intentionally hides this entire assembly.
+
+## Recessed slots under the dial
+
+![Matched views of the four slot ends](evidence/hour-screw-slots.jpg)
+
+The end screw, switch pivot, lock pivot and spring screw used to carry dark strips standing 0.010, 0.012, 0.010 and 0.011 model mm above their flats. In the same order, the new dark floors sit 0.082, 0.055, 0.024 and 0.024 below the flats. Metal walls run around both rounded ends. The shallow cuts keep the underlying post and spring out of the opening. The original head diameters, bearing faces and axes are unchanged.
+
+The linked service views identify the parts. The cuts are a modeling choice. Neither their depth nor the shape of their ends is established by a factory section. The oblique close-ups use the same camera and light for both packed models, with the dial removed.
+
+The verifier checks the first visible floor, both flats and both walls at three stations on each exported head. To repeat the motion comparison, run `python scripts/moonwatch/evidence/lock_return.py` on both assets using the current script. The foot and wing sockets end 0.069 below their seats and their receivers start at 0.075. Their gap was already 0.006 in the original export. The three solid posts retain the 0.005 check.
