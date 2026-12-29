@@ -46,7 +46,11 @@ For the stop, the [registration script](evidence/keyless_registration.py) uses s
 
 Each upper-edge score averages absolute vertical errors at four columns along the long arm, using a grayscale crossing of 150/255. Varying the threshold to 130 and 170 gives 14.00–14.70 before and 7.50–8.20 after for DTK 31, and 12.03–12.79 before and 6.13–6.80 after for DTK 34. At the fork the horn and the long arm can cross the same image column. Measure the connected section on the arm side. Leaving one registration control out gives 8.91–10.70 px for the revised post in DTK 34. Its archived blade pointer is now 0.77 px outside the projected material at original 1080-pixel scale, previously inside. DTK 34 informed the construction, so the scores are fit diagnostics only.
 
-The largest unresolved shape discrepancy is the short horn. On the loose lever from page 12 its apparent reach relative to the long arm is about 0.20 (74/367 px). The model needs about 0.36 to reach the groove. The post and bent end sit at different heights in the photograph. A side view or both crown detents on a second 3861 could distinguish foreshortening from a different actuation path.
+### The short horn · 083
+
+The apparent reach of the narrow horn in DTK 35 is only about 0.20–0.22 of the long arm, depending on the picks at the raised post and bent end. At the winding position, even an infinitely thin contact must reach 2.549 from the model pivot to the near edge of the winding flange. At 22% of the exported arm length it would reach only 1.608, falling short by at least 0.941. The model retains its roughly 0.36 reach and the same motion. A side view or both crown detents on a second 3861 could distinguish foreshortening from a different actuation path.
+
+A separate transverse comparison supports a change to the **neck** behind the flared tip. [The profile check](evidence/stop_horn.py) samples perpendiculars to a line from the post to (389, 95) on the 800 × 450 loose photo. Divide the median width at 20, 25, 30 and 35 pixels back by the maximum width near the flare. Three post picks and three grayscale cutoffs (150, 170, 190) give 0.797–0.824. The old exported neck tapered to a narrower section and scored 0.717. The revised nearly parallel neck gives 0.815, including bevels. The comparison constrains a local proportion. The photograph informed the shape and is not an independent validation of the assembly.
 
 ## Restoring thrust at 081
 
@@ -76,7 +80,7 @@ Over 33 distinct return angles the toe travels 0.28755 in X. The strip clears th
 
 The stem moves outward 0.666 and the sliding pinion moves inward 0.540. Their square engagement remains 0.76388 long with 0.006 across each flat. In the 33 samples each way, forcing the sliding pinion through 6% of a pitch in each direction reaches neither mate at positions 9–22 when counted from the winding end. At both endpoints it reaches only the intended mate. The ordinary sweep remains clear. During the 15-minute setting demonstration the cannon turns a quarter turn while the balance, fourth, centre and winding wheel stay still. The fourth resumes during insertion. These are animation states. They do not establish physical engagement timing.
 
-The follower clears the lever by 0.00536–0.00782 and the return toe by 0.00901–0.01228. The rocker pivot is at (−9.12, 3.13). Its journal ends at Z −1.093 in a blind bore, clearing the plate by 0.007. The flat lies at −0.920 to −0.810. The folded end rises to 1.700. Across 360 poses the horn clears the two shoulders by 0.00714–0.01638 and 0.00685–0.00931. The rocker rotates 11.90°. The terminal clears the balance by 0.00497–1.10312. The minimum need not occur at full pull because the rim is faceted. The rest of the lever remains more than 2.24 away from the balance.
+The follower clears the lever by 0.00536–0.00782 and the return toe by 0.00901–0.01228. The rocker pivot is at (−9.12, 3.13). Its journal ends at Z −1.093 in a blind bore, clearing the plate by 0.007. The flat lies at −0.920 to −0.810. The folded end rises to 1.700. Across 360 poses the horn clears the two shoulders by 0.00739–0.01646 and 0.00712–0.00951. The rocker rotates 11.90°. The terminal clears the balance by 0.00497–1.10312. The minimum need not occur at full pull because the rim is faceted. The rest of the lever remains more than 2.24 away from the balance.
 
 The tests force the horn 0.020 toward each shoulder, displace the journal 0.022 sideways in four directions and push it 0.012 into the bore floor. Every probe must hit the intended face. Forcing the stop 0.012 toward the balance at full pull must hit only the terminal. The assembly test projects the full width of the exported terminal against the 5.56 nominal rim radius. It includes the leading corner during the pull. A circular pad cannot substitute for the new flat end.
 
@@ -89,6 +93,7 @@ node scripts/moonwatch/evidence/registration.mjs
 node scripts/moonwatch/evidence/underside.mjs
 node scripts/moonwatch/evidence/continuity.mjs
 python scripts/moonwatch/evidence/keyless_registration.py
+python scripts/moonwatch/evidence/stop_horn.py
 python scripts/moonwatch/evidence/keyless_contact.py
 python scripts/moonwatch/evidence/selector.py
 python scripts/moonwatch/evidence/gears.py
@@ -98,4 +103,4 @@ python scripts/moonwatch/evidence/keyless_contact.py --old-toe
 python scripts/moonwatch/evidence/keyless_contact.py --rigid-return
 ```
 
-For the paired image scores, extract the supplied teardown with `pdfimages -j` into an empty directory using the prefix `img`. Pass that directory as `--photos` to the registration script. Without the PDF, the stored landmark checks still run. To repeat the original projection, save the output of `git show bedce62:public/assets/moonwatch/movement.glb` to a separate file and pass its path as the positional argument.
+For the horn profile add `--photo /path/to/img-052.jpg` to the stop horn check. For the paired image scores, extract the supplied teardown with `pdfimages -j` into an empty directory using the prefix `img`. Pass that directory as `--photos` to the registration script. Without the PDF, the stored landmark checks still run. To repeat the original projection, save the output of `git show bedce62:public/assets/moonwatch/movement.glb` to a separate file and pass its path as the positional argument.

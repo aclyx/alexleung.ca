@@ -23,7 +23,7 @@ POSES = Path("scripts/moonwatch/evidence/poses.mjs")
 SHARED = {
     ("hammer", "hammerFeet"),
     ("balance", "spring"), ("barrel", "lid"), ("counter", "minuteHeart"),
-    ("finger", "runner"), ("heart", "runner"),
+    ("heart", "runner"),
 }
 # These four interfaces intersected in the earlier reconstruction.
 LIMITS = {

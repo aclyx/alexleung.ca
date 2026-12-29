@@ -384,8 +384,10 @@ export function indexWheel() {
   disc(0, 0, 3.345, 0.056, 0.658, "polish", 0.006);
   part("finger", 2, p.center, 0, "transfer");
   // The open collar accommodates the inferred spring travel on reset.
+  // Between the fork (2.257) and the runner backing (2.474), retain
+  // the same 0.003 numerical guard at each face. The seat is inferred.
+  ring(0, 0, 2.26, 0.61, 0.345, 0.211, "silver");
   // The capsule includes the slab bevel on each side of its outline.
-  ring(0, 0, 2.26, 0.61, 0.345, 0.2, "silver");
   const [x, y] = fingerTip;
   bar(
     x * 0.24,

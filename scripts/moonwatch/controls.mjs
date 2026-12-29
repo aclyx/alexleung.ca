@@ -671,7 +671,10 @@ function winding() {
   const rocker = new Shape();
   rocker.moveTo(hx - 0.166, hy);
   rocker.lineTo(hx + 0.166, hy);
-  rocker.lineTo(hx + 0.108, hy + 0.24);
+  // On the loose lever the horn has a nearly parallel neck behind
+  // a short flare (DTK 35). Retain the working edge in the groove.
+  rocker.lineTo(hx + 0.134, hy + 0.2);
+  rocker.lineTo(hx + 0.134, -1.03);
   rocker.lineTo(0.29, -0.86);
   rocker.quadraticCurveTo(0.3, -0.55, 0.81, -0.44);
   rocker.lineTo(4.18, -1.11);
@@ -692,7 +695,8 @@ function winding() {
   rocker.bezierCurveTo(-1.97, 0.3, -1.99, -0.11, -1.64, -0.16);
   rocker.lineTo(-0.82, -0.25);
   rocker.bezierCurveTo(-0.39, -0.32, -0.01, -0.43, 0.01, -0.94);
-  rocker.lineTo(hx - 0.11, hy + 0.24);
+  rocker.lineTo(hx - 0.134, -1.03);
+  rocker.lineTo(hx - 0.134, hy + 0.2);
   rocker.closePath();
   slab(rocker, -0.92, 0.11, "steel", 0.008);
   // The post stays with the loose blade in DTK 35. The length and
