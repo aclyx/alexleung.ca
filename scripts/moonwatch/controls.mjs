@@ -1,4 +1,4 @@
-import { Path, Shape } from "three";
+import { LatheGeometry, Path, Shape, Vector2 } from "three";
 
 import {
   clickArm,
@@ -32,6 +32,7 @@ import {
   yokeReturn,
 } from "../../src/features/moonwatch/mechanism.ts";
 import {
+  add,
   axial,
   bar,
   disc,
@@ -321,14 +322,14 @@ function winding() {
   const faceX = keyless.crownAxis[0] - crownRadius;
   // Axial dogs on opposite sides of the joint engage only with the
   // crown pushed in. Both halves clear the round stem.
-  function dogs(z, offset) {
+  function dogs(z, offset, radius) {
     const pitch = tau / slidingLeaves;
     for (let i = 0; i < slidingLeaves; i++) {
       const t = (i + offset) * pitch;
       const points = [
         [-0.23, 0.396],
-        [-0.23, 0.572],
-        [0.23, 0.572],
+        [-0.23, radius],
+        [0.23, radius],
         [0.23, 0.396],
       ].map(([f, r]) => [
         r * Math.cos(t + f * pitch),
@@ -337,7 +338,16 @@ function winding() {
       slab(points, z, 0.113, "polish", 0.001);
     }
   }
-  const joint = slidingAxis - 0.65;
+  // DTK 42 locates the clutch seam between the winding leaves and
+  // the yoke. Carry the winding end of the slider onto the round
+  // shank, with the square socket confined to the original flats.
+  const joint = slidingAxis - 1.54;
+  // The pinion meets the far side of the wheel. A half turn puts a
+  // gap there for odd counts and a tooth for even counts.
+  const phase =
+    Math.PI +
+    (w.teeth % 2 === 0 ? Math.PI / windingLeaves : 0) +
+    (keyless.windingPhase * w.teeth) / windingLeaves;
   section("keyless", "windingPinion", [faceX, 0], stemZ, "windingWheel");
   axial(0, () => {
     const root = facePinion(
@@ -347,17 +357,43 @@ function winding() {
       w.teeth,
       crownZ - stemZ,
       crownZ + crownDepth - stemZ,
-      // The pinion meets the far side of the wheel. A half turn
-      // puts a gap there for odd counts and a tooth for even counts.
-      Math.PI +
-        (w.teeth % 2 === 0 ? Math.PI / windingLeaves : 0) +
-        (keyless.windingPhase * w.teeth) / windingLeaves,
-      "brass"
+      phase,
+      "brass",
+      (r) => 0.52 - 0.33 * ((r - 1.011) / 0.096)
     );
-    ring(0, 0, root - 0.165, 1.106, 0.35, 0.166, "brass");
+    // DTK 44 shows daylight between all fourteen teeth when viewed
+    // along the stem. Carry each face tooth back into the scalloped
+    // web within the working envelope against the crown wheel.
+    const web = new Shape();
+    for (let i = 0; i < windingLeaves; ++i) {
+      for (const [t, r] of [
+        [-0.5, 0.806],
+        [-0.416, 0.827],
+        [-0.357, 0.889],
+        [-0.251, 1.025],
+        [-0.159, 1.074],
+        [-0.092, 1.103],
+        [0.092, 1.103],
+        [0.159, 1.074],
+        [0.251, 1.025],
+        [0.357, 0.889],
+        [0.416, 0.827],
+      ]) {
+        const angle = phase + ((i + t) * tau) / windingLeaves;
+        const x = r * Math.cos(angle);
+        const y = r * Math.sin(angle);
+        if (i === 0 && t === -0.5) web.moveTo(x, y);
+        else web.lineTo(x, y);
+      }
+    }
+    web.closePath();
+    const bore = new Path();
+    bore.absarc(0, 0, 0.356, 0, tau, true);
+    web.holes.push(bore);
+    slab(web, root - 0.165, 0.17, "brass", 0.004, 0, 0, 0, 24);
     ring(0, 0, root - 0.01, 0.413, 0.35, joint - faceX - root - 0.055, "steel");
-    ring(0, 0, joint - faceX - 0.17, 0.584, 0.35, 0.105, "brass");
-    dogs(joint - faceX - 0.066, 0);
+    ring(0, 0, joint - faceX - 0.24, 0.763, 0.35, 0.175, "brass");
+    dogs(joint - faceX - 0.066, 0, 0.745);
   });
   section("keyless", "slidingPinion", [slidingAxis, 0], stemZ, "slidingPinion");
   axial(0, () => {
@@ -375,7 +411,24 @@ function winding() {
     );
     ring(0, 0, root - 0.151, 0.986, 0.35, 0.152, "chrome");
     ring(0, 0, -0.585, 0.45, 0.35, root + 0.49, "steel");
-    ring(0, 0, -0.585, 0.581, 0.35, 0.256, "brushed");
+    // The stop horn swings across the groove as the slider moves.
+    // Leave its original thrust land, then chamfer the outer shoulder
+    // clear of the neck at full pull. The angle is a functional fit.
+    const flange = new LatheGeometry(
+      [
+        [0.35, -0.585],
+        [0.953, -0.585],
+        [0.972, -0.566],
+        [0.972, -0.468],
+        [0.955, -0.447],
+        [0.565, -0.329],
+        [0.369, -0.329],
+        [0.35, -0.348],
+        [0.35, -0.585],
+      ].map(([r, x]) => new Vector2(r, x)),
+      56
+    );
+    add(flange.rotateX(Math.PI / 2), "brushed");
     // The sliding pinion is keyed to the square. The adjacent
     // winding pinion retains its circular clearance around the shaft.
     const sleeve = new Shape();
@@ -389,7 +442,9 @@ function winding() {
     socket.closePath();
     sleeve.holes.push(socket);
     slab(sleeve, -0.583, root + 0.58, "steel", 0.001);
-    dogs(-0.697, 0.5);
+    const shoulder = joint - slidingAxis + 0.065;
+    ring(0, 0, shoulder, 0.972, 0.35, -0.56 - shoulder, "brushed", 0.018);
+    dogs(shoulder - 0.112, 0.5, 0.953);
   });
   section("keyless", "windingWheel", keyless.crownAxis, 0, "windingWheel");
   // The large opposed ports lie roughly along the diameter through
@@ -605,25 +660,31 @@ function winding() {
   disc(0, -settingPivot[1], -2.91, 0.192, 2.56 + keyless.stemZ, "gold");
   section("keyless", "yoke", yokePivot, 0, "slidingPinion");
   const blade = new Shape();
-  blade.moveTo(-0.54, -0.13);
-  blade.quadraticCurveTo(-0.72, 0.59, 0, 0.62);
-  blade.quadraticCurveTo(0.65, 0.64, 0.56, -0.21);
-  blade.bezierCurveTo(0.36, -1.63, 0.24, -2.09, 0.69, -2.73);
-  blade.lineTo(0.76, -3.33);
-  blade.quadraticCurveTo(0.42, -3.6, 0.74, -4.08);
-  // A narrow tongue continues across the pinion groove.
-  blade.lineTo(0.953, -6.24);
-  blade.lineTo(0.74, -7.43);
-  blade.quadraticCurveTo(0.52, -7.72, 0.41, -7.41);
-  blade.lineTo(0.6, -6.23);
-  blade.lineTo(0.02, -3.65);
-  blade.lineTo(-0.29, -1.02);
+  // DTK 43, registered on the eye and the rounded free end. The
+  // shallow waist is on the opposite edge from the broad shoulder.
+  blade.moveTo(-0.708, -0.342);
+  blade.bezierCurveTo(-0.873, 0.322, -0.462, 0.753, 0, 0.753);
+  blade.bezierCurveTo(0.53, 0.749, 0.758, 0.38, 0.626, -0.338);
+  blade.bezierCurveTo(0.608, -0.71, 0.875, -1.951, 1.088, -3.135);
+  blade.bezierCurveTo(1.129, -3.52, 1.485, -3.736, 1.135, -4.062);
+  blade.quadraticCurveTo(0.554, -4.562, 0.672, -5.198);
+  // Retain stock around the peg that reaches the sliding groove.
+  blade.lineTo(0.904, -6.16);
+  blade.quadraticCurveTo(0.784, -6.815, 0.884, -7.269);
+  blade.bezierCurveTo(1.012, -7.824, 0.215, -7.858, 0.262, -7.34);
+  blade.bezierCurveTo(0.37, -6.6, 0.065, -6.25, 0.195, -5.37);
+  blade.bezierCurveTo(0.286, -4.439, 0.053, -3.765, -0.099, -3.26);
+  blade.quadraticCurveTo(-0.183, -2.972, 0.047, -2.729);
+  blade.bezierCurveTo(0.314, -2.432, -0.182, -1.218, -0.708, -0.342);
   blade.closePath();
   disc(...follower, -3.032, stud, 0.42, "gold");
+  // DTK 43 shows an open eye through the loose yoke. Both the web
+  // and its annular land clear the fixed post on the dial plate.
+  const eye = new Path();
+  eye.absarc(0, 0, 0.26, 0, tau, true);
+  blade.holes.push(eye);
   slab(blade, -2.713, 0.161, "steel", 0.015);
-  ring(0, 0, -2.779, 0.41, 0.234, 0.216, "silver");
-  disc(0, 0, -2.81, 0.219, 0.716, "polish");
-  disc(0, 0, -3.078, 0.186, 0.272, "steel");
+  ring(0, 0, -2.779, 0.41, 0.234, 0.216, "silver", 0.009, 72);
   // DTK 42–44 show the yoke and groove, but not how the end is formed.
   // Fit the existing contact envelope between the two model shoulders
   // at −0.329 and +0.03488 with about 0.008 axial play on each side.
@@ -640,9 +701,9 @@ function winding() {
   // the yoke. Bend the loop between those legs in the viewer.
   section("keyless", "yokeSpring", yokeReturn.anchor, 0, "slidingPinion");
   const wire = new Shape();
-  wire.moveTo(0.742, -3.21);
-  wire.lineTo(0.742, -2.98);
-  wire.lineTo(0.635, -1.56);
+  wire.moveTo(0.742, -2.244);
+  wire.lineTo(0.742, -2.04);
+  wire.lineTo(0.591, -1.048);
   wire.lineTo(0.396, 0);
   wire.absarc(0, 0, 0.396, 0, Math.PI);
   wire.lineTo(-0.607, -1.539);
@@ -651,9 +712,9 @@ function winding() {
   wire.lineTo(-0.48, -1.56);
   wire.lineTo(-0.266, 0);
   wire.absarc(0, 0, 0.266, Math.PI, 0, true);
-  wire.lineTo(0.506, -1.58);
-  wire.lineTo(0.612, -2.98);
-  wire.lineTo(0.612, -3.21);
+  wire.lineTo(0.462, -1.068);
+  wire.lineTo(0.612, -2.04);
+  wire.lineTo(0.612, -2.244);
   wire.closePath();
   slab(wire, -2.785, 0.053, "brushed", 0.007, 0, 0, 0, 18);
   disc(...yokeReturn.toe, -2.788, yokeReturn.radius, 0.059, "brushed");

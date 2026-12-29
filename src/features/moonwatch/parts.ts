@@ -41,7 +41,7 @@ export const parts = {
   ],
   hourRecorder: [
     "Hour recorder",
-    "A spring on the barrel grips a small pinion. Start lifts the lock from the hour wheel. Stop holds the wheel and the spring slides over the pinion.",
+    "A spring on the barrel grips a small pinion. Start lifts the lock from the hour recorder wheel. Stop holds the wheel and the spring slides over the pinion.",
   ],
   escape: [
     "Co-Axial escapement",
@@ -295,7 +295,7 @@ export const handPaths = {
       "Elapsed hours",
     ],
     wheels: ["coil", "barrel", "hourClutch", "hourRecorder", "hours"],
-    note: "The barrel drives this hand directly through a friction pinion. The 30-minute counter plays no part. Start lifts a lock from the hour wheel. The gears stay meshed.",
+    note: "The barrel drives this hand directly through a friction pinion. The 30-minute counter plays no part. Start lifts a lock from the hour recorder wheel. The gears stay meshed.",
   },
 };
 export const driveNotes: Record<string, string> = {
@@ -836,7 +836,9 @@ const assemblies = [
   // Dial, registers and the works on the dial side of the mainplate
   layer("Black step dial", -28, "dial", { dial: 4 }),
   layer("White register plate", -27.5, "subplate", { dial: 13 }),
-  layer("Dial supports", -24, "dialSupport settingBridge"),
+  layer("Dial support", -24.7, "dialSupport"),
+  layer("Curved blade and screw", -24.35, "dialBlade"),
+  layer("Setting bridge", -24, "settingBridge"),
   layer("Hour lock and spring", -23, "hourLock lockSpring"),
   layer("Hour bridge", -22, "hourBridge"),
   layer("Hour recorder", -21, "hourSwitch hourHammer hourSlide hourRecorder"),

@@ -18,7 +18,8 @@ ASSETS = HERE.parents[2] / "public/assets/moonwatch"
 COLUMNS = "number group part counterpart shape status reference comments".split()
 SOURCES = {"DIAL-FIT.md", "EXTERIOR-AUDIT.md", "CHRONOGRAPH-AUDIT.md", "CONTROLS.md"}
 STATUSES = {"physical", "composite", "split", "proxy", "teaching"}
-# Independent key from the supplied audit. The GLB itself has no audit numbers.
+# Keep the original 102 audit keys stable. Append the separately identified
+# blade and fixing at 103. The GLB itself has no audit numbers.
 AUDIT_ORDER = """
 plate bridge intermediateBridge escapeBridge centerBridge balanceCock dialPlate
 dialSupport barrel arbor coil lid center third fourth intermediate escape fork roller
@@ -31,7 +32,7 @@ lockSpring hourHammer hourSlide hourBridge settingBridge crown stem windingPinio
 slidingPinion windingWheel ratchet click clickSpring settingGear settingIdler
 settingLever yoke yokeSpring balanceStop subplate dial bezel second minutes hours hour
 minute sweep caseBand rim frontGlass rearGlass lowerSleeve upperSleeve lowerPusher
-lowerPusherRod upperPusher upperPusherRod
+lowerPusherRod upperPusher upperPusherRod dialBlade
 """.split()
 
 
@@ -64,7 +65,7 @@ def inventory(path):
             elif ref not in SOURCES or not (HERE.parent / ref).is_file():
                 raise ValueError(f"Unknown reference for {name}: {ref}")
             rows[name] = row
-    if len(expected) != 102 or rows.keys() != expected.keys():
+    if len(expected) != 103 or rows.keys() != expected.keys():
         raise ValueError(
             f"Incomplete inventory. Missing {expected.keys() - rows.keys()}"
         )
@@ -94,6 +95,9 @@ def observations(rows):
             # The source caption identifies the loose cylinder. Whether the
             # model's fixed insert represents this cylinder is still open.
             special = {
+                (1, 8): "Separate curved blade. Toe position under the installed spacer unresolved.",
+                (1, 9): "Large screw beside the curved blade. Seat association inferred.",
+                (13, 9): "Two-eye lower brake candidate. Detached in a batch.",
                 (
                     29,
                     10,

@@ -2164,6 +2164,10 @@ contact(idler, minuteWheel);
 // Count the radial lands on the end face of each axial pinion. The
 // seven radial sections of a land share the same angular neighborhood.
 function faceTeeth(id, material, expected) {
+  // The winding clutch collar and the crown-wheel teeth share brass.
+  // Only the teeth and their scalloped web reach beyond radius 0.90.
+  // The setting end is smaller and has no clutch in its finish.
+  const minimumRadius = id === "windingPinion" ? 0.9 : 0.6;
   const obj = scene.getObjectByName(id);
   const angles = [];
   obj.traverse((m) => {
@@ -2171,7 +2175,7 @@ function faceTeeth(id, material, expected) {
     const xyz = m.geometry.attributes.position;
     let front = -Infinity;
     for (let i = 0; i < xyz.count; i++)
-      if (Math.hypot(xyz.getY(i), xyz.getZ(i)) > 0.6)
+      if (Math.hypot(xyz.getY(i), xyz.getZ(i)) > minimumRadius)
         front = Math.max(front, xyz.getX(i));
     for (let i = 0; i < xyz.count; i++)
       if (Math.abs(xyz.getX(i) - front) < 1e-5)
@@ -2538,7 +2542,8 @@ for (const group of scene.getObjectByName("arm").parent.children) {
     headCount++;
   }
 }
-assert.equal(headCount, 47);
+assert.equal(headCount, 48);
+assert.equal(fittings.get("Dial blade screw"), "dialBlade");
 assert(!fittings.has("Recessed support screw"));
 assert.equal(fittings.get("Inner yoke guide"), "startPivot");
 assert.equal(fittings.get("Outer yoke guide"), "startPivot");

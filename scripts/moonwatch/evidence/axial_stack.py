@@ -318,7 +318,7 @@ def check(mode, stack, meshes, digests, bodies):
         worst = max(e, worst)
     # The split-end fitting leaves its seat on the bridge with the yoke.
     # This adds 95 pairs across layers in the caseback stack.
-    assert pairs == {"back": 5382, "face": 25, "crown": 251}[mode]
+    assert pairs == {"back": 5489, "face": 25, "crown": 251}[mode]
     return [
         mode,
         len(layers),

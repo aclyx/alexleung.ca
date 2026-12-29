@@ -97,7 +97,7 @@ for (const [mode, options] of Object.entries({
   assert.deepEqual(
     [layers.length, members.length],
     {
-      back: [48, 101],
+      back: [50, 102],
       face: [6, 8],
       crown: [10, 23],
     }[mode]

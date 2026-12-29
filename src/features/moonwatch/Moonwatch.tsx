@@ -747,7 +747,7 @@ function HourDrive({ clock }: { clock: Clock }) {
       <svg
         viewBox="0 0 312 223"
         role="img"
-        aria-label="The gold spring turns with the barrel. The green pinion stays meshed with the hour wheel. The red lock holds or releases the wheel. The blue leaf pushes the lock back."
+        aria-label="The gold spring turns with the barrel. The green pinion stays meshed with the hour recorder wheel. The red lock holds or releases the wheel. The blue leaf pushes the lock back."
       >
         <g transform="translate(201 5) scale(-15.4 -15.4)">
           <g transform={`translate(${pivots.barrel.join(" ")})`}>
@@ -892,7 +892,7 @@ function HourDrive({ clock }: { clock: Clock }) {
           : reset
             ? "The hammer lifts the lock and turns the heart to zero. The pinion slips back under the gold spring. The blue spring returns the lock."
             : !moving && !held
-              ? "The lock is clear. In this model the hour wheel counts only while the center clutch can transmit motion. The film doesn’t show the exact timing between them."
+              ? "The lock is clear. In this model the hour recorder counts only while the center clutch can transmit motion. The film doesn’t show the exact timing between them."
               : moving
                 ? "Start lifts the red lock against the blue spring. Friction carries the green pinion along with the gold spring. The two white dots keep the same angle."
                 : "The blue spring pushes the red lock against the steel wheel. That holds the green pinion still. The gold spring turns with the barrel, sliding over the pinion’s flange. Watch the two white dots drift apart."}

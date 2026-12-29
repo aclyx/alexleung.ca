@@ -101,11 +101,16 @@ def audit():
     # all_pairs.py separately checks fixed and moving faces against
     # every other physical group. Here measure the actual bearing gaps.
     anchors = defaultdict(list)
+    # Restore stationary hardware inside the moving group's frame.
+    # This keeps it in the full set of pair checks through the stroke.
+    journals = ("hourLock", "hourSwitch", "lockSpring")
     for node in scene.graph.nodes_geometry:
         matrix, key = scene.graph[node]
         parent = scene.graph.transforms.parents[node]
         meta = scene.graph.transforms.edge_data[parent, node]["metadata"]
-        if meta.get("contact") in ("windingHook", "runnerStaff"):
+        if meta.get("contact") in ("windingHook", "runnerStaff") or (
+            parent in journals and meta.get("fixed")
+        ):
             mounts[parent].append(scene.geometry[key].copy().apply_transform(matrix))
             continue
         fixed = meta.get("fixed")
@@ -130,7 +135,7 @@ def audit():
     body = set(groups) - keyless - switching - {"resetScale", "hourHammer","hourSlide"}
     pairs = list(combinations(sorted(body), 2))
     print(len(body), "assembled groups,",len(pairs),"pairs per pose",flush=True)
-    if len(groups) != 102 or len(pairs) != 3486:
+    if len(groups) != 103 or len(pairs) != 3570:
         raise ValueError("Recheck audit coverage and expected interfaces")
     gaps = defaultdict(list)
 
@@ -186,7 +191,8 @@ def audit():
             objects["coil"] = fcl.CollisionObject(shape(strip.astype(float), strip_faces))
             objects["coil"].setTranslation(centers["coil"])
         for name, angle in (("arbor", pose["hookIndex"]),
-                            ("runner", pose["rotation"]["heart"] - pose["rotation"]["runner"])):
+                            ("runner", pose["rotation"]["heart"] - pose["rotation"]["runner"]),
+                            *((k, -pose["rotation"][k]) for k in journals)):
             if mounts_at.get(name) == angle:
                 continue
             mounts_at[name] = angle
@@ -221,7 +227,7 @@ def audit():
             section_pairs.add(("hourHammer", other))
         section_pairs.add(("hourHammer","hourLock"))
         section_pairs.add(("hourSlide","hourLock"))
-        for cover in ("hourBridge","dialSupport","settingBridge"):
+        for cover in ("hourBridge","dialSupport","dialBlade","settingBridge"):
             for member in ("hourHammer","hourSlide","settingLever","yoke","settingIdler","settingGear"):
                 section_pairs.add((cover,member))
         for wheel in ("ratchet","windingWheel","click"):
@@ -363,7 +369,7 @@ def audit():
         for pair in contacts:
             if pair[0] in ("ratchet","windingWheel","click") and pair[1] in ("barrel","coil","lid","center","third") and contacts[pair]:
                 raise ValueError(f"Check winding clearance {pair}")
-            if pair[0] in ("hourBridge","dialSupport","settingBridge") and contacts[pair]:
+            if pair[0] in ("hourBridge","dialSupport","dialBlade","settingBridge") and contacts[pair]:
                 raise ValueError(f"Check cover clearance {pair}")
         if contacts.get(("brake","hammerFeet")):
             raise ValueError("Brake fouls hammer")
