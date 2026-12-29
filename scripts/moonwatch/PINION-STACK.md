@@ -117,3 +117,23 @@ python-fcl, NumPy and SciPy. The optional photo check requires Pillow.
 ```sh
 python scripts/moonwatch/evidence/hour_face.py --photos /path/to/dtk
 ```
+
+## Toothed opening of the cannon (058)
+
+Use the left part in DTK 5 alone. At native resolution the near edge of
+the opening is dark against the tooth ends. Sample across it through
+(293, 313), perpendicular to the apparent shaft. The
+[profile check](evidence/pinion_stack.py) varies the direction by ±2°
+around 3° from positive image X, the seed by ±1 px in X, and the gray
+cutoff between 30, 40 and 50. The 27 first crossings give an apparent
+opening of 0.385–0.442 of the full transverse tooth span. The central
+line alone gives about 0.43. Edge choices and the wall behind the lip
+matter in this oblique view. Both the old and new ratios fall inside
+the full sensitivity range.
+
+The opening grows from 0.389 to 0.430 of the tips and now has 72 facets.
+A 0.476 model mm entrance radius leaves 0.019 of radial overlap with
+the tube. The recessed sleeve still ends at −2.140. The test checks the
+narrowest chords, the joint between the two solids and the unchanged
+0.384 running bore. The photo does not establish the hidden depth.
+This adjustment leaves the length discrepancy above unresolved.

@@ -706,7 +706,8 @@ export function gearOutline(
     }
   return out;
 }
-// The disc is seen loose. Its travel below the runner is reconstructed.
+// DTK 19 shows the loose runner. The hidden pickup and its return
+// are inferred. See PICKUP-SEAT.md for the limits of this drive.
 // A rounded nose approaches the OUTER corner of an incoming tooth.
 // The guard includes the small separation used in the mesh checks.
 const transferDistance = Math.hypot(...transfer);
@@ -3427,7 +3428,7 @@ export const springSpec = {
   inner: 0.721,
   outer: 5.019,
   // The open barrel at 2:30–33 shows twelve packed ridges on each
-  // side. Their first-to-last radius ratio is 0.729–0.734. The
+  // side. Their first-to-last diameter ratio is 0.729–0.734. The
   // footage does not establish reserve, length or the inner bend.
   relaxedTurns: 14.5,
   pitch: 0.1225,
@@ -3438,7 +3439,9 @@ export const springSpec = {
   top: 0.065,
   eyeBottom: -0.737,
   eyeTop: -0.403,
-  free: 3.25,
+  // Keep the free transition inside all twelve ridges on both
+  // sides at the reference wind. The hidden bend remains inferred.
+  free: 2.25,
   length: 55.5 * tau,
   segments: 23 * 64,
   // Illustrative deflection for lifting the steel strip off its hooks.

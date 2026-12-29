@@ -9,7 +9,7 @@ number,group,part,counterpart,shape,status,reference,comments
 008,dialSupport,plate,Dial spacer and hour wheel restraint,Windowed plate with central tongue and three screws,composite,DTK 0/1/2,Tongue overlaps hour pipe. Seat geometry and available endshake uncertain.
 009,barrel,barrel,Barrel drum and hour clutch spring,Toothed drum with pierced leaf and two screws,composite,DTK 31/32,Floor in 012. Friction spring bears on 061. Hidden drum seam and actual slip torque unknown.
 010,arbor,ratchet,Barrel arbor,"Stepped spindle with winding square, hook and round ends",physical,DTK 31/32/33/37,Journals reach 002 and 068. Inner hook and ratchet retention inferred.
-011,coil,barrel,Mainspring,Spiral ribbon winding between arbor and drum wall,proxy,DTK 32,"Barrel shown closed. Shape, attachment, working turns and spring forces reconstructed."
+011,coil,barrel,Mainspring,Spiral ribbon winding between arbor and drum wall,proxy,DTK 32,"DTK barrel closed. Second service shows packed ridges on both sides (MAINSPRING.md). Inner bend, turns, attachment and loads inferred."
 012,lid,barrel,Ratchet-side barrel floor,Plain circular wall with annular shoulder and central bore,split,DTK 31/32,Legacy lid name. Moves with 009. Separate cover joint unresolved.
 013,center,center,Center wheel and pinion,"Broad spoked rim, pinion and hollow shaft around chronograph staff",composite,DTK 6/31/33/34,Runs in 001 and 005. Barrel drives the pinion. Cannon friction and exact leaf profile unmeasured.
 014,third,third,Third wheel and pinion,Offset spoked rim with stepped pinion and short pivot,composite,DTK 31/33,Between 013 and 015 in the train. Loose wheel identity and pinion depth inferred.

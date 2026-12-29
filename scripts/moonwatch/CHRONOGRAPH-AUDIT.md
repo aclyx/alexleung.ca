@@ -132,7 +132,7 @@ The shape descriptions refer to visible or previously recorded features. The two
 | 032 `minuteHeart`  | Minute cam with long flat and a second round mark.                                                             | Fitted central bore and [blind second mark](RECORDER-FACES.md). Same teaching marks. Flat heights unresolved.                                            |
 | 033 `works`        | Engraved lobed bridge, three stone seats, inspection port, slotted head and two round fittings.                | Threaded fixing, three pierced rubies and two locating projections. The hidden fits are estimates.                                                       |
 | 034 `transfer`     | Small warm-colored wheel with a central stepped arbor, DTK 18–19.                                              | 20 teeth and a [plain pierced face](TRANSFER-FACE.md). Jewel location is clearer than thrust support or fastening.                                       |
-| 035 `finger`       | DTK 18 records only a candidate edge below the runner.                                                         | The [sliding collar](PICKUP-SEAT.md) and bar illustrate minute pickup. Actual joint and recoil unresolved.                                               |
+| 035 `finger`       | DTK 19 shows an unidentified gray edge on the loose runner.                                                    | The [sliding collar](PICKUP-SEAT.md) needs outward restraint to drive. The hidden joint and return remain unresolved.                                    |
 
 ### Other pivot supports in the export
 
@@ -224,3 +224,15 @@ python scripts/moonwatch/evidence/chrono_states.py
 The uncased movement in [DTK 0](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/bd/8c/j/o1080086415760513221.jpg) and DTK 2, 4 and 6 retains the broad input ends. The background is clear beyond them. Earlier the uncased groups extended another 1.82 model mm at the upper end and 0.51 at the lower end. The broad faces now terminate 102 and 100. The narrow shafts remain with the moving case buttons 101 and 099. The angled face in 056 is still part of the lower input.
 
 With the case fitted, the buttons and inputs retain their common displacement. The hidden joint is modeled as a 0.370 insertion into a blind seat in the broad end. Neither its construction nor the button retention and sealing arrangement can be read from these views. The [socket check](evidence/button_sockets.py) measures both the bare silhouette and the fitted joint in the export. It exercises Start, Stop, Restart, Stop and Reset with the sleeves and case in place.
+
+### Do the hidden joints stop or return the buttons?
+
+**In the model**, the button and input share a prescribed translation through 0.90 (upper) or 1.19 (lower) model mm. Their relative position never changes. The GLB leaves 0.009 between the shaft tip and socket floor and the same gap at the shoulder. The minimum radial clearance bound from the tessellated bore is 0.01419. No push force crosses those gaps in the simulation.
+
+The offline check moves one part independently, using only triangles of 101/102 or 099/100. Moving the button inward or the input outward by 0.008 leaves about 0.001. At 0.010, separate intersection points must occur at the shoulder and the floor. Offsetting the shaft by ±0.014 across the watch or through its thickness still clears the bore. At ±0.020 it must strike the corresponding wall. Reversing the axial motion is different. Withdrawal samples through 0.380 clear the joint, including a position beyond its entire insertion depth.
+
+These controls test the modeled fit. They do not locate a real travel stop, demonstrate retention or identify the source of return force. To resolve those questions, inspect both buttons from inside the empty case, record the release order and photograph each removed button, shaft and sleeve from the side and end. Compare rest, full press and release against a fixed case landmark with the movement removed and then installed. A stop needs an identifiable contact at the travel limit. A return mechanism needs a visible load path and evidence of what restores the cap when released. The present teardown leaves those identities and the sealing arrangement open.
+
+```sh
+python scripts/moonwatch/evidence/button_sockets.py > /tmp/button_sockets.csv
+```
