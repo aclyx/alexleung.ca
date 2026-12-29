@@ -188,7 +188,7 @@ test("the underside keeps the runner in place until it is explicitly lifted", ()
 
 it("opens seven groups from the outside in without reversing any layers", () => {
   const { layers } = explosion({ ...initialView, spread: 1 });
-  expect(layers).toHaveLength(50);
+  expect(layers).toHaveLength(51);
   const starts = layers.filter(
     (layer, i) => !i || layer.z - layers[i - 1].z >= 5
   );
@@ -289,13 +289,12 @@ it("opens from dial to back in the same order in all three views", () => {
     "cam upperLever hammer",
     "transfer runner hammerFeet",
     "counter minuteJumper hammerFeet works",
-    "lowerLever hammer works",
+    "lowerPusherRod lid lowerLever bridge hammerBolt hammer works",
   ]) {
     const ids = chain.split(" ");
     for (let i = 1; i < ids.length; i++)
       expect(offsets[ids[i]]).toBeGreaterThan(offsets[ids[i - 1]]);
   }
-  expect(offsets.lowerLever).toBe(offsets.lowerPusherRod);
   expect(offsets.hourLock).toBe(offsets.lockSpring);
   expect(offsets.balance).toBe(offsets.spring);
   expect(offsets.bridge).toBe(offsets.centerBridge);

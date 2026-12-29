@@ -318,8 +318,8 @@ def check(mode, stack, meshes, digests, bodies):
         worst = max(e, worst)
     # The split-end fitting leaves its seat on the bridge with the yoke.
     # This adds 95 pairs across layers in the caseback stack.
-    # Keeping the lower stem end on the case layer removes nine cross-layer pairs.
-    assert pairs == {"back": 5480, "face": 25, "crown": 251}[mode]
+    # The lower stem section now separates from both upper screw groups.
+    assert pairs == {"back": 5491, "face": 25, "crown": 251}[mode]
     return [
         mode,
         len(layers),

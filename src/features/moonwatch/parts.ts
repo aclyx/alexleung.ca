@@ -137,7 +137,7 @@ export const parts = {
   ],
   lowerPusher: [
     "Reset pusher",
-    "A shallow press moves the retaining pin and releases the rear hammer. A deeper press resets the hour recorder under the dial. The model puts the contact below the bridge. The screw above it stays clear. The shape of the hidden end is an estimate.",
+    "A shallow press moves the retaining pin and releases the rear hammer. A deeper press resets the hour recorder under the dial. The model puts the contact below the bridge. The screw above it stays clear. The hidden end is an estimate. The exploded view separates it from the rod to clear the barrel.",
   ],
   dial: [
     "Dial and hands",
@@ -858,7 +858,7 @@ const assemblies = [
   layer(
     "Case and controls",
     -5,
-    "caseBand upperSleeve lowerSleeve upperPusher lowerPusher upperPusherRod lowerPusherRod lowerLever " +
+    "caseBand upperSleeve lowerSleeve upperPusher lowerPusher upperPusherRod lowerPusherRod " +
       stemParts,
     { crown: -5 }
   ),
@@ -872,6 +872,9 @@ const assemblies = [
   layer("Mainspring", 3.5, "coil", { crown: 2.5 }),
   layer("Drum and toothed rim", 5, "lid"),
   layer("Crown wheel", 6.5, "windingWheel", { crown: 4 }),
+  // Section the lower rod at its broad end. Its inner flat runs over
+  // the drum when pressed and cannot leave axially with the cap.
+  layer("Reset input section", 7.25, "lowerLever"),
   layer("Ratchet and click", 8, "arbor ratchet click clickSpring", {
     crown: 5.5,
   }),
