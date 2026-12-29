@@ -3139,13 +3139,13 @@ console.log(
   ...[staffGap, floorGap, pocketGap, exitGap, neckGap].map((g) => g.toFixed(5))
 );
 // The dial-side arbor crosses the loose wheel, sleeve, flange,
-// pierced cover and drum. Project every exported triangle over the
-// passage so a cap or a blind hole fails between the sampled seats.
+// pierced cover and into the chamber. The winding land steps out just
+// inside the cover. Project triangles over the full length of each band.
 const windingArbor = scene.getObjectByName("arbor");
-const journalRadius = drumBand(windingArbor, -2.8, -0.012).outer;
+const journalRadius = drumBand(windingArbor, -2.8, -1.22).outer;
 assert(Math.abs(journalRadius - 0.512) < 1e-4);
 const passage = [pinion, drum].map(
-  (part) => drumBand(part, -2.8, -0.012).inner - journalRadius
+  (part) => drumBand(part, -2.8, -1.22).inner - journalRadius
 );
 for (const gap of passage) assert(gap > 0.016 && gap < 0.03);
 const driveRay = new Raycaster();
@@ -3194,7 +3194,8 @@ for (let i = 0; i < 72; i++) {
   assert(Math.abs(gap - 0.001) < 1e-5);
   for (const z of [-2.7, -2, -1.46, -1.25, -0.26, -0.02]) {
     const direction = new Vector3(-x, -y, 0);
-    const shaft = scanDrive(windingArbor, x * 0.52, y * 0.52, z, direction);
+    const radius = z < -1.22 ? 0.52 : 0.688;
+    const shaft = scanDrive(windingArbor, x * radius, y * radius, z, direction);
     assert(shaft > 0.007 && shaft < 0.013);
   }
 }

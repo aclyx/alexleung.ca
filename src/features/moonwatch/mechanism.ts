@@ -3426,6 +3426,12 @@ export const springSpec = {
   relaxedTurns: 14.5,
   pitch: 0.1225,
   width: 0.078,
+  // The open drum constrains radial pitch. The axial strip and eye
+  // widths are estimates within the cover and floor of the model.
+  bottom: -1.205,
+  top: 0.065,
+  eyeBottom: -0.737,
+  eyeTop: -0.403,
   free: 3.25,
   length: 55.5 * tau,
   segments: 23 * 64,
@@ -3599,8 +3605,8 @@ export function mainspringRibbon(
     vertices[k + 1] = vertices[k + 10] = lo * y;
     vertices[k + 3] = vertices[k + 6] = hi * x;
     vertices[k + 4] = vertices[k + 7] = hi * y;
-    vertices[k + 2] = vertices[k + 5] = 0.004;
-    vertices[k + 8] = vertices[k + 11] = 0.065;
+    vertices[k + 2] = vertices[k + 5] = springSpec.bottom;
+    vertices[k + 8] = vertices[k + 11] = springSpec.top;
   }
   let pos = 12 * stripStations;
   for (const start of eyeStarts) {
@@ -3608,7 +3614,7 @@ export function mainspringRibbon(
       for (let j = 0; j < 4; j++) {
         vertices[pos++] = vertices[12 * i + 3 * j];
         vertices[pos++] = vertices[12 * i + 3 * j + 1];
-        vertices[pos++] = j < 2 ? 0.018 : 0.051;
+        vertices[pos++] = j < 2 ? springSpec.eyeBottom : springSpec.eyeTop;
       }
     }
   }
