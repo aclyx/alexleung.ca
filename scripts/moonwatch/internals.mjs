@@ -235,12 +235,12 @@ export function regulator(blindSeats) {
   // Both portions of the web meet on one section. Its dividing
   // plane marks the boundary of the contact tag only.
   const neck = axis(banking.direction);
-  const near = neck(0.475, -0.212);
-  const far = neck(0.475, 0.181);
+  const near = neck(0.475, -0.25);
+  const far = neck(0.475, 0.132);
   const body = new Shape();
   body.moveTo(...near);
   body.bezierCurveTo(
-    ...neck(0.246, -0.228),
+    ...neck(0.246, -0.22),
     ...tip(-0.085, 0.649),
     ...tip(-0.245, 0.857)
   );
@@ -273,7 +273,7 @@ export function regulator(blindSeats) {
   body.quadraticCurveTo(...tip(0.344, -1.904), ...tip(0.075, -1.876));
   body.quadraticCurveTo(...tip(-0.217, -1.705), ...tip(-0.24, -1.42));
   body.quadraticCurveTo(...tip(-0.293, -0.746), ...tip(-0.355, -0.319));
-  body.bezierCurveTo(...tip(-0.37, -0.077), ...neck(0.386, 0.2), ...far);
+  body.bezierCurveTo(...tip(-0.37, -0.077), ...neck(0.386, 0.143), ...far);
   body.closePath();
   const heel = new Shape();
   heel.moveTo(...tip(0.28, -1.31));
@@ -358,35 +358,40 @@ export function regulator(blindSeats) {
     "steel"
   );
 
-  // The loose tail retains its broader shoulder until the step into
-  // the two banking lands. Leave the tangencies at u ≈ 1.338 intact.
+  // DTK 27. Both edges sweep to the same side before the narrower
+  // straight lands. Rejoin the existing bank line before either
+  // tangency at u ≈ 1.338. The installed pins constrain the end.
   const tail = new Shape();
   const width = banking.halfWidth;
   tail.moveTo(...near);
   tail.bezierCurveTo(
-    ...neck(0.56, -0.207),
-    ...neck(0.64, -0.23),
-    ...neck(0.755, -0.23)
+    ...neck(0.575, -0.263),
+    ...neck(0.628, -0.29),
+    ...neck(0.688, -0.29)
   );
   tail.bezierCurveTo(
-    ...neck(0.915, -0.23),
-    ...neck(0.897, -0.203),
-    ...neck(1.0, -0.159)
+    ...neck(0.787, -0.29),
+    ...neck(0.817, -0.207),
+    ...neck(0.942, -0.185)
   );
-  tail.lineTo(...neck(1.06, -width));
+  tail.bezierCurveTo(
+    ...neck(1.065, -0.15),
+    ...neck(1.115, -width),
+    ...neck(1.205, -width)
+  );
   tail.lineTo(...neck(1.344, -width));
   tail.bezierCurveTo(
     ...neck(1.409, -width),
     ...neck(1.409, width),
     ...neck(1.344, width)
   );
-  tail.lineTo(...neck(1.084, width));
+  tail.lineTo(...neck(1.25, width));
   tail.bezierCurveTo(
-    ...neck(1.012, width),
-    ...neck(1.009, 0.173),
-    ...neck(0.926, 0.173)
+    ...neck(1.145, width),
+    ...neck(1.115, 0.088),
+    ...neck(0.982, 0.104)
   );
-  tail.bezierCurveTo(...neck(0.712, 0.173), ...neck(0.587, 0.154), ...far);
+  tail.bezierCurveTo(...neck(0.79, 0.082), ...neck(0.612, 0.115), ...far);
   tail.closePath();
   // Same twenty flats as the staff. The visible rim at the pivot
   // is roughly 21 px across in DTK 27. The underside is inferred.
