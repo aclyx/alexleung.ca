@@ -37,3 +37,9 @@ python3 scripts/moonwatch/evidence/return_evidence.py "$DTK" "$SOURCES" > return
 ```
 
 The new strip check independently moves each lug a little farther in its working direction and requires the matching shoulder to intercept it. The reverse perturbation must pass freely. The full sweep measures clearance against the actual moving strip. The containment check also rebuilds the strip. Using the default 36-hour geometry at other reserves placed the hook inside a solid turn in nine test states.
+
+## Replaying the winding sweep with a ratchet
+
+The live mechanism settles at a complete tooth on release. Dividing a full wind into 200 identical isolated nudges asked for about 1.95 clicks each time. Each release retained one. The sweep reached only 51.08% and stopped before checking either eye.
+
+The offline [anchor check](evidence/anchors.py) now rounds the cumulative request to complete clicks and sends only the increment since the previous release. The 200 winding samples increase strictly to 99.97% before 201 rundown samples return to empty. The test still checks the two positive clearances, deliberate interference in the loaded direction and freedom in reverse at every sampled pose. Neither winding behavior nor the spring geometry changes for this correction.
