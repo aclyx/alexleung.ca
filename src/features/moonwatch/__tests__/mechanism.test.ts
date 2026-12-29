@@ -254,6 +254,50 @@ it("keeps linked parts together when opening a single exploded layer", () => {
   );
 });
 
+it("removes the fixed housing without moving the controls or tying the crystals to it", () => {
+  const view = { ...initialView, spread: 1.5, spaceAround: "Mainplate" };
+  const housing = ["bezel", "caseBand", "rim", "upperSleeve", "lowerSleeve"];
+  const assembled = explosion(view);
+  for (const id of housing) expect(assembled.offsets).toHaveProperty(id);
+  for (const frontGlass of [true, false]) {
+    for (const rearGlass of [true, false]) {
+      const { layers, offsets } = explosion({
+        ...view,
+        showCase: false,
+        frontGlass,
+        rearGlass,
+      });
+      const expected = { ...assembled.offsets };
+      for (const id of housing) delete expected[id];
+      if (!frontGlass) delete expected.frontGlass;
+      if (!rearGlass) delete expected.rearGlass;
+      expect(offsets).toEqual(expected);
+      expect(layers.every((layer) => layer.members.length)).toBe(true);
+      expect(
+        layers.find((layer) => layer.name === "Crown and pushers")?.members
+      ).toEqual(
+        expect.arrayContaining([
+          "crown",
+          "stem",
+          "upperPusher",
+          "lowerPusher",
+          "upperPusherRod",
+          "lowerPusherRod",
+        ])
+      );
+    }
+  }
+  const cutaways: Partial<typeof initialView>[] = [
+    { dial: true },
+    { section: "keyless" },
+  ];
+  for (const cutaway of cutaways) {
+    expect(explosion({ ...view, ...cutaway, showCase: false })).toEqual(
+      explosion({ ...view, ...cutaway })
+    );
+  }
+});
+
 it("separates only the parts shown in the dial and crown cutaways", () => {
   const view = { ...initialView, spread: 1 };
   const dial = explosion({ ...view, dial: true }).offsets;

@@ -1,5 +1,6 @@
 import {
   crownStudy,
+  displayPreferences,
   explosion,
   initialView,
   isHand,
@@ -64,11 +65,11 @@ export function viewQuery(view: View) {
   }
 }
 
-export function readView(query: URLSearchParams): View {
+export function readView(query: URLSearchParams, current = initialView): View {
   const detail = query.get("detail");
   const name = query.get("hand");
   const hand = name && isHand(name) ? name : initialView.hand;
-  const v = initialView;
+  const v = { ...initialView, ...displayPreferences(current) };
   const side = query.get("side");
   const dial = side === "dial";
   const clutchView = chronograph.find(([key]) => key === detail)?.[1];

@@ -748,6 +748,7 @@ export type View = {
   timing?: boolean;
   hourSide: boolean;
   angle: "Straight" | "Macro" | "Oblique" | "Left side" | "Crown side";
+  showCase: boolean;
   frontGlass: boolean;
   rearGlass: boolean;
   clutchView:
@@ -775,6 +776,10 @@ export type View = {
 export function regulatorView(v: View) {
   return v.section === "regulator";
 }
+// Display choices stay local to the viewer when a tab or history entry changes.
+export function displayPreferences({ showCase, frontGlass, rearGlass }: View) {
+  return { showCase, frontGlass, rearGlass };
+}
 export function hourDriveView(v: View) {
   return (
     (v.section === "hands" &&
@@ -788,6 +793,7 @@ export const initialView: View = {
   traceStep: 0,
   hourSide: false,
   angle: "Straight",
+  showCase: true,
   frontGlass: true,
   rearGlass: true,
   clutchView: "Pushers",
@@ -822,6 +828,15 @@ function layer(
   return { name, z, members: ids.split(" "), ...section };
 }
 const stemParts = "crown stem windingPinion slidingPinion";
+// Use GLB group names. The crystals share the case band's inspection ID,
+// and the bezel shares the dial's. The moving controls stay operable.
+export const caseGroups: ReadonlySet<string> = new Set([
+  "caseBand",
+  "bezel",
+  "rim",
+  "upperSleeve",
+  "lowerSleeve",
+]);
 const assemblies = [
   // Crystal and bezel
   layer("Front crystal", -50, "frontGlass"),
@@ -938,8 +953,16 @@ export function explosion(v: View) {
         if (a.members.includes("stem"))
           return layer("Crown and stem", a.z, stemParts, { crown: a.crown });
       }
+      if (!v.showCase && a.members.some((id) => caseGroups.has(id))) {
+        return {
+          ...a,
+          name: "Crown and pushers",
+          members: a.members.filter((id) => !caseGroups.has(id)),
+        };
+      }
       return a;
-    });
+    })
+    .filter((a) => a.members.length > 0);
   const center = layers.findIndex((a) => a.name === v.spaceAround);
   const offsets: Record<string, number> = {};
   layers.forEach((part, i) => {
