@@ -69,7 +69,7 @@ for step in range(11):
             assert gap > 0, (i, step, tag, gap)
             if step == 10:
                 # Project onto the full hook depth. The hole cannot hide a crossing.
-                for offset in (-0.02, 0.02):
+                for offset in (-0.34, -0.02, 0.02, 0.34):
                     live.setTranslation(np.array([0.0, 0.0, offset]))
                     assert not fcl.collide(
                         live, lugs[tag], fcl.CollisionRequest(), fcl.CollisionResult()

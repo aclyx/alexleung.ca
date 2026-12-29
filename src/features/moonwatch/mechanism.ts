@@ -247,7 +247,8 @@ export const recorderMarks = {
   // Leave a land for the rear end of the recorder staff on the near side.
   aperture: [barrel[0] - 0.7, barrel[1] - 0.25] satisfies Point,
   // Loose cover at 2:34–35 and the two-hole leaf at 2:37–38.
-  backing: 5.18,
+  // DTK 32 smooth edge against tooth tips, checked against DTK 4.
+  backing: 5.53,
   screw: 1.9,
   head: 0.409,
   bore: 0.535,
@@ -1909,7 +1910,10 @@ function minuteLeafAngle(a: number) {
 export const latch = {
   bolt: [-9.5, -4.19] satisfies Point,
   axis: 0.471,
+  // The narrow pilots meet the hammer and input. The slot and
+  // return wire bear on the wider guide land between them.
   radius: 0.094,
+  guideRadius: 0.152,
   hookRadius: 0.023,
   seat: 0.026,
   ramp: [-0.31, -0.56] satisfies Point,
@@ -1920,7 +1924,7 @@ export const latch = {
   join: [0.013, 0.006] satisfies Point,
   arcStart: -1.305,
   flexSegments: 24,
-  floor: 1.94,
+  floor: 1.535,
   thickness: 0.061,
   wire: 0.043,
   // Estimated end slope. It gives the hook room to clear on a shallow
@@ -2007,7 +2011,7 @@ export function wireAngle([x, y]: Point) {
   // The moving leg runs from the bend to the underside of the shoulder.
   const dx = x - latch.bend[0],
     dy = y - latch.bend[1];
-  return leafAngle(dx, dy, latch.radius + latch.wire + latch.gap);
+  return leafAngle(dx, dy, latch.guideRadius + latch.wire + latch.gap);
 }
 
 // In moving-leg coordinates, join the fixed arc to the straight pin
@@ -3426,6 +3430,12 @@ export const springSpec = {
   relaxedTurns: 14.5,
   pitch: 0.1225,
   width: 0.078,
+  // The open drum constrains radial pitch. The axial strip and eye
+  // widths are estimates within the cover and floor of the model.
+  bottom: -1.205,
+  top: 0.065,
+  eyeBottom: -0.737,
+  eyeTop: -0.403,
   free: 3.25,
   length: 55.5 * tau,
   segments: 23 * 64,
@@ -3599,8 +3609,8 @@ export function mainspringRibbon(
     vertices[k + 1] = vertices[k + 10] = lo * y;
     vertices[k + 3] = vertices[k + 6] = hi * x;
     vertices[k + 4] = vertices[k + 7] = hi * y;
-    vertices[k + 2] = vertices[k + 5] = 0.004;
-    vertices[k + 8] = vertices[k + 11] = 0.065;
+    vertices[k + 2] = vertices[k + 5] = springSpec.bottom;
+    vertices[k + 8] = vertices[k + 11] = springSpec.top;
   }
   let pos = 12 * stripStations;
   for (const start of eyeStarts) {
@@ -3608,7 +3618,7 @@ export function mainspringRibbon(
       for (let j = 0; j < 4; j++) {
         vertices[pos++] = vertices[12 * i + 3 * j];
         vertices[pos++] = vertices[12 * i + 3 * j + 1];
-        vertices[pos++] = j < 2 ? 0.018 : 0.051;
+        vertices[pos++] = j < 2 ? springSpec.eyeBottom : springSpec.eyeTop;
       }
     }
   }

@@ -97,8 +97,27 @@ def audit():
     # inner rim of the floor, away from the outer wall and catch.
     base = barrel.vertices[np.linalg.norm(barrel.vertices[:, :2], axis=1) < 0.75]
     floor = base[:, 2].max()
-    wall = min(section(barrel, z)[0] for z in [0.004, 0.035, 0.065])
-    hub = max(section(arbor, z)[1] for z in [0.004, 0.035, 0.065])
+    # Test the exported axial stack, independently of springSpec. Every
+    # section must have a full bore. A second partition blocks a turn.
+    strip = group("coil")
+    low, high = strip.bounds[:, 2]
+    assert 1.26 < high - low < 1.28
+    assert 0.025 < low - floor < 0.040 and 0.015 < cover - high < 0.020
+    sections = np.r_[np.linspace(low, high, 25), 0.004, 0.035]
+    wall = min(section(barrel, z)[0] for z in sections)
+    hub = max(section(arbor, z)[1] for z in sections)
+    # A thin partition could hide between sample planes. Every projected
+    # triangle must be separable from the spring envelope by a line. Try
+    # vertex radii and edge normals, including edge-on triangles.
+    triangles = barrel.triangles
+    z = triangles[:, :, 2]
+    xy = triangles[(z.max(1) >= low) & (z.min(1) <= high), :, :2]
+    edges = np.roll(xy, 1, axis=1) - xy
+    axes = np.concatenate([xy, edges[:, :, ::-1] * [-1, 1]], axis=1)
+    axes /= np.maximum(np.linalg.norm(axes, axis=2, keepdims=True), 1e-12)
+    proj = xy @ axes.transpose(0, 2, 1)
+    bound = np.maximum(proj.min(1), -proj.max(1)).max(1)
+    assert np.all(bound > 5.055), ("blocked barrel chamber", bound.min())
     assert 5.05 < wall < 5.07 and 0.67 < hub < 0.69
     levels = np.linspace(0, 1, 201).tolist()
     samples, faces, stations = ribbons(levels)

@@ -1,8 +1,10 @@
 import {
   BufferGeometry,
   Float32BufferAttribute,
+  LatheGeometry,
   Path,
   Shape,
+  Vector2,
   Vector3,
 } from "three";
 
@@ -154,21 +156,41 @@ export function dial() {
       "lume",
       id
     );
-    ring(
-      0,
-      0,
-      z - 0.04,
-      id === "hour" ? 1.44 : 1.15,
-      id === "hour" ? 0.601 : 0.127,
-      0.157,
-      "rhodium"
-    );
-    // Fit the lower hand over the gold hour collar and the upper one
-    // over the narrower cannon end. Keep both clear of the runner.
     if (id === "hour") {
+      ring(0, 0, z - 0.04, 1.44, 0.601, 0.157, "rhodium");
       ring(0, 0, -3.97, 1.19, 1.0975, 0.11, "steel", 0.005, 192);
     } else {
-      ring(0, 0, -4.207, 0.62, 0.5355, 0.078, "steel", 0.005, 192);
+      // Seat the longer cannon inside the minute hub. Preserve the
+      // visible top, outside bevel, central opening and blade height.
+      // The receiver depth is inferred. The sweep staff passes through.
+      const cap = new LatheGeometry(
+        [
+          [0.127, -4.338],
+          [1.105, -4.338],
+          [1.15, -4.293],
+          [1.15, -4.226],
+          [1.105, -4.181],
+          [0.595, -4.181],
+          [0.595, -4.287],
+          [0.127, -4.287],
+          [0.127, -4.338],
+        ].map(([r, h]) => new Vector2(r, h)),
+        39
+      );
+      // Match the turned annuli on the other hands. Smooth lathe
+      // normals would round off the broad flat and its outside edge.
+      const normal = cap.getAttribute("normal");
+      const { points, segments } = cap.parameters;
+      for (let i = 0; i < normal.count; i++) {
+        const edge = i % points.length;
+        const a = (tau * Math.floor(i / points.length)) / segments;
+        if (edge < 2) normal.setXYZ(i, 0, -1, 0);
+        else if (edge < 4) normal.setXYZ(i, Math.sin(a), 0, Math.cos(a));
+        else if (edge < 8) normal.setXYZ(i, 0, 1, 0);
+        else normal.setXYZ(i, -Math.sin(a), 0, -Math.cos(a));
+      }
+      add(cap.rotateX(Math.PI / 2), "rhodium");
+      ring(0, 0, -4.292, 0.62, 0.5355, 0.163, "steel", 0.005, 192);
     }
   }
   part("sweep", -3.45, [0, 0], 0, "dial");

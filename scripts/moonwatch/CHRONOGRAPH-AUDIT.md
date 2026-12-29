@@ -123,16 +123,16 @@ The shape descriptions refer to visible or previously recorded features. The two
 | 023 `coupling`     | Smaller spoked wheel, pointed rim below cap, DTK 14 and 20.                                                    | Single 60-tooth level. Only partial arcs support the count.                                                                                              |
 | 024 `arm`          | Arched carrier, split eye, through hole, triangular cap, jewel, screw and rounded [extension](REVISION-38.md). | Split fitting stays with the loose yoke in DTK. Fixed during modeled operation. Banking function, rotation, attachment and eccentricity remain inferred. |
 | 025 `clutchSpring` | Curved leaf with a pierced foot and broad angled tip, DTK 7–9.                                                 | Model simplifies the real two-dot root and broad tip to a ring and round toe. Hidden bends and load inferred.                                            |
-| 026 `runner`       | Fine central rim, open crescent, round port, rib and long staff, DTK 18–19.                                    | 160 points and engagement in alternate gaps are a reconstruction. Rim indexing relative to the staff is prescribed.                                      |
-| 027 `counter`      | Coarser rim, two sector windows, smaller hole and tall hand post, DTK 18–19.                                   | 30 positions. The oblique loose view shows the long stepped shaft. Window depth and attachment to the gray cam remain uncertain.                         |
+| 026 `runner`       | Fine central rim, open crescent, round port, rib and long staff, DTK 18–19.                                    | 160 points and alternate engagement are reconstructed. The [flatted seat and rim correction](PICKUP-SEAT.md) are inferred.                               |
+| 027 `counter`      | Coarser rim, two dark arcs and an inset below the wheel, DTK 18–19.                                            | 30 positions. [Two deck cuts and a broad rim opening](RECORDER-FACES.md). Depth and attachment remain uncertain.                                         |
 | 028 `minuteJumper` | [Hooked rocker](JUMPER-FIT.md) with a broad return.                                                            | Tapered shoe and rounded heel approximate the contacts. Exact tooth phase and retention are uncertain.                                                   |
 | 029 `minuteLeaf`   | Separate long thin strip pressing on the rocker.                                                               | Modeled with a straight span and a moving angle. Loaded bend unresolved.                                                                                 |
 | 030 `jumperSeat`   | Separate pivot and oblong spring clamp, DTK 17.                                                                | Both ends seat separately against the underside. See registration above.                                                                                 |
-| 031 `heart`        | Rounder cam on seconds staff, second round mark.                                                               | Working flat reconstructed. Dark line and white dot are teaching marks.                                                                                  |
-| 032 `minuteHeart`  | Minute cam with long flat and a second round mark.                                                             | Model cuts a second port through each rear cam. Same marker convention. Flat heights unresolved.                                                         |
+| 031 `heart`        | Rounder cam on seconds staff, second round mark.                                                               | Working flat reconstructed. Blind mark inferred. Dark line and white dot are teaching marks.                                                             |
+| 032 `minuteHeart`  | Minute cam with long flat and a second round mark.                                                             | Fitted central bore and [blind second mark](RECORDER-FACES.md). Same teaching marks. Flat heights unresolved.                                            |
 | 033 `works`        | Engraved lobed bridge, three stone seats, inspection port, slotted head and two round fittings.                | Threaded fixing, three pierced rubies and two locating projections. The hidden fits are estimates.                                                       |
-| 034 `transfer`     | Small solid wheel with central stepped arbor, DTK 19.                                                          | 20 teeth in model. Jewel establishes in-plane position more clearly than thrust support.                                                                 |
-| 035 `finger`       | DTK 18 records only a candidate edge below the runner.                                                         | Rounded bar and collar illustrate minute pickup. Actual shape, fastening and recoil unresolved.                                                          |
+| 034 `transfer`     | Small warm-colored wheel with a central stepped arbor, DTK 18–19.                                              | 20 teeth and a [plain pierced face](TRANSFER-FACE.md). Jewel location is clearer than thrust support or fastening.                                       |
+| 035 `finger`       | DTK 18 records only a candidate edge below the runner.                                                         | The [sliding collar](PICKUP-SEAT.md) and bar illustrate minute pickup. Actual joint and recoil unresolved.                                               |
 
 ### Other pivot supports in the export
 
@@ -193,7 +193,7 @@ DTK 2–4 exposes the hook, long spring and short rocker before and after remova
 | 068 `hourBridge`                           | Broad curved bridge, scalloped inner edge, two screw seats, jewel and smaller seat, DTK 37–39. | Post assignment and depth uncertain.                                                  |
 | 097 `lowerSleeve`, 098 `upperSleeve`       | Stationary collars around pusher rods.                                                         | Internal travel stops and sealing arrangement unresolved.                             |
 | 099 `lowerPusher`, 101 `upperPusher`       | Cylindrical button caps on either side of the signed crown.                                    | External profile visible. Interior retention and return springs unresolved.           |
-| 100 `lowerPusherRod`, 102 `upperPusherRod` | Lower input widens near folded slide. Upper input approaches blade.                            | Continuous hidden linkage, tip depth and cap sockets estimated.                       |
+| 100 `lowerPusherRod`, 102 `upperPusherRod` | Lower input widens near folded slide. Upper input approaches blade.                            | Hidden linkage, contact depth and fit to the cap shafts estimated.                    |
 
 ## Engagement and handoff checks
 
@@ -218,3 +218,9 @@ The bridge check now requires both post caps to seat fully by default. The origi
 python scripts/moonwatch/evidence/chrono_bridge.py
 python scripts/moonwatch/evidence/chrono_states.py
 ```
+
+## Which end travels with the case?
+
+The uncased movement in [DTK 0](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/bd/8c/j/o1080086415760513221.jpg) and DTK 2, 4 and 6 retains the broad input ends. The background is clear beyond them. Earlier the uncased groups extended another 1.82 model mm at the upper end and 0.51 at the lower end. The broad faces now terminate 102 and 100. The narrow shafts remain with the moving case buttons 101 and 099. The angled face in 056 is still part of the lower input.
+
+With the case fitted, the buttons and inputs retain their common displacement. The hidden joint is modeled as a 0.370 insertion into a blind seat in the broad end. Neither its construction nor the button retention and sealing arrangement can be read from these views. The [socket check](evidence/button_sockets.py) measures both the bare silhouette and the fitted joint in the export. It exercises Start, Stop, Restart, Stop and Reset with the sleeves and case in place.

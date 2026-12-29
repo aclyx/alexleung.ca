@@ -620,7 +620,7 @@ function checkRunnerRib() {
   // from the staff. Cast from inside the opening toward the solid web.
   for (const [degrees, side] of [
     [117.32, 1],
-    [-14.93, -1],
+    [-41.43, -1],
   ]) {
     const angle = (degrees * Math.PI) / 180;
     const radial = new Vector3(Math.cos(angle), Math.sin(angle), 0);
@@ -639,6 +639,18 @@ function checkRunnerRib() {
       assert(hit, label);
       nearSurface(hit.distance, 0.25, label);
     }
+  }
+  // The end nearest the far wall turns inward, then opens again.
+  for (const [degrees, radius] of [
+    [-10.93, 2.48],
+    [-18.93, 2.155],
+    [-26.93, 2.48],
+  ]) {
+    const a = (degrees * Math.PI) / 180;
+    const d = new Vector3(Math.cos(a), Math.sin(a), 0);
+    const origin = d.clone().multiplyScalar(1.9).setZ(2.72);
+    const hit = new Raycaster(origin, d).intersectObjects(brass)[0];
+    assert(hit && Math.abs(hit.distance + 1.9 - radius) < 0.001);
   }
   const axis = new Vector3(0.81905086, 0.5737209, 0).normalize();
   for (const along of [-0.25, 0, 0.25]) {
@@ -1711,10 +1723,13 @@ const support = scene.getObjectByName("intermediateBridge");
     [6.55, -7.66, null],
     [4.69, -6.71, null],
     [1.78, -5.54, 1.37],
-    [-9.5, -4.19, null, 0.094],
-    [-9.677, -3.843, null, 0.094],
-    [-9.857, -3.4895, null, 0.094],
-    [-9.49, -3.81, 1.3, 0.05],
+    // Follow the full width of the guide land down the slot.
+    // Move the floor sample 0.058 along the outward normal so it
+    // still tests the flat 1.300 ledge clear of the widened bevel.
+    [-9.5, -4.19, null, 0.152],
+    [-9.677, -3.843, null, 0.152],
+    [-9.857, -3.4895, null, 0.152],
+    [-9.4383, -3.7837, 1.3, 0.05],
     [-6.47, -2.61, 1.37],
     [3.13, -9.74, null],
     [1.73, -10.53, null],
@@ -3139,13 +3154,13 @@ console.log(
   ...[staffGap, floorGap, pocketGap, exitGap, neckGap].map((g) => g.toFixed(5))
 );
 // The dial-side arbor crosses the loose wheel, sleeve, flange,
-// pierced cover and drum. Project every exported triangle over the
-// passage so a cap or a blind hole fails between the sampled seats.
+// pierced cover and into the chamber. The winding land steps out just
+// inside the cover. Project triangles over the full length of each band.
 const windingArbor = scene.getObjectByName("arbor");
-const journalRadius = drumBand(windingArbor, -2.8, -0.012).outer;
+const journalRadius = drumBand(windingArbor, -2.8, -1.22).outer;
 assert(Math.abs(journalRadius - 0.512) < 1e-4);
 const passage = [pinion, drum].map(
-  (part) => drumBand(part, -2.8, -0.012).inner - journalRadius
+  (part) => drumBand(part, -2.8, -1.22).inner - journalRadius
 );
 for (const gap of passage) assert(gap > 0.016 && gap < 0.03);
 const driveRay = new Raycaster();
@@ -3194,7 +3209,8 @@ for (let i = 0; i < 72; i++) {
   assert(Math.abs(gap - 0.001) < 1e-5);
   for (const z of [-2.7, -2, -1.46, -1.25, -0.26, -0.02]) {
     const direction = new Vector3(-x, -y, 0);
-    const shaft = scanDrive(windingArbor, x * 0.52, y * 0.52, z, direction);
+    const radius = z < -1.22 ? 0.52 : 0.688;
+    const shaft = scanDrive(windingArbor, x * radius, y * radius, z, direction);
     assert(shaft > 0.007 && shaft < 0.013);
   }
 }
@@ -3220,7 +3236,7 @@ const seats = [
   ["balance", "plate", -1.78, 0.095, 0.113],
   ["center", "centerBridge", 2.1, 0.43, 0.448],
   ["third", "centerBridge", 2.1, 0.151, 0.169],
-  ["fourth", "bridge", 1.2, 0.27, 0.288],
+  ["fourth", "bridge", 1.2, 0.322, 0.34],
   ["intermediate", "intermediateBridge", 2.446, 0.128, 0.147],
   ["escape", "escapeBridge", 1.427, 0.076, 0.094],
   ["fork", "escapeBridge", 1.427, 0.076, 0.094],
@@ -4387,7 +4403,11 @@ console.log(
 {
   const drum = scene.getObjectByName("barrel");
   for (const [start, end, radii] of [
-    [41, 84, [4.56, 4.86, 5.1]],
+    // Taper the inner stations with the curved ends. The outer
+    // samples now reach the newly exposed edge of the brass cover.
+    [50, 81, [4.56]],
+    [43, 88, [5.1]],
+    [39, 92, [5.46]],
     [107, 143, [5.05, 5.14]],
   ]) {
     for (let i = 0; i < 32; i++) {

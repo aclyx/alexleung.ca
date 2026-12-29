@@ -51,3 +51,11 @@ The Hands tab starts with six releases per second. Its timing path divides by th
 The caseback steel shader contained a three-cycle cosine term. Successive recesses are 60 degrees apart, reversing its sign. The floor now responds to the reflected light and local grain. On identical geometry the head-on range of the six mean intensities fell from 66.47 to 0.12 on a scale of 255.
 
 The frozen 288-point test measures projected locations and selected vertices. The older and newer builds have the same errors at this precision. Seventeen points remain at least 20 pixels away. Eleven persist under the original sensitivity trials. Keep the original labels, camera and errors alongside any alternative reading.
+
+## One chamber for the strip
+
+[DTK 32](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/83/5a/j/o1080060715760513631.jpg) shows the two outer faces. The separate 3861 [open-barrel sequence](https://www.bilibili.com/video/BV1dUZ4B2EYr/?t=150) supports the winding pattern inside the rim. Neither source measures the strip height. The earlier section confined it to a 0.092 cavity above a second partition, an empty layer and a solid backing.
+
+The reconstruction now has a single winding chamber. The external faces, clutch screw positions, radial pitch and wind law stay fixed. The strip extends from −1.205 to 0.065 in model mm. That leaves 0.034 above the inside face of the cover, 0.027 above the screw ends and 0.017 below the opposite floor. The arbor steps up inside the cover to support the inner turns. Both eyes and catches move to the middle of the strip. These are illustrative joints. The steel hook remains part of the arbor and the wall catch lifts with the drum.
+
+The [ribbon sweep](evidence/ribbon.py) checks both axial boundaries, the live faces at 201 levels and the projection of every chamber wall triangle. [Withdrawal](evidence/end_lift.py) translates the released strip beyond the taller hooks in both directions. The [anchor sweep](evidence/anchors.py) exercises the loaded and reverse shoulders on the live ribbon.

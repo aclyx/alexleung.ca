@@ -49,7 +49,13 @@ import {
   slab,
   trainWheel,
 } from "./geometry.mjs";
-import { dialBores, dialWorks, indexWheel, regulator } from "./internals.mjs";
+import {
+  bladePilotBore,
+  dialBores,
+  dialWorks,
+  indexWheel,
+  regulator,
+} from "./internals.mjs";
 import { original, writeViewer } from "./pack.mjs";
 import { trainReceivers, trainSeats } from "./train-fasteners.mjs";
 
@@ -67,6 +73,9 @@ const lowerBores = [...throughBores, ...dialBores];
 // Receive the backs of the five settings just inside the plate.
 bed(13.47, -2.05, 0.186, "steel", 0, [
   ...lowerBores,
+  // The 103 screw narrows below its thread. End its pilot in a
+  // blind pocket, leaving the next deck intact.
+  bladePilotBore,
   ...reverseSeats.map(([xy, r]) => [...xy, r + 0.026]),
 ]);
 // The mouths are visible in DTK 34, 36 and 46. Do not drill the
@@ -237,10 +246,10 @@ for (const side of [-1, 1]) {
 // The cover supports the back of the loose pinion. The two tongues
 // press on its other face, leaving the central tube free to turn.
 ring(0, 0, -1.398, 1.298, 0.733, 0.017, "brass", 0.003, 96);
-ring(0, 0, -1.245, 5.28, bore, 0.885, "brass", 0.007, 128);
-ring(0, 0, -0.368, 5.045, 4.86, 0.329, "brass", 0.003, 192);
-ring(0, 0, -0.05, 5.045, bore, 0.04, "dark", 0.006, 128);
 seatWith("barrel");
+// One chamber from the pierced cover to the ratchet-side floor. The
+// cover stays with the clutch. Both courses of wall lift with the rim.
+ring(0, 0, -1.239, 5.28, 5.06, 0.879, "brass", 0.007, 192);
 // Carry the drum wall up to its lid. The inscribed edge of a coarse
 // polygon could cross the spring even with a positive nominal clearance.
 ring(0, 0, -0.36, 5.31, 5.06, 0.442, "brass", 0.012, 192);
@@ -267,7 +276,7 @@ function catchSector(tag, r0, r1, a0, a1) {
       return [r * Math.cos(a), r * Math.sin(a)];
     });
   contact(tag, () => {
-    slab([...arc(r0), ...arc(r1).reverse()], 0.019, 0.031, "steel", 0);
+    slab([...arc(r0), ...arc(r1).reverse()], -0.725, 0.31, "steel", 0);
     if (tag === "wallCatch") seatWith("lid");
   });
 }
@@ -279,8 +288,8 @@ part("arbor", -0.85, p.barrel, 0, "ratchet");
 // The hour pinion slips on this arbor. Its dial-side running end
 // stays with the winding square and enters the hour bridge jewel.
 disc(0, 0, -3.208, 0.218, 0.403, "polish", 0.014);
-disc(0, 0, -2.816, 0.512, 2.812, "steel", 0.012);
-disc(0, 0, -0.006, 0.68, 0.147, "steel");
+disc(0, 0, -2.816, 0.512, 1.606, "steel", 0.012);
+disc(0, 0, -1.216, 0.68, 1.357, "steel");
 const hookAngle = -tau * (springSpec.relaxedTurns + springDatum);
 catchSector("windingHook", 0.635, 0.706, hookAngle + 0.091, hookAngle + 0.25);
 const half = 0.439;
@@ -358,10 +367,14 @@ for (const [i, id] of ["center", "third", "fourth"].entries()) {
     id === "center" ? 0.423 : bore
   );
   // The center and third journals extend through the upper ledge.
-  const top = id === "third" ? 2.057 : id === "center" ? 2.145 : 1.675;
+  const top = id === "third" ? 2.057 : id === "center" ? 2.145 : 1.701;
   // DTK 31 shows the stepped open pipe. Its narrower lower section
   // still passes through the mainplate and into the cannon pinion.
-  const shoulder = id === "center" ? 1.25 : top - 0.006;
+  // The fourth staff steps up at the end of the flutes. Carry its
+  // broader shoulder through the bridge jewel before necking down
+  // into the split drive. The lower plate journal stays narrow.
+  const shoulder =
+    id === "center" ? 1.25 : id === "fourth" ? high - 0.01 : top - 0.006;
   const journal = id === "third" ? -0.58 - thirdSeatDrop : -0.58;
   if (id === "center")
     ring(0, 0, journal, radius, bore, shoulder - journal, "steel", 0.009, 72);
@@ -385,6 +398,7 @@ for (const [i, id] of ["center", "third", "fourth"].entries()) {
     disc(0, 0, -3.761, registerPostRadius, 3.216, "polish");
     // Same staff on both sides. Leave the split tube with the wheel
     // on lift and expose the journal that enters the drive from below.
+    ring(0, 0, high - 0.002, 0.322, 0, top - 0.055 - high, "steel", 0.009, 96);
     disc(0, 0, 1.654, 0.173, 1.368, "steel");
     disc(0, 0, 3.01, 0.154, 0.045, "polish");
   }
@@ -399,7 +413,9 @@ for (const [i, id] of ["center", "third", "fourth"].entries()) {
     ring(0, 0, 2.024, 0.622, 0.421, 0.022, "steel", 0.004, 96);
   } else {
     ring(0, 0, depths[i + 1] + 0.15, 0.56, 0.255, 0.052, "brass");
-    ring(0, 0, top - 0.065, 0.23, bore, 0.065, "chrome");
+    if (id === "fourth")
+      ring(0, 0, top - 0.065, 0.322, bore, 0.065, "chrome", 0.009, 96);
+    else ring(0, 0, top - 0.065, 0.23, bore, 0.065, "chrome");
   }
 }
 regulator(blindSeats);
