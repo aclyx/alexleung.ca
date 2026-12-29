@@ -706,7 +706,8 @@ export function gearOutline(
     }
   return out;
 }
-// The disc is seen loose. Its travel below the runner is reconstructed.
+// DTK 19 shows the loose runner. The hidden pickup and its return
+// are inferred. See PICKUP-SEAT.md for the limits of this drive.
 // A rounded nose approaches the OUTER corner of an incoming tooth.
 // The guard includes the small separation used in the mesh checks.
 const transferDistance = Math.hypot(...transfer);

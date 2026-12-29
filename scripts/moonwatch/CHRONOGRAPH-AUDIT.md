@@ -132,7 +132,7 @@ The shape descriptions refer to visible or previously recorded features. The two
 | 032 `minuteHeart`  | Minute cam with long flat and a second round mark.                                                             | Fitted central bore and [blind second mark](RECORDER-FACES.md). Same teaching marks. Flat heights unresolved.                                            |
 | 033 `works`        | Engraved lobed bridge, three stone seats, inspection port, slotted head and two round fittings.                | Threaded fixing, three pierced rubies and two locating projections. The hidden fits are estimates.                                                       |
 | 034 `transfer`     | Small warm-colored wheel with a central stepped arbor, DTK 18–19.                                              | 20 teeth and a [plain pierced face](TRANSFER-FACE.md). Jewel location is clearer than thrust support or fastening.                                       |
-| 035 `finger`       | DTK 18 records only a candidate edge below the runner.                                                         | The [sliding collar](PICKUP-SEAT.md) and bar illustrate minute pickup. Actual joint and recoil unresolved.                                               |
+| 035 `finger`       | DTK 19 shows an unidentified gray edge on the loose runner.                                                    | The [sliding collar](PICKUP-SEAT.md) needs outward restraint to drive. The hidden joint and return remain unresolved.                                    |
 
 ### Other pivot supports in the export
 
