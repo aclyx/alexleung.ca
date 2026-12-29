@@ -124,59 +124,23 @@ test("contact page shows email, profile links, and subscription", async ({
   ).toHaveCount(0);
 });
 
-for (const width of [320, 390, 1280]) {
-  test(`footer links stay consistent and usable across pages at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    const expectedLinks = [
-      { name: "GitHub Profile", href: "https://www.github.com/aclyx" },
-      { name: "LinkedIn Profile", href: "https://www.linkedin.com/in/aclyx" },
-      { name: "X (Twitter) Profile", href: "https://www.x.com/aclyxpse" },
-      { name: "RSS", href: "/feed.xml" },
-      { name: "Contact", href: "/contact/" },
-    ];
-
-    for (const path of ["/", "/contact/", "/now/", "/blog/"]) {
-      await gotoAndStabilize(page, path);
-      const footer = page.getByRole("contentinfo");
-      await footer.scrollIntoViewIfNeeded();
-      const navigation = footer.getByRole("navigation", {
-        name: "Footer navigation",
-      });
-      await expect(navigation.getByRole("link")).toHaveText([
-        "GitHub",
-        "LinkedIn",
-        "X",
-        "RSS",
-        "Contact",
-      ]);
-
-      for (const expectedLink of expectedLinks) {
-        const link = navigation.getByRole("link", {
-          name: expectedLink.name,
-          exact: true,
-        });
-        await expect(link).toBeVisible();
-        await expect(link).toHaveAttribute("href", expectedLink.href);
-        const bounds = await link.boundingBox();
-        if (!bounds) {
-          throw new Error(`Expected visible bounds for ${expectedLink.name}.`);
-        }
-        expect(bounds.width).toBeGreaterThanOrEqual(44);
-        expect(bounds.height).toBeGreaterThanOrEqual(44);
-        expect(bounds.x).toBeGreaterThanOrEqual(0);
-        expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
-      }
-
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth
-        )
-      ).toBe(true);
-    }
-  });
-}
+test("standalone pages have one directory link and no global menu or footer", async ({
+  page,
+}) => {
+  for (const path of ["/", "/contact/", "/now/", "/blog/", "/blog/tags/ai/"]) {
+    await gotoAndStabilize(page, path);
+    const header = page.getByRole("banner");
+    await expectLinksFitViewport(
+      header.getByRole("link"),
+      page.viewportSize()!.width
+    );
+    await expect(
+      header.getByRole("button", { name: "Open Desktop" })
+    ).toBeVisible();
+    await expect(header.getByRole("navigation")).toHaveCount(0);
+    await expect(page.locator("body > footer")).toHaveCount(0);
+  }
+});
 
 test("unknown routes render the exported not found page", async ({ page }) => {
   for (const width of [320, 1280]) {
@@ -205,7 +169,9 @@ test("unknown routes render the exported not found page", async ({ page }) => {
       /noindex/
     );
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
-    await expect(page.locator("footer")).toBeInViewport();
+    await expect(
+      page.getByRole("button", { name: "Open Desktop" })
+    ).toHaveCount(0);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth

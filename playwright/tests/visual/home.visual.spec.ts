@@ -1,30 +1,14 @@
-import {
-  expect,
-  gotoAndStabilize,
-  test,
-  waitForStablePage,
-} from "../../fixtures/stableRendering";
+import { expect, gotoAndStabilize, test } from "../../fixtures/stableRendering";
 
-test("home top fold stays visually stable", async ({ page }) => {
+test("home directory stays visually stable", async ({ page }) => {
   await gotoAndStabilize(page, "/");
-
   await expect(page).toHaveScreenshot("home-top-fold.png");
 });
 
-test("home browser tools stay visually stable", async ({ page }) => {
+test("expanded tools and games stay visually stable", async ({ page }) => {
   await gotoAndStabilize(page, "/");
-
-  await expect(
-    page.getByRole("region", { name: "Browser tools" })
-  ).toHaveScreenshot("home-browser-tools.png");
-});
-
-test("home selected writing stays visually stable", async ({ page }) => {
-  await gotoAndStabilize(page, "/");
-  await page.locator("#writing").evaluate((element) => {
-    element.scrollIntoView({ block: "start" });
-  });
-  await waitForStablePage(page);
-
-  await expect(page).toHaveScreenshot("home-selected-writing.png");
+  await page.locator("main summary").click();
+  await expect(page.locator("main details")).toHaveScreenshot(
+    "home-browser-tools.png"
+  );
 });

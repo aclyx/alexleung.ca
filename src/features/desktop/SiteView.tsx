@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 
 import { GoogleAnalytics } from "@next/third-parties/google";
 
+import Header from "@/components/Header";
+import { PageVisit } from "@/components/PageLink";
 import { BASE_URL } from "@/constants";
 
 import type { Catalog } from "./catalog";
@@ -179,37 +181,36 @@ export function SiteView({
     return () => window.removeEventListener("hashchange", followReference);
   }, [items, view]);
   if (view === "desktop") return <Desktop items={items} />;
+  function openDesktop() {
+    write("standard", false);
+    const url = new URL(location.href);
+    url.searchParams.delete("view");
+    history.replaceState(history.state, "", url);
+    setView("desktop");
+  }
+
+  const simple = view === "standard";
   return (
-    <>
+    <PageVisit
+      value={
+        simple && new URLSearchParams(location.search).get("view") === "page"
+      }
+    >
       {view === "document" &&
         process.env.NEXT_PUBLIC_CLASSIC_MAC !== "false" && (
           <DesktopStartup items={items} />
         )}
+      {view !== "embedded" && (
+        <Header openDesktop={simple ? openDesktop : undefined} />
+      )}
       {children}
       {view === "embedded" && (
         <style>
           {
-            "body > header, body > footer, body > a[href='#main-content']{display:none!important}body{background:white}.page-shell{padding-block:1rem}"
+            "body > a[href='#main-content']{display:none!important}body{background:white}.page-shell{padding-block:1rem}"
           }
         </style>
       )}
-      {view === "standard" &&
-        !/^\/experimental\/moonwatch(?:\/|$)/.test(location.pathname) && (
-          <div className="section-center pb-4">
-            <button
-              className="text-body-sm min-h-11 underline"
-              onClick={() => {
-                write("standard", false);
-                const url = new URL(location.href);
-                url.searchParams.delete("view");
-                history.replaceState(null, "", url);
-                setView("desktop");
-              }}
-            >
-              Use desktop view
-            </button>
-          </div>
-        )}
-    </>
+    </PageVisit>
   );
 }

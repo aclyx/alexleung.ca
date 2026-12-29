@@ -34,6 +34,7 @@ const items = makeItems({
       id: "load-flow",
       href: "/experimental/load-flow/",
       title: "Load flow",
+      icon: "grid",
       description: "Test",
     },
   ],

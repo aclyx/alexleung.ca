@@ -66,10 +66,11 @@ export function buildCatalog() {
       thumb: photo.thumb ?? photo.src,
     })),
     tags: getAllTags().map(({ name }) => ({ name, path: getTagPath(name) })),
-    tools: BROWSER_TOOLS.map(({ id, title, href, description }) => ({
+    tools: BROWSER_TOOLS.map(({ id, title, href, icon, description }) => ({
       id,
       title,
       href,
+      icon,
       description,
     })),
   };

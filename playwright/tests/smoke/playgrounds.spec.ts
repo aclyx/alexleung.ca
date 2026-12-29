@@ -283,8 +283,9 @@ for (const experiment of [
     async ({ page }) => {
       await gotoAndStabilize(page, "/");
       const path = "/experimental/" + experiment.route + "/";
+      await page.locator("main summary").click();
       const link = page
-        .getByRole("region", { name: "Browser tools" })
+        .locator("#tools")
         .getByRole("link", { name: experiment.link });
       await expect(link).toHaveAttribute("href", path);
       await link.click();

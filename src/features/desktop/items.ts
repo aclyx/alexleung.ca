@@ -210,13 +210,13 @@ export function makeItems({ posts, tags, tools, extraPhotos }: Catalog) {
     "apps",
     "Applications",
     [
-      ...tools.map(({ id, title, href, description }, i) =>
+      ...tools.map(({ id, title, href, icon, description }) =>
         add({
           id,
           name: title,
           path: href,
           detail: description,
-          icon: ["grid", "graph", "fractal", "sphere", "resize", "watch"][i],
+          icon,
           kind: "tool",
         })
       ),

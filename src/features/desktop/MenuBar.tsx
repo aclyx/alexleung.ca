@@ -178,7 +178,7 @@ export function MenuBar() {
           ...entries(["prefs", "calc", "notes", "sketch"]),
           null,
           ...entries(["now", "contact", "help"]),
-          row("plain", "Use standard site"),
+          row("plain", "Use simple view"),
         ];
       case "Finder":
         return [

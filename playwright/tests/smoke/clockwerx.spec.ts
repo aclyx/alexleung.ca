@@ -177,9 +177,7 @@ test("Last Local fills the viewport, accepts input, pauses and remembers its ski
   }));
   expect(viewport.documentWidth).toBeLessThanOrEqual(viewport.width);
   expect(viewport.documentHeight).toBeLessThanOrEqual(viewport.height + 1);
-  await expect(
-    page.getByRole("navigation", { name: "Primary navigation" })
-  ).toBeHidden();
+  await expect(page.getByRole("banner")).toBeHidden();
   const reverse = await page
     .getByRole("button", { name: "Reverse", exact: true })
     .boundingBox();

@@ -23,11 +23,6 @@ const makingItSo = (
 
 export const NOW_CONTENT = {
   updatedAt: "2026-12-25",
-  homePreview: (
-    <>
-      Currently reading: {rlhfBook} and {makingItSo}.
-    </>
-  ),
   entries: [
     {
       id: "chengdu",
@@ -86,7 +81,6 @@ export const NOW_CONTENT = {
   ],
 } satisfies {
   updatedAt: string;
-  homePreview: ReactNode;
   entries: NowEntryContent[];
 };
 

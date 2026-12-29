@@ -70,8 +70,8 @@ for (const width of [390, 1280]) {
       ? "Alt+Tab"
       : "Tab";
     const writingNav = page
-      .getByRole("navigation", { name: "Primary navigation" })
-      .getByRole("link", { name: "Writing", exact: true });
+      .getByRole("navigation", { name: "Directory" })
+      .getByRole("link", { name: /^Writing/ });
 
     await focusWithKeyboard(page, writingNav, tabKey);
     await expect(writingNav).toBeFocused();

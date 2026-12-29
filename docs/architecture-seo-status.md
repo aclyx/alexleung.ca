@@ -38,9 +38,8 @@ The [game list](../src/constants/games.ts) supplies both Applications and
 the sitemap. Only canonical game URLs appear in the sitemap. Aliases still
 resolve to the same game.
 
-Choose **Use standard site** in the system menu to remember that preference.
-Use `?view=page` for a single visit. The standard page offers a way back to
-the desktop below the footer. To switch off the desktop for a release, build
+Choose **Use simple view** in the system menu to remember that preference.
+Use `?view=page` for a single visit. Choose **Open Desktop** in the header to return to the current page on the desktop. To switch off the desktop for a release, build
 with `NEXT_PUBLIC_CLASSIC_MAC=false yarn build` and deploy the static output
 through the usual workflow.
 

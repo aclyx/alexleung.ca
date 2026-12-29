@@ -118,6 +118,7 @@ test("diagram works with keyboard, fits the viewport, and is reachable from home
   page,
 }) => {
   await gotoAndStabilize(page, "/");
+  await page.locator("main summary").click();
   await page
     .getByRole("link", { name: "Load flow analysis", exact: true })
     .click();

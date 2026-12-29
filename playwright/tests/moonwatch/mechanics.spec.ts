@@ -791,7 +791,7 @@ test("reads gear rates from the escapement and switches to torque", async ({
     "aria-pressed",
     "true"
   );
-  await expect(button("Use desktop view")).toHaveCount(0);
+  await expect(button("Open Desktop")).toHaveCount(0);
   await expect(rates).toContainText("0.375");
   await expect(route.getByRole("button")).toHaveCount(9);
   await expect(rates).toContainText("43 ÷ 72");

@@ -326,7 +326,7 @@ export function Accessory(props: ContentProps) {
                 Restore Layout
               </button>
               <button className="push" onClick={() => command("plain")}>
-                Use standard site
+                Use simple view
               </button>
             </div>
           </div>
@@ -377,7 +377,7 @@ export function Accessory(props: ContentProps) {
             <p>Bookmarks, notes, and drawings stay in this browser.</p>
             <p>
               <button className="push" onClick={() => command("plain")}>
-                Use standard site
+                Use simple view
               </button>
             </p>
           </article>
