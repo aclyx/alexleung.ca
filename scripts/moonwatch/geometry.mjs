@@ -399,7 +399,6 @@ export const cockMount = {
 };
 export const settingWindow = [3.05, 7.025];
 export const plateHoles = [
-  [11.96, 1.34, 0.39], // Travel of the hour recorder yoke stud.
   [7.86, -7.11, 0.72],
   // Balance side. The intermediate bridge fixing has a stepped
   // receiver of its own, visible with the other bores in DTK 28.
@@ -544,6 +543,9 @@ export function bed(
     z >= -1.88 ? pocket : circle(recorderMarks.aperture, 3.16, 120),
     circle(p.balance, 0.944, 96),
     circle(settingWindow, 0.36, 72),
+    // DTK 4, 6 and 37. A plain through-opening around the moving hour
+    // stud. There is no visible raised washer on either plate face.
+    circle([12.01, 1.4], 0.71, 72),
     circle(p.center, 0.424, 96),
     circle(p.fourth, 0.23),
     // The tall setting wheel meets the face pinion at its upper edge.

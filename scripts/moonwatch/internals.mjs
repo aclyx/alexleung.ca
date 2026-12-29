@@ -15,6 +15,7 @@ import {
   hourSeatAngle,
   hourSlideOrigin,
   hourSlidePosition,
+  inputAngle,
   keyless,
   lockHeel,
   lockHook,
@@ -614,43 +615,70 @@ export function dialWorks() {
   );
 
   part("hourSwitch", -2.39, p.hourSwitch, 0, "hourRecorder");
-  const [sx, sy] = switchRest;
-  const phi = Math.atan2(sy, sx);
-  const lengthToPin = Math.hypot(sx, sy);
-  const face = switchEdge;
+  const [u, v] = switchHead;
+  // Trace the long outside flank and both waists in the pivot-to-head
+  // frame of DTK 3. The working flat at the tip is constrained separately
+  // by the pin travelling through the measured rear port.
+  const point = (along, across) => [
+    u * along - v * across,
+    v * along + u * across,
+  ];
+  const c = Math.cos(inputAngle),
+    s = Math.sin(inputAngle);
+  const contactAt = (along) => [
+    c * along - s * switchEdge,
+    s * along + c * switchEdge,
+  ];
+  const studStation = switchRest[0] * c + switchRest[1] * s;
   const input = new Shape();
-  input.moveTo(-0.17, -0.42);
-  input.quadraticCurveTo(1.3, -0.09, lengthToPin - 0.84, face);
-  input.lineTo(lengthToPin + 0.08, face);
-  input.quadraticCurveTo(
-    lengthToPin + 0.41,
-    face + 0.12,
-    lengthToPin + 0.14,
-    face + 0.4
+  input.moveTo(...point(-0.102, 0.158));
+  input.bezierCurveTo(
+    ...point(-0.238, 0.024),
+    ...point(-0.437, -0.012),
+    ...point(-0.653, -0.029)
   );
-  input.bezierCurveTo(lengthToPin - 0.94, face + 0.57, 1.13, 0.41, 0.14, 0.48);
+  // The real arm appears to end earlier. Turn the taper out to the
+  // bearing face without changing the two registered screw axes.
+  input.bezierCurveTo(
+    ...point(-0.809, -0.042),
+    ...point(-0.914, 0.099),
+    ...contactAt(studStation - 0.152)
+  );
+  input.lineTo(...contactAt(studStation + 0.024));
+  input.quadraticCurveTo(...point(-1.084, 0.128), ...point(-1.046, 0.046));
+  input.bezierCurveTo(
+    ...point(-0.968, -0.128),
+    ...point(-0.823, -0.235),
+    ...point(-0.616, -0.236)
+  );
+  input.lineTo(...point(0.04, -0.227));
+  input.lineTo(...point(0.04, -0.08));
   input.closePath();
 
-  const [u, v] = switchHead;
   const output = new Shape();
-  output.moveTo(-0.48, 0.27);
-  output.bezierCurveTo(-0.59, -1.38, -1.12, -3.21, u - 0.32, v + 0.39);
-  output.lineTo(u + 0.35, v - 0.21);
-  output.bezierCurveTo(-0.63, -2.98, -0.26, -1.18, 0.36, -0.32);
+  output.moveTo(...point(-0.03, -0.228));
+  output.bezierCurveTo(
+    ...point(0.317, -0.231),
+    ...point(0.38, -0.202),
+    ...point(0.793, -0.067)
+  );
+  output.quadraticCurveTo(...point(0.856, -0.046), ...point(0.914, -0.098));
+  output.lineTo(...point(1.098, 0.028));
+  output.quadraticCurveTo(...point(1.148, 0.211), ...point(1.04, 0.202));
+  output.bezierCurveTo(
+    ...point(0.92, 0.179),
+    ...point(0.49, -0.006),
+    ...point(0.313, 0.035)
+  );
+  output.quadraticCurveTo(...point(0.238, 0.046), ...point(0.138, 0.147));
+  output.lineTo(...point(-0.03, 0.124));
   output.closePath();
   // Union the two limbs before piercing. An annular trim alone would
   // leave both blade roots crossing the center of the photographed eye.
-  const path = (s, a = 0) => [
-    s
-      .getPoints(8)
-      .map(({ x, y }) => [
-        x * Math.cos(a) - y * Math.sin(a),
-        x * Math.sin(a) + y * Math.cos(a),
-      ]),
-  ];
+  const path = (shape) => [shape.getPoints(8).map(({ x, y }) => [x, y])];
   const hub = new Shape();
-  hub.absarc(0, 0, 0.89, 0, tau);
-  const [[rockerRim]] = union(path(input, phi), path(output), path(hub));
+  hub.absarc(0, 0, 1.01, 0, tau);
+  const [[rockerRim]] = union(path(input), path(output), path(hub));
   const rocker = outline(rockerRim.slice(0, -1));
   eye(rocker, [0, 0], 0.509);
   slab(rocker, -2.68, 0.131, "brushed", 0);
