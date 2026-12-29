@@ -1,6 +1,7 @@
 import type { Locator } from "@playwright/test";
 
 import {
+  desktopTest,
   expect,
   gotoAndStabilize,
   test,
@@ -47,40 +48,108 @@ test("blog index navigates into a post and renders article metadata", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: postTitle })
   ).toBeVisible();
-  await expect(page.locator("main time").first()).toContainText("Published");
+  await expect(page.locator("main header time")).toHaveAttribute(
+    "datetime",
+    /\d{4}-\d{2}-\d{2}/
+  );
+  await expect(page.locator("main form")).toHaveCount(0);
   await expect(
-    page.getByRole("heading", { name: "Get new posts by email" })
-  ).toBeVisible();
+    page.getByRole("heading", { name: "Related posts" })
+  ).toHaveCount(0);
+  await page.getByRole("link", { name: "All writing" }).click();
+  await page.getByRole("link", { name: "Get new posts by email" }).click();
+  await expect(page).toHaveURL(/\/contact\/#subscribe$/);
+  await expect(page.getByLabel("Email address")).toBeInViewport();
 });
 
-test("related posts show only matching topics without filling empty slots", async ({
-  page,
-}) => {
-  await gotoAndStabilize(page, "/blog/boring-blog-architecture/");
-  const related = page.getByRole("region", { name: "Related posts" });
-  await expect(related.getByRole("link")).toHaveCount(2);
-  for (const slug of [
-    "making-responsive-images-just-work",
-    "a-desktop-for-my-website",
-  ]) {
-    await expect(related.locator(`a[href="/blog/${slug}/"]`)).toBeVisible();
+desktopTest(
+  "a one-off Simple View visit follows series, topics and archive links without saving a preference",
+  async ({ page }) => {
+    await gotoAndStabilize(
+      page,
+      "/blog/deep-learning-part-1-review/?view=page"
+    );
+    const part = page.locator(
+      'main article nav a[href*="/structural-reasoning-about-deep-networks/"]'
+    );
+    await expect(part).toHaveAttribute(
+      "href",
+      "/blog/structural-reasoning-about-deep-networks/?view=page"
+    );
+    await part.click();
+    await expect(page.locator('main article [aria-current="page"]')).toHaveText(
+      await page.locator("#post-title").innerText()
+    );
+    const topic = page.locator(
+      'main header a[href*="/blog/tags/deep-learning/"]'
+    );
+    await expect(topic).toHaveAttribute(
+      "href",
+      "/blog/tags/deep-learning/?view=page"
+    );
+    await topic.click();
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      "https://alexleung.ca/blog/tags/deep-learning/"
+    );
+    const archive = page
+      .locator("main header")
+      .getByRole("link", { name: "All writing" });
+    await expect(archive).toHaveAttribute("href", "/blog/?view=page");
+    await archive.click();
+    const post = page.locator(
+      'main article a[href*="boring-blog-architecture"]'
+    );
+    await expect(post).toHaveAttribute(
+      "href",
+      "/blog/boring-blog-architecture/?view=page"
+    );
+    await expect(page.getByRole("link", { name: "RSS feed" })).toHaveAttribute(
+      "href",
+      "/feed.xml"
+    );
+    await post.click();
+    await expect(
+      page.getByRole("button", { name: "Open Desktop" })
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() => localStorage.getItem("alex.mac.1.standard"))
+    ).toBeNull();
+    await page.getByRole("button", { name: "Open Desktop" }).click();
+    await expect(page.locator("#desk")).toBeVisible();
+    await expect(page).toHaveURL(/\/blog\/boring-blog-architecture\/$/);
   }
+);
 
-  await gotoAndStabilize(page, "/blog/dropout-as-implicit-bagging/");
-  await expect(related.getByRole("link")).toHaveCount(2);
-  for (const slug of [
-    "deep-learning-part-1-review",
-    "structural-reasoning-about-deep-networks",
-  ]) {
-    await expect(related.locator(`a[href="/blog/${slug}/"]`)).toBeVisible();
+desktopTest(
+  "the desktop still recommends posts on matching topics",
+  async ({ page }) => {
+    for (const { post, slugs } of [
+      {
+        post: "boring-blog-architecture",
+        slugs: [
+          "making-responsive-images-just-work",
+          "a-desktop-for-my-website",
+        ],
+      },
+      {
+        post: "dropout-as-implicit-bagging",
+        slugs: [
+          "deep-learning-part-1-review",
+          "structural-reasoning-about-deep-networks",
+        ],
+      },
+    ]) {
+      await page.goto(`/blog/${post}/`);
+      const related = page
+        .locator(".app-document section")
+        .filter({ has: page.getByRole("heading", { name: "Related posts" }) });
+      await expect(related.getByRole("link")).toHaveCount(slugs.length);
+      for (const slug of slugs)
+        await expect(related.locator(`a[href="/blog/${slug}/"]`)).toBeVisible();
+    }
   }
-  await expect(
-    page.getByRole("heading", {
-      level: 1,
-      name: "Dropout as Shared-Parameter Bagging",
-    })
-  ).toBeVisible();
-});
+);
 
 test("contact page shows email, profile links, and subscription", async ({
   page,
@@ -105,7 +174,10 @@ test("contact page shows email, profile links, and subscription", async ({
   await expect(profiles.getByRole("link")).toHaveText([
     "LinkedIn",
     "GitHub",
+    "Work GitHub",
     "X",
+    "Bluesky",
+    "Instagram",
   ]);
   await expect(
     profiles.getByRole("link", { name: "LinkedIn Profile", exact: true })
@@ -121,7 +193,7 @@ test("contact page shows email, profile links, and subscription", async ({
       name: "Work GitHub Profile",
       exact: true,
     })
-  ).toHaveCount(0);
+  ).toHaveAttribute("href", "https://github.com/aclyx-oai");
 });
 
 test("standalone pages have one directory link and no global menu or footer", async ({
@@ -140,6 +212,17 @@ test("standalone pages have one directory link and no global menu or footer", as
     await expect(header.getByRole("navigation")).toHaveCount(0);
     await expect(page.locator("body > footer")).toHaveCount(0);
   }
+});
+
+test("long inline paths wrap on narrow phones", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await gotoAndStabilize(page, "/blog/making-responsive-images-just-work/");
+  await expect(page.locator("main article .prose")).toContainText(
+    "src/generated/imageVariantManifest.json"
+  );
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth)
+  ).toBeLessThanOrEqual(320);
 });
 
 test("unknown routes render the exported not found page", async ({ page }) => {
@@ -187,7 +270,7 @@ test("unknown routes render the exported not found page", async ({ page }) => {
 });
 
 for (const width of [320, 1280]) {
-  test(`topic and related-post rows remain usable at ${width}px`, async ({
+  test(`topic rows and article return links remain usable at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -197,7 +280,8 @@ for (const width of [320, 1280]) {
       name: "All writing",
       exact: true,
     });
-    await expect(allWriting).toHaveAttribute("href", "/blog/");
+    await expect(allWriting).toHaveCount(2);
+    await expect(allWriting.first()).toHaveAttribute("href", "/blog/");
     await expectLinksFitViewport(allWriting, width);
     const topicPosts = page.locator("main article a[aria-label]");
     await expectLinksFitViewport(topicPosts, width);
@@ -225,31 +309,16 @@ for (const width of [320, 1280]) {
       page.getByRole("heading", { level: 1, name: postTitle, exact: true })
     ).toBeVisible();
 
-    const related = page.getByRole("region", { name: "Related posts" });
-    await related.scrollIntoViewIfNeeded();
-    const relatedLinks = related.getByRole("link");
-    await expect(relatedLinks).toHaveCount(3);
-    await expectLinksFitViewport(relatedLinks, width);
-    for (const link of await relatedLinks.all()) {
-      await expect(link).toHaveAttribute("href", /^\/blog\/[^/]+\/$/);
-      await expect(link.locator("time")).toHaveAttribute(
-        "datetime",
-        /\d{4}-\d{2}-\d{2}/
-      );
-    }
+    const back = page.getByRole("link", { name: "All writing", exact: true });
+    await expectLinksFitViewport(back, width);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth
       )
     ).toBe(true);
-
-    const firstRelated = relatedLinks.first();
-    const relatedTitle = await firstRelated
-      .getByRole("heading", { level: 3 })
-      .innerText();
-    await firstRelated.click({ position: { x: 8, y: 8 } });
+    await back.click();
     await expect(
-      page.getByRole("heading", { level: 1, name: relatedTitle, exact: true })
+      page.getByRole("heading", { level: 1, name: "Writing" })
     ).toBeVisible();
   });
 

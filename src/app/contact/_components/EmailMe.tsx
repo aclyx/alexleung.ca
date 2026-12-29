@@ -9,7 +9,7 @@ const COPY_FEEDBACK_DURATION_MS = 2_000;
 
 type CopyStatus = "idle" | "copied" | "failed";
 
-export function EmailMe() {
+export function EmailMe({ copyLabel = "Copy" }: { copyLabel?: string }) {
   const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle");
   const resetTimer = useRef<number | null>(null);
 
@@ -65,7 +65,7 @@ export function EmailMe() {
           className={actionClassNames({
             variant: "quiet",
             size: "sm",
-            className: "w-24",
+            className: "min-w-24",
           })}
         >
           <span
@@ -77,7 +77,7 @@ export function EmailMe() {
                 copyStatus === "idle" ? "opacity-100" : "opacity-0"
               }`}
             >
-              Copy
+              {copyLabel}
             </span>
             <span
               className={`col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 transition-opacity duration-150 motion-reduce:transition-none ${

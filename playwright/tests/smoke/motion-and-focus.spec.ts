@@ -100,65 +100,25 @@ for (const width of [390, 1280]) {
 }
 
 for (const width of [390, 1280]) {
-  test(`each topic reveal moves focus to the newly revealed link at ${width}px`, async ({
+  test(`topics and series open by keyboard and by fragment at ${width}px`, async ({
     page,
-  }) => {
+  }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     await gotoAndStabilize(page, "/blog/");
-
-    const topicList = page.locator("#blog-topic-list");
-    const topicLinks = topicList.getByRole("link");
-    const revealButton = topicList.getByRole("button", {
-      name: /View \d+ more/,
-    });
-    let revealedLink: Locator | undefined;
-
-    for (let attempt = 0; attempt < 10; attempt += 1) {
-      if ((await revealButton.count()) === 0) {
-        break;
-      }
-
-      const firstNewTopicIndex = await topicLinks.count();
-      await revealButton.click();
-      revealedLink = topicLinks.nth(firstNewTopicIndex);
-      await expect(revealedLink).toBeFocused();
-
-      if ((await revealButton.count()) === 0) {
-        break;
-      }
-    }
-
-    if (!revealedLink) {
-      throw new Error(
-        "Expected the reveal control to add at least one topic link."
+    const summary = page.locator("main summary");
+    const topics = page.locator("#topics");
+    await expect(topics).toBeHidden();
+    await summary.press("Enter");
+    await expect(topics).toBeVisible();
+    if (!testInfo.project.name.startsWith("mobile-")) {
+      await page.keyboard.press(
+        testInfo.project.name.startsWith("webkit-") ? "Alt+Tab" : "Tab"
       );
+      await expect(topics.getByRole("link").first()).toBeFocused();
     }
-  });
-
-  test(`new topic links enter in a short, capped cadence at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/blog/", { waitUntil: "domcontentloaded" });
-
-    const topicList = page.locator("#blog-topic-list");
-    const topicLinks = topicList.getByRole("link");
-    const firstNewTopicIndex = await topicLinks.count();
-
-    await topicList.getByRole("button", { name: /View \d+ more/ }).click();
-
-    const delays = await topicLinks.evaluateAll(
-      (links, startIndex) =>
-        links
-          .slice(startIndex, startIndex + 4)
-          .map((link) => getComputedStyle(link).animationDelay),
-      firstNewTopicIndex
-    );
-
-    expect(delays.length).toBeGreaterThan(0);
-    expect(delays.length).toBeLessThanOrEqual(4);
-    delays.forEach((delay, index) => {
-      expect(Number.parseFloat(delay)).toBeCloseTo(index * 0.02);
-    });
+    await summary.press("Space");
+    await expect(topics).toBeHidden();
+    await page.goto("/blog/#series");
+    await expect(page.locator("#series")).toBeInViewport();
   });
 }

@@ -499,6 +499,11 @@ describe("series helpers", () => {
       name: "Notes",
       currentPart: 2,
       totalParts: 3,
+      parts: [
+        { slug: "first", title: "First", seriesOrder: 1 },
+        { slug: "second", title: "Second", seriesOrder: 2 },
+        { slug: "third", title: "Third", seriesOrder: 3 },
+      ],
       previousPost: {
         slug: "first",
         title: "First",

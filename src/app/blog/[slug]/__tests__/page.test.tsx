@@ -8,8 +8,6 @@ import {
 
 import Post, { generateMetadata, generateStaticParams } from "../page";
 
-jest.mock("next/link", () => "a");
-
 jest.mock("@/lib/markdownToHtml", () => ({
   __esModule: true,
   default: jest.fn(async () => "<p>Rendered body</p>"),
@@ -26,7 +24,7 @@ jest.mock("@/lib/blogApi", () => ({
       coverImage: slug === "no-cover" ? undefined : "/assets/blog/cover.webp",
       coverAlt: "A laptop beside a notebook on a desk.",
       excerpt: "A short summary.",
-      tags: [],
+      tags: ["AI"],
       unlisted: slug === "unlisted",
     };
 
@@ -88,49 +86,27 @@ describe("Blog post page", () => {
     expect(listedMetadata.robots).toBeUndefined();
   });
 
-  it("renders related posts as shared writing rows in the supplied order", async () => {
-    const relatedPosts = ["First", "Second", "Third"].map((name, index) => ({
-      slug: `related-${index}`,
-      title: `${name} related post`,
-      date: "2026-02-01",
-      excerpt: `Excerpt for ${name}.`,
-      coverImage: "/assets/blog/related.webp",
-      tags: [],
-      draft: false,
-      content: "Related body",
-    }));
-    mockedGetRelatedPosts.mockReturnValue(relatedPosts);
-
-    const view = await Post({
-      params: Promise.resolve({ slug: "cover-alt-hero" }),
-    });
-
-    render(view);
-
-    const section = screen.getByRole("region", { name: "Related posts" });
-    const links = within(section).getAllByRole("link");
-    expect(links).toHaveLength(3);
-    links.forEach((link, index) => {
-      expect(link).toHaveAccessibleName(relatedPosts[index].title);
-      expect(link).toHaveAttribute(
-        "href",
-        `/blog/${relatedPosts[index].slug}/`
-      );
-      expect(
-        within(link).getByRole("heading", {
-          level: 3,
-          name: relatedPosts[index].title,
-        })
-      ).toBeInTheDocument();
-      expect(link.querySelector("time")).toHaveAttribute(
-        "datetime",
-        "2026-02-01"
-      );
-      expect(link.querySelector("img")).toHaveAttribute("alt", "");
-      expect(
-        within(link).getByText(relatedPosts[index].excerpt)
-      ).toBeInTheDocument();
-    });
+  it("links the topics and archive without repeating desktop recommendations or the email form", async () => {
+    mockedGetRelatedPosts.mockReturnValue([
+      {
+        slug: "another",
+        title: "Another post",
+        date: "2026-02-01",
+      },
+    ]);
+    render(await Post({ params: Promise.resolve({ slug: "cover-alt-hero" }) }));
+    expect(screen.getByRole("link", { name: "AI" })).toHaveAttribute(
+      "href",
+      "/blog/tags/ai/"
+    );
+    expect(screen.getByRole("link", { name: "All writing" })).toHaveAttribute(
+      "href",
+      "/blog/"
+    );
+    expect(screen.queryByText("Another post")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Subscribe" })
+    ).not.toBeInTheDocument();
   });
 
   it("uses the article hero for both share cards and falls back only without a cover", async () => {
@@ -189,7 +165,7 @@ describe("Blog post page", () => {
 
     render(await Post({ params: Promise.resolve({ slug: "revised" }) }));
 
-    expect(screen.getByText(/^Published /)).toBeInTheDocument();
+    expect(screen.getByText("January 1, 2026")).toBeInTheDocument();
     expect(screen.queryByText(/^Updated /)).not.toBeInTheDocument();
     expect(document.querySelectorAll("header time")).toHaveLength(1);
     const schema = Array.from(
@@ -210,28 +186,22 @@ describe("Blog post page", () => {
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 
-  it("names the series part in the header and links neighbors after the body", async () => {
+  it("lists the whole series after the article and marks the current part", async () => {
+    const parts = [
+      { slug: "previous-part", title: "Previous part title", seriesOrder: 1 },
+      { slug: "current", title: "Current part title", seriesOrder: 2 },
+      { slug: "next-part", title: "Next part title", seriesOrder: 3 },
+      { slug: "last", title: "Final part title", seriesOrder: 4 },
+    ];
     mockedGetSeriesNavigation.mockReturnValue({
       name: "Example Series",
       currentPart: 2,
-      totalParts: 3,
-      previousPost: {
-        slug: "previous-part",
-        title: "Previous part title",
-        seriesOrder: 1,
-      },
-      nextPost: undefined,
+      totalParts: parts.length,
+      parts,
+      previousPost: parts[0],
+      nextPost: parts[2],
     });
-
-    const view = await Post({
-      params: Promise.resolve({ slug: "cover-alt-hero" }),
-    });
-
-    render(view);
-
-    const partLine = screen.getByText("Part 2 of 3 in Example Series");
-    expect(partLine.closest("header")).not.toBeNull();
-
+    render(await Post({ params: Promise.resolve({ slug: "current" }) }));
     const nav = screen.getByRole("navigation", {
       name: "Example Series series navigation",
     });
@@ -240,40 +210,13 @@ describe("Blog post page", () => {
       body.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
     expect(
-      within(nav).getByRole("link", { name: /Previous part title/ })
-    ).toHaveAttribute("href", "/blog/previous-part/");
-    expect(within(nav).queryByText("Next part")).not.toBeInTheDocument();
-  });
-
-  it("uses the shared focus treatment for series navigation links", async () => {
-    mockedGetSeriesNavigation.mockReturnValue({
-      name: "Example Series",
-      currentPart: 2,
-      totalParts: 3,
-      previousPost: {
-        slug: "previous-part",
-        title: "Previous part title",
-        seriesOrder: 1,
-      },
-      nextPost: {
-        slug: "next-part",
-        title: "Next part title",
-        seriesOrder: 3,
-      },
-    });
-
-    const view = await Post({
-      params: Promise.resolve({ slug: "cover-alt-hero" }),
-    });
-
-    render(view);
-
-    for (const title of ["Previous part title", "Next part title"]) {
-      const link = screen.getByText(title).closest("a");
-      expect(link).toHaveClass("focus-visible:outline-none");
-      expect(link).toHaveClass("focus-visible:ring-2");
-      expect(link).toHaveClass("focus-visible:ring-accent-link");
-      expect(link).toHaveClass("focus-visible:ring-offset-paper");
-    }
+      within(nav)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href"))
+    ).toEqual(["/blog/previous-part/", "/blog/next-part/", "/blog/last/"]);
+    expect(within(nav).getByText("Current part title")).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
   });
 });

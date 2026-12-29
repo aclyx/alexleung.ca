@@ -100,14 +100,10 @@ defined in `globals.css` for recurring roles:
   and reading sections
 - `text-editorial-label`: 14px medium-weight sans-serif for short section labels
 
-`PageShell` renders the page title as an `h1` with optional eyebrow,
-description, and metadata. The homepage hero uses the same `text-page-title`
-style. Label sections and filter groups with `text-editorial-label`. Use
-`font-mono text-xs text-muted` for dates and tool fields. Reserve
-`text-eyebrow` for page-level context,
-such as the 404 status and topic pages. `text-heading-sm` titles panels inside
-the browser tools; titles of posts and tools elsewhere use
-`text-editorial-heading`.
+Use `SimplePage` for Writing, topics, posts, Now and Contact. The title is
+an `h1`. It can share a line with a short action such as the RSS link.
+`PageShell` keeps the wider layout for tools. Reserve `text-eyebrow` for
+page context such as the 404 status. Use `text-heading-sm` for tool panels.
 
 [ProseContent](../src/components/ProseContent.tsx) uses normal-weight Georgia
 headings. Keep sizing explicit at the call site. Enlarging all prose at `md`
@@ -132,8 +128,9 @@ and `paper` text, while inline code stays on the light surface.
   gutters. There is no separate `wide` variant.
 - `PageShell` supplies two rem of top padding on mobile and 2.75rem at `md`,
   with four rem of bottom space on mobile and six rem at `md`.
-- Use `headerRail="prose"` on `PageShell` for article-shaped pages and the
-  default content rail elsewhere.
+- The directory and reading pages use `.simple-rail`, the same width and
+  gutters as the prose container. Standalone tools keep their full controls
+  and a return link to **Tools and games**. Hide those links in desktop frames.
 - The homepage pairs the short introduction with the two cats. The four
   directory rows link to Writing, disclose the tools and games, and link to
   Now and Contact. Keep the photo collection reachable by its fragment.
@@ -142,22 +139,17 @@ Prefer open sections and dividers over wrapping every region in a card. At each
 breakpoint, check line length and column balance rather than preserving a
 desktop composition mechanically.
 
-Contact keeps email, a copy action, and profile links together, with 24px gaps
-between sections. The shared subscription form uses a divider and an editorial
-heading on Contact, the writing archive, and individual posts. Inputs and actions
-stack on mobile and share a row from `sm` upward.
+Contact groups the email address and copy action, profile links, and the
+subscription form. Its footer links home and to RSS. Keep the form on Contact
+and link to it from Writing and the topic pages. The desktop reader retains its
+own subscription form and recommendations.
 
-Every post list (the writing archive, topic archives, and related
-posts) uses `WritingList`: a monospace date, a serif title, the excerpt, and a
-small decorative cover thumbnail. From `md` the date and thumbnail sit in side
-columns; on mobile the date sits above a title-and-thumbnail line and the
-excerpt spans the full row so it stays wide enough to read. Article covers fill
-a 16:9 frame with `object-cover`, without a tinted background or border, and
-load with priority because they are usually the largest element above the fold.
-A post without a cover omits both the article image and the list thumbnail.
-
-In a series post, the header metadata adds one line naming the part and series.
-Previous and next links sit after the article body, before the tags.
+`WritingList` groups listed posts by year. Each full-width link pairs a
+monospace month and day with a serif title. Long titles wrap within the title
+column. Keep the date and linked topics under each article title. Load the
+cover with priority when present. After the prose, list all parts of a series
+in order, mark the current part with `aria-current="page"`, then finish with
+**All writing**.
 
 The 404 page uses the standard page rail, a small status label, and direct Home
 and Writing links. The RSS browser view follows the same paper palette and serif
@@ -204,13 +196,13 @@ For native `details` disclosures, compose `disclosureSummaryClassNames` with
 `DisclosureIndicator`. This preserves the same target size and focus treatment,
 hides the browser-specific marker, and rotates one shared indicator when open.
 Put the label first and the indicator after it, and add `group` to the
-`details` element so the indicator can rotate. The writing archive shows its
-topics and series directly in the page header rather than behind a disclosure.
+`details` element so the indicator can rotate. In Simple View, use
+`FragmentDetails` for **Tools and games** and **Topics and series** so direct
+links reveal their target. Keep topic and series links in the exported HTML.
 
-Use `Tag` for topic and series links. The links and the topic reveal button
-share `chipClassName`. Make the full surface of each clickable card accessible
-by keyboard and pointer. Hover, focus, pressed, loading, and feedback states must
-not resize controls or reflow nearby content.
+Make the full surface of each clickable card accessible by keyboard and pointer.
+Hover, focus, pressed, loading, and feedback states should keep controls and
+nearby content in place.
 
 Radii should reflect scale: `rounded-md` for compact controls, `rounded-lg` for
 buttons and smaller media, `rounded-xl` for surfaces, and `rounded-full` only
@@ -244,12 +236,10 @@ Motion should clarify entry or interaction without asking for attention:
 - Use the shared `ease-expo-out` curve (`cubic-bezier(0.16, 1, 0.3, 1)`) for
   spatial and interactive motion. Homepage content renders immediately without
   entry animations.
-- Newly revealed topic links may use the short `topic-enter` fade and rise,
-  staggered by no more than `20ms` per item.
-- Blog posts may show a two-pixel reading-progress line from the title through
-  the final prose paragraph. It should not include tags, subscription, or
-  related-post content, and it should remain hidden when the article is too
-  short to produce useful progress.
+- The two-pixel reading-progress line runs from the title through the final
+  prose paragraph. Exclude the series list and archive link. Hide the line
+  when there is too little content to scroll or the reader prefers reduced
+  motion.
 - State feedback may animate within a stable control label, such as the drawn
   check in the copy-email action. Feedback must not resize the control.
 - Arrow links translate a few pixels on both hover and keyboard focus. Cards
@@ -272,8 +262,8 @@ Tailwind's default breakpoints are in use. Mobile is the baseline; `md`
 
 - Keep both header controls on one line. Hide secondary directory details on
   the narrowest phones before reducing tap targets.
-- Topic rows pair a small thumbnail with the title and date; excerpts occupy the
-  full row on mobile. Related writing stays in one column at every width.
+- Check the archive with long titles at 320px, 390px, 680px and 1280px.
+  Keep the date column wide enough for the month and day on one line.
 - Mobile controls and links should provide a 44px target. Compact chips may
   reduce their minimum height only at `md` and above.
 - Verify copy wrapping, overflow, and visual balance at both mobile and desktop

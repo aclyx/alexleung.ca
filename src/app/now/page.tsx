@@ -4,11 +4,9 @@ import { Metadata } from "next";
 
 import { WebPage } from "schema-dts";
 
-import ExternalLink from "@/components/ExternalLink";
 import { JsonLdBreadcrumbs } from "@/components/JsonLdBreadcrumbs";
 import { NowEntry } from "@/components/NowEntry";
-import { PageShell } from "@/components/PageShell";
-import { ResponsiveContainer } from "@/components/ResponsiveContainer";
+import { SimplePage } from "@/components/SimplePage";
 import { NOW_CONTENT, NOW_PAGE_LAST_UPDATED_DISPLAY } from "@/constants/now";
 import { buildPageMetadata, buildWebPageSchema } from "@/lib/seo";
 
@@ -40,31 +38,21 @@ export default function NowPage() {
         })}
       />
 
-      <PageShell
+      <SimplePage
         title="Now"
-        titleId="now"
+        id="now"
         metadata={
-          <time dateTime={NOW_CONTENT.updatedAt} className="font-mono text-xs">
+          <time dateTime={NOW_CONTENT.updatedAt}>
             Updated {NOW_PAGE_LAST_UPDATED_DISPLAY}
           </time>
         }
       >
-        <ResponsiveContainer>
-          <div className="max-w-[650px]">
-            <div className="text-body space-y-8 leading-relaxed">
-              {NOW_CONTENT.entries.map((entry) => (
-                <NowEntry key={entry.id} entry={entry} />
-              ))}
-            </div>
-            <p className="text-body-sm mt-9 border-t border-line pt-5 text-muted">
-              A snapshot of what I’m reading and doing.{" "}
-              <ExternalLink href="https://nownownow.com/about">
-                About Now pages
-              </ExternalLink>
-            </p>
-          </div>
-        </ResponsiveContainer>
-      </PageShell>
+        <div className="max-w-[665px] space-y-8 text-[17px] leading-relaxed md:text-lg">
+          {NOW_CONTENT.entries.map((entry) => (
+            <NowEntry key={entry.id} entry={entry} className="space-y-1.5" />
+          ))}
+        </div>
+      </SimplePage>
     </>
   );
 }

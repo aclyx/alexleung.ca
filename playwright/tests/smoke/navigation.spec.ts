@@ -100,6 +100,19 @@ test.describe("without JavaScript", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Writing" })
     ).toBeVisible();
+    await page.locator("main summary").click();
+    await page
+      .locator("#topics")
+      .getByRole("link", { name: "AI", exact: true })
+      .click();
+    await page.locator("main article a").first().click();
+    await expect(page.locator("article .prose")).toBeVisible();
+    await page.getByRole("link", { name: "All writing" }).click();
+    await page.getByRole("link", { name: "Get new posts by email" }).click();
+    await expect(page.locator("#subscribe form")).toHaveAttribute(
+      "method",
+      "post"
+    );
   });
 });
 
@@ -164,15 +177,15 @@ test("legacy page URLs resolve to their canonical destinations", async ({
   }
 });
 
-test("standard view opens shared collections and article sections", async ({
+test("Simple View opens shared collections and article sections", async ({
   page,
 }) => {
   await gotoAndStabilize(page, "/blog/#selected");
   const selected = page.locator("#selected");
   await expect(selected).toBeInViewport();
   await expect(selected.locator("ol a")).toHaveCount(3);
-  const chip = page.locator('a[href^="#series-"]').first();
-  await chip.click();
+  await page.locator("main summary").click();
+  await page.locator('a[href^="#series-"]').first().click();
   const series = page.locator('section[id^="series-"]:target');
   await expect(selected).toBeHidden();
   await expect(series).toBeInViewport();
@@ -182,4 +195,41 @@ test("standard view opens shared collections and article sections", async ({
   await expect(page.locator("#writing")).toBeInViewport();
   await gotoAndStabilize(page, "/blog/a-desktop-for-my-website/#section-2");
   await expect(page.locator("#section-2")).toBeInViewport();
+});
+
+test("standalone tool links keep the one-off view and return to the expanded directory", async ({
+  page,
+}) => {
+  await gotoAndStabilize(page, "/experimental/load-flow/?view=page");
+  await expect(
+    page.getByRole("link", { name: "Read the article" })
+  ).toHaveAttribute("href", "/blog/ac-load-flow-newton-raphson/?view=page");
+  const tools = page.getByRole("link", { name: "Tools and games" });
+  await expect(tools).toHaveAttribute("href", "/?view=page#tools");
+  await tools.click();
+  await expect(page.locator("#tools")).toBeInViewport();
+  await expect(
+    page.getByRole("link", { name: "Load flow analysis" })
+  ).toHaveAttribute("href", "/experimental/load-flow/?view=page");
+});
+
+test("a saved Simple View preference follows a bookmarked post through the series and archive", async ({
+  page,
+}) => {
+  await gotoAndStabilize(page, "/blog/deep-learning-part-1-review/");
+  const next = page.locator("main article nav a").first();
+  await expect(next).toHaveAttribute(
+    "href",
+    "/blog/structural-reasoning-about-deep-networks/"
+  );
+  await next.click();
+  await expect(page.locator("main article [aria-current=page]")).toContainText(
+    "Structure and Optimization"
+  );
+  await page.getByRole("link", { name: "All writing" }).click();
+  await expect(page).toHaveURL("/blog/");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Writing" })
+  ).toBeVisible();
+  await expect(page.locator("#desk")).toHaveCount(0);
 });

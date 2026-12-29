@@ -39,7 +39,15 @@ the sitemap. Only canonical game URLs appear in the sitemap. Aliases still
 resolve to the same game.
 
 Choose **Use simple view** in the system menu to remember that preference.
-Use `?view=page` for a single visit. Choose **Open Desktop** in the header to return to the current page on the desktop. To switch off the desktop for a release, build
+Use `?view=page` for a single visit. After hydration,
+[`PageLink`](../src/components/PageLink.tsx) carries that parameter between
+directory, archive, topic, series and other Simple View links. Authored article
+links, RSS and canonical URLs stay unchanged. **Open Desktop** clears the saved
+choice and removes the view parameter while keeping the path, other parameters
+and fragment. The reader still gets the same article body, related slugs and
+adjacent series links. Simple View lists every part below the article.
+
+To switch off the desktop for a release, build
 with `NEXT_PUBLIC_CLASSIC_MAC=false yarn build` and deploy the static output
 through the usual workflow.
 
@@ -105,7 +113,7 @@ when route visibility changes. The 404 page has a single `noindex` directive
 and no homepage canonical.
 
 Check direct links in both the exported HTML and the running desktop.
-When the desktop replaces the standard page, it preserves the page’s JSON-LD
+When the desktop replaces the exported page, it preserves the page’s JSON-LD
 for that path. Navigating away removes those scripts and going back restores
 them. The Switch menu links to tools and games without requiring a visitor
 to open the Applications folder first.

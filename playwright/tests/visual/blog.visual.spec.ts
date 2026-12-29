@@ -23,33 +23,22 @@ test("tag archive top fold stays visually stable", async ({ page }) => {
   await expect(page).toHaveScreenshot("blog-tag-archive-top-fold.png");
 });
 
-test("related posts stay visually stable", async ({ page }) => {
-  await gotoAndStabilize(page, "/blog/boring-blog-architecture/");
-  const relatedPosts = page.getByRole("region", { name: "Related posts" });
-  await relatedPosts.scrollIntoViewIfNeeded();
+test("the article ends with the series and archive link", async ({ page }) => {
+  await gotoAndStabilize(
+    page,
+    "/blog/structural-reasoning-about-deep-networks/"
+  );
+  const series = page.locator("main article nav");
+  await page.locator("main footer").scrollIntoViewIfNeeded();
   await waitForStablePage(page);
-
-  await expect(relatedPosts).toHaveScreenshot("blog-related-posts.png");
+  await expect(page.locator("main footer")).toBeInViewport();
+  await expect(series).toHaveScreenshot("blog-series.png");
 });
 
 test("expanded blog topics stay visually stable", async ({ page }) => {
   await gotoAndStabilize(page, "/blog/");
-
-  const topicList = page.locator("#blog-topic-list");
-  const revealButton = topicList.getByRole("button", {
-    name: /View \d+ more/,
-  });
-
-  for (let attempt = 0; attempt < 10; attempt += 1) {
-    if ((await revealButton.count()) === 0) {
-      break;
-    }
-
-    await revealButton.click();
-  }
-
-  await expect(revealButton).toHaveCount(0);
+  await page.locator("main summary").click();
+  await expect(page.locator("#topics")).toBeVisible();
   await waitForStablePage(page);
-
   await expect(page).toHaveScreenshot("blog-topics-expanded.png");
 });

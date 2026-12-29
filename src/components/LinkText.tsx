@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 
-import Link from "next/link";
+import { PageLink } from "./PageLink";
 
 type LinkTextProps = {
   href: string;
@@ -44,11 +44,9 @@ export function LinkText({
     );
   }
 
-  // Native fragment navigation updates :target as well as the address.
-  const Anchor = href.startsWith("#") ? "a" : Link;
   return (
-    <Anchor href={href} className={linkClassName}>
+    <PageLink href={href} className={linkClassName}>
       {children}
-    </Anchor>
+    </PageLink>
   );
 }

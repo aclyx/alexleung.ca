@@ -6,9 +6,7 @@ import { notFound } from "next/navigation";
 import { CollectionPage, ItemList } from "schema-dts";
 
 import { JsonLdBreadcrumbs } from "@/components/JsonLdBreadcrumbs";
-import { LinkText } from "@/components/LinkText";
-import { PageShell } from "@/components/PageShell";
-import { ResponsiveContainer } from "@/components/ResponsiveContainer";
+import { AllWriting, SimplePage, SubscribeLink } from "@/components/SimplePage";
 import { WritingList } from "@/components/WritingList";
 import { getAllPosts } from "@/lib/blogApi";
 import { getCoverShareImages } from "@/lib/coverVariants";
@@ -40,7 +38,6 @@ function getPostsForTag(tagName: string) {
     "slug",
     "coverImage",
     "coverAlt",
-    "excerpt",
     "tags",
   ]).filter((post) => post.tags.includes(tagName));
 }
@@ -131,23 +128,15 @@ export default async function TagArchivePage({ params }: Props) {
       />
       <JsonLd<ItemList> item={buildBlogItemListSchema(posts, path)} />
 
-      <PageShell
+      <SimplePage
         title={tag.name}
-        titleId={`tag-${tag.slug}`}
-        eyebrow={
-          <LinkText href="/blog/" standalone>
-            <span className="font-normal normal-case tracking-normal">
-              <span aria-hidden="true">←&nbsp;</span>All writing
-            </span>
-          </LinkText>
-        }
-        description={description}
-        metadata={`${tag.count} ${tag.count === 1 ? "post" : "posts"}`}
+        id={`tag-${tag.slug}`}
+        action={<AllWriting />}
+        backToWriting
+        footer={<SubscribeLink />}
       >
-        <ResponsiveContainer>
-          <WritingList posts={posts} />
-        </ResponsiveContainer>
-      </PageShell>
+        {posts.length ? <WritingList posts={posts} /> : <p>{description}</p>}
+      </SimplePage>
     </>
   );
 }

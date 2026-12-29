@@ -299,7 +299,7 @@ for (const experiment of [
       const more = page.getByRole("navigation", { name: "More playgrounds" });
       await expect(more.locator(`a[href="${path}"]`)).toHaveCount(0);
       await expect(
-        more.getByRole("link", { name: "All browser tools" })
+        more.getByRole("link", { name: "Tools and games" })
       ).toHaveAttribute("href", "/#tools");
       const sitemap = await page.request.get("/sitemap.xml");
       expect(sitemap.ok()).toBe(true);
