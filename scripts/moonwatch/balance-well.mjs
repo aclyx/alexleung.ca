@@ -5,6 +5,8 @@ import {
   bank,
   escapeLevels,
   pivots as p,
+  registerRegulator,
+  regulatorTurn,
   stopTipAt,
   tau,
 } from "../../src/features/moonwatch/mechanism.ts";
@@ -65,8 +67,9 @@ export function wellOpening() {
 // at either limit is the pin radius plus a small rendering clearance.
 export const banking = {
   // Median line to the midpoint of the two fixed stops, measured
-  // from the fork pivot in DTK 28, 31, 34, 36 and 46.
-  direction: 1.224,
+  // from the fork pivot in DTK 28, 31, 34, 36 and 46, then carried
+  // with the pallet assembly to preserve the working stop angles.
+  direction: 1.224 + regulatorTurn,
   along: 1.272,
   halfWidth: 0.115,
 };
@@ -169,8 +172,8 @@ export function balanceWell() {
 // radius of 0.726 at the local bridge scale. Keep their identity open.
 const palletHead = 0.726;
 const escapeSeats = [
-  [2.1738222, 4.9845372, palletHead, 1.18],
-  [3.9773993, 11.4895232, palletHead, 1.283],
+  [...registerRegulator(2.1738222, 4.9845372), palletHead, 1.18],
+  [...registerRegulator(3.9773993, 11.4895232), palletHead, 1.283],
 ];
 // Midpoint of the installed and bare-seat registrations. The screw,
 // both bridge steps and both plate skins use this axis. See REVISION-53.
@@ -198,17 +201,17 @@ function palletContour() {
     [231, 476, 160, 454, 159, 396],
   ])
     path.bezierCurveTo(...map(x, y), ...map(u, v), ...map(w, t));
-  return path.getPoints(16).map((v) => [v.x, v.y]);
+  return path.getPoints(16).map((v) => registerRegulator(v.x, v.y));
 }
 export function palletBridge() {
   part("escapeBridge", 1.19, [0, 0], 0, "bridge");
   const outer = intersection([palletContour()], circle(p.center, 13.36));
   const cuts = [
-    circle([5.751101, 8.055648], 0.43),
-    circle([4.710022, 7.574785], 0.312),
+    circle(registerRegulator(5.751101, 8.055648), 0.43),
+    circle(registerRegulator(4.710022, 7.574785), 0.312),
     // End mouth centred on the rim (882, 270.75) in 24. The bright
     // patch below it shifts with the viewing angle and wall depth.
-    circle([0.58271, 3.759671], 0.425),
+    circle(registerRegulator(0.58271, 3.759671), 0.425),
   ];
   // A slot beside the fork and three round holes. Keep the slot open
   // to both faces when the bridge is lifted out in the exploded view.
@@ -224,7 +227,7 @@ export function palletBridge() {
     false
   );
   slot.closePath();
-  cuts.push([slot.getPoints(32).map((v) => [v.x, v.y])]);
+  cuts.push([slot.getPoints(32).map((v) => registerRegulator(v.x, v.y))]);
   for (const seat of escapeSeats) cuts.push(circle(seat, 0.822));
   for (const seat of [p.fork, p.escape]) cuts.push(circle(seat, 0.346));
   const pieces = difference(outer, ...cuts);

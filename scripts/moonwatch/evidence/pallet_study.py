@@ -73,17 +73,27 @@ def jewels(out):
     seats = read_seats(MODEL)
     axes = live_axes(MODEL)
     keys = ["escape", "fork"]
+    # Fit in the original local bridge frame. Remove only the common
+    # mounting rotation of the entire bridge about the balance. Keep the
+    # earlier independent jewel targets and angle rounding unchanged.
+    origin = np.array(axes["balance"])
+    a = np.deg2rad(5)
+    c, s = np.cos(a), np.sin(a)
+
+    def unmount(xy):
+        return origin + (np.asarray(xy) - origin) @ [[c, s], [-s, c]]
+
     controls = np.array(
         [
-            seats[SEATS["inner"]],
-            seats[SEATS["outer"]],
+            unmount(seats[SEATS["inner"]]),
+            unmount(seats[SEATS["outer"]]),
             [5.751101, 8.055648],
             [4.710022, 7.574785],
             [5.2342435, 9.954747],
         ]
     )
     design = np.c_[controls, np.ones(5)]
-    live = np.array([axes[k] for k in keys])
+    live = unmount([axes[k] for k in keys])
     span = np.linalg.norm(live[0] - live[1])
     fitted = []
     with (out / "pallet-fit51.csv").open("w") as f:
@@ -134,7 +144,6 @@ def jewels(out):
                 log.writerow(
                     [i, "fit" if i < 100 else "check", key, *np.round(values, 5)]
                 )
-    origin = np.array(axes["balance"])
     raw = np.array([[4.8527471, 6.540376], [4.7281236, 8.8576557]]) - origin
     delta = np.mean(fitted, axis=0) - origin
     rotation = np.arctan2(*delta.T[::-1]) - np.arctan2(*raw.T[::-1])

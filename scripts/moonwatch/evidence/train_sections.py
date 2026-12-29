@@ -221,7 +221,7 @@ def escapement(scene):
     check(
         neck,
         axis(scene, "fork"),
-        [1.224],
+        [1.136734],  # 1.224 rad in the bridge frame, turned by -5 degrees
         [
             (0.52, -0.240, 0.147),
             (0.75, -0.254, 0.127),

@@ -984,7 +984,9 @@ export function dialWorks() {
 // pilot diameters and thread runout are reconstruction choices.
 const spacerSeats = {
   feet: [
-    [5.79, 7.72],
+    // DTK 0, 1 and 45. Keep the whole pilot wall in the plate,
+    // clear of the long through-window beside the fork.
+    [6.91, 7.88],
     [6.07, -4.2],
     [-2.16, 8.7],
   ],
@@ -1313,7 +1315,8 @@ function dialBridges() {
   top.bezierCurveTo(-4.15, 7.49, -5.23, 7.88, -6.94, 8.16);
   top.bezierCurveTo(-7.64, 8.26, -8.24, 8.85, -7.74, 9.17);
   top.bezierCurveTo(-5.12, 11.04, -0.49, 12.11, 4.01, 10.48);
-  top.bezierCurveTo(7.21, 9.32, 10.04, 6.26, 11.17, 2.66);
+  // Leave a shoulder outside the relocated screw.
+  top.bezierCurveTo(7.21, 9.55, 10.04, 6.44, 11.17, 2.66);
   top.quadraticCurveTo(11.37, 2.05, 10.93, 1.91);
   // The installed plate leaves the entire rocker pivot exposed.
   top.bezierCurveTo(10.62, 1.81, 10.04, 1.74, 9.42, 1.63);
@@ -1322,22 +1325,24 @@ function dialBridges() {
   top.quadraticCurveTo(7.36, -4.95, 7.1, -5.03);
   bore(top, p.center, 1.17);
   // DTK 0 and 1. The openings are larger than the staff ends.
-  // Allow for the recessed settings without moving their axes.
+  // Offset the access holes from the recessed settings, keeping the
+  // entire width of each setting visible (evidence/dial_blade.py).
   bore(top, [p.fourth[0] - 0.095, p.fourth[1] - 0.038], 0.768);
   bore(top, [p.third[0] - 0.093, p.third[1] - 0.032], 0.757);
-  bore(top, [p.intermediate[0] - 0.21, p.intermediate[1] - 0.17], 0.766);
+  bore(top, [p.intermediate[0] - 0.131, p.intermediate[1] - 0.26], 0.766);
   // Keep the three installed jewel sight lines and full fixing land.
   // The model fork sits above the rim traced from both spacer views.
   const slot = new Path();
-  slot.moveTo(0.42, 6.16);
-  slot.bezierCurveTo(0.41, 5.3, 0.86, 5.019, 1.75, 4.829);
-  slot.bezierCurveTo(3.42, 4.41, 5.97, 4.18, 6.069, 5.023);
-  slot.bezierCurveTo(6.117, 5.74, 5.973, 6.853, 5.7, 6.935);
-  slot.absarc(5.79, 7.72, 0.787, -1.685, -4.03, true);
-  slot.bezierCurveTo(5.693, 8.777, 5.278, 9.49, 4.68, 9.35);
-  slot.bezierCurveTo(3.81, 9.178, 4.341, 7.584, 3.118, 7.578);
-  slot.bezierCurveTo(2.928, 8.691, 1.699, 8.684, 1.296, 7.762);
-  slot.bezierCurveTo(1.003, 7.123, 0.416, 7.413, 0.42, 6.16);
+  slot.moveTo(0.61, 6.157);
+  slot.bezierCurveTo(0.64, 5.45, 0.946, 5.155, 1.87, 4.88);
+  slot.bezierCurveTo(3.42, 4.422, 5.417, 4.26, 6.41, 4.79);
+  slot.bezierCurveTo(7.12, 5.11, 6.944, 6.334, 6.51, 6.792);
+  slot.bezierCurveTo(6.27, 7.11, 5.883, 7.126, 5.591, 7.387);
+  slot.bezierCurveTo(5.414, 7.565, 5.612, 8.245, 5.493, 8.683);
+  slot.bezierCurveTo(5.34, 9.375, 4.345, 9.35, 4.255, 8.657);
+  slot.bezierCurveTo(4.199, 8.158, 4.414, 7.578, 3.099, 7.511);
+  slot.bezierCurveTo(2.925, 8.826, 1.644, 8.681, 1.344, 7.65);
+  slot.bezierCurveTo(1.171, 7.382, 0.535, 7.349, 0.61, 6.157);
   slot.closePath();
   top.holes.push(slot);
   sockets(top, spacerSeats);

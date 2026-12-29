@@ -2,6 +2,8 @@
 
 The [DTK 3861 service](https://ameblo.jp/t-watch-blog/entry-12959707282.html) shows the assembled plate, loose wheels and the underside. The following comparisons use JPEGs embedded in its PDF print. Views 19, 27, 33 and 45 are print objects 035, 044, 050 and 062. They come from one service. The numbers in **pixels** describe these frames. All **mm**, tooth forms, depths and running fits below describe this reconstruction.
 
+The tables below record the shaft and tooth-profile revision. See [the subsequent joint bearing fit](TRAIN-BEARINGS.md) for the new intermediate, escape and fork axes, wheel radii and running gaps.
+
 ## What changes in the images
 
 [train_photo.py](evidence/train_photo.py) projects the exported triangles of the earlier and current meshes in red onto each image. Loose objects have independent poses and scales. A silhouette can test relative proportions, with no absolute calibration. Widths are transverse to the shaft. Areas use intersection over union (IoU). The same controls are applied to both exports.

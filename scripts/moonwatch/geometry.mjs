@@ -15,6 +15,7 @@ import {
   plunger,
   pusherDirection,
   recorderMarks,
+  registerRegulator,
   startTravel,
   tau,
   toothFlanks,
@@ -489,7 +490,7 @@ export function palletWindows() {
   right.bezierCurveTo(3.71, 8.47, 4.23, 8.01, 4.66, 7.86);
   right.bezierCurveTo(4.87, 7.77, 4.94, 7.6, 4.74, 7.48);
   return [left, right].map((path) => [
-    path.getPoints(16).map((p) => [p.x, p.y]),
+    path.getPoints(16).map((v) => registerRegulator(v.x, v.y)),
   ]);
 }
 // DTK 45. Two broad reverse settings and three narrower ones on
