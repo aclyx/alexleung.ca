@@ -620,7 +620,7 @@ function checkRunnerRib() {
   // from the staff. Cast from inside the opening toward the solid web.
   for (const [degrees, side] of [
     [117.32, 1],
-    [-14.93, -1],
+    [-41.43, -1],
   ]) {
     const angle = (degrees * Math.PI) / 180;
     const radial = new Vector3(Math.cos(angle), Math.sin(angle), 0);
@@ -639,6 +639,18 @@ function checkRunnerRib() {
       assert(hit, label);
       nearSurface(hit.distance, 0.25, label);
     }
+  }
+  // The end nearest the far wall turns inward, then opens again.
+  for (const [degrees, radius] of [
+    [-10.93, 2.48],
+    [-18.93, 2.155],
+    [-26.93, 2.48],
+  ]) {
+    const a = (degrees * Math.PI) / 180;
+    const d = new Vector3(Math.cos(a), Math.sin(a), 0);
+    const origin = d.clone().multiplyScalar(1.9).setZ(2.72);
+    const hit = new Raycaster(origin, d).intersectObjects(brass)[0];
+    assert(hit && Math.abs(hit.distance + 1.9 - radius) < 0.001);
   }
   const axis = new Vector3(0.81905086, 0.5737209, 0).normalize();
   for (const along of [-0.25, 0, 0.25]) {
@@ -3224,7 +3236,7 @@ const seats = [
   ["balance", "plate", -1.78, 0.095, 0.113],
   ["center", "centerBridge", 2.1, 0.43, 0.448],
   ["third", "centerBridge", 2.1, 0.151, 0.169],
-  ["fourth", "bridge", 1.2, 0.27, 0.288],
+  ["fourth", "bridge", 1.2, 0.322, 0.34],
   ["intermediate", "intermediateBridge", 2.446, 0.128, 0.147],
   ["escape", "escapeBridge", 1.427, 0.076, 0.094],
   ["fork", "escapeBridge", 1.427, 0.076, 0.094],

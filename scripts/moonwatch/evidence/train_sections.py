@@ -14,7 +14,7 @@ from chrono_bridge import axis, body, distance, solids
 from fork_service import section
 from gears import rotation
 from power_path import angular_step, overlap, radii, teeth
-from supports import links, pieces
+from supports import links, pieces, runner_links
 from test_fork import tip_centres
 
 
@@ -80,8 +80,19 @@ def watch_staff(scene):
     assert distance(tube, body(post.copy().apply_translation([0, 0, -0.1]))) <= 0
     minute = body(trimesh.util.concatenate(list(solids(scene, "minute"))))
     post = cylinder(scene, "runner", -3.12, 0.133, "runnerStaff")
-    assert distance(minute, body(post)) > 0.025
-    assert distance(minute, body(post.copy().apply_translation([0, 0, -0.14]))) <= 0
+    # The deeper cannon socket leaves a thin roof around the minute
+    # eye. Only the 0.097 tip passes through it. At the old 0.140
+    # displacement the 0.133 shoulder now has 0.043 left to travel.
+    tip = cylinder(scene, "runner", -4.4, 0.097, "runnerStaff")
+    assert 0.029 < distance(minute, body(tip)) < 0.031
+    for travel in (0, 0.140, 0.182, 0.184):
+        shifted = post.copy().apply_translation([0, 0, -travel])
+        gap = distance(minute, body(shifted))
+        if travel < 0.183:
+            assert abs(gap - (0.183 - travel)) < 2e-6, (travel, gap)
+        else:
+            assert gap <= 0, "runner shoulder passed through the minute eye"
+        print("runner shoulder to minute eye", travel, gap)
     print("rejected runner shoulders inside center and minute eye")
 
     # The pinion sits on the outside of a stationary pipe on the
@@ -120,10 +131,64 @@ def watch_staff(scene):
     )
     print("fixed sleeve to counter jewel", gap, "rejected 0.004 axial overtravel")
 
-    # A shorter fourth-wheel shoulder projects too narrow beside the
-    # pinion even if both hand and drive are still correctly seated.
-    post = cylinder(scene, "fourth", 1.58, 0.27)
-    assert 1.665 < post.bounds[1, 2] < 1.675
+    fourth_journal(scene)
+
+
+def fourth_journal(scene):
+    # DTK 33. The broad section continues through the bridge. It must
+    # still be possible to lower the jewel over the staff and to seat
+    # the narrower drive without trapping the bridge between steps.
+    center = axis(scene, "fourth")
+    post = cylinder(scene, "fourth", 1.58, 0.322)
+    lip = cylinder(scene, "fourth", 1.67, 0.322)
+    end = cylinder(scene, "fourth", 2.00, 0.173)
+    np.testing.assert_allclose(
+        [post.bounds[0, 2], lip.bounds[1, 2]], [0.984, 1.701], rtol=0, atol=2e-6
+    )
+    (jewel,) = [
+        m
+        for m in solids(scene, "bridge", "ruby")
+        if np.linalg.norm(m.bounds.mean(0)[:2] - center) < 0.01
+    ]
+    bore = radii(jewel, center).min()
+    step = angular_step(jewel, center, bore)
+    gap = distance(body(post), body(jewel))
+    assert bore * cos(step / 2) - radii(post, center).max() > 0.0176
+    assert 0.0176 < gap < 0.0181 and overlap(post, jewel) > 0.26
+    assert distance(body(post), body(lip)) <= 0
+    assert distance(body(lip), body(end)) <= 0
+    drive = body(trimesh.util.concatenate(list(solids(scene, "drive"))))
+    headroom = distance(body(lip), drive)
+    assert 0.0199 < headroom < 0.0201
+    # Overshift the post radially and then prolong the shoulder into
+    # the drive tube. A center-line or bounding-box check misses these.
+    off = post.copy().apply_translation([0.019, 0, 0])
+    high = lip.copy().apply_translation([0, 0, 0.021])
+    assert distance(body(off), body(jewel)) <= 0
+    assert distance(body(high), drive) <= 0
+    # In the back stack the third lifts past the fourth. Unlike the
+    # mating teeth below, the journal and its lip need radial clearance
+    # to the tip circle through *all* phases and positive axial travel.
+    third = axis(scene, "third")
+    wheel = teeth(scene, "third", 75)
+    envelope = np.linalg.norm(third - center) - radii(wheel, np.zeros(2)).max()
+    margin = envelope - max(radii(m, center).max() for m in (post, lip))
+    assert 0.0067 < margin < 0.0069
+    print("third tips to fourth shoulder, radial bound", margin)
+    # A radius that fits the loose projection clears at rest, but
+    # interrupts separation as soon as the third enters its height.
+    trial = post.copy().apply_translation(-np.r_[center, 0.0])
+    factor = 0.416 / radii(trial, np.zeros(2)).max()
+    trial.apply_scale([factor, factor, 1])
+    oversized = body(trial.apply_translation(np.r_[center, 0.0]))
+    rim = body(wheel.apply_translation(np.r_[third, 0.0]))
+    assert distance(oversized, rim) > 0.0479
+    for shift in (0.0485, 0.35, 0.72):
+        rim.setTranslation(np.array([0.0, 0.0, shift]))
+        assert distance(body(post), rim) > 0.0067
+        assert distance(body(lip), rim) > 0.0067
+        assert distance(oversized, rim) <= 0, ("oversize journal passed", shift)
+    print("fourth upper jewel gap, split drive headroom", gap, headroom)
 
 
 def friction(scene):
@@ -223,11 +288,13 @@ def escapement(scene):
         axis(scene, "fork"),
         [1.136734],  # 1.224 rad in the bridge frame, turned by -5 degrees
         [
-            (0.52, -0.212, 0.173),
-            (0.75, -0.230, 0.169),
-            (0.95, -0.184, 0.171),
-            (1.05, -0.122, 0.121),
-            (1.15, -0.115, 0.115),
+            (0.52, -0.257, 0.126),
+            (0.75, -0.277, 0.100),
+            (0.95, -0.183, 0.101),
+            (1.05, -0.150, 0.099),
+            (1.15, -0.120, 0.107),
+            (1.28, -0.115, 0.115),
+            (1.34, -0.115, 0.115),
         ],
     )
     (star,) = solids(scene, "escape", contact="long")
@@ -244,7 +311,7 @@ def escapement(scene):
             (1.69, -0.149, 0.041),
         ],
     )
-    print("five fork neck sections and four sections on each of eight star arms")
+    print("seven fork neck sections and four sections on each of eight star arms")
 
 
 def train(scene):
@@ -262,9 +329,20 @@ def train(scene):
         if name == "barrel":
             lifted = pinion.copy().apply_translation([0, 0, 0.85 - pinion.bounds[0, 2]])
             assert overlap(wheel, lifted) < -0.77
+            # Bringing the web down by the 0.866 inferred from DTK
+            # 33 instead would cross the underside of group 004.
+            web = teeth(scene, "center", 80)
+            bridge = body(trimesh.util.concatenate(list(solids(scene, "escapeBridge"))))
+            assert distance(body(web), bridge) > 0.46
+            web.apply_translation([0, 0, -0.866])
+            assert distance(body(web), bridge) <= 0
+            print("rejected raised center pinion and lowered center web")
     for name in ("center", "cannon", "runner", "counter", "fourth", "escape", "fork"):
         joints = pieces(scene.subscene(name))[name]
-        assert max(row[5] for row in links(joints)) < 1e-5, name
+        if name == "runner":
+            runner_links(scene, joints)
+        else:
+            assert max(row[5] for row in links(joints)) < 1e-5, name
 
 
 if __name__ == "__main__":

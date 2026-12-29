@@ -553,7 +553,9 @@ export function bed(
     // DTK 4, 6 and 37. A plain through-opening around the moving hour
     // stud. There is no visible raised washer on either plate face.
     circle([12.01, 1.4], 0.71, 72),
-    circle(p.center, 0.424, 96),
+    // Clearance for the broad cannon teeth in the two dial-side
+    // skins. Keep the original shaft bore beyond the recess floor.
+    circle(p.center, z < -1.88 ? 1.13 : 0.424, 96),
     circle(p.fourth, 0.23),
     // The tall setting wheel meets the face pinion at its upper edge.
     // Relieve the plate at the tooth tips. Preserve the upper bearing.
