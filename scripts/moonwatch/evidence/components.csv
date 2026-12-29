@@ -44,7 +44,7 @@ number,group,part,counterpart,shape,status,reference,comments
 043,tripSpring,upperLever,Operating yoke return spring,Open loop with pierced foot and notched end,physical,DTK 11/12/13,Bend simulated around the anchorage. Contact load unknown.
 044,hammerBolt,lowerPusher,Hammer bolt,Shouldered sliding catch with narrow ends,physical,DTK 14/15,Captures raised hammer. Axial seat and travel inferred.
 045,boltSpring,lowerPusher,Moving leg of bolt spring,Long wire with a short return bend,split,DTK 14/15,Shares a single spring with the bend in 046. Wire section uncertain.
-046,boltGuide,supports,Bolt slot and fixed spring bend,Slot edges represented by rails beside the fixed wire end,proxy,DTK 14/15,Separate guide unconfirmed. Bend belongs to 045. Opening is visible in the plate.
+046,boltGuide,supports,Bolt spring return,Fixed bend and short leg of the wire on the bridge lip,split,DTK 14/15/18,Part of 045. The opening belongs to bridge 002.
 047,brakePivot,supports,Brake pivot screw,Large slotted screw through the brake eye,physical,DTK 9/11/13,Pilot diameter and hidden shoulder inferred.
 048,startPivot,supports,Operating lever guide screws,Two slotted heads over blade slots,composite,DTK 11/12/13,Separate guides grouped together. Pilot depths and relative heights estimated.
 049,buttonScrews,supports,Operating yoke screw,Broad slotted head and stepped seat,physical,DTK 11/13,One screw despite plural group name. Thread depth and yoke location uncertain.
@@ -54,7 +54,7 @@ number,group,part,counterpart,shape,status,reference,comments
 053,switchTail,switchTail,Hour recorder control yoke,"Long curved outer lever with large eye, cap and transverse pin",physical,DTK 7/8/9,Through-plate connection to 064 inferred.
 054,supports,supports,Hour yoke fixing,Slotted shoulder screw through the long yoke,physical,DTK 7/8,Hidden pilot length estimated.
 055,pawl,upperLever,Operating pawl,Short pointed plate with a raised pin,physical,DTK 12/13,Raised pin is distinct from the pusher stud. Its bearing beneath 041 is uncertain.
-056,lowerLever,lowerPusher,Lower pusher interface,Pierced sliding shoe by the hammer bolt,proxy,CHRONOGRAPH-AUDIT.md,Illustrates transfer from 100. No separately identified physical lever here.
+056,lowerLever,lowerPusher,End of the lower pusher rod,Sloping end under the sliding pin,split,DTK 12/14/15,Part of proxy 100. Hidden interface inferred. No separate shoe identified.
 057,resetScale,hammer,No physical counterpart,"Two rings, ticks and pointers in reset section",teaching,EXTERIOR-AUDIT.md,Viewer overlay only. Exclude from physical counts and collision checks.
 058,cannon,motion,Cannon pinion and minute pipe,Hollow stepped tube with flared lip and toothed end,physical,DTK 4/5/6,Fits 013 and carries 091. Friction in running and slipping during setting are prescribed.
 059,motion,motion,Minute wheel and pinion,Solid-web wheel with smaller pierced pinion,composite,DTK 2/39/42/43/45,"Bore runs on fixed post in 007. Sleeve, running fit, axial retention and leaf count inferred."

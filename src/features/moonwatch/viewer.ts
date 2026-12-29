@@ -1155,6 +1155,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
           "hammerBolt",
           "boltSpring",
           "boltGuide",
+          "lowerPusherRod",
           "lowerLever",
           "cam",
           "camPivot",
@@ -1166,6 +1167,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
         ].includes(name);
       else if (braking(v))
         o.visible = [
+          "lowerPusherRod",
           "lowerLever",
           "hammerBolt",
           "boltSpring",
@@ -1281,6 +1283,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
           "barrel",
           "lowerPusher",
           "lowerPusherRod",
+          "lowerLever",
           "lowerSleeve",
           "hours",
           "hourRecorder",
@@ -1298,6 +1301,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
           "resetScale",
           "runner",
           "counter",
+          "lowerPusherRod",
           "lowerLever",
           "hammerBolt",
           "boltSpring",

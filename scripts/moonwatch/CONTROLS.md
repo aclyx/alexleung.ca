@@ -121,7 +121,7 @@ Each heart is fixed to the same shaft as one elapsed-time hand. The replay highl
 | Stage   | What to watch                                                                                                                                                                                |
 | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Held    | The clutch is open and the brake holds the central runner. The sample reading is 3 hours 8 minutes 18 seconds.                                                                               |
-| Release | The lower pusher moves the reset lever. The brake lifts so the seconds wheel can turn.                                                                                                       |
+| Release | The lower stem slides the catch away from the hammer. The brake lifts so the seconds wheel can turn.                                                                                         |
 | Turn    | Two flat hammer faces approach the hearts. Pressure on a curved flank acts off center, rotating the heart and its hand. The two shafts can move different distances and in either direction. |
 | Zero    | Each face reaches the low seat on its heart. The two white dots align with the red markers. The pusher returns. The hammer stays down until the next Start.                                  |
 

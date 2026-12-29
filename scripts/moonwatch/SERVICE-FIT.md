@@ -65,7 +65,13 @@ The [catalogue front](https://github.com/AVisiION/SEENET_GroupC/blob/0f89e75d9da
 
 Changing the scale reference changes the residual. Fit the plain case arc at radius 20.088, holding the abscissa at pixel 409.5 on the front and 799.5 on the back. Use rows 410–565 and 860–1109 respectively and the first opaque sample above 128 of 255. Compare the opposite silhouette within 2.1 model mm of the crown axis. The median excess falls from 17.37 to 9.48 px on the front and from 22.05 to 7.59 px on the back. Scale, center and opacity variations shift those residuals. The two views disagree on pusher projection, so cap reach is unchanged.
 
-The remaining physical proxies are 011 (hidden mainspring), 035 (pickup), 046 (guide walls and wire bend), 056 (input shoe) and 100/102 (pusher rods). A guide wall may be part of a larger bridge. No separate factory shoe has been identified. Only 057 is a teaching overlay. The stem release, loose pink setting, dial backing, actual clamp, seals and retention still need independent views. The minute hand evidence still disagrees, so its length and bend are unchanged.
+### Reset input
+
+DTK 12 and 14 show the screw beside the bolt. A pierced shoe over that screw would remain visible. DTK 15 shows a stepped pin beside a bent wire. The elongated opening stays with the bridge in 18, 21, 23 and 28. Scaling from the two operating guides gives an apparent opening about 1.60–1.67 by 0.89–0.94 model mm. Perspective and the bevel affect the edges.
+
+The model cuts that opening directly into 002. Only the fixed bend of wire 045 remains in group 046. The pin extends under the bridge. The end of the reset rod (056, part of 100) moves with it even in the exploded view. Its inclined face drives the pin before the shorter cross pin reaches the recorder slide. Neither the hidden profile nor the precise shoulder height is visible. [The reset check](evidence/reset_input.py) follows 501 positions. Holding the bolt still causes the ramp and the hammer to strike it before the slide moves.
+
+The remaining proxies are 011 (hidden mainspring), 035 (pickup) and 100/102 (pusher rods, including the hidden end in 056). Only 057 is a teaching overlay. The stem release, loose pink setting, dial backing, actual clamp, seals and retention still need independent views. The minute hand evidence still disagrees, so its length and bend are unchanged.
 
 ## Replay
 

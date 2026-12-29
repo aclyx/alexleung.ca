@@ -516,7 +516,8 @@ def audit():
             ("brakePivot", "cam"), ("brakePivot", "brake"),
             ("startPivot","upperLever"), ("upperPusherRod", "upperLever"), ("pawl", "upperLever"), ("upperLever", "bridge"), ("pawl","levers"), ("upperPusherRod","plate"), ("upperPusherRod","barrel"), ("resetTrip", "hammer"), ("hammer", "hammerBolt"), ("lowerLever", "hammerBolt"),
             ("pawl", "resetTrip"), ("tripSpring", "resetTrip"), ("hammerBolt", "boltSpring"),
-            ("hammerBolt", "boltGuide"), ("boltGuide", "boltSpring"),
+            ("hammerBolt", "boltGuide"), ("hammerBolt", "bridge"), ("boltGuide", "boltSpring"),
+            ("lowerLever", "lowerPusherRod"),
             ("minuteJumper","minuteLeaf"), ("minuteJumper","jumperSeat"),
         ]
         minimum = {pair: math.inf for pair in checks}
@@ -538,11 +539,12 @@ def audit():
                                 ("upperPusherRod","upperLever",.012),
                                 ("pawl","upperLever",.012),
                                 ("pawl","resetTrip",.008), ("tripSpring","resetTrip",.014),
-                                ("hammerBolt","boltGuide",.009), ("boltSpring","hammerBolt",.007),
+                                ("hammerBolt","bridge",.009), ("boltSpring","hammerBolt",.007),
                                 ("boltGuide","boltSpring",.019), ("boltGuide","bridge",.006),
                                 ("minuteJumper","minuteLeaf",.007), ("jumperSeat","minuteLeaf",.007),
                                 ("minuteJumper","jumperSeat",.021), ("jumperSeat","works",0), ("upperPusher","upperPusherRod",.01001),
-                                ("lowerPusher","lowerPusherRod",.00951)]
+                                ("lowerPusher","lowerPusherRod",.00951),
+                                ("lowerLever","lowerPusherRod",.0051)]
             if label.startswith("start"):
                 tracking.append(("cam", "hammer", .008))
             if label.startswith("stop"):
