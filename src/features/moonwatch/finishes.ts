@@ -355,8 +355,9 @@ export function decals(nodes: Record<string, T.Object3D>) {
     // between the fixing and the corner of the cock.
     c.font = "600 15px Arial,sans-serif";
     c.save();
-    c.translate(268, 80);
+    c.translate(267, 78);
     c.rotate(-0.5);
+    c.letterSpacing = "3.5px";
     c.fillText("SWISS", 0, 0);
     c.restore();
     // Serial visible in the steel .004 photograph, specific to that example.
@@ -375,7 +376,7 @@ export function decals(nodes: Record<string, T.Object3D>) {
     for (let i = 0; i < text.length; i++) {
       const a = -1.49 + i * 0.0205;
       c.save();
-      c.translate(162 + 666 * Math.cos(a), 788 + 666 * Math.sin(a));
+      c.translate(162 + 666 * Math.cos(a), 794 + 666 * Math.sin(a));
       c.rotate(a + Math.PI / 2);
       c.fillText(text[i], 0, 0);
       c.restore();
