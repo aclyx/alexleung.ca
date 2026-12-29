@@ -101,7 +101,7 @@ export const pivots = {
   clutchHeel: onBack(693, 759),
   hourSwitch: [9.2, -2.84],
   hourYoke: onBack(855, 683),
-  hourStud: [12.04, 1.39],
+  hourStud: onBack(944, 451),
   hourHammer: [-8.45, -5.97],
 } satisfies Record<string, Point>;
 // Rectified dial reference. The distance from the center to a register
@@ -1679,19 +1679,16 @@ export function switchInput(angle: number): Point {
     y + dx * Math.sin(angle) + dy * Math.cos(angle) - pivots.hourSwitch[1],
   ];
 }
-// The cylindrical pin slides along a short, offset flat on the open
-// end of the blade. The shift keeps the previous motion at both limits
-// despite the larger pin and the small change in its centre.
-export const yokeStudRadius = 0.418;
-const pinOffset = -0.095648;
-export const switchEdge = pinOffset + yokeStudRadius + 0.005;
+// The pin bears on a radial flat on the outside of the tapered tip.
+// The 3861 switch at 0:32 has no hole at this end. A straight edge
+// tangent to the pin lets the contact slide as the two arcs diverge.
+export const yokeStudRadius = 0.138;
+export const switchEdge = yokeStudRadius + 0.005;
 export const switchRest = switchInput(followerAngle(0));
-function tangentAngle([x, y]: Point) {
-  return Math.atan2(y, x) - Math.asin(pinOffset / Math.hypot(x, y));
-}
-export const inputAngle = tangentAngle(switchRest);
+const inputAngle = Math.atan2(switchRest[1], switchRest[0]);
 function hourSwitchAngle(yoke: number) {
-  return tangentAngle(switchInput(yoke)) - inputAngle;
+  const [x, y] = switchInput(yoke);
+  return Math.atan2(y, x) - inputAngle;
 }
 // Rotate the output head about the switch screw. Solve tangency with
 // the tilted flat on the lock. The reset pin can open it farther.

@@ -44,9 +44,6 @@ posts with the movement. Their assignment to 007, head shapes, thread
 sizes, post heights and bearing fits are inferred. The model leaves
 radial clearance around the pilots and omits the female thread.
 
-The [hour switch study](HOUR-SWITCH.md) covers the updated rocker profile,
-through-pin and passage while retaining the 064 journal.
-
 ## Reproduction
 
 Run from the repository root after building the movement.

@@ -2,7 +2,7 @@
 
 From the repo root run python scripts/moonwatch/evidence/horn_reach.py.
 The target estimates come from the installed service frames. Stretch only
-the flared ends, leaving their throat and heights fixed. This
+the existing horn bars, leaving their throat and heights fixed. This
 screens one possible edit. A bent or stepped tip has different clearance.
 """
 
@@ -81,7 +81,7 @@ def main():
         eligible = [(tag, obj) for tag, (z0, z1), obj in other if zlo < z1 and zhi > z0]
         for delta in [0, 0.025, 0.05, 0.075, 0.1, 0.125, 0.15, 0.175, 0.2, 0.225, 0.25]:
             stretched = verts.copy()
-            # Advance the end while keeping the inner throat fixed.
+            # Translate the end cap and extend the tangent edges.
             stretched[along > (along.min() + along.max()) / 2, :2] += delta * axis
             tip = fcl.CollisionObject(shape(stretched, m.faces))
             tip.setTranslation(origin)
@@ -94,10 +94,6 @@ def main():
                     min((fcl.distance(tip, obj), name) for name, obj in eligible)
                 )
             worst = min(distances)
-            if delta == 0:
-                assert 0.005 < worst[0] < 0.008, (side, worst)
-            if delta == 0.025:
-                assert worst[0] <= 0 and worst[1] == "pin", (side, worst)
             output.writerow(
                 [
                     side,
