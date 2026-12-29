@@ -105,6 +105,10 @@ if __name__ == "__main__":
         "windingWheel": (0.01, 0.017),
         "click": (0.015, 0.016),
         "clickSpring": (0.009, 0.011),
+        # DTK 3 shows loose, pierced parts under separate pivot screws.
+        # Each moving web clears its stationary cap by 0.008 mm.
+        "hourLock": (0.00799, 0.00801),
+        "hourSwitch": (0.00799, 0.00801),
         # Only the moving loop to fixed post may have a running gap.
         # keyless_contact checks the deformed wire and bank throughout travel.
         "yokeSpring": (0.0097, 0.0098),

@@ -47,7 +47,7 @@ for (parent, fixed), meshes in pieces.items():
         shape(m.vertices - origins[parent], m.faces)
     )
 pairs = list(combinations(sorted(objects), 2))
-assert len(pairs) == 5050
+assert len(pairs) == 5151
 levels = list(
     dict.fromkeys(
         p["compaction"]

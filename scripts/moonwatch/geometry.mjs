@@ -717,7 +717,8 @@ export function facePinion(
   inner,
   outer,
   phase,
-  finish
+  finish,
+  landWidth = () => 0.74
 ) {
   const step = wheel / teeth;
   const root = x - dedendum * step;
@@ -737,7 +738,9 @@ export function facePinion(
         Math.asin(y / r) + ((space - Math.atan2(y, target)) * teeth) / leaves
       );
     }
-    const half = Math.min(limit - 0.008, (Math.PI / leaves) * 0.74);
+    // The working envelope limits flank width. The back of a
+    // tapered radial land can be narrower still (DTK 44).
+    const half = Math.min(limit - 0.008, (Math.PI / leaves) * landWidth(r));
     if (half <= 0) throw Error("Face tooth tapers to zero");
     return [-half, half].map((a) => [
       r * Math.cos(angle + a),

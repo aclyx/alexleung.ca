@@ -74,7 +74,10 @@ def check_return(scene, controls, rigid):
     bank = obj(wall)
     post = obj(trimesh.util.concatenate(pin))
     assert gap(bank, obj(plate)) <= 0
-    heel = (rest[:, 0] > 0.5) & (rest[:, 1] < -2.9)
+    # Test the entire short leg, including the bend and heel. The
+    # straight contact face on the wall ends above the long leg.
+    heel = (rest[:, 0] > 0.42) & (rest[:, 1] < -0.1)
+    assert -2.27 < rest[heel, 1].min() < -2.23
     toe = (rest[:, 0] < -0.6) & (rest[:, 1] < -3)
     assert heel.any() and toe.any()
     wall_gap, post_gap, travel = [], [], []

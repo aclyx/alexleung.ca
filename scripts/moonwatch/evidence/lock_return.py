@@ -40,10 +40,22 @@ parts = pieces(scene)
 # A stationary boss must connect back to the bed, even when the cap
 # is hidden by other geometry. Tags below identify the five turned feet.
 bosses = {}
+journals = ("hourLock", "hourSwitch")
 for name in names:
-    if name != "dialPlate":
-        for link in links(parts[name]):
-            assert link[5] < 1e-5, (name, link)
+    if name == "dialPlate":
+        continue
+    # Each side of an open pivot must remain connected. Measure the
+    # clearance between moving blade and stationary screw in every pose.
+    fixed_keys = {
+        scene.graph[node][1] for node in scene.graph.nodes_geometry
+        if scene.graph.transforms.parents[node] == name
+        and scene.graph.transforms.edge_data[name, node]["metadata"].get("fixed")
+    }
+    for fixed in ([False, True] if name in journals else [None]):
+        subset = [p for p in parts[name] if fixed is None or (p[0] in fixed_keys) == fixed]
+        assert subset, (name, fixed)
+        for link in links(subset):
+            assert link[5] < 1e-5, (name, fixed, link)
 # Identify the hour supports by their mating axes. Three more posts
 # under the setting spring share the same height range on this plate.
 axes = {name: scene.graph[name][0][:2, 3] for name in moving[:3]}
@@ -91,6 +103,12 @@ for label, phase, rot in series:
         t = rot[name]
         c, s = math.cos(t), math.sin(t)
         bodies[name][False].setRotation(np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.]]))
+    for name in journals:
+        running = gap(bodies[name][False], bodies[name][True])
+        assert 0.00799 < running < 0.00801, (label, phase, name, running)
+    # The free span must still meet its fixed heel when the lock lifts.
+    heel = gap(bodies["lockSpring"][False], bodies["lockSpring"][True])
+    assert heel <= 1e-6, (label, phase, "detached spring", heel)
     hook = gap(bodies["hourLock"][False], bodies["lockSpring"][False])
     assert .00499 < hook < .0053, (label, phase, hook)
     assert abs(hook - between("hourLock", "lockSpring")) < 1e-6
@@ -101,7 +119,7 @@ for label, phase, rot in series:
         group = bodies[seat if seat in moving else "hourBridge"]
         distance = min(gap(boss, b) for b in group.values())
         # Both bridge sockets end 0.069 below the seat. Their receivers
-        # start at 0.075. The three solid posts retain their 0.005 gap.
+        # start at 0.075. The three shoulders retain their 0.005 gap.
         expected = .006 if seat in ("wing", "foot") else .005
         assert abs(distance - expected) < .00001, (label, phase, seat, distance)
         seats.append(distance)

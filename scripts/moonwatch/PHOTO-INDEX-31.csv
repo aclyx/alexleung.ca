@@ -13,19 +13,19 @@
 1,5,Loose screw A,dialSupport,location,491,152,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/54/f4/j/o1080060715760513222.jpg
 1,6,Loose screw B,dialSupport,location,414,213,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/54/f4/j/o1080060715760513222.jpg
 1,7,Loose screw C,dialSupport,location,501,239,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/54/f4/j/o1080060715760513222.jpg
-1,8,Long curved leaf,lockSpring,candidate,872,388,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/54/f4/j/o1080060715760513222.jpg
-1,9,Large slotted fastener,lockSpring,candidate,836,239,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/54/f4/j/o1080060715760513222.jpg
+1,8,Long curved leaf,dialBlade,candidate,872,388,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/54/f4/j/o1080060715760513222.jpg
+1,9,Large slotted fastener,dialBlade,candidate,836,239,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/54/f4/j/o1080060715760513222.jpg
 2,1,Hour wheel and pipe,hourWheel,location,532,411,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/e3/6c/j/o1080086415760513225.jpg
 2,2,Compound wheel,motion,location,633,342,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/e3/6c/j/o1080086415760513225.jpg
-2,3,Broad lower link,hourSwitch,candidate,393,540,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/e3/6c/j/o1080086415760513225.jpg
-2,4,Short upper link,hourLock,candidate,195,368,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/e3/6c/j/o1080086415760513225.jpg
+2,3,Broad lower link,hourLock,candidate,393,540,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/e3/6c/j/o1080086415760513225.jpg
+2,4,Short upper link,hourSwitch,candidate,195,368,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/e3/6c/j/o1080086415760513225.jpg
 2,5,Dark leaf along perimeter,lockSpring,candidate,144,491,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/e3/6c/j/o1080086415760513225.jpg
 2,6,Brown seat,hourBridge,location,458,576,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/e3/6c/j/o1080086415760513225.jpg
 2,7,Purple seat,hourBridge,location,540,604,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/e3/6c/j/o1080086415760513225.jpg
-3,1,Short lever eye,hourLock,candidate,375,162,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/d6/71/j/o1080060715760513226.jpg
-3,2,Slotted end,hourLock,candidate,519,273,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/d6/71/j/o1080060715760513226.jpg
-3,3,Broad rocker eye,hourSwitch,candidate,761,357,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/d6/71/j/o1080060715760513226.jpg
-3,4,Bright end pin,hourSwitch,candidate,874,419,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/d6/71/j/o1080060715760513226.jpg
+3,1,Short lever eye,hourSwitch,candidate,375,162,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/d6/71/j/o1080060715760513226.jpg
+3,2,Slotted end,hourSwitch,candidate,519,273,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/d6/71/j/o1080060715760513226.jpg
+3,3,Broad rocker eye,hourLock,candidate,761,357,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/d6/71/j/o1080060715760513226.jpg
+3,4,Bright end pin,hourLock,candidate,874,419,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/d6/71/j/o1080060715760513226.jpg
 3,5,Long bent leaf,lockSpring,candidate,244,278,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/d6/71/j/o1080060715760513226.jpg
 3,6,Loose screw A,hourSwitch,candidate,566,111,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/d6/71/j/o1080060715760513226.jpg
 3,7,Loose screw B,hourSwitch,candidate,388,270,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/d6/71/j/o1080060715760513226.jpg
@@ -60,9 +60,9 @@
 9,2,Central arm end,hammer,location,589,324,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f9/fd/j/o1080086415760513238.jpg
 9,3,Minute arm end,hammer,location,625,239,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f9/fd/j/o1080086415760513238.jpg
 9,4,Long curved leaf,hammerSpring,location,267,157,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f9/fd/j/o1080086415760513238.jpg
-9,5,Cam screw,cam,location,360,188,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f9/fd/j/o1080086415760513238.jpg
+9,5,Cam screw,camPivot,location,360,188,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f9/fd/j/o1080086415760513238.jpg
 9,6,Triangular cap,arm,location,339,350,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f9/fd/j/o1080086415760513238.jpg
-9,7,Brake pivot,brake,location,437,280,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f9/fd/j/o1080086415760513238.jpg
+9,7,Brake pivot,brakePivot,location,437,280,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f9/fd/j/o1080086415760513238.jpg
 9,8,Drive wheel,drive,location,383,530,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f9/fd/j/o1080086415760513238.jpg
 9,9,Balance cap,balanceCock,location,656,594,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f9/fd/j/o1080086415760513238.jpg
 10,1,Mounting eye,hammerSpring,location,273,468,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/aa/10/j/o1080060715760513240.jpg
@@ -74,8 +74,8 @@
 10,7,Outer catch,hammer,location,874,273,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/aa/10/j/o1080060715760513240.jpg
 10,8,Straight lower end,hammerFeet,location,671,540,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/aa/10/j/o1080060715760513240.jpg
 10,9,Straight right end,hammerFeet,location,897,406,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/aa/10/j/o1080060715760513240.jpg
-11,1,Large slotted pivot,cam,location,383,170,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/2b/j/o1080086415760513243.jpg
-11,2,Operating yoke screw,resetTrip,location,530,105,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/2b/j/o1080086415760513243.jpg
+11,1,Large slotted pivot,camPivot,location,383,170,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/2b/j/o1080086415760513243.jpg
+11,2,Operating yoke screw,buttonScrews,location,530,105,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/2b/j/o1080086415760513243.jpg
 11,3,Return loop,tripSpring,location,663,85,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/2b/j/o1080086415760513243.jpg
 11,4,Connector edge,pawl,location,517,193,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/2b/j/o1080086415760513243.jpg
 11,5,Inner guide,startPivot,location,617,172,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/2b/j/o1080086415760513243.jpg
@@ -97,7 +97,7 @@
 13,6,Triangular rocker,resetTrip,candidate,774,291,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/5b/a9/j/o1080060715760513248.jpg
 13,7,Top cam piece,cam,candidate,388,152,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/5b/a9/j/o1080060715760513248.jpg
 13,8,Pierced cam plate,cam,candidate,589,347,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/5b/a9/j/o1080060715760513248.jpg
-13,9,Two-eye part,cam,candidate,283,478,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/5b/a9/j/o1080060715760513248.jpg
+13,9,Two-eye part,brake,candidate,283,478,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/5b/a9/j/o1080060715760513248.jpg
 13,10,Long narrow strip,camJumper,candidate,221,93,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/5b/a9/j/o1080060715760513248.jpg
 13,11,Large loose screw,camPivot,candidate,597,170,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/5b/a9/j/o1080060715760513248.jpg
 13,12,Short slotted head,brakePivot,candidate,882,216,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/5b/a9/j/o1080060715760513248.jpg
@@ -209,7 +209,7 @@
 28,6,Fork seat,plate,location,594,705,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/69/80/j/o1080086415760513429.jpg
 28,7,Balance bearing,plate,location,640,622,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/69/80/j/o1080086415760513429.jpg
 29,1,Loose train bridge,bridge,location,391,188,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/27/j/o1080060715760513821.jpg
-29,2,Central liner,bridge,location,535,288,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/27/j/o1080060715760513821.jpg
+29,2,Central liner,centerBridge,location,535,288,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/27/j/o1080060715760513821.jpg
 29,3,Large purple seat,bridge,location,429,306,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/27/j/o1080060715760513821.jpg
 29,4,Upper purple seat,bridge,location,509,139,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/27/j/o1080060715760513821.jpg
 29,5,Right purple seat,bridge,location,643,285,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/27/j/o1080060715760513821.jpg
@@ -219,7 +219,7 @@
 29,9,Screw C,bridge,location,525,517,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/27/j/o1080060715760513821.jpg
 29,10,Stem-release cylinder (seat uncertain),bridge,candidate,841,460,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/27/j/o1080060715760513821.jpg
 30,1,Reverse face,bridge,location,465,252,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/19/5f/j/o1080060715760513824.jpg
-30,2,Center liner,bridge,location,494,298,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/19/5f/j/o1080060715760513824.jpg
+30,2,Center liner,centerBridge,location,494,298,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/19/5f/j/o1080060715760513824.jpg
 30,3,Pierced crown wheel,windingWheel,location,342,399,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/19/5f/j/o1080060715760513824.jpg
 30,4,Pawl at upper edge,click,candidate,455,95,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/19/5f/j/o1080060715760513824.jpg
 30,5,Short return leaf,clickSpring,candidate,404,51,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/19/5f/j/o1080060715760513824.jpg
@@ -318,8 +318,8 @@
 45,1,Central liner,plate,location,540,409,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/6f/47/j/o1080086415760513649.jpg
 45,2,Retainer at balance axis,plate,location,622,195,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/6f/47/j/o1080086415760513649.jpg
 45,3,Empty selector recess,plate,location,777,540,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/6f/47/j/o1080086415760513649.jpg
-45,4,Purple bearing by center,plate,location,404,375,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/6f/47/j/o1080086415760513649.jpg
-45,5,Upper purple bearing,plate,location,373,280,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/6f/47/j/o1080086415760513649.jpg
+45,4,Purple bearing by center,dialPlate,location,404,375,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/6f/47/j/o1080086415760513649.jpg
+45,5,Upper purple bearing,dialPlate,location,373,280,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/6f/47/j/o1080086415760513649.jpg
 46,1,Brown center liner,plate,location,543,393,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/7e/e7/j/o1080086415760513650.jpg
 46,2,Upper purple bearing,plate,location,414,419,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/7e/e7/j/o1080086415760513650.jpg
 46,3,Larger purple bearing,plate,location,370,525,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/7e/e7/j/o1080086415760513650.jpg

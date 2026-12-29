@@ -1,5 +1,7 @@
 # Chronograph, pushers and recorders · calibre 3861
 
+The [later service fit](SERVICE-FIT.md) revises the staffs, spring contours, cam journal and the screw by the hammer bolt. The numerical tables below record the earlier inspection.
+
 The two large jewels on the detached chronograph bridge had **reversed identities on both faces** in [the photo index](PHOTO-INDEX-31.csv). The minute jumper and its leaf spring are separate pieces. The first model put the lower pivot outside the flat underside. The [refit](#detached-bridge-refit) checks the whole assembly on both sides, including the rocker and spring mountings.
 
 This comparison starts from `bedce62`. The group numbers follow the earlier movement audit. They identify model assemblies, features and teaching graphics. One manufactured part can occupy several groups. A group can depict many components. Published counts and this mapping cannot establish a complete bill of materials.

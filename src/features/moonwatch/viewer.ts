@@ -52,7 +52,7 @@ import {
 
 // The label anchor is the working face, even on the rear of a tilted watch.
 const tracePlane: Record<string, number> = {
-  escape: escapeLevels.pinion + 0.089,
+  escape: escapeLevels.pinionFace,
   intermediate: trainLevels.intermediate + 0.097,
   coil: 0.04,
   barrel: -0.54,

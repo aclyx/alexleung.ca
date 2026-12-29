@@ -1,5 +1,129 @@
 # Winding, setting and seconds stop · 069–083
 
+## Clutch and selector follow-up
+
+The earlier tables below record the baseline of that study. This section
+updates the 072/073 profiles, the 081/082 shapes and the resulting 083
+clearances. See [Dial side journals](DIAL-JOURNALS.md) for the through
+bearing shared by the yoke and its cap.
+
+### Winding end and groove
+
+The 3861 service shows a toothed silhouette around a round hole in DTK 44.
+The teeth in the previous winding pinion were present on the face but
+hidden in axial projection behind a circular flange. The revised backing
+has 14 scallops. Each face tooth tapers toward its outer tip within the
+crown wheel's working envelope. The outer lands still address 074,
+independently of the 12 modeled clutch dogs at the other end.
+
+| Measurement                        |       DTK 44 | Before | Revised |
+| ---------------------------------- | -----------: | -----: | ------: |
+| 072 radial relief                  | 24.92–28.85% |  0.42% |  26.08% |
+| 073 end diameter ratio             |  0.991–0.994 |  0.589 |   0.986 |
+| 073 length / greatest width        |  1.655–1.666 |  0.603 |   1.054 |
+| 073 upper bound on projected ratio |            — |  1.021 |   1.444 |
+
+Measure 072 from (529,191) in the native 800 × 450 JPEG. The relief is
+one minus the ratio of 5th to 95th percentile outer radii. The 45
+variants vary the centre by one pixel along either axis, vertical
+compression from 0.908 to 0.948 and grayscale cutoff from 154 to 212.
+Count teeth and check angular width at two radii on the **whole** GLB
+projection. A count on the forward lands alone misses a filled web.
+The verifier separates the outer working teeth from the brass collar
+by radius before counting lands on the leading face.
+
+The 073 comparison uses the axis from (418,282) to (361,407) and the
+same cutoffs. Use the first and last 40% of the projection for the end
+diameters. The interpretation of the upper end as the clutch side is
+provisional. Allowing ±4° line uncertainty gives an aspect range of
+1.539–1.666. Dividing the longest 3D chord (2.836) by the minimum
+transverse caliper width (1.9645) bounds the model aspect at any
+orthographic tilt. **The pinion still looks too short.** The camera,
+perspective and the assignment of the visible ends remain uncertain.
+
+The installed parts in DTK 42 constrain the seam better than a free
+rescaling of either pinion. Transferring the stem direction from 13
+plate landmarks gives approximately 23.1 px per model mm. Registering
+locally at the winding leaf centre (629,429) puts the former seam near
+(594,409) and the revised seam near (612,419), against a tentative
+(609,421) pick. Plate registration alone has 10.95 px RMS error. The
+seam lies beside a shadow, so treat this as a bracket. The joint moves
+0.890 toward the winding leaves. The extended cylindrical bore clears
+the round shank and leaves the original square socket, groove, stem
+travel, roller axes and wheel pitches unchanged.
+
+The first broad-flange trial clipped the seconds-stop neck at full pull.
+A chamfer leaves the original thrust land in the groove and clears the
+neck. Across the 360 control poses the horn-to-winding-shoulder gap is
+0.00739–0.01155 and the setting side is 0.00712–0.00951. The ten
+forced yoke thrust probes still reach their intended sides. Pull and
+return remain neutral at samples 9–22 when counted from winding.
+The three affected pairs 073/072, 072/074 and 073/078 passed 11,168
+gear poses and 22,336 forced flank probes. Their gap ranges are
+0.00628, 0.00798–0.00983 and 0.00176–0.00746 respectively.
+
+### Selector outline and spring
+
+DTK 43 shows a broad shoulder, an opposite waist and a rounded end on 081. Align the loose eye at (570,113) and tongue at (422,358), using
+vertical compression 0.90. Compare filled outside silhouettes, excluding
+the eye from scoring. At grayscale 219 the overlap divided by union
+improves from 0.562 to 0.937. The bidirectional nearest-edge 90th
+percentile falls from 15.56 to 2.24 px and the maximum from 26.40 to
+4.12 px. Compression 0.85–0.95 and cutoffs 206, 219 and 229 give
+revised overlaps of 0.916–0.952 and 90th percentiles of 2–3 px.
+The same view informed the fit. The projection cannot resolve the
+section of the peg that drives the slider.
+
+The shorter leg of 082 now banks higher on the same wall. Following
+the loose centre lines from their loop tangents gives a short-to-long
+ratio of about 0.680. The loaded model changes from about 0.995 to
+0.698. The free spring spreads farther than the loaded strip. The wall
+gap is 0.00966 over 33 distinct angles. The forced 0.012 wall probes,
+post clearance and 0.28755 toe travel remain in range. The test checks
+the stationary short leg including the bend. The shape when unloaded,
+the preload and the exact wall contact remain unknown.
+
+### Remaining stop discrepancy
+
+The 083 blank and its motion are unchanged. The larger winding flange
+reduces the absolute minimum reach from 2.549 to 2.158. Even a zero-width
+tip at 22% of the arm length reaches only 1.608. The loose post (463,129),
+bend (210,357) and horn (389,95) give a longer estimate of 23.9%. A
+reflected similarity on the post and bend with 0.92 vertical compression
+puts the model horn near (356,63), about 46 px from the loose pick.
+
+An in-memory trial translated the horn tip toward its pivot, preserving
+the flare and blending to the unchanged body over local Y −2.25 to
+−1.03. The current horn keeps both gaps within 0.005–0.020 in all 33
+pull samples. Shortening by 0.10 succeeds in 19 samples, by 0.20 in
+none. At the loose 23.9% ratio neither shoulder is within 0.399.
+The actual drive is unresolved. An alternate actuator, the groove
+location, camera foreshortening and the fold all merit independent
+3861 views of both detents.
+
+There is also a registration conflict along the long arm. Moving the
+arm's sampled edge by +0.25 in model Y toward the loose trace increases
+the DTK 31 and 34 mean vertical errors from 7.82 and 6.40 to 17.35 and
+12.70 px at threshold 150. Both installed views use 13 separate plate
+landmarks. A common-plane shift would not reconcile these images.
+
+### Reproduction
+
+Use the same environment as the tests below with Shapely 2. Supplying
+the optional native JPEGs also runs the photographic measurements.
+
+```sh
+python scripts/moonwatch/evidence/clutch_profile.py --photo /path/to/img-061.jpg
+python scripts/moonwatch/evidence/selector_outline.py --photo /path/to/img-060.jpg
+python scripts/moonwatch/evidence/stop_horn.py --photo /path/to/img-052.jpg
+python scripts/moonwatch/evidence/keyless_registration.py --photos /path/to/images
+python scripts/moonwatch/evidence/keyless_contact.py
+python scripts/moonwatch/evidence/selector.py
+python scripts/moonwatch/evidence/gears.py
+```
+
+## Earlier study
+
 Baseline `bedce62`. All lengths below are in model millimetres unless labelled in pixels. The supplied PDF of [DTK’s 3861 teardown](https://ameblo.jp/t-watch-blog/entry-12959707282.html), the [stored locations](PHOTO-INDEX-31.csv) and the video crops used by [revision 23](REVISION-23.md) document a single service. Images 048, 051–053 and 059–063 in the PDF extraction correspond to DTK 31, 34–36 and 42–46 in the repository.
 
 ## What changed and why
