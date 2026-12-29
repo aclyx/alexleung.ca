@@ -3,6 +3,7 @@ import {
   BufferGeometry,
   ExtrudeGeometry,
   Float32BufferAttribute,
+  LatheGeometry,
   MathUtils,
   Path,
   Shape,
@@ -206,7 +207,10 @@ function machineDeck(
   }
   // Sweep the folded terminal of the seconds-stop lever around its post.
   for (let i = 0; i <= 12; i++) clear(stopTipAt(i / 12), 0.25, -0.925, 1.73);
-  clear(p.balance, trainDeck ? 0.72 : 0.26, 0, 2.57);
+  // The upper pierced jewel now passes through the steel setting.
+  // Relieve the cock plate only, maintaining clearance at the bevel.
+  if (z === 2.21) clear(p.balance, 0.35, 0, 2.57);
+  else clear(p.balance, trainDeck ? 0.72 : 0.26, 0, 2.57);
   // The stepped hole continues through every ledge over the seat.
   // The two bridge layers overlap by .002 at the bearing floor.
   if (trainDeck === "intermediate") {
@@ -648,10 +652,25 @@ function bridges() {
     );
   });
   trainScrew(trainSeats.counter);
-  // The round insert next to the blade fills the 1.22 opening
-  // in DTK 23 and 28. DTK 29 shows a loose plug. Its underside
-  // is inferred. Start at the exposed shoulder of this bore.
-  disc(-12.07, 1.7, 1.734, 0.642, 0.415, "steel", 0.009);
+  // DTK 28–30. The loose cylinder has a substantial side wall. Fit
+  // the existing candidate insert down the existing bridge opening.
+  // The internal step, running fit and lower face are inferred. There
+  // is no established through path from this insert to the setting lever.
+  const insert = new LatheGeometry(
+    [
+      [0, 1.056],
+      [0.572, 1.056],
+      [0.581, 1.065],
+      [0.581, 1.77],
+      [0.633, 1.77],
+      [0.642, 1.779],
+      [0.642, 2.14],
+      [0.633, 2.149],
+      [0, 2.149],
+    ].map(([r, z]) => new Vector2(r, z)),
+    48
+  );
+  add(insert.rotateX(Math.PI / 2), "steel", -12.07, 1.7, 0);
   // DTK 23, 28 and 29 show one striped face from the centre bushing
   // to the rim, pierced by the same holes as the blank underneath it.
   // DTK 29 and the film at 5:54 show the stripes continuing to
@@ -970,15 +989,17 @@ function bridges() {
   // The .004 macro resolves two opposed spring tongues over the cap
   // jewel, the radial gaps at three and nine, and a stepped outer setting.
   const xy = p.balance;
-  ring(...xy, 2.387, 0.365, 0.254, 0.193, "ruby", 0.008, 80);
-  disc(...xy, 2.665, 1.99, 0.11, "steel");
+  // An endstone needs an open path from the pierced jewel. The hidden
+  // journal length and the two stepped steel seats are inferred.
+  ring(...xy, 2.387, 0.365, 0.254, 0.468, "ruby", 0.008, 80);
+  ring(...xy, 2.665, 1.99, 0.365, 0.11, "steel", 0.013, 80);
   ring(...xy, 2.77, 1.96, 1.838, 0.127, "chrome", 0.042);
   ring(...xy, 2.77, 1.84, 1.24, 0.195, "brushed", 0.036);
   ring(...xy, 2.766, 1.266, 1.185, 0.149, "dark");
-  disc(...xy, 2.77, 1.191, 0.118, "steel");
+  ring(...xy, 2.77, 1.191, 0.365, 0.118, "steel", 0.013, 80);
   ring(...xy, 2.885, 1.164, 0.867, 0.178, "polish");
   ring(...xy, 2.888, 0.885, 0.717, 0.185, "dark");
-  disc(...xy, 2.891, 0.718, 0.185, "ruby", 0.071);
+  disc(...xy, 2.888, 0.718, 0.188, "ruby", 0.071);
   ring(...xy, 3.071, 0.72, 0.661, 0.042, "gold");
   const cap = new Shape();
   cap.moveTo(0.861, 0.075);

@@ -393,7 +393,7 @@ export function disc(x, y, z, r, h, finish, edge) {
 export const cockMount = {
   screw: [-4.35, 11.58, 0.41],
   near: [-2.84, 12.59, 0.405],
-  far: [-7.37, 10.24, 0.39],
+  far: [-7.55, 10.24, 0.39],
   landing: 0.96,
 };
 export const settingWindow = [3.05, 7.025];

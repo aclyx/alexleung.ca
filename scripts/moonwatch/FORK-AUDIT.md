@@ -37,7 +37,15 @@ For the [second service](https://www.bilibili.com/video/BV1dUZ4B2EYr/?t=344), th
 | −1         |                20,481 |           1,161 |            778.57, 594 |
 | +1         |                20,570 |           1,162 |            772.21, 593 |
 
-These areas describe the **model alone** on the 1080 × 747 reference grid. The offline DTK 27 JPEG (044, SHA-256 `2985136a3364ed38aec0b7a23b4b38be27f67094202516ce101a2e97374efcea`) is 800 × 553. Scale only the pixel-centre controls and crops to that native grid. The four-point residual is 2.091 px. With a planar fit and grey threshold 195, whole-outline intersection over union is **0.6466**, distal tail overlap **0.2106**. The predicted end (573.77, 439) misses the observed (567.50, 429) by **11.80 px**. Across thresholds 175, 195 and 215 and all three depth settings, the ranges are 0.5869–0.6739 for the whole fork, 0.1554–0.3504 for the distal tail and 10.90–15.16 px for the end error. The tail is a genuine discrepancy in this projection. A second loose orientation would help separate outline and depth before changing the bank contacts.
+These **pre-trim** areas describe the **model alone** on the 1080 × 747 reference grid. The offline DTK 27 JPEG (044, SHA-256 `2985136a3364ed38aec0b7a23b4b38be27f67094202516ce101a2e97374efcea`) is 800 × 553. Scale only the pixel-centre controls and crops to that native grid. The four-point residual is 2.091 px. With a planar fit and grey threshold 195, whole-outline intersection over union is **0.6466**, distal tail overlap **0.2106**. The predicted end (573.77, 439) misses the observed (567.50, 429) by **11.80 px**. Across thresholds 175, 195 and 215 and all three depth settings, the ranges are 0.5869–0.6739 for the whole fork, 0.1554–0.3504 for the distal tail and 10.90–15.16 px for the end error. The tail is a genuine discrepancy in this projection. A second loose orientation would help separate outline and depth before changing the bank contacts.
+
+### Free end beyond the banks
+
+The revised cap ends at 1.389 from the staff along the tail axis, previously 1.475. Both straight banking faces continue past the working tangencies. The cap depth is an estimate constrained by those faces. The two pins, horns, jewels and motion are untouched.
+
+Using the identical native fit at 195, the distal area drops from 511 to **447 px** against 449 observed. Distal overlap rises from 0.2106 to **0.2308** and whole-outline overlap from 0.6466 to **0.6500**. At (577.24, 435) the end is now 6 px too low and 9.74 px too far right. Its total miss falls only from 11.80 to 11.44 px. Across all nine combinations the whole outline improves each time, the distal overlap improves in six and the end error improves in seven. A depth sign of −1 gives a slightly worse distal overlap at all three thresholds. The new end errors span 10.08–15.00 px. Keep the lateral discrepancy open pending a second view.
+
+[The holdout test](evidence/test_fork.py) also stretches the tip without moving the controls and rejects the resulting excess area. [Banking](evidence/banking.py) checks 721 live poses and 521 uniformly spaced angles. At either end the working gap remains 0.00109–0.00110 and the opposite gap exceeds 0.330. Both 2.5% overtravels foul a pin as intended.
 
 The archived [pinion and long-tooth picks](evidence/pinion_profile.py) give apparent major radii of 42.91 and 142.27 px, a ratio of 0.302 against 0.314 before the [paired train fit](TRAIN-MESH.md) and 0.302 after. Leave-one-out RMS errors are 1.61 and 6.39 px. Different heights, obliquity and the choice of visible tips limit this comparison. Thirteen picks do not prove a factory leaf count.
 
@@ -57,6 +65,17 @@ Pairing the flat tip corners excludes the asymmetric bevel. All eight short poin
 
 [Banking](evidence/banking.py) gives minimum stop gaps of 0.001089 and 0.001100 with interference at 2.5% overtravel. [Draw](evidence/draw.py) checks both banks on every long tooth and detects jamming if recoil is omitted. The [roller check](evidence/regulator.py) measures a minimum direct-impulse gap of 0.009934 in 721 samples. Actual energy transfer, contact timing and endshake cannot be inferred from the prescribed poses.
 
+### What each beat can drive
+
+[The impulse probe](evidence/impulse.py) reads 1,101 viewer samples on each release, including the settled locks at either end. It uses the closest points on the exported solids. For a compressive contact to be plausible, a small wheel advance with the follower held must close the gap, and advancing the follower in its own direction must open it. The signs of the two moment arms test this condition. The probe then checks the distances under separate positive and negative angular increments. Feeding it the opposite beat must fail.
+
+| Path                             | Closest gap | Near samples | Compatible | Longest interval in release progress |
+| -------------------------------- | ----------: | -----------: | ---------: | -----------------------------------: |
+| Long star to direct roller jewel |    0.009928 |          257 |        109 |                          0.502–0.590 |
+| Short star to middle pallet      |    0.006170 |          574 |        302 |                          0.104–0.382 |
+
+The 0.016 proximity threshold comes from the earlier roller test. A compatible interval also requires both locking stones and the idle impulse path to be clear, the roller pin between nearby horns and both moment arms away from zero. Other near samples fail one or more of those conditions. Even the compatible samples have positive gaps. This is a kinematic opportunity for impulse under a smaller running gap. It does not show contact under load, a factory impulse duration or a physical transfer of energy. The teardown constrains the two levels and the three stones, but cannot establish their dynamic phases.
+
 ## Replay
 
 Use the assembly Python environment, Pillow, SciPy and the project Node version from the repository root.
@@ -66,6 +85,7 @@ python scripts/moonwatch/evidence/test_fork.py
 python scripts/moonwatch/evidence/fork_registration.py
 python scripts/moonwatch/evidence/fork_clearance.py
 python scripts/moonwatch/evidence/regulator.py
+python scripts/moonwatch/evidence/impulse.py
 python scripts/moonwatch/evidence/banking.py
 python scripts/moonwatch/evidence/lock.py
 python scripts/moonwatch/evidence/lock.py --beats

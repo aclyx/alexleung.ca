@@ -124,11 +124,10 @@ def est(i, points):
     return np.array(centers)
 
 
-def main():
-    _, parts = surfaces()
+def bridge_controls():
     axes = live_axes(MODEL)
     seats = read_seats(MODEL)
-    control = np.array(
+    return np.array(
         [
             axes["fork"],
             axes["escape"],
@@ -137,6 +136,11 @@ def main():
             axes["balance"],
         ]
     )
+
+
+def main():
+    _, parts = surfaces()
+    control = bridge_controls()
     measured = np.array([parts[tag].bounds.mean(0)[:2] for tag in PINS])
     radii = np.array([np.ptp(parts[tag].vertices[:, 0]) / 2 for tag in PINS])
     out = csv.writer(sys.stdout)
