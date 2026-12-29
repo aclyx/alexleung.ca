@@ -1,6 +1,7 @@
 """Test the hour recorder pickup on the exported triangles.
 
-Run from the repository root with the dependencies of dial_journals.py.
+Run from the repository root with the dependencies of dial_journals.py,
+Pillow and SciPy. The tip projection uses hour_switch_fit.py.
 An optional GLB argument allows the previous asset as a negative control.
 The dtK 3861 observations, fit limits and model dimensions are in HOUR-SWITCH.md.
 """

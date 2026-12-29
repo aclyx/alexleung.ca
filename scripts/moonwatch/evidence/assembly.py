@@ -350,7 +350,10 @@ def audit():
             print(prefix, "balance to stop", ends, "max projection error", max(errors))
             if prefix == "in":
                 ends.reverse()
-            if not (1.099 < ends[0] < 1.107 and .51 < ends[1] < .518 and ends[2] < .01):
+            # At half pull the relocated horn puts the terminal 0.50358
+            # from the nominal circle. Preserve the same 0.008 band
+            # for the faceted rim as before the groove correction.
+            if not (1.099 < ends[0] < 1.107 and .503 < ends[1] < .511 and ends[2] < .01):
                 raise ValueError("Stop blade does not reach and release the rim")
         for cam in ["heart","minuteHeart"]:
             for key in ("start0", "zero38", "zero58"):

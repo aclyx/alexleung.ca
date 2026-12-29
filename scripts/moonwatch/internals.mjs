@@ -176,37 +176,46 @@ export function regulator(blindSeats) {
   const horn = axis(bearingTo(p.fork, p.balance));
   const pin = axis(bearingTo(p.balance, p.fork));
   const jewel = axis(direct);
-  // The horns straddle the impulse pin below the direct impulse stone.
-  // The loose fork has one arm between the staff and the outer stone.
-  // Step its end down to the horns. The vertical section is inferred.
-  const heel = new Shape();
-  heel.moveTo(...tip(0.28, -1.31));
-  heel.quadraticCurveTo(...tip(0.41, -1.32), ...tip(0.46, -1.49));
-  heel.quadraticCurveTo(...tip(0.2, -1.75), ...tip(-0.12, -1.56));
-  heel.lineTo(...tip(-0.13, -1.38));
-  heel.closePath();
-  slab(heel, long - 0.08, 0.19, "steel", 0.009);
-  bar(...horn(1.43, -0.24), ...horn(1.69), long - 0.083, 0.21, 0.066, "steel");
+  // In DTK 27 a continuous shoulder broadens from the heel and
+  // curves up to both horns. Recess the guard between the cheeks.
+  // Keep the lower level and working throat around the roller pin.
+  const root = new Shape();
+  const cheekBevel = 0.00945;
+  const seam = 1.75 - cheekBevel;
+  const halfGap = 0.157 - 0.0525 - cheekBevel;
+  root.moveTo(...horn(1.26, -0.43));
+  root.quadraticCurveTo(...horn(1.25, -0.62), ...horn(1.42, -0.65));
+  root.bezierCurveTo(
+    ...horn(1.615, -0.662),
+    ...horn(seam, -0.531),
+    ...horn(seam, -0.327)
+  );
+  root.lineTo(...horn(seam, -halfGap));
+  root.bezierCurveTo(
+    ...horn(1.58, -halfGap),
+    ...horn(1.58, halfGap),
+    ...horn(seam, halfGap)
+  );
+  root.lineTo(...horn(seam, 0.383));
+  root.bezierCurveTo(
+    ...horn(1.43, 0.383),
+    ...horn(1.295, 0.205),
+    ...horn(1.26, -0.43)
+  );
+  root.closePath();
+  slab(root, long - 0.085, 0.07, "chrome", 0);
   for (const side of [-1, 1]) {
-    bar(
-      ...horn(1.65),
-      ...horn(1.72, side * 0.157),
-      long - 0.085,
-      0.105,
-      0.07,
-      "chrome"
-    );
     // DTK 27. The cheeks flare out behind the tips. Keep the
     // straight impulse faces and roll their ends into the flare.
     const cheek = new Shape();
-    cheek.moveTo(1.72, -0.0525);
+    cheek.moveTo(1.75, -0.0525);
     cheek.lineTo(1.863, -0.0525);
     cheek.absarc(1.863, 0, 0.0525, -Math.PI / 2, -0.5);
-    cheek.bezierCurveTo(1.938, 0.028, 1.936, 0.108, 1.999, 0.141);
-    cheek.quadraticCurveTo(2.004, 0.154, 1.956, 0.17);
-    cheek.quadraticCurveTo(1.9, 0.171, 1.86, 0.156);
-    cheek.quadraticCurveTo(1.749, 0.13, 1.6885, 0.042);
-    cheek.absarc(1.72, 0, 0.0525, Math.atan2(0.042, -0.0315), 1.5 * Math.PI);
+    cheek.bezierCurveTo(1.932, 0.01, 1.948, 0.09, 2.002, 0.131);
+    cheek.quadraticCurveTo(2.014, 0.144, 1.973, 0.157);
+    const edge = side > 0 ? 0.2165 : 0.134;
+    cheek.quadraticCurveTo(1.893, edge, 1.75, edge);
+    cheek.closePath();
     const profile = new Shape(
       cheek.getPoints(8).map(({ x, y }) => {
         const [u, v] = horn(x, side * (0.157 + y));
@@ -214,61 +223,86 @@ export function regulator(blindSeats) {
       })
     );
     contact(side > 0 ? "hornRight" : "hornLeft", () =>
-      slab(profile, long - 0.085, 0.07, "chrome", 0.00945)
+      slab(profile, long - 0.085, 0.07, "chrome", cheekBevel)
     );
   }
   // DTK 27. The two outer stone seats have different angles and
   // lengths. The narrow waist between them supports the middle stone.
+  // Both portions of the web meet on one section. Its dividing
+  // plane marks the boundary of the contact tag only.
+  const neck = axis(banking.direction);
+  const near = neck(0.475, -0.212);
+  const far = neck(0.475, 0.181);
   const body = new Shape();
-  body.moveTo(...tip(-0.38, 0.28));
+  body.moveTo(...near);
   body.bezierCurveTo(
-    ...tip(-0.08, 0.44),
-    ...tip(-0.1, 0.63),
-    ...tip(-0.23, 0.83)
+    ...neck(0.246, -0.228),
+    ...tip(-0.085, 0.649),
+    ...tip(-0.245, 0.857)
   );
-  body.quadraticCurveTo(...tip(-0.42, 0.99), ...tip(-0.344, 1.32));
-  body.quadraticCurveTo(...tip(-0.32, 1.42), ...tip(0.07, 1.35));
-  body.lineTo(...tip(0.38, 1.17));
+  body.quadraticCurveTo(...tip(-0.418, 1.007), ...tip(-0.344, 1.327));
+  body.quadraticCurveTo(...tip(-0.296, 1.444), ...tip(0.073, 1.383));
+  body.quadraticCurveTo(...tip(0.31, 1.242), ...tip(0.38, 1.17));
   body.quadraticCurveTo(...tip(0.45, 1.05), ...tip(0.193, 0.916));
   body.bezierCurveTo(
-    ...tip(0.006, 0.756),
-    ...tip(0.18, 0.372),
-    ...tip(0.669, 0.211)
-  );
-  body.quadraticCurveTo(...tip(0.82, 0.162), ...tip(0.76, -0.266));
-  body.bezierCurveTo(
-    ...tip(0.73, -0.406),
-    ...tip(0.12, -0.2),
-    ...tip(-0.024, -0.674)
+    ...tip(-0.088, 0.706),
+    ...tip(0.103, 0.389),
+    ...tip(0.698, 0.2)
   );
   body.bezierCurveTo(
-    ...tip(-0.096, -1.085),
-    ...tip(-0.055, -1.413),
-    ...tip(0.127, -1.314)
+    ...tip(0.838, 0.132),
+    ...tip(0.792, 0.015),
+    ...tip(0.797, -0.292)
+  );
+  body.bezierCurveTo(
+    ...tip(0.751, -0.452),
+    ...tip(0.095, -0.208),
+    ...tip(-0.051, -0.674)
+  );
+  body.bezierCurveTo(
+    ...tip(-0.088, -1.035),
+    ...tip(-0.104, -1.481),
+    ...tip(0.153, -1.316)
   );
   body.lineTo(...tip(0.402, -1.113));
-  body.quadraticCurveTo(...tip(0.47, -1.25), ...tip(0.4, -1.47));
-  body.quadraticCurveTo(...tip(0.338, -1.79), ...tip(0.052, -1.802));
-  body.quadraticCurveTo(...tip(-0.255, -1.77), ...tip(-0.253, -1.4));
-  body.lineTo(...tip(-0.38, -0.26));
-  body.quadraticCurveTo(...tip(-0.384, -0.07), ...tip(-0.535, 0.048));
+  body.quadraticCurveTo(...tip(0.522, -1.262), ...tip(0.462, -1.489));
+  body.quadraticCurveTo(...tip(0.344, -1.904), ...tip(0.075, -1.876));
+  body.quadraticCurveTo(...tip(-0.217, -1.705), ...tip(-0.24, -1.42));
+  body.quadraticCurveTo(...tip(-0.293, -0.746), ...tip(-0.355, -0.319));
+  body.bezierCurveTo(...tip(-0.37, -0.077), ...neck(0.386, 0.2), ...far);
   body.closePath();
-  slab(body, short, 0.085, "silver", 0.007);
-
+  const heel = new Shape();
+  heel.moveTo(...tip(0.28, -1.31));
+  heel.quadraticCurveTo(...tip(0.41, -1.32), ...tip(0.46, -1.49));
+  heel.quadraticCurveTo(...tip(0.2, -1.75), ...tip(-0.12, -1.56));
+  heel.lineTo(...tip(-0.13, -1.38));
+  heel.closePath();
+  function footprint(geo) {
+    const { position, normal } = geo.attributes;
+    const top = [];
+    for (let i = 0; i < position.count; i += 3) {
+      if (normal.getZ(i) <= 0) continue;
+      top.push([
+        [i, i + 1, i + 2].map((j) => [position.getX(j), position.getY(j)]),
+      ]);
+    }
+    return union(...top);
+  }
+  const seats = [];
   // DTK 27 resolves the outer ruby outlines but not their locking
   // faces. These two small facets are inferred. At either bank the
   // leading corner of a long tooth must stop on the flat before a
   // short tooth can catch the middle ruby. Keep a small drawing gap.
   function pallet(name, points, z = long + 0.009, height = 0.181) {
-    contact(name, () =>
-      slab(
-        points.map(([x, y]) => tip(x, y)),
-        z,
-        height,
-        "ruby",
-        0.005
-      )
+    const { geo, bevel } = slabGeometry(
+      points.map(([x, y]) => tip(x, y)),
+      height,
+      0.005
     );
+    contact(name, () => add(geo, "ruby", 0, 0, z + bevel));
+    // Project the flat and its bevel together. A slot cut from just
+    // the top facet would leave metal inside the thick locking wall.
+    seats.push(footprint(geo));
   }
   pallet("entry", [
     [0.3886626, 1.0139407],
@@ -301,38 +335,75 @@ export function regulator(blindSeats) {
     0.092
   );
 
-  // The narrow parallel section runs between the posts. The stepped
-  // shoulders stay clear of both pins at either end of the swing.
-  const bevel = 0.005;
-  const width = banking.halfWidth - bevel;
-  const tail = new Shape();
-  tail.moveTo(0, -0.225);
-  // The loose fork shows a swept neck, widest just inside the
-  // banking faces. Keep the two straight contact lands in place.
-  tail.bezierCurveTo(0.37, -0.192, 0.5, -0.249, 0.755, -0.249);
-  tail.bezierCurveTo(0.86, -0.249, 0.89, -0.161, 0.995, -0.151);
-  tail.lineTo(1.06, -width);
-  // DTK 27 shows a shorter rounded end beyond the banking faces.
-  // Keep the straight flanks past both contact points at u ≈ 1.338.
-  tail.lineTo(1.344, -width);
-  tail.absellipse(1.344, 0, 0.04, width, -Math.PI / 2, Math.PI / 2, false);
-  tail.lineTo(0.995, width);
-  tail.lineTo(0.898, 0.118);
-  tail.quadraticCurveTo(0.55, 0.116, 0, 0.226);
-  tail.closePath();
-  contact("forkTail", () =>
-    slab(tail, short - 0.001, 0.087, "silver", bevel, 0, 0, banking.direction)
+  // Cut matching channels in the web and the lower heel. The jewel
+  // backs and the depth of the seats are functional estimates.
+  function slotted(plate, z, height, finish) {
+    const cuts = difference(plate, ...seats);
+    if (cuts.length !== 1) throw Error("Detached fork seat");
+    const points = (path) =>
+      path.slice(0, -1).map(([x, y]) => new Vector2(x, y));
+    const [rim, ...holes] = cuts[0];
+    const face = new Shape(points(rim));
+    face.holes.push(...holes.map((h) => new Path(points(h))));
+    slab(face, z, height, finish, 0);
+  }
+  slotted(
+    [heel.getPoints(8).map(({ x, y }) => [x, y])],
+    long - 0.015,
+    short - long + 0.015,
+    "steel"
   );
-  disc(0, 0, short - 0.012, 0.269, 0.135, "chrome");
+
+  // The loose tail retains its broader shoulder until the step into
+  // the two banking lands. Leave the tangencies at u ≈ 1.338 intact.
+  const tail = new Shape();
+  const width = banking.halfWidth;
+  tail.moveTo(...near);
+  tail.bezierCurveTo(
+    ...neck(0.56, -0.207),
+    ...neck(0.64, -0.23),
+    ...neck(0.755, -0.23)
+  );
+  tail.bezierCurveTo(
+    ...neck(0.915, -0.23),
+    ...neck(0.897, -0.203),
+    ...neck(1.0, -0.159)
+  );
+  tail.lineTo(...neck(1.06, -width));
+  tail.lineTo(...neck(1.344, -width));
+  tail.bezierCurveTo(
+    ...neck(1.409, -width),
+    ...neck(1.409, width),
+    ...neck(1.344, width)
+  );
+  tail.lineTo(...neck(1.084, width));
+  tail.bezierCurveTo(
+    ...neck(1.012, width),
+    ...neck(1.009, 0.173),
+    ...neck(0.926, 0.173)
+  );
+  tail.bezierCurveTo(...neck(0.712, 0.173), ...neck(0.587, 0.154), ...far);
+  tail.closePath();
+  // Same twenty flats as the staff. The visible rim at the pivot
+  // is roughly 21 px across in DTK 27. The underside is inferred.
+  const bore = Array.from({ length: 20 }, (_, i) => axis((i * tau) / 20)(0.16));
+  slotted(
+    [body.getPoints(12).map(({ x, y }) => [x, y]), bore],
+    short,
+    0.085,
+    "silver"
+  );
+  contact("forkTail", () => slab(tail, short, 0.085, "silver", 0));
+  ring(0, 0, short + 0.085, 0.194, 0.16, 0.038, "chrome", 0.006);
   disc(0, 0, -0.775, blindSeats.fork, 0.21, "polish");
-  disc(0, 0, -0.58, 0.16, 1.969, "steel");
+  disc(0, 0, -0.565, 0.16, 1.942, "steel");
   disc(0, 0, 1.377, 0.076, 0.054, "polish", 0.002);
 
   // A guard projects beneath the impulse pin, through the crescent
   // in the safety roller. Its height and reach are inferred.
-  disc(...horn(1.63), long - 0.211, 0.098, 0.166, "steel");
+  disc(...horn(1.56), long - 0.14, 0.053, 0.055, "steel", 0.004);
   contact("guard", () =>
-    bar(...horn(1.63), ...horn(2.26), long - 0.218, 0.18, 0.078, "gold")
+    bar(...horn(1.56), ...horn(2.254), long - 0.218, 0.18, 0.078, "gold")
   );
   part("roller", 0, p.balance, 0, "balance");
   const safety = new Shape();

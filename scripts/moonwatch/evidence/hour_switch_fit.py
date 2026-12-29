@@ -1,6 +1,7 @@
 """Compare loose dtK 3861 parts with the exported GLB. See HOUR-SWITCH.md.
 
-Run hour_switch_fit.py DTK_DIRECTORY [PREVIOUS_GLB]. Requires Shapely 2.
+Run hour_switch_fit.py DTK_DIRECTORY [PREVIOUS_GLB].
+Use the assembly.py environment with Shapely 2, Pillow and SciPy.
 The 800 px JPEGs are the embedded originals from the dtK PDF print.
 Pixels start at the upper left. Coordinates refer to pixel edges.
 """

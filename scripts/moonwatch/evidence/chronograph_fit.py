@@ -243,7 +243,7 @@ def compare(scene, name, source, check):
             min_iou, limit_px = {
                 "clutchSpring": (0.55, 17),
                 "camJumper": (0.50, 18),
-                "hammerSpring": (0.30, 38),
+                "hammerSpring": (0.39, 32),
             }[name]
             assert overlap > min_iou and np.quantile(miss, 0.95) < limit_px
         print(
