@@ -3221,7 +3221,7 @@ const seats = [
   ["balance", "plate", -1.78, 0.095, 0.113],
   ["center", "centerBridge", 2.1, 0.43, 0.448],
   ["third", "centerBridge", 2.1, 0.151, 0.169],
-  ["fourth", "bridge", 1.2, 0.27, 0.288],
+  ["fourth", "bridge", 1.2, 0.322, 0.34],
   ["intermediate", "intermediateBridge", 2.446, 0.128, 0.147],
   ["escape", "escapeBridge", 1.427, 0.076, 0.094],
   ["fork", "escapeBridge", 1.427, 0.076, 0.094],

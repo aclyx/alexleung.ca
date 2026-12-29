@@ -618,7 +618,7 @@ function bridges() {
   // The fourth staff passes through a jewel below the split drive.
   // The running clearance and axial section are modeled.
   ring(...p.fourth, 1.082, 0.653, 0.508, 0.25, "polish", 0.012, 96);
-  ring(...p.fourth, 1.077, 0.522, 0.288, 0.261, "ruby", 0.008, 96);
+  ring(...p.fourth, 1.077, 0.522, 0.34, 0.261, "ruby", 0.008, 96);
   // A round lip remains around the empty pivot in DTK 23 and 28.
   // Keep the whole split shoulder supported at the edge of the well.
   // The exposed radius measures about 0.39 in DTK 21 and 23. Keep the

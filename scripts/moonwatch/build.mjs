@@ -358,10 +358,14 @@ for (const [i, id] of ["center", "third", "fourth"].entries()) {
     id === "center" ? 0.423 : bore
   );
   // The center and third journals extend through the upper ledge.
-  const top = id === "third" ? 2.057 : id === "center" ? 2.145 : 1.675;
+  const top = id === "third" ? 2.057 : id === "center" ? 2.145 : 1.701;
   // DTK 31 shows the stepped open pipe. Its narrower lower section
   // still passes through the mainplate and into the cannon pinion.
-  const shoulder = id === "center" ? 1.25 : top - 0.006;
+  // The fourth staff steps up at the end of the flutes. Carry its
+  // broader shoulder through the bridge jewel before necking down
+  // into the split drive. The lower plate journal stays narrow.
+  const shoulder =
+    id === "center" ? 1.25 : id === "fourth" ? high - 0.01 : top - 0.006;
   const journal = id === "third" ? -0.58 - thirdSeatDrop : -0.58;
   if (id === "center")
     ring(0, 0, journal, radius, bore, shoulder - journal, "steel", 0.009, 72);
@@ -385,6 +389,7 @@ for (const [i, id] of ["center", "third", "fourth"].entries()) {
     disc(0, 0, -3.761, registerPostRadius, 3.216, "polish");
     // Same staff on both sides. Leave the split tube with the wheel
     // on lift and expose the journal that enters the drive from below.
+    ring(0, 0, high - 0.002, 0.322, 0, top - 0.055 - high, "steel", 0.009, 96);
     disc(0, 0, 1.654, 0.173, 1.368, "steel");
     disc(0, 0, 3.01, 0.154, 0.045, "polish");
   }
@@ -399,7 +404,9 @@ for (const [i, id] of ["center", "third", "fourth"].entries()) {
     ring(0, 0, 2.024, 0.622, 0.421, 0.022, "steel", 0.004, 96);
   } else {
     ring(0, 0, depths[i + 1] + 0.15, 0.56, 0.255, 0.052, "brass");
-    ring(0, 0, top - 0.065, 0.23, bore, 0.065, "chrome");
+    if (id === "fourth")
+      ring(0, 0, top - 0.065, 0.322, bore, 0.065, "chrome", 0.009, 96);
+    else ring(0, 0, top - 0.065, 0.23, bore, 0.065, "chrome");
   }
 }
 regulator(blindSeats);
