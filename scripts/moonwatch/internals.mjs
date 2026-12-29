@@ -587,13 +587,16 @@ export function dialWorks() {
   part("cannon", -2.19, p.center, 0, "motion");
   // Keep the inner friction land on the centre arbor. The broader
   // stepped tube outside it follows the loose 3861 pinion at 0:42.
-  gear(a.pinion, a.leaves, -2.29, 0.14, "steel", 0, pinionPhase(a), {
+  // DTK 5 shows axial tooth walls at the broad end. Keep the full
+  // overlap with the minute wheel and sink the remainder into the
+  // shallow centre recess. The bearing and upper deck stay closed.
+  gear(a.pinion, a.leaves, -2.29, 0.406, "steel", 0, pinionPhase(a), {
     bore: 0.43,
   });
   ring(0, 0, -3.905, 0.495, 0.384, 1.765, "chrome", 0.008, 96);
-  ring(0, 0, -3.938, 0.577, 0.452, 0.617, "steel", 0.012, 96);
-  ring(0, 0, -2.825, 0.586, 0.46, 0.541, "steel", 0.012, 96);
-  ring(0, 0, -4.173, 0.535, 0.348, 0.277, "polish", 0.01, 96);
+  ring(0, 0, -3.938, 0.618, 0.452, 0.617, "steel", 0.012, 96);
+  ring(0, 0, -2.825, 0.622, 0.46, 0.541, "steel", 0.012, 96);
+  ring(0, 0, -4.28, 0.535, 0.348, 0.384, "polish", 0.01, 96);
   part("motion", -2.2, p.motion);
   // DTK 43 shows daylight through the pinion (about 14 px radius
   // against 122 px to the wheel tips). The sleeve section is inferred.

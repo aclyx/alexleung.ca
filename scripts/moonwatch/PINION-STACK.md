@@ -1,0 +1,75 @@
+# Cannon and sliding pinion profiles
+
+The [DTK 3861 teardown](https://ameblo.jp/t-watch-blog/entry-12959707282.html)
+shows a loose stepped pinion beside the hour wheel in DTK 5 and a
+two-ended pinion with a narrow groove beside the stem in DTK 44. Their
+placement and outlines support the assignments to 058 and 073. The
+photos do not establish their hidden sections or camera tilt. Both
+model bodies still look short.
+
+| Loose outline | Photo span / width | Side view before → after | Upper bound before → after |
+| ------------- | -----------------: | -----------------------: | -------------------------: |
+| DTK 5 · 058   |        1.841–1.850 |            0.918 → 1.082 |              1.204 → 1.342 |
+| DTK 44 · 073  |        1.539–1.666 |            1.054 → 1.206 |              1.444 → 1.558 |
+
+The photo ranges use native JPEGs from the service print. Measure the
+connected dark region at cutoffs 154, 184 and 210 from (125,299) or
+(367,356). Rotate each line ±4° in 0.25° steps about the direction from
+(62,298) to (301,310) or (418,282) to (361,407) respectively. These
+ranges measure sensitivity to edge and line selection. The model side
+view divides axial span by maximum transverse diameter. For any
+orthographic tilt the longest 3D chord divided by the smallest transverse
+caliper width bounds the projected ratio from above. The cannon still
+fails that test by a wide margin. The sliding pinion now overlaps the
+low end of the photo range only under this generous bound. Neither
+result proves a match.
+
+## What limits the fit
+
+**058.** DTK 5 shows two raised bands, a neck and a broad toothed end
+with visible axial walls. Enlarging those bands and extending both ends
+in the model requires room in two separate neighbours. The 12 teeth
+retain their working face at Z −2.290 and now extend to −1.884. A blind
+recess in 007 and the lower skin of 001 stops at the next deck. The
+opposite lip reaches −4.280 inside the deeper socket of the minute hand.
+The cap face, hand levels, shaft, pitch and friction land stay in place.
+The resulting axial span is 2.396 model mm. Shortening the diameter
+alone to force a match would lose the minute wheel mesh. The plate
+recess and hand socket are engineering fits. Their depths and the two
+band diameters are estimates.
+
+In the assembled GLB, the 058 teeth clear each receiving skin by
+0.01491. The complete cannon clears 060 by 0.00864 and the minute
+hand by 0.00050. Forcing the teeth 0.025 further into the plate or
+the lip 0.012 further into the hand hits the respective end stop.
+These are model clearances, with no allowance for manufacturing
+variation.
+
+**073.** DTK 44 shows nearly equal end widths. Extend the dog end
+0.150 toward the crown together with the 072 mating dogs, reduce both
+outside widths and shorten only the radial reach of the setting teeth.
+The groove planes remain at −0.929 and −0.565 relative to the sliding
+pinion centre. The 0.364 opening lies at 44.4% of the longer body, closer
+to the narrowest silhouette (45.5–46.5%) and farther from the bright neck
+(39.6–40.8%). The upper end in the photo is provisionally the dog end.
+In the [installed DTK 42 fit](KEYLESS-AUDIT.md#winding-end-and-groove)
+the seam shifts another 3.5 px towards 072, well inside the 10.95 px
+registration RMS. Its exact position is unresolved. The 360 selector
+poses give stop-to-shoulder gaps of 0.00739–0.01049 and 0.00724–0.00963.
+All ten forced thrusts still reach their intended faces and positions
+9–22 remain neutral in both directions.
+
+## Reproduce offline
+
+Use the environment for `assembly.py` with SciPy. The optional photo
+arguments require Pillow and the original extracted JPEGs. Existing
+gears, selector and hand checks cover the working contacts separately.
+
+```sh
+python scripts/moonwatch/evidence/pinion_stack.py --photos /path/to/dtk
+python scripts/moonwatch/evidence/clutch_profile.py --photo /path/to/dtk/img-061.jpg
+python scripts/moonwatch/evidence/keyless_contact.py
+python scripts/moonwatch/evidence/selector.py
+python scripts/moonwatch/evidence/hands.py
+python scripts/moonwatch/evidence/gears.py
+```
