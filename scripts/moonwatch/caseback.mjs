@@ -100,7 +100,7 @@ import {
   contact as tagMesh,
   wheelWindows,
 } from "./geometry.mjs";
-import { runnerProfile } from "./runner-drive.mjs";
+import { recorderBore, runnerProfile } from "./runner-drive.mjs";
 import {
   boltMouth,
   bridgeBlank,
@@ -1655,25 +1655,29 @@ function wheels() {
   });
 
   part("counter", 2, p.counter);
-  // Both apertures pass through the minute wheel and the raised web.
-  // Align the smaller hole with the post beside the open sector.
+  // In DTK 18, the field opposite the heart is gold throughout.
+  // Two dark arcs follow its exposed edges. The hidden extent of each
+  // arc is inferred. In DTK 19 the underside has one broad inset.
   function counterWindows() {
-    const holes = [];
-    for (const [a, b] of [
-      [2.156, 3.254],
-      [4.22, 5.28],
+    const holes = [recorderBore(0.28)];
+    for (const [start, end, radius] of [
+      [-10, 46, 1.786],
+      [129, 167, 1.545],
     ]) {
+      const a = MathUtils.degToRad(start),
+        b = MathUtils.degToRad(end);
       const opening = new Path();
-      opening.absarc(0, 0, 1.786, b, a, true);
+      opening.absarc(0, 0, radius, b, a, true);
       opening.absarc(0, 0, 1.103, a, b, false);
       opening.closePath();
       holes.push(opening);
     }
-    const hole = new Path();
-    hole.absarc(-0.907, -0.824, 0.225, 0, tau, true);
-    holes.push(hole);
     return holes;
   }
+  // DTK 19. The inset spans about 2/3 of the outer diameter. Let
+  // the existing deck back the rim and carry it on the central staff.
+  const inset = new Path();
+  inset.absarc(0, 0, 1.62, 0, tau, true);
   gear(
     minuteIndex.wheel,
     minuteIndex.teeth,
@@ -1682,13 +1686,16 @@ function wheels() {
     "gold",
     0,
     counterPhase,
-    { windows: counterWindows() }
+    { windows: [inset] }
   );
   const web = new Shape();
-  web.absarc(0, 0, 2.002, 0, tau, false);
+  // Leave clearance to the jumper web across the full tooth pitch,
+  // including between the vertices of the finer deck outline.
+  web.absarc(0, 0, 1.996, 0, tau, false);
   web.holes.push(...counterWindows());
-  slab(web, 2.453, 0.342, "brass", 0.014);
-  ring(0, 0, 2.773, 0.71, 0.383, 0.063, "steel", 0.009);
+  slab(web, 2.46, 0.335, "brass", 0, 0, 0, 0, 24);
+  // Seat the existing shoulder between the deck and the heart.
+  ring(0, 0, 2.795, 0.485, 0.383, 0.085, "steel", 0.009);
   disc(0, 0, 1.53, 0.28, 1.94, "silver");
   disc(0, 0, 3.456, 0.083, 0.58, "polish", 0.007);
   // The loose minute staff in DTK 19 steps down earlier than the
@@ -1804,37 +1811,48 @@ function wheels() {
     ["minuteHeart", p.counter, "counter"],
   ]) {
     part(name, 2, point, 0, id);
-    // The detached hearts each have a second opening beyond the hub.
+    // The offset circles in DTK 18 are neutral over a gold wheel.
+    // Model a shallow blind impression in each cam. Only the center
+    // is pierced, with its profile clocked to the co-moving shaft.
+    const minute = name === "minuteHeart";
+    const angle = minute ? minuteSeatAngle : rearSeatAngle;
+    const seat = (rotation = 0) =>
+      minute
+        ? recorderBore(0.28, rotation)
+        : new Path(runnerProfile(0.32, 0.264, rotation));
     const cam = new Shape(camOutline(point).map(([x, y]) => new Vector2(x, y)));
-    const eye = new Path();
-    // Coordinates in each flat's own frame, measured in DTK 18.
-    if (name === "minuteHeart") eye.absarc(0.95, 0.61, 0.3, 0, tau, true);
-    else eye.absarc(1.18, 0.01, 0.31, 0, tau, true);
-    cam.holes.push(eye);
-    slab(
-      cam,
-      2.88,
-      0.23,
-      "brushed",
-      0,
-      0,
-      0,
-      name === "minuteHeart" ? minuteSeatAngle : rearSeatAngle
-    );
+    cam.holes.push(seat(angle));
+    const mark = minute ? [0.95, 0.61, 0.3, 0.27] : [1.18, 0.01, 0.31, 0.28];
+    recessedPlate(cam, 2.88, 0.23, 0, [mark], 0.045, angle);
     // The radial index is rigidly fixed to the cam and its hand shaft.
     bar(0, 0.33, 0, 0.68, 3.111, 0.13, 0.012, "dark");
     disc(0, 0.657, 3.123, 0.109, 0.013, "lume");
-    disc(0, 0, 3.11, 0.41, 0.19, "chrome");
+    const hub = new Shape();
+    hub.absarc(0, 0, 0.36, 0, tau);
+    hub.holes.push(seat());
+    slab(hub, 3.11, 0.19, "chrome", 0, 0, 0, 0, 24);
   }
 }
 // Cut the paired shallow impressions into the upper face. Retain one
 // closed piece with a continuous underside and two through holes.
 function springFoot(path) {
-  const height = 0.112;
-  const { geo, bevel } = slabGeometry(path, height, 0.008, 16);
+  recessedPlate(
+    path,
+    2.449,
+    0.112,
+    0.008,
+    [
+      [0.81, 0.67, 0.22, 0.186],
+      [-1.04, 0.22, 0.22, 0.186],
+    ],
+    0.023
+  );
+}
+function recessedPlate(path, z, height, bevelSize, pockets, depth, angle = 0) {
+  const { geo, bevel } = slabGeometry(path, height, bevelSize, 16);
   const p = geo.attributes.position;
   const top = Math.fround(height - bevel);
-  const floor = top - 0.023;
+  const floor = top - depth;
   const triangles = [];
   for (let i = 0; i < p.count; i += 3) {
     const face = [i, i + 1, i + 2];
@@ -1842,17 +1860,14 @@ function springFoot(path) {
     for (const j of face) triangles.push(p.getX(j), p.getY(j), p.getZ(j));
   }
   const { shape, holes } = path.extractPoints(16);
-  for (const [x, y] of [
-    [0.81, 0.67],
-    [-1.04, 0.22],
-  ]) {
+  for (const [x, y, mouth, base] of pockets) {
     const points = (r) =>
       Array.from({ length: 32 }, (_, i) => {
         const a = (tau * i) / 32;
         return new Vector2(x + r * Math.cos(a), y + r * Math.sin(a));
       });
-    const outer = points(0.22),
-      inner = points(0.186);
+    const outer = points(mouth),
+      inner = points(base);
     holes.push(outer);
     for (let i = 0; i < outer.length; i++) {
       const j = (i + 1) % outer.length;
@@ -1898,7 +1913,7 @@ function springFoot(path) {
   geo.setAttribute("position", new Float32BufferAttribute(triangles, 3));
   geo.deleteAttribute("normal");
   geo.computeVertexNormals();
-  add(geo, "brushed", 0, 0, 2.449 + bevel);
+  add(geo, "brushed", 0, 0, z + bevel, angle);
 }
 // Estimated shoulder bores on the switching cam and hour yoke.
 function shoulderBore(radius) {
