@@ -1167,9 +1167,13 @@ const bladeSeat = {
   head: 0.892,
   seat: -3.063,
   bore: 0.369,
-  turns: 5,
-  end: -2.063,
+  // DTK 1 shows a short broad section and a narrower projecting end.
+  // The thread count, pilot depth and fit inside the plate are inferred.
+  turns: 3,
+  end: -2.293,
+  pilot: { radius: 0.218, end: -1.879 },
 };
+export const bladePilotBore = [...bladeSeat.feet[0], 0.247];
 const dialSeats = [spacerSeats, hourSeats, settingSeats];
 export const dialBores = dialSeats.flatMap(({ feet, bore }) =>
   feet.map((xy) => [...xy, bore])
@@ -1233,7 +1237,7 @@ function dialBridges() {
     }
   };
   const fastener = (
-    { feet, head: r, seat, bore: pilot, turns, end },
+    { feet, head: r, seat, bore, turns, end, pilot },
     index,
     a,
     title,
@@ -1243,15 +1247,19 @@ function dialBridges() {
     const face = -3.221;
     fitting(x, y, face, r + 0.082, seat - face, title, role);
     const pitch = (end - seat - 0.157) / (turns + 1),
-      root = pilot - 0.092;
+      root = bore - 0.092;
     disc(x, y, seat - 0.04, root, end - seat + 0.04, "steel", 0.013);
     thread(x, y, {
       turns,
       pitch,
       root: root - 0.011,
-      crest: pilot - 0.022,
+      crest: bore - 0.022,
       start: seat + 0.096 + pitch / 2,
     });
+    if (pilot) {
+      const start = end - 0.024;
+      disc(x, y, start, pilot.radius, pilot.end - start, "steel", 0.012);
+    }
     disc(x, y, face + 0.093, r, seat - face - 0.093, "steel", 0.019);
     disc(x, y, face + 0.082, r * 0.972, 0.013, "dark", 0.003);
     const flat = new Shape();
