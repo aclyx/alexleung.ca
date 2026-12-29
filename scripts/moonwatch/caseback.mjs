@@ -3,6 +3,7 @@ import {
   BufferGeometry,
   ExtrudeGeometry,
   Float32BufferAttribute,
+  LatheGeometry,
   MathUtils,
   Path,
   Shape,
@@ -648,10 +649,25 @@ function bridges() {
     );
   });
   trainScrew(trainSeats.counter);
-  // The round insert next to the blade fills the 1.22 opening
-  // in DTK 23 and 28. DTK 29 shows a loose plug. Its underside
-  // is inferred. Start at the exposed shoulder of this bore.
-  disc(-12.07, 1.7, 1.734, 0.642, 0.415, "steel", 0.009);
+  // DTK 28–30. The loose cylinder has a substantial side wall. Fit
+  // the existing candidate insert down the existing bridge opening.
+  // The internal step, running fit and lower face are inferred. There
+  // is no established through path from this insert to the setting lever.
+  const insert = new LatheGeometry(
+    [
+      [0, 1.056],
+      [0.572, 1.056],
+      [0.581, 1.065],
+      [0.581, 1.77],
+      [0.633, 1.77],
+      [0.642, 1.779],
+      [0.642, 2.14],
+      [0.633, 2.149],
+      [0, 2.149],
+    ].map(([r, z]) => new Vector2(r, z)),
+    48
+  );
+  add(insert.rotateX(Math.PI / 2), "steel", -12.07, 1.7, 0);
   // DTK 23, 28 and 29 show one striped face from the centre bushing
   // to the rim, pierced by the same holes as the blank underneath it.
   // DTK 29 and the film at 5:54 show the stripes continuing to
