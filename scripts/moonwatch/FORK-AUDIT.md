@@ -65,6 +65,17 @@ Pairing the flat tip corners excludes the asymmetric bevel. All eight short poin
 
 [Banking](evidence/banking.py) gives minimum stop gaps of 0.001089 and 0.001100 with interference at 2.5% overtravel. [Draw](evidence/draw.py) checks both banks on every long tooth and detects jamming if recoil is omitted. The [roller check](evidence/regulator.py) measures a minimum direct-impulse gap of 0.009934 in 721 samples. Actual energy transfer, contact timing and endshake cannot be inferred from the prescribed poses.
 
+### What each beat can drive
+
+[The impulse probe](evidence/impulse.py) reads 1,101 viewer samples on each release, including the settled locks at either end. It uses the closest points on the exported solids. For a compressive contact to be plausible, a small wheel advance with the follower held must close the gap, and advancing the follower in its own direction must open it. The signs of the two moment arms test this condition. The probe then checks the distances under separate positive and negative angular increments. Feeding it the opposite beat must fail.
+
+| Path                             | Closest gap | Near samples | Compatible | Longest interval in release progress |
+| -------------------------------- | ----------: | -----------: | ---------: | -----------------------------------: |
+| Long star to direct roller jewel |    0.009928 |          257 |        109 |                          0.502–0.590 |
+| Short star to middle pallet      |    0.006170 |          574 |        302 |                          0.104–0.382 |
+
+The 0.016 proximity threshold comes from the earlier roller test. A compatible interval also requires both locking stones and the idle impulse path to be clear, the roller pin between nearby horns and both moment arms away from zero. Other near samples fail one or more of those conditions. Even the compatible samples have positive gaps. This is a kinematic opportunity for impulse under a smaller running gap. It does not show contact under load, a factory impulse duration or a physical transfer of energy. The teardown constrains the two levels and the three stones, but cannot establish their dynamic phases.
+
 ## Replay
 
 Use the assembly Python environment, Pillow, SciPy and the project Node version from the repository root.
@@ -74,6 +85,7 @@ python scripts/moonwatch/evidence/test_fork.py
 python scripts/moonwatch/evidence/fork_registration.py
 python scripts/moonwatch/evidence/fork_clearance.py
 python scripts/moonwatch/evidence/regulator.py
+python scripts/moonwatch/evidence/impulse.py
 python scripts/moonwatch/evidence/banking.py
 python scripts/moonwatch/evidence/lock.py
 python scripts/moonwatch/evidence/lock.py --beats
