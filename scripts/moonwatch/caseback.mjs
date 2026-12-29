@@ -300,8 +300,7 @@ function machineDeck(
   clear(p.counter, 0.222, -0.6, 1.54);
   clear(p.counter, 0.31, 1.52, 3.48);
   clear(p.counter, minuteIndex.wheel + 0.14, 2.27, 2.47);
-  // The round side port already cut through bridgeBlank clears the
-  // entire hour stud stroke. Do not add a second offset drilling.
+  clear([11.96, 1.34], 0.39, -2.64, 2.74);
   clear(p.transfer, 0.27, 1.4, 3.36);
   // DTK 17 shows the full stones on the underside. Compensate for
   // the inward miter of the 80-sided cut so the walls meet the rubies.
@@ -2642,16 +2641,14 @@ function controls() {
   const [tx, ty] = p.hourStud;
   // Visible cap and concealed through-pin are concentric. The pin lifts
   // clear of the open switch nose with the rear yoke during disassembly.
-  ring(
+  disc(
     tx - tail[0],
     ty - tail[1],
     -2.719,
     yokeStudRadius,
-    0,
     5.477,
     "steel",
-    0.013,
-    96
+    0.013
   );
   disc(tx - tail[0], ty - tail[1], 3.09, 15 * unit, 0.046, "dark");
   disc(tx - tail[0], ty - tail[1], 3.136, 12 * unit, 0.064, "steel");

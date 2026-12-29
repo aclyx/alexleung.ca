@@ -95,19 +95,3 @@ python scripts/moonwatch/evidence/draw.py
 ```
 
 With the native extracted JPEG, run `python scripts/moonwatch/evidence/fork_projection.py img-044.jpg fork.svg` to compare silhouettes at three grey thresholds and three depth signs.
-
-## Horns and guard in DTK 27
-
-The earlier tail study kept the original horns. Here the control is the metal web. On the 800 × 450 image, fit an affine projection to six edge sections around the two stone seats and central waist. Exclude all three jewels, staff, tail, horns and guard. Repeat at gray levels 175, 195 and 215, leaving one section out at a time. The full fit at 195 has section median errors of 0.52–2.57 px. [The exported profile check](evidence/fork_profile.py) freezes its linear part in the fork-to-escape frame. Translation cancels when taking differences.
-
-Use the midline of the guard at columns 747–756 to orient the image. Find the farthest dark pixels in the two outer bands 9–26 px from this axis. Take their centers over the last pixel and repeat at five thresholds from 160 to 220. On the mesh, intersect each tip half a pixel behind its extremity. Measure the outside width five pixels behind their mean.
-
-| Native pixels      |    Teardown | Previous | Revised |
-| ------------------ | ----------: | -------: | ------: |
-| Tip separation     | 36.35–37.58 |    19.69 |   37.85 |
-| Outside width      | 40.85–44.10 |    27.44 |   41.47 |
-| Guard beyond horns | 19.13–19.45 |    29.16 |   20.04 |
-
-The flared cheeks keep the inner impulse faces. The guard is broader and shorter. The photograph still puts the tips farther along the fork and the exit jewel center about eight pixels from the projected center. Reflectance, tilt and unknown stone depths limit this fit. Neither the visible color boundary nor a tip pick fixes the working face.
-
-[The extension check](evidence/horn_reach.py) keeps the throat fixed. Each horn clears the pin by 0.00620 model mm at closest approach over 721 poses. An extra 0.025 on either end strikes the pin in eight poses. [The regulator check](evidence/regulator.py) also forces the fork away from a bank when the roller notch is turned away. The guard still blocks the crossover. The simulation does not establish the timing of an actual shock.
