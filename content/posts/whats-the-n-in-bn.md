@@ -4,7 +4,7 @@ date: "2026-12-29"
 excerpt: "For years, I thought of Bp and Bn in Android Binder as positive and negative."
 tags:
   - "Android"
-draft: true
+draft: false
 ---
 
 I was brushing up on Android Binder recently, and seeing `Bp` and `Bn` took me back to 2017, when I first came across them.
