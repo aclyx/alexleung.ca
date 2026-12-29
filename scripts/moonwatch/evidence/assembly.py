@@ -545,8 +545,8 @@ def audit():
                                 ("hammerBolt","bridge",.009), ("boltSpring","hammerBolt",.007),
                                 ("boltGuide","boltSpring",.019), ("boltGuide","bridge",.006),
                                 ("minuteJumper","minuteLeaf",.007), ("jumperSeat","minuteLeaf",.007),
-                                ("minuteJumper","jumperSeat",.021), ("jumperSeat","works",0), ("upperPusher","upperPusherRod",.01001),
-                                ("lowerPusher","lowerPusherRod",.00951),
+                                ("minuteJumper","jumperSeat",.021), ("jumperSeat","works",0), ("upperPusher","upperPusherRod",.00901),
+                                ("lowerPusher","lowerPusherRod",.00901),
                                 ("lowerLever","lowerPusherRod",.0051)]
             if label.startswith("start"):
                 tracking.append(("cam", "hammer", .008))
@@ -563,10 +563,11 @@ def audit():
             for a, b, limit in tracking:
                 gap = fcl.distance(objects[a],objects[b],fcl.DistanceRequest(),fcl.DistanceResult())
                 maximum[a,b] = max(maximum[a,b],gap)
-                # Socket end or bore gap, paired with the independent positive
-                # insertion and stroke tests in button_sockets.py. Reject the
-                # previous nearly touching but disconnected flat faces.
-                if b == a + "Rod" and gap < (.00999 if a == "upperPusher" else .00939):
+                # Both 0.370 case pins now meet the floor of a 0.379
+                # blind recess. The end and shoulder gaps agree to
+                # 0.00001. Test insertion and bore clearance separately
+                # in button_sockets.py so a loose pin cannot pass here.
+                if b == a + "Rod" and gap < .00899:
                     raise ValueError(f"{label} missing socket clearance {a} {gap}")
                 if gap > limit:
                     raise ValueError(f"{label} disconnected {a} + {b}: {gap}")
