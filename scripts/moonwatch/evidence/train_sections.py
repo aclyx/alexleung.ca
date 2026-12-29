@@ -80,8 +80,19 @@ def watch_staff(scene):
     assert distance(tube, body(post.copy().apply_translation([0, 0, -0.1]))) <= 0
     minute = body(trimesh.util.concatenate(list(solids(scene, "minute"))))
     post = cylinder(scene, "runner", -3.12, 0.133, "runnerStaff")
-    assert distance(minute, body(post)) > 0.025
-    assert distance(minute, body(post.copy().apply_translation([0, 0, -0.14]))) <= 0
+    # The deeper cannon socket leaves a thin roof around the minute
+    # eye. Only the 0.097 tip passes through it. At the old 0.140
+    # displacement the 0.133 shoulder now has 0.043 left to travel.
+    tip = cylinder(scene, "runner", -4.4, 0.097, "runnerStaff")
+    assert 0.029 < distance(minute, body(tip)) < 0.031
+    for travel in (0, 0.140, 0.182, 0.184):
+        shifted = post.copy().apply_translation([0, 0, -travel])
+        gap = distance(minute, body(shifted))
+        if travel < 0.183:
+            assert abs(gap - (0.183 - travel)) < 2e-6, (travel, gap)
+        else:
+            assert gap <= 0, "runner shoulder passed through the minute eye"
+        print("runner shoulder to minute eye", travel, gap)
     print("rejected runner shoulders inside center and minute eye")
 
     # The pinion sits on the outside of a stationary pipe on the
