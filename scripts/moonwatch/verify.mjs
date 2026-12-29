@@ -426,6 +426,50 @@ function checkSidePort() {
 }
 checkSidePort();
 
+// DTK 14 and 16–18. Cast through the detached deck independently of
+// the fastener. A solid plate hidden by a head must fail this check.
+function checkChronographFixing() {
+  const works = scene.getObjectByName("works");
+  const deck = works.children.filter(
+    (mesh) => mesh.material.name === "stripes"
+  );
+  const steel = works.children.filter((mesh) => mesh.material.name === "steel");
+  const land = works.children.filter(
+    (mesh) => mesh.material.name === "brushed"
+  );
+  const center = [-4.914, 5.103];
+  const ray = new Raycaster(new Vector3(...center, 0), new Vector3(0, 0, 1));
+  assert.equal(ray.intersectObjects(deck, false).length, 0, "Blocked fixing");
+  assert.equal(ray.intersectObjects(land, false).length, 0, "Blocked land");
+  nearSurface(
+    axialHit(land, [-2.27, 4.7], true).point.z,
+    1.96,
+    "Round projection"
+  );
+  for (const name of ["bridge", "centerBridge"]) {
+    const receiver = scene.getObjectByName(name);
+    assert.equal(ray.intersectObject(receiver, true).length, 0, name + " bore");
+  }
+  for (const sign of [-1, 1]) {
+    const at = (r) => [center[0] + sign * r, center[1]];
+    const low = axialHit(steel, at(0.33), true).point.z;
+    const top = new Raycaster(
+      new Vector3(...at(0.33), 3.81),
+      new Vector3(0, 0, -1)
+    );
+    nearSurface(low, 1.66, "Shank inside train bridge");
+    nearSurface(
+      top.intersectObjects(steel, false)[0].point.z,
+      3.8,
+      "Shank below head"
+    );
+    nearSurface(axialHit(deck, at(0.65), true).point.z, 3.37, "Fixing deck");
+    nearSurface(axialHit(land, at(0.65), true).point.z, 2.125, "Fixing land");
+    nearSurface(axialHit(land, at(0.65)).point.z, 3.37, "Land meets deck");
+  }
+}
+checkChronographFixing();
+
 // Fixed stations along the jewel-to-screw diagonal. Cast back along
 // its normal at the face, halfway down the bevel, on the straight wall
 // and just above the underside. Offsets are signed model mm.
@@ -599,7 +643,7 @@ checkRunnerRib();
 function checkBoreWalls() {
   const fixtures = [
     // Part, material, lower and upper faces, number of through openings.
-    ["works", "stripes", 3.37, 3.8, 4],
+    ["works", "stripes", 3.37, 3.8, 5],
     ["arm", "brushed", 2.164, 2.383, 2],
     ["arm", "stripes", 2.91, 3.21, 1],
     ["minuteJumper", "brushed", 2.68, 2.778, 1],

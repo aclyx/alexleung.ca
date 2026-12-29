@@ -38,7 +38,7 @@
 5,1,Stepped hollow pipe,cannon,location,242,422,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f3/ad/j/o1080060715760513231.jpg
 5,2,Pinion end,cannon,location,381,404,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f3/ad/j/o1080060715760513231.jpg
 5,3,Raised hour tube,hourWheel,location,694,211,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f3/ad/j/o1080060715760513231.jpg
-5,4,Spoked wheel rim,hourWheel,location,738,471,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f3/ad/j/o1080060715760513231.jpg
+5,4,Solid wheel web and toothed rim,hourWheel,location,738,471,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f3/ad/j/o1080060715760513231.jpg
 6,1,Shaft after cannon removal,center,location,543,386,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/98/20/j/o1080086415760513232.jpg
 6,2,Purple arbor support,hourBridge,location,537,612,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/98/20/j/o1080086415760513232.jpg
 6,3,Forked spring,settingBridge,location,782,468,1080,864,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/98/20/j/o1080086415760513232.jpg
@@ -114,17 +114,17 @@
 15,4,Spring bend,boltSpring,location,188,381,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/99/bd/j/o1080060715760513386.jpg
 15,5,Bent short return,boltSpring,location,558,298,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/99/bd/j/o1080060715760513386.jpg
 15,6,Straight free end,boltSpring,location,483,507,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/99/bd/j/o1080060715760513386.jpg
-16,1,Large clearance hole,works,location,406,180,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/fc/37/j/o1080060715760513391.jpg
-16,2,Minute register bearing,works,location,813,149,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/fc/37/j/o1080060715760513391.jpg
+16,1,Chronograph bridge fixing bore,works,location,406,180,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/fc/37/j/o1080060715760513391.jpg
+16,2,Central runner bearing,works,location,813,149,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/fc/37/j/o1080060715760513391.jpg
 16,3,Transfer bearing,works,location,607,219,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/fc/37/j/o1080060715760513391.jpg
-16,4,Central runner bearing,works,location,561,445,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/fc/37/j/o1080060715760513391.jpg
-16,5,Bridge screw,works,location,787,393,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/fc/37/j/o1080060715760513391.jpg
+16,4,Minute register bearing,works,location,561,445,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/fc/37/j/o1080060715760513391.jpg
+16,5,Loose threaded screw,works,location,787,393,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/fc/37/j/o1080060715760513391.jpg
 16,6,Nose visible underneath,minuteJumper,location,419,548,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/fc/37/j/o1080060715760513391.jpg
-17,1,Minute bearing underside,works,location,144,440,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f5/92/j/o1080060715760513394.jpg
+17,1,Runner bearing underside,works,location,144,440,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f5/92/j/o1080060715760513394.jpg
 17,2,Transfer bearing underside,works,location,357,368,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f5/92/j/o1080060715760513394.jpg
-17,3,Runner bearing underside,works,location,532,499,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f5/92/j/o1080060715760513394.jpg
-17,4,First locating foot,works,location,306,180,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f5/92/j/o1080060715760513394.jpg
-17,5,Second locating foot,works,location,674,80,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f5/92/j/o1080060715760513394.jpg
+17,3,Minute bearing underside,works,location,532,499,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f5/92/j/o1080060715760513394.jpg
+17,4,Round projection on broad land,works,location,306,180,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f5/92/j/o1080060715760513394.jpg
+17,5,Round projection on end land,works,location,674,80,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f5/92/j/o1080060715760513394.jpg
 17,6,Hooked indexing lever,minuteJumper,location,694,465,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f5/92/j/o1080060715760513394.jpg
 17,7,Long thin spring,minuteLeaf,location,589,239,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f5/92/j/o1080060715760513394.jpg
 17,8,Gold-colored pivot,jumperSeat,location,702,345,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f5/92/j/o1080060715760513394.jpg
@@ -217,7 +217,7 @@
 29,7,Screw A,bridge,location,571,450,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/27/j/o1080060715760513821.jpg
 29,8,Screw B,bridge,location,692,507,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/27/j/o1080060715760513821.jpg
 29,9,Screw C,bridge,location,525,517,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/27/j/o1080060715760513821.jpg
-29,10,Loose cylindrical spacer,bridge,candidate,841,460,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/27/j/o1080060715760513821.jpg
+29,10,Stem-release cylinder (seat uncertain),bridge,candidate,841,460,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/27/j/o1080060715760513821.jpg
 30,1,Reverse face,bridge,location,465,252,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/19/5f/j/o1080060715760513824.jpg
 30,2,Center liner,bridge,location,494,298,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/19/5f/j/o1080060715760513824.jpg
 30,3,Pierced crown wheel,windingWheel,location,342,399,1080,607,https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/19/5f/j/o1080060715760513824.jpg
