@@ -4,7 +4,7 @@
 
 [DTK 18](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/36/bd/j/o1080086415760513397.jpg) shows the installed runner and transfer. The outer wall of the large opening turns inward near its far end. Register the 800 px print at the staff (408,272) and round port (440,245). The gold edge turns in by about 7.4–7.8 px near 172° clockwise from the port. This compares the local minimum radius with the shoulders at 148–158° and 183–186° using three red-minus-blue thresholds. The inside strip turns gold again near 193–196°. Glare and small changes in the center shift these estimates. The model gives the tongue 0.325 of inward reach and continues the opening to 194.5°. Cutting this profile through the full web is an inference. The dark area could include a shallow recess or shadow.
 
-[DTK 19](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/76/02/j/o1080060715760513400.jpg) shows the thin rim, stepped center and long shaft obliquely. Orient the long shaft horizontally to the right. With the port, near wall and rib provisionally identified, the simulated pickup projects above the shaft while the extra gray shoulder projects below it. The [friction spring](REVISION-57.md) has two tips at that axis. Neither view resolves the pickup's shape, fastening, preload or release on reset. Both views come from one service.
+[DTK 19](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/76/02/j/o1080060715760513400.jpg) shows the thin rim, stepped center and long shaft obliquely. Orient the long shaft horizontally to the right. With the port, near wall and rib provisionally identified, the simulated pickup projects above the shaft while the extra gray shoulder projects below it. The [forked friction spring](REVISION-39.md) points toward this axis in another service. Its loaded position here is inferred. Neither view resolves the pickup's shape, fastening, preload or release on reset. Both views come from one service.
 
 ## One possible drive interface
 
@@ -22,12 +22,38 @@ Relative rotation now has geometric stops in both directions. Motion is still pr
 
 The original nose, pivots, minute ratios, timing and hand positions are unchanged. During forward recoil the nose backs off the tooth while the counter holds. During reset the entire pickup can move inward by up to 0.019 as the two hearts return independently.
 
+## Does the modeled drive work without prescribed motion?
+
+The flats can carry torque once seated. The illustrated angles leave them unloaded. [The drive test](evidence/pickup_drive.py) separates three questions using the exported surfaces. Each trial assumes rigid parts without friction or preload.
+
+1. **Can the wheel drive the finger at the displayed phase?** For every staff vertex and bore plane, solve for the first angle that closes the gap. Opposing flats stop rotation in both directions with moment arms greater than 0.16 model mm. Forward drive takes up 2.420° between web and staff, then 0.095° between staff and collar. Hold the web and transfer at their displayed angles and seat both driving flanks. Across seven loaded beats at each of nine whole-beat start phases, the finger would lag by 1.515–3.515°. Its gap to the tooth would grow from under 0.0006 to 0.0385–0.1220 mm. The passive joint alone cannot reproduce those 63 poses.
+2. **Would the tip push the right way?** Hold only the transfer. Advance the finger by 0.010–0.040° from the displayed pose to within 0.0000001 mm of contact. Over the seven beats the normal gives the required negative transfer torque, with a signed moment arm of −1.339 to −0.747 mm. But 63–96% of that unit normal points inward along the finger's free slide.
+3. **Could the finger slip past the tooth?** The largest modeled withdrawal in five resets is 0.01899 mm. At that displacement the circles enclosing the tip and the transfer are separated by at least 0.00024 mm for every pair of rotations. The collar still fits its flats. An outward restraint is needed to maintain drive against the inward reaction. The silver fork limits axial travel in the model. Its shape alone cannot establish a radial return force.
+
+This rules out the free, rigid interpretation at the displayed phases. Different indexing, friction or elastic loading could change the result. Neither a return mechanism nor an extra physical spring can be identified from these views. The display continues to prescribe angle and slide.
+
+## What is the gray edge in DTK 19?
+
+[The photo test](evidence/pickup_shoulder.py) uses the 800 × 450 print JPEG with the shaft pointing right. It fits the rim at 76–115 px above and below (378,134) and uses the port, wall and rib to set rotation. Varying roll, two grayscale cutoffs and the rim thickness constraint gives 96 registrations. The 90th percentile rim residual ranges from 0.32 to 1.23 px. Even allowing ±2.42° of web play, the modeled tip projects 56–66 px above the reference. The gray edge lies 20–48 px below.
+
+Two trial arcs explain that edge equally well. Each uses a radius read from the model and one fitted depth on the near side. Fit on 14 odd rows and check 15 even rows. Z assumes the modeled web underside as a datum. The rows and registrations are correlated. These are sensitivity checks on one oblique view.
+
+| Trial radius in model mm       | Fitted Z    | Median held-out error | Consequence if rigidly attached to the web                 |
+| ------------------------------ | ----------- | --------------------- | ---------------------------------------------------------- |
+| 2.075, extent of a dark pad    | 2.272–2.298 | 0.228 px              | At least 0.217 mm short of the transfer at every phase     |
+| 2.311, reach of the pickup tip | 2.336–2.361 | 0.229 px              | Interference while the transfer should still be stationary |
+
+The longer arc enters the exported tooth outline at 23.5–27.7 s, well before pickup near 59 s. Each of its 29 points intrudes on at least two sampled beats in every registration at all nine start phases. A far-side fit would pass below the wheel. This excludes a fixed, full-reach pickup at that edge and height in this model. The edge could belong to another surface. A view of the hidden face registered to the port and heart, ideally during drive and reset, would help identify it.
+
 ## Offline checks
 
 Run from the repository root in the assembly evidence environment.
 
 ```sh
 python scripts/moonwatch/evidence/pickup_seat.py
+python scripts/moonwatch/evidence/pickup_drive.py
+# Directory containing img-035.jpg from pdfimages -j on the supplied DTK print
+python scripts/moonwatch/evidence/pickup_shoulder.py /path/to/extracted-images
 python scripts/moonwatch/evidence/pickup.py > /tmp/pickup.csv
 ```
 
