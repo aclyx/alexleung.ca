@@ -431,9 +431,11 @@ function camContact(u: number, v: number, limit: number) {
 export const rearLeaves = {
   root: onBack(821, 797),
   locator: onBack(812, 849),
-  hammerPad: casebackPoint(230, 647),
+  // DTK 10. Locate the pad from the two arms and shorten the blade
+  // together with it. The old spring cannot reach this stud.
+  hammerPad: casebackPoint(238.5, 632.8),
   hammerRadius: 0.395,
-  hammerToe: [-5.45, -11.64] satisfies Point,
+  hammerToe: [-5.035, -10.819] satisfies Point,
   camToe: [-1.78, -10.86] satisfies Point,
   radius: 0.14,
   gap: 0.006,
