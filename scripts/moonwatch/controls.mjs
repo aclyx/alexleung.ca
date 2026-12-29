@@ -86,7 +86,7 @@ function buttons() {
     part(name, -0.4, [pusherDistance * x, pusherDistance * y], plunger.z, name);
     axial(-side * pusherSlope, () => {
       // Flat, uninterrupted cap with a polished shoulder over a narrower neck.
-      disc(0, 0, -1.32, 2.35, 2.25, "polish", 0.115);
+      disc(0, 0, -1.32, 2.458, 2.25, "polish", 0.115);
       // A rolled undercut at the edge of each cap surrounds a
       // narrower moving neck. The fixed sleeve is below the shoulder.
       disc(0, 0, 0.89, 2.136, 0.115, "steel", 0.036);
@@ -264,11 +264,13 @@ function winding() {
     });
     // The polished end continues to the flutes. A second circular face
     // would add an annular step and bury part of the raised signature.
-    slab(rim, -1.93, 2.86, "polish", 0.095);
+    // Both catalogue views place the outer edge closer to the case.
+    // Preserve the tube, inner shoulder, stem seat and pull travel.
+    slab(rim, -1.37, 2.3, "polish", 0.095);
     disc(0, 0, 0.81, 2.48, 0.55, "chrome");
     ring(0, 0, 0.93, 2.685, 2.42, 0.111, "steel", 0.024);
     // Raised signature on the polished end. The crown turns about X.
-    omegaMark(1, -2.105, 0.18, "brushed", 0, -tau / 4);
+    omegaMark(1, -1.545, 0.18, "brushed", 0, -tau / 4);
     // The stem terminates inside the crown tube. The buried joint
     // represents the threaded engagement by concentric envelopes.
     disc(0, 0, 1.2, 0.47, 3.42, "polish");

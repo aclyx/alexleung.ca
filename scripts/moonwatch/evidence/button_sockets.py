@@ -55,6 +55,7 @@ def run():
         subprocess.check_output(["node", "--input-type=module", "-e", DRIVER])
     )
     assert len(samples) == 1285
+    case, _ = load(scene, "caseBand")
     out = csv.writer(sys.stdout)
     out.writerow(
         [
@@ -67,6 +68,7 @@ def run():
             "radial_lower_bound",
             "cap_sleeve",
             "rod_sleeve",
+            "cap_case",
         ]
     )
     for index, side in enumerate(("upper", "lower")):
@@ -95,7 +97,11 @@ def run():
         radial = inner * np.cos(chord / 2) - pin_radius
         assert 0.006 < radial < 0.017, (name, radial)
         assert fcl.distance(cap, rod) > 0.006
+        # The shoulder diameter and its case recess must work together.
+        # Include the bevel and guard walls, even on the inboard side.
+        assert abs(2 * cr.max() - 4.916) < 2e-5
         peaks = {}
+        clearances = {}
         for row in samples:
             label, i = row[:2]
             xy = np.asarray(row[index + 2]) - origin[:2]
@@ -107,12 +113,17 @@ def run():
             peaks[label] = max(travel, peaks.get(label, 0))
             gaps = [fcl.distance(part, sleeve) for part in (cap, rod)]
             assert min(gaps) > 0.012, (name, label, i, gaps)
+            key = tuple(xy)
+            if key not in clearances:
+                clearances[key] = fcl.distance(cap, case)
+            guard = clearances[key]
+            assert guard > 0.07, (name, label, i, guard)
             out.writerow(
-                [name, label, i, *np.round([travel, insertion, end, radial, *gaps], 7)]
+                [name, label, i, *np.round([travel, insertion, end, radial, *gaps, guard], 7)]
             )
         for label, peak in peaks.items():
             active = (side == "lower") == (label == "Reset")
-            expected = (0.68 if side == "upper" else 1.19) if active else 0
+            expected = (0.90 if side == "upper" else 1.19) if active else 0
             assert abs(expected - peak) < 0.0001, (name, label, peak)
 
 

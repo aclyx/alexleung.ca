@@ -3470,6 +3470,7 @@ const crownFinish = (name) =>
 const crownFace = crownFinish("polish").min.x;
 const crownMark = crownFinish("brushed");
 const crownRise = crownFace - crownMark.min.x;
+assert(Math.abs(crownFace + 22.79) < 0.001, "Crown face reach");
 assert(Math.abs(crownMark.max.x - crownFace - 0.005) < 0.001);
 for (let i = 0; i < 48; i++) {
   const angle = (i * Math.PI) / 24;
@@ -3546,7 +3547,7 @@ for (const [name, sign] of [
     }
   }
   const diameter = bounds(name).getSize(new Vector3()).z;
-  assert(Math.abs(reach - 23.67) < 0.01 && Math.abs(diameter - 4.7) < 0.02);
+  assert(Math.abs(reach - 23.67) < 0.01 && Math.abs(diameter - 4.916) < 0.002);
   const across = new Vector3(Math.sin(0.431), sign * Math.cos(0.431), 0);
   const left = shoulderReach(axis, across, -74 / 25);
   const right = shoulderReach(axis, across, 74 / 25);
