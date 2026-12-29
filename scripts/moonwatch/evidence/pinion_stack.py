@@ -11,15 +11,14 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+from chrono_bridge import MODEL, body, distance, solids
 from scipy.spatial import ConvexHull
 from scipy.spatial.distance import pdist
-
-from chrono_bridge import MODEL, body, distance, solids
 
 
 def photos(folder):
     from PIL import Image
-    from scipy.ndimage import label
+    from scipy.ndimage import label, map_coordinates
 
     for view, file, seed, axis, digest in [
         (5, 19, (125, 299), (239, 12),
@@ -36,11 +35,33 @@ def photos(folder):
             target = marks[seed[1], seed[0]]
             assert target
             y, x = np.where(marks == target)
+            if cutoff == 184:
+                outline_x, outline_y = x, y
             for error in np.arange(-4, 4.01, 0.25):
                 angle = np.arctan2(axis[1], axis[0]) + np.deg2rad(error)
                 c, s = np.cos(angle), np.sin(angle)
                 ratios.append(np.ptp(x * c + y * s) / np.ptp(y * c - x * s))
         print(f"DTK {view} aspect over {len(ratios)} picks", min(ratios), max(ratios))
+
+        if view == 5:
+            # The mouth is visible obliquely at the toothed end. Measure
+            # across the axis, never along the foreshortened dimension.
+            # Use the middle silhouette cutoff for the tooth tips.
+            ratios = []
+            for tilt in (1, 3, 5):
+                c, s = np.cos(np.deg2rad(tilt)), np.sin(np.deg2rad(tilt))
+                offset = np.arange(-45, 45.01, 0.05)
+                width = np.ptp(outline_y * c - outline_x * s)
+                for dx in (-1, 0, 1):
+                    line = map_coordinates(grey.astype(float),
+                                           [313 + offset * c, 293 + dx - offset * s],
+                                           order=1)
+                    for threshold in (30, 40, 50):
+                        edge = offset[line > threshold]
+                        assert line[len(line) // 2] < threshold
+                        ratios.append((edge[edge > 0].min() - edge[edge < 0].max()) / width)
+            print("DTK 5 apparent mouth / tooth width, 27 reads",
+                  np.percentile(ratios, [0, 50, 100]))
 
 
 def profile(mesh, axis):
@@ -83,6 +104,22 @@ def check(scene):
     assert 1.081 < aspect < 1.084 and 1.341 < bound < 1.344
     (teeth,) = (m for m in solids(scene, "cannon") if m.extents[0] > 2)
     np.testing.assert_allclose(teeth.bounds[:, 2], [-2.29, -1.884], atol=2e-6, rtol=0)
+
+    # DTK 5 supports a wider entrance on the gear side. Bound the
+    # exported 72-sided opening at its vertices and between them.
+    # Preserve the inset sleeve, the joint and the smaller running bore.
+    mouth = radii(teeth, -1.98)
+    circle = np.linalg.norm(teeth.vertices[:, :2], axis=1)
+    ratio = circle.min() / mouth[1]
+    print("Entrance / tooth diameter, inscribed radius", ratio, mouth[0])
+    assert 0.425 < ratio < 0.435 and 0.475 < mouth[0] < 0.476
+    for z in (-2.135, -2.07, -1.89):
+        assert 0.475 < radii(cannon, z)[0] < 0.476, z
+    (tube,) = (m for m in solids(scene, "cannon") if m.extents[2] > 1.5)
+    assert abs(tube.bounds[1, 2] + 2.14) < 2e-6
+    assert abs(radii(cannon, -2.18)[0] - 0.384) < 0.00025
+    assert radii(tube, -2.18)[1] - circle.min() > 0.018
+    assert distance(body(teeth), body(tube)) <= 0, "detached counterbore"
 
     hour = group("hourWheel")
     minute = group("minute")

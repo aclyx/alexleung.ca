@@ -81,3 +81,59 @@ python scripts/moonwatch/evidence/hands.py
 python scripts/moonwatch/evidence/train_sections.py
 python scripts/moonwatch/evidence/gears.py
 ```
+
+## Hour wheel face (060)
+
+In the [DTK 3861 service](https://ameblo.jp/t-watch-blog/entry-12959707282.html),
+compare the mounted wheel in DTK 2 (print image 013) with the loose one
+in DTK 5 (019). Both show a broad reflective face and a narrow step
+inside the teeth. There is no clear counterpart for the model's deep
+channel between radii 1.57 and 1.91.
+
+Measure the step horizontally on either side of the pipe. The
+[evidence script](evidence/hour_face.py) takes the strongest edge in
+the inner half to 71% of the tip radius on each side. It varies the
+scan line by ±6 px and the averaging window from one to five rows.
+At native resolution the 39 readings per view give these spans.
+
+| View  | Face, px | Tooth span, px | Face / tips |
+| ----- | -------: | -------------: | ----------: |
+| DTK 2 |    85–91 |            132 | 0.644–0.689 |
+| DTK 5 |  235–239 |            370 | 0.635–0.646 |
+
+The two views belong to one service. Glare can move the picked edge
+between the bevel and its sidewall. The ratio in the GLB rises from
+0.489 to 0.664. The narrow ledge ends at 0.723. Its height and that of
+the step at the base of the pipe are estimates. The 48 teeth, arbor,
+tube and hand seating surfaces retain their positions.
+
+The offline check samples 2,496 dial-side rays across the four levels.
+A larger annulus enclosing the revised material leaves at least 0.01599
+model mm to the cannon and 0.206 to the dial blade in the installed pose.
+Those numbers apply to the shoulder alone. Other surfaces on the complete
+wheel come closer. Run from the repository root with trimesh, rtree,
+python-fcl, NumPy and SciPy. The optional photo check requires Pillow.
+
+```sh
+python scripts/moonwatch/evidence/hour_face.py --photos /path/to/dtk
+```
+
+## Toothed opening of the cannon (058)
+
+Use the left part in DTK 5 alone. At native resolution the near edge of
+the opening is dark against the tooth ends. Sample across it through
+(293, 313), perpendicular to the apparent shaft. The
+[profile check](evidence/pinion_stack.py) varies the direction by ±2°
+around 3° from positive image X, the seed by ±1 px in X, and the gray
+cutoff between 30, 40 and 50. The 27 first crossings give an apparent
+opening of 0.385–0.442 of the full transverse tooth span. The central
+line alone gives about 0.43. Edge choices and the wall behind the lip
+matter in this oblique view. Both the old and new ratios fall inside
+the full sensitivity range.
+
+The opening grows from 0.389 to 0.430 of the tips and now has 72 facets.
+A 0.476 model mm entrance radius leaves 0.019 of radial overlap with
+the tube. The recessed sleeve still ends at −2.140. The test checks the
+narrowest chords, the joint between the two solids and the unchanged
+0.384 running bore. The photo does not establish the hidden depth.
+This adjustment leaves the length discrepancy above unresolved.

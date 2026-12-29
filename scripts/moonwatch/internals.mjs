@@ -577,7 +577,7 @@ function hourShank({ seat, bore, shoulder, start, end, turns }) {
   });
 }
 
-function eye(blank, [x, y], radius) {
+function roundOpening([x, y], radius) {
   const hole = new Path();
   for (let i = 0; i < 72; i++) {
     const t = (tau * i) / 72;
@@ -587,7 +587,11 @@ function eye(blank, [x, y], radius) {
     else hole.moveTo(u, v);
   }
   hole.closePath();
-  blank.holes.push(hole);
+  return hole;
+}
+
+function eye(blank, center, radius) {
+  blank.holes.push(roundOpening(center, radius));
 }
 
 const shelfPin = [p.hourLock[0] + lockPort[0], p.hourLock[1] + lockPort[1]];
@@ -602,7 +606,9 @@ export function dialWorks() {
   // overlap with the minute wheel and sink the remainder into the
   // shallow centre recess. The bearing and upper deck stay closed.
   gear(a.pinion, a.leaves, -2.29, 0.406, "steel", 0, pinionPhase(a), {
-    bore: 0.43,
+    // The mouth visible in DTK 5 is wider than the friction bore.
+    // End the counterbore at the existing inner sleeve.
+    windows: [roundOpening([0, 0], 0.476)],
   });
   ring(0, 0, -3.905, 0.495, 0.384, 1.765, "chrome", 0.008, 96);
   ring(0, 0, -3.938, 0.618, 0.452, 0.617, "steel", 0.012, 96);
@@ -621,9 +627,12 @@ export function dialWorks() {
   // Its polished lip is wider than the barrel of the pipe.
   const boreRadius = 0.643;
   gear(b.wheel, b.teeth, -2.51, 0.16, "gold", 0, 0, { bore: boreRadius });
-  ring(0, 0, -2.59, 2.32, 1.91, 0.082, "brass");
-  ring(0, 0, -2.72, 1.32, boreRadius, 0.214, "gold");
-  ring(0, 0, -2.79, 1.57, 0.66, 0.16, "polish");
+  // DTK 2 and 5 show a broad table stepping down to a narrow
+  // shelf. Continue the face to the pipe without an annular trench.
+  // The two radii follow the loose wheel. Step depths are estimated.
+  ring(0, 0, -2.59, 2.32, boreRadius, 0.085, "brass", 0.003, 96);
+  ring(0, 0, -2.79, 2.13, 1.02, 0.215, "polish", 0.018, 96);
+  ring(0, 0, -2.837, 1.205, 1.02, 0.061, "gold", 0.012, 96);
   ring(0, 0, -3.05, 1.11, boreRadius, 0.532, "brass");
   ring(0, 0, -3.054, 1.065, 0.65, 0.054, "gold");
   ring(0, 0, -3.905, 0.978, boreRadius, 0.867, "brass", 0.016, 96);
