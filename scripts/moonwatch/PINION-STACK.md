@@ -45,6 +45,13 @@ the lip 0.012 further into the hand hits the respective end stop.
 These are model clearances, with no allowance for manufacturing
 variation.
 
+The narrower sweep tip clears the minute eye by about 0.030. The
+next shoulder ends at −4.104 and the inner roof of the minute hub
+now lies at −4.287. A forced 0.140 displacement leaves 0.043 of
+clearance. The section check brackets the 0.183 stop at 0.182 and
+0.184. Only the latter strikes the roof. These are isolated test
+displacements, well outside operating travel.
+
 **073.** DTK 44 shows nearly equal end widths. Extend the dog end
 0.150 toward the crown together with the 072 mating dogs, reduce both
 outside widths and shorten only the radial reach of the setting teeth.
@@ -71,5 +78,6 @@ python scripts/moonwatch/evidence/clutch_profile.py --photo /path/to/dtk/img-061
 python scripts/moonwatch/evidence/keyless_contact.py
 python scripts/moonwatch/evidence/selector.py
 python scripts/moonwatch/evidence/hands.py
+python scripts/moonwatch/evidence/train_sections.py
 python scripts/moonwatch/evidence/gears.py
 ```
