@@ -3043,14 +3043,14 @@ export function Moonwatch() {
                       </div>
                       <p aria-live="polite">
                         {runner === "back"
-                          ? "The central wheel hides the finger from the back. Look underneath to see the finger turn with the wheel."
+                          ? "The central wheel hides the finger from the back. Look underneath to see how the model places it."
                           : runner === "lifted"
-                            ? "The runner is hidden. The finger stays on its shaft. Its tip nudges the transfer wheel one tooth per lap."
-                            : "The turquoise finger turns with the runner. The two silver spring tips sit under its collar. Their loaded position is an estimate."}
+                            ? "The model slides the finger inward on reset. The photos do not show what keeps it extended during a minute step."
+                            : "The turquoise finger turns with the shaft. Its tip advances the transfer wheel one tooth per lap. The hidden joint is an estimate."}
                       </p>
                       <p className={s.footnote}>
-                        The forked spring takes up play along the shaft. A
-                        separate brake stops the runner.
+                        In the model the silver fork limits play along the
+                        shaft. A separate brake stops the runner.
                       </p>
                     </section>
                   ) : (
@@ -3090,7 +3090,7 @@ export function Moonwatch() {
                   <p className={s.footnote}>
                     {display.paused && minuteStep?.halfway
                       ? runner
-                        ? "The finger has pushed the tooth halfway through the step. Watch the transfer wheel as you finish it."
+                        ? "The transfer wheel is halfway through its step. Finish the step to see the jumper take over."
                         : "The tooth has lifted the jumper. Finish the step to see the long spring push the pointed end into the next gap."
                       : "This advances the whole watch and uses its reserve. The timing and the way the finger yields during reset are estimates."}
                   </p>

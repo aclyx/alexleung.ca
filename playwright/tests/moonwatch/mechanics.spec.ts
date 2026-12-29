@@ -559,7 +559,9 @@ test("shares the reserve across the crown and hand sections", async ({
   await button("Caseback").click();
   await expect(page.getByText(/hides the finger from the back/)).toBeVisible();
   await button("Runner lifted").click();
-  await expect(page.getByText(/finger stays on its shaft/)).toBeVisible();
+  await expect(
+    page.getByText(/slides the finger inward on reset/)
+  ).toBeVisible();
   await expect(elapsed).toHaveText(halfStep);
   await button("Underneath").click();
   await button("Finish the step").click();
