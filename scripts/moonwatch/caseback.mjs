@@ -2384,8 +2384,13 @@ function controls() {
   // Its shoulder sits above the moving leg. The lower end passes through the
   // bridge to the plunger. Both spring legs stay with the bridge.
   part("hammerBolt", 2, latch.bolt, 0, "lowerPusher");
-  disc(0, 0, 0.19, latch.radius, 3.007, "steel", 0.004);
-  disc(0, 0, 2.044, 0.225, 0.578, "chrome", 0.009);
+  // DTK 15, viewed from the hammer end. The collar occupies
+  // stations 109–171 along a 329 px shaft. The short pilot clears
+  // the widened guide land before it reaches the input flat.
+  disc(0, 0, 0.19, latch.radius, 0.27, "steel", 0.004);
+  disc(0, 0, 0.46, latch.guideRadius, 1.179, "brushed", 0.008);
+  disc(0, 0, 1.639, 0.247, 0.57, "chrome", 0.009);
+  disc(0, 0, 2.209, latch.radius, 0.985, "steel", 0.004);
   disc(0, 0, 3.194, 0.083, 0.014, "polish");
   part("boltSpring", 2, latch.bend, 0, "lowerPusher");
   // Rigid contact proxy. The viewer bends its root into the fixed arc.
@@ -2416,7 +2421,13 @@ function controls() {
     latch.thickness,
     "steel"
   );
-  disc(...root, 1.375, latch.wire, 0.624, "steel");
+  disc(
+    ...root,
+    1.375,
+    latch.wire,
+    latch.floor + latch.thickness - 1.377,
+    "steel"
+  );
   seatWith("bridge");
   part("brakePivot", 2, p.brake, 0, "supports");
   pilot(seats.brake);

@@ -20,7 +20,7 @@ push(c,"reset",63000);
 console.log(JSON.stringify(Array.from({length:501}, (_,i)=>{
   advance(c,63000+1000*resetTime(i/500));
   const {translation:t,rotation:r}=pose(c);
-  return [t.lowerPusherRod,t.lowerLever,t.hammerBolt,t.hourSlide,r.hammer]
+  return [t.lowerPusherRod,t.lowerLever,t.hammerBolt,t.hourSlide,r.hammer,r.boltSpring]
 })));
 """
 
@@ -46,7 +46,7 @@ def check():
         subprocess.check_output(["node", "--input-type=module", "-e", DRIVER])
     )
     assert len(states) == 501
-    rod0, end0, bolt0, slide0, _ = states[0]
+    rod0, end0, bolt0, slide0, _, _ = states[0]
 
     assert np.allclose(
         [rod0, end0, bolt0],
@@ -54,8 +54,13 @@ def check():
     )
     (end,) = solids(scene, "lowerLever")
     (head,) = solids(scene, "lowerPusherRod", "polish")
-    (shaft,) = solids(scene, "hammerBolt", "steel")
-    (shoulder,) = solids(scene, "hammerBolt", "chrome")
+    # Recover the complete stepped profile from the exported ranges.
+    pieces = sorted(solids(scene, "hammerBolt"), key=lambda m: m.bounds[0, 2])
+    foot, land, shoulder, shank, cap = pieces
+    shaft = trimesh.util.concatenate(pieces)
+    for a, b in zip(pieces, pieces[1:]):
+        assert abs(a.bounds[1, 2] - b.bounds[0, 2]) < 2e-6
+    assert foot.bounds[1, 2] - end.bounds[1, 2] > 0.012
     assert end.bounds[0, 2] > 0.2 and end.bounds[1, 2] < 0.5
     n = np.array(rod0) / np.linalg.norm(rod0)
     radial = end.vertices[:, :2] @ n
@@ -67,8 +72,15 @@ def check():
         assert np.hypot(p[:2] @ [n[1], -n[0]], p[2] - head.bounds[:, 2].mean()) < 0.89
     assert 0.0049 < (head.vertices[:, :2] @ n).min() - radial.max() < 0.0051
     assert shaft.bounds[0, 2] < end.bounds[0, 2] and shaft.bounds[1, 2] > 3.19
-    # DTK 15 candidate. The broad shoulder spans 61–63 of about 329 px.
-    assert 0.175 < shoulder.extents[2] / shaft.extents[2] < 0.205
+    # DTK 15. Register only the end planes and compare the two steps.
+    scale = 329 / shaft.extents[2]
+    center = (shaft.bounds[1, 2] - shoulder.bounds[:, 2].mean()) * scale
+    assert 137.5 < center < 142.0
+    assert 59 < shoulder.extents[2] * scale < 64
+    for part, lo, hi in ((shank, 19, 24), (shoulder, 52, 56), (land, 32, 36)):
+        assert lo < part.extents[0] * scale < hi
+    assert 25 < foot.extents[2] * scale < 32
+    print(f"DTK 15 collar center {center:.2f}, span {shoulder.extents[2]*scale:.2f} px")
     assert len(list(solids(scene, "boltGuide"))) == 3, "unexpected slot insert"
     assert max(m.bounds[1, 2] for m in solids(scene, "lowerPusherRod")) < 0.6
 
@@ -83,15 +95,23 @@ def check():
     bore = section(deck, 1.26, mid, normal)
     mouth = section(deck, 1.332, mid, normal)
     print(f"Slot section {bore:.5f}, mouth {mouth:.5f}")
-    assert 0.199 < bore < 0.206 and 0.85 < mouth < 0.93
+    assert 0.315 < bore < 0.322 and 0.85 < mouth < 0.93
+    assert 0.006 < (bore - land.extents[0]) / 2 < 0.009
     b, guide, ramp, stop, button, slide = map(
         body,
         (group("hammerBolt"), deck, end, group("hammer"), head, group("hourSlide")),
     )
     frozen = body(group("hammerBolt"))
     pin = body(next(iter(solids(scene, "lowerPusherRod", "chrome"))))
+    bend = axis(scene, "boltSpring")
+    wire = body(group("boltSpring"))
+    # Put the moving leg back at its previous height without changing
+    # the new bearing angle. It would run straight through the collar.
+    raised = body(group("boltSpring").apply_translation([0, 0, 0.405]))
     gaps = []
-    for rod, tip, bolt, fold, angle in states:
+    for rod, tip, bolt, fold, angle, spring in states:
+        move(wire, bend, bend, spring)
+        move(raised, bend, bend, spring)
         assert np.allclose(np.subtract(rod, rod0), tip, rtol=0, atol=1e-10)
         move(b, bolt, bolt0)
         move(ramp, tip, end0)
@@ -108,11 +128,14 @@ def check():
                 distance(stop, frozen),
                 distance(pin, slide),
                 distance(ramp, frozen),
+                distance(b, wire),
+                distance(b, raised),
             ]
         )
     low, high = np.min(gaps, axis=0), np.max(gaps, axis=0)
     for label, x, y in zip(
-        ("ramp", "slot", "seat", "hook", "blocked hook", "slide", "blocked ramp"),
+        ("ramp", "slot", "seat", "hook", "blocked hook", "slide", "blocked ramp",
+         "return wire", "raised wire"),
         low,
         high,
     ):
@@ -123,6 +146,8 @@ def check():
     assert low[2] > 0.0048 and high[2] < 0.0052
     assert low[3] > 0 and low[4] <= 0 and low[6] <= 0
     assert 0.006 < low[5] < 0.009 and high[5] > 0.55
+    # The inscribed guide facets vary the gap. Keep the full slot limit.
+    assert 0.005 - 1e-6 <= low[7] and high[7] <= 0.007 and high[8] <= 0
     blocked = np.flatnonzero(np.asarray(gaps)[:, 4] <= 0)
     first_slide = next(
         i

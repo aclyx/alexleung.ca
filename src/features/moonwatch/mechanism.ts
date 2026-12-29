@@ -1909,7 +1909,10 @@ function minuteLeafAngle(a: number) {
 export const latch = {
   bolt: [-9.5, -4.19] satisfies Point,
   axis: 0.471,
+  // The narrow pilots meet the hammer and input. The slot and
+  // return wire bear on the wider guide land between them.
   radius: 0.094,
+  guideRadius: 0.152,
   hookRadius: 0.023,
   seat: 0.026,
   ramp: [-0.31, -0.56] satisfies Point,
@@ -1920,7 +1923,7 @@ export const latch = {
   join: [0.013, 0.006] satisfies Point,
   arcStart: -1.305,
   flexSegments: 24,
-  floor: 1.94,
+  floor: 1.535,
   thickness: 0.061,
   wire: 0.043,
   // Estimated end slope. It gives the hook room to clear on a shallow
@@ -2007,7 +2010,7 @@ export function wireAngle([x, y]: Point) {
   // The moving leg runs from the bend to the underside of the shoulder.
   const dx = x - latch.bend[0],
     dy = y - latch.bend[1];
-  return leafAngle(dx, dy, latch.radius + latch.wire + latch.gap);
+  return leafAngle(dx, dy, latch.guideRadius + latch.wire + latch.gap);
 }
 
 // In moving-leg coordinates, join the fixed arc to the straight pin
