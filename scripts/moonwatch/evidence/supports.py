@@ -35,6 +35,15 @@ def pieces(scene):
     return groups
 
 
+def is_bridge_insert(bounds):
+    """Locate the one stepped insert by its envelope in either mesh partition."""
+    # The two partitions use original and 10 nm quantized vertices respectively.
+    return np.allclose(
+        bounds, [[-12.712, 1.058, 1.056], [-11.428, 2.342, 2.149]],
+        rtol=0, atol=1e-5,
+    )
+
+
 def links(items):
     # Prim tree with an axis-aligned box lower bound for pruning.
     lo = np.array([q[3] for q in items])
@@ -92,7 +101,14 @@ if __name__ == "__main__":
     # Verify each fixed post separately from the moving part on it.
     exceptions = {"resetScale", "startPivot", "hammerFeet", "levers"}
     scene = trimesh.load_scene(MODEL, process=False)
-    bearings = {"windingWheel": (0.01, 0.017), "click": (0.015, 0.016), "clickSpring": (0.009, 0.011)}
+    bearings = {
+        "windingWheel": (0.01, 0.017),
+        "click": (0.015, 0.016),
+        "clickSpring": (0.009, 0.011),
+        # Only the moving loop to fixed post may have a running gap.
+        # keyless_contact checks the deformed wire and bank throughout travel.
+        "yokeSpring": (0.0097, 0.0098),
+    }
     fixed = {
         scene.graph[node][1]
         for node in scene.graph.nodes_geometry
@@ -100,6 +116,10 @@ if __name__ == "__main__":
         and scene.graph.transforms.edge_data[scene.graph.transforms.parents[node], node]["metadata"].get("fixed")
     }
     groups = pieces(scene)
+    # bridge_landmarks also drives the candidate against the bore in five
+    # directions. Require the air gap here only for this single solid.
+    (insert,) = [p for p in groups["bridge"] if is_bridge_insert(p[3:5])]
+    assert scene.geometry[insert[0]].visual.material.name == "steel"
     # The slot lining sits in the hole and the fixed leg ends on the
     # floor beside it. They share a selection but have different seats.
     guide = groups.pop("boltGuide")
@@ -150,6 +170,8 @@ if __name__ == "__main__":
                 else:
                     limit = 0.0041 if name == "windingWheel" and mesh in fixed else 1e-5
                     assert joint <= limit, (name, record)
+            elif name == "bridge" and tuple(record[:2]) == insert[:2]:
+                assert 0.00599 <= record[4] <= 0.00601, record
             elif name not in exceptions:
                 assert record[5] <= 1e-5, (name, record)
         if name in bearings:
