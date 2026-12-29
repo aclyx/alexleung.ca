@@ -4,12 +4,17 @@ Run at repository root. These are correspondence and model fit checks. The plane
 of the balance pivot end is different from the plane of the cock feet.
 """
 
+import csv
+from pathlib import Path
+
 import numpy as np
 import trimesh
 
 from assembly import MODEL
+from balance_setting import CANDIDATES
 from bank_registration import affine
-from chrono_bridge import axis, body, distance, solids
+from chrono_bridge import axis, body, distance, flat_face, solids
+from shapely.geometry import Point, Polygon
 from well_registration import movement_nodes
 
 
@@ -45,6 +50,68 @@ def intersections(scene, group, point):
     return np.unique(np.round(values, 5))
 
 
+def check_cock(scene, fixing, pivots):
+    # The two pins and screw bore share a local plane. Hold the far pin
+    # out of each fit. Use the original DTK pixels here, unlike the 800
+    # px PDF picks in inspect(). Flip handedness after removal.
+    near, far = sorted(pivots, key=lambda m: -m.bounds[1, 0])
+    post = far.bounds.mean(0)[:2]
+    pin = near.bounds.mean(0)[:2]
+    old = [-7.37, 10.24]
+    with Path(__file__).with_name("well-registration.csv").open() as stream:
+        frames = {int(r["image"]): r for r in csv.DictReader(stream)}
+    checks = []
+    for view in (22, 23, 46):
+        a, b, c = (
+            [(643, 74), (566, 52), (801, 95)] if view == 22 else CANDIDATES[view][2:]
+        )
+        errors = pair_fit([fixing, pin], [a, b], [old, post], [c, c], view != 22)
+        print(view, "screw and near pin, far miss before/after px", errors.round(2))
+        assert errors[1] < errors[0], (view, errors)
+        if view == 22:
+            continue
+        # Sensitivity to scale and orientation. Register the six axes
+        # independently, then compare the socket vector from the screw.
+        row = frames[view]
+        names = ("center", "fourth", "intermediate", "balance", "escape", "fork")
+        fit = affine(
+            [axis(scene, name) for name in names],
+            np.array([row[name].split() for name in names], dtype=float),
+        )
+        predicted = (np.array([old, post]) - fixing) @ fit[:2]
+        diff = np.linalg.norm(predicted - np.subtract(c, a), axis=1)
+        print(view, "six-axis screw-relative errors px", diff.round(2))
+        checks.append(diff)
+
+    # DTK 23 alone favours the earlier six-axis estimate. Keep both
+    # residuals and require the joint fit to improve across the two views.
+    before, after = np.linalg.norm(checks, axis=0)
+    assert after < before, (before, after)
+
+    # A through ray alone cannot detect an eccentric or oversized hole.
+    # Check the actual receiver at the landing and the entire inserted pin.
+    (land,) = [
+        m for m in solids(scene, "plate", "silver") if abs(m.bounds[1, 2] - 0.96) < 1e-6
+    ]
+    (heel,) = [
+        m
+        for m in solids(scene, "balanceCock", "brushed")
+        if abs(m.bounds[0, 2] - 0.96) < 1e-6
+    ]
+    openings = flat_face(land, True).interiors
+    bore = min((Polygon(h) for h in openings), key=lambda h: h.distance(Point(post)))
+    assert bore.centroid.distance(Point(post)) < 0.001
+    backing = flat_face(heel, False)
+    assert backing.contains(bore)
+    gap = distance(body(far), body(land))
+    assert 0.04 < gap < 0.06, gap
+    print(
+        "Far pin, landing gap and heel margin",
+        round(gap, 6),
+        round(backing.boundary.distance(Point(post)), 6),
+    )
+
+
 def inspect(scene):
     fix = {
         f["title"]: [f["x"], f["y"]]
@@ -62,12 +129,14 @@ def inspect(scene):
         assert errors.max() < 16
         assert pair_fit(pillars, posts, pivots, seats[::-1], True).min() > 40
 
-    feet = [
-        m.bounds.mean(0)[:2]
+    pins = [
+        m
         for m in solids(scene, "balanceCock", "steel")
         if abs(m.bounds[0, 2] - 0.334) < 1e-5
     ]
-    assert len(feet) == 2
+    assert len(pins) == 2
+    check_cock(scene, fix["Balance cock screw"], pins)
+    feet = [m.bounds.mean(0)[:2] for m in pins]
     errors = pair_fit(
         [axis(scene, "balance"), fix["Balance cock screw"]],
         [(308, 204), (476, 57)],
