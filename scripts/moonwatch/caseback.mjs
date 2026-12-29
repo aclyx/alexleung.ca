@@ -1106,12 +1106,13 @@ function chronographPlate(path, z, h, metal, edge) {
 }
 function chronographBridge() {
   part("works", 2.9, [0, 0], 0, "bridge");
-  // The beak above the minute register clears the recessed screw
+  // DTK 16 and 17 show a broad rounded end over the slot and a
+  // shoulder behind the jumper pivot. Keep clear of the recessed screw
   // behind it. The other edge sweeps under the balance into a sharp elbow.
   trace(
     [
-      [157, 182],
-      [143, 162, 161, 151, 176, 153],
+      [139, 185],
+      [128, 164, 143, 151, 176, 153],
       [217, 152, 249, 161, 269, 166],
       [301, 181, 330, 219, 347, 244],
       [344, 279, 341, 311, 353, 322],
@@ -1123,9 +1124,9 @@ function chronographBridge() {
       [230, 389, 216, 403, 194, 403],
       [170, 404, 161, 389, 162, 365],
       [163, 347, 148, 333, 128, 318],
-      [115, 306, 124, 291, 140, 289],
-      [158, 285, 176, 281, 182, 261],
-      [190, 235, 168, 207, 157, 182],
+      [113, 306, 113, 286, 133, 280],
+      [155, 274, 176, 276, 182, 261],
+      [191, 239, 155, 212, 139, 185],
     ],
     3.37,
     0.43,
@@ -1158,6 +1159,19 @@ function chronographBridge() {
   // The round projection and receiving hole are held out in
   // evidence/chrono_bridge.py. Stop above the rotating balance.
   disc(-2.27, 4.7, 1.96, 0.38, 0.165, "brushed", 0.009);
+  // DTK 17 shows a second raised face with its own round projection.
+  // Keep the inner diagonal clear of the leaf. Center the pilot in the
+  // elongated opening visible after removal (18, 21). Depth is estimated.
+  const end = new Shape();
+  end.moveTo(-6.65, 7.91);
+  end.lineTo(-8.11, 8.09);
+  end.bezierCurveTo(-8.73, 8.12, -8.99, 7.89, -8.89, 7.48);
+  end.quadraticCurveTo(-8.86, 7.26, -8.67, 7.03);
+  end.lineTo(-7.7, 5.88);
+  end.lineTo(-6.65, 6.91);
+  end.closePath();
+  slab(end, 2.125, 1.245, "brushed", 0.013, 0, 0, 0, 24);
+  disc(-8.245, 7.365, 1.96, 0.38, 0.165, "brushed", 0.009);
   // Smooth envelope of the threaded shank. Its diameter, penetration
   // into the existing train bridge bore and head seating are estimates.
   disc(...onBack(318, 311), 1.66, 0.38, 2.14, "steel", 0.008);
@@ -1492,8 +1506,8 @@ function wheels() {
   // DTK 17 shows a rocker pivot and a separate spring clamp. No
   // diagonal tie is visible between them. Post heights are estimated.
   part("jumperSeat", 2, [0, 0], 0, "bridge");
-  disc(...jumper.axis, 2.67, 0.146, 0.696, "steel");
-  disc(...jumper.root, 2.845, 0.179, 0.521, "brass");
+  disc(...jumper.axis, 2.67, 0.146, 0.7, "steel");
+  disc(...jumper.root, 2.845, 0.179, 0.525, "brass");
   ring(...jumper.root, 2.842, 0.212, 0.103, 0.055, "gold");
 
   for (const [name, point, id] of [

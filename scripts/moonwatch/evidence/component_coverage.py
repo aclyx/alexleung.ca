@@ -94,7 +94,6 @@ def observations(rows):
             # The source caption identifies the loose cylinder. Whether the
             # model's fixed insert represents this cylinder is still open.
             special = {
-                (17, 5): "Missing second land and projection",
                 (
                     29,
                     10,

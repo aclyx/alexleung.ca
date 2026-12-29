@@ -50,6 +50,7 @@ SEAT_PLANES = {
     ("plate", "intermediateBridge"): 1.415,
     ("plate", "escapeBridge"): 1.125,
     ("plate", "balanceCock"): 0.96,
+    ("jumperSeat", "works"): 3.37,
 }
 BRIDGE_SEATS = {tuple(sorted(pair)): z for pair, z in SEAT_PLANES.items()}
 
@@ -515,7 +516,7 @@ def audit():
                                 ("hammerBolt","boltGuide",.009), ("boltSpring","hammerBolt",.007),
                                 ("boltGuide","boltSpring",.019), ("boltGuide","bridge",.006),
                                 ("minuteJumper","minuteLeaf",.007), ("jumperSeat","minuteLeaf",.007),
-                                ("minuteJumper","jumperSeat",.021), ("jumperSeat","works",.005), ("upperPusher","upperPusherRod",.01001),
+                                ("minuteJumper","jumperSeat",.021), ("jumperSeat","works",0), ("upperPusher","upperPusherRod",.01001),
                                 ("lowerPusher","lowerPusherRod",.00951)]
             if label.startswith("start"):
                 tracking.append(("cam", "hammer", .008))

@@ -446,6 +446,21 @@ function checkChronographFixing() {
     1.96,
     "Round projection"
   );
+  nearSurface(
+    axialHit(land, [-8.245, 7.365], true).point.z,
+    1.96,
+    "Projection into elongated socket"
+  );
+  nearSurface(axialHit(land, [-7.5, 7.365], true).point.z, 2.125, "End land");
+  const seats = scene.getObjectByName("jumperSeat").children;
+  for (const name of ["minuteJumper", "minuteLeaf"]) {
+    const { x, y } = scene.getObjectByName(name).position;
+    for (const dx of [-0.09, 0.09]) {
+      const point = [x + dx, y];
+      nearSurface(axialHit(deck, point, true).point.z, 3.37, name + " deck");
+      nearSurface(axialHit(seats, point).point.z, 3.37, name + " seat");
+    }
+  }
   for (const name of ["bridge", "centerBridge"]) {
     const receiver = scene.getObjectByName(name);
     assert.equal(ray.intersectObject(receiver, true).length, 0, name + " bore");
