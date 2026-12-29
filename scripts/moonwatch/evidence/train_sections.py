@@ -135,21 +135,30 @@ def watch_staff(scene):
 
 
 def fourth_journal(scene):
-    # DTK 33. The broad section continues through the bridge. It must
-    # still be possible to lower the jewel over the staff and to seat
-    # the narrower drive without trapping the bridge between steps.
+    # DTK 33. The flutes continue to a narrow journal running through
+    # both the bridge jewel and the split drive. Check the actual seat
+    # on each side, including the upper end exposed when it is lifted.
     center = axis(scene, "fourth")
-    post = cylinder(scene, "fourth", 1.58, 0.322)
-    lip = cylinder(scene, "fourth", 1.67, 0.322)
-    end = cylinder(scene, "fourth", 2.00, 0.173)
+    pinion = teeth(scene, "fourth", 10)
+    post = cylinder(scene, "fourth", 1.74, 0.173)
+    lip = cylinder(scene, "fourth", 3.5, 0.173)
+    end = cylinder(scene, "fourth", 3.54, 0.154)
     np.testing.assert_allclose(
-        [post.bounds[0, 2], lip.bounds[1, 2]], [0.984, 1.701], rtol=0, atol=2e-6
+        [*pinion.bounds[:, 2], end.bounds[1, 2]], [0.13, 1.595, 3.55], rtol=0, atol=2e-6
     )
-    (jewel,) = [
-        m
-        for m in solids(scene, "bridge", "ruby")
-        if np.linalg.norm(m.bounds.mean(0)[:2] - center) < 0.01
-    ]
+
+    def seat(material):
+        (piece,) = [
+            m
+            for m in solids(scene, "bridge", material)
+            if np.linalg.norm(m.bounds.mean(0)[:2] - center) < 0.01
+        ]
+        return piece
+
+    jewel, collar = seat("ruby"), seat("polish")
+    assert distance(body(jewel), body(collar)) <= 0
+    deck = body(trimesh.util.concatenate(list(solids(scene, "bridge", "stripes"))))
+    assert distance(body(collar), deck) <= 0, "floating journal"
     bore = radii(jewel, center).min()
     step = angular_step(jewel, center, bore)
     gap = distance(body(post), body(jewel))
@@ -157,42 +166,70 @@ def fourth_journal(scene):
     assert 0.0176 < gap < 0.0181 and overlap(post, jewel) > 0.26
     assert distance(body(post), body(lip)) <= 0
     assert distance(body(lip), body(end)) <= 0
-    drive = body(trimesh.util.concatenate(list(solids(scene, "drive"))))
-    headroom = distance(body(lip), drive)
-    assert 0.0199 < headroom < 0.0201
-    # Overshift the post radially and then prolong the shoulder into
-    # the drive tube. A center-line or bounding-box check misses these.
+    sleeve = trimesh.util.concatenate(list(solids(scene, "drive")))
+    np.testing.assert_allclose(sleeve.bounds[:, 2], [1.896, 3.533], rtol=0, atol=2e-6)
+    drive = body(sleeve)
+    on_axis = body(pinion)
+    on_axis.setTranslation(np.r_[center, 0])
+    assert distance(on_axis, body(post)) <= 0
+    for other in (on_axis, drive):
+        gap_z = distance(body(jewel), other)
+        assert 0.0199 < gap_z < 0.0201
+    assert 0.013 < distance(body(post), drive) < 0.014
+    # Overshift the post radially and then advance each shoulder into
+    # the jewel. An axial overlap test alone misses these collisions.
     off = post.copy().apply_translation([0.019, 0, 0])
-    high = lip.copy().apply_translation([0, 0, 0.021])
     assert distance(body(off), body(jewel)) <= 0
-    assert distance(body(high), drive) <= 0
-    # In the back stack the third lifts past the fourth. Unlike the
-    # mating teeth below, the journal and its lip need radial clearance
-    # to the tip circle through *all* phases and positive axial travel.
-    third = axis(scene, "third")
+    on_axis.setTranslation(np.r_[center, 0.021])
+    drive.setTranslation(np.array([0, 0, -0.021]))
+    assert distance(on_axis, body(jewel)) <= 0
+    assert distance(drive, body(jewel)) <= 0
+    print("fourth upper jewel gap, shoulder headroom", gap, gap_z)
+    fourth_release(scene, pinion, post, lip)
+
+
+def fourth_release(scene, pinion, post, lip):
+    # The third now lifts along the same tooth form that drives the
+    # fourth. Its tip circle only needs to clear the *round* parts of
+    # the upper staff. Test the edges separately through a mesh pitch.
+    center, third = axis(scene, "fourth"), axis(scene, "third")
     wheel = teeth(scene, "third", 75)
     envelope = np.linalg.norm(third - center) - radii(wheel, np.zeros(2)).max()
     margin = envelope - max(radii(m, center).max() for m in (post, lip))
-    assert 0.0067 < margin < 0.0069
-    print("third tips to fourth shoulder, radial bound", margin)
-    # A radius that fits the loose projection clears at rest, but
-    # interrupts separation as soon as the third enters its height.
-    trial = post.copy().apply_translation(-np.r_[center, 0.0])
-    factor = 0.416 / radii(trial, np.zeros(2)).max()
-    trial.apply_scale([factor, factor, 1])
-    oversized = body(trial.apply_translation(np.r_[center, 0.0]))
-    rim = body(wheel.apply_translation(np.r_[third, 0.0]))
+    assert 0.1557 < margin < 0.1559
+    a, b = body(wheel), body(pinion)
+    b.setTranslation(np.r_[center - third, 0])
+    gaps = []
+    for shift in (0, 0.0485, 0.35, 0.72):
+        a.setTranslation(np.array([0, 0, shift]))
+        for phase in np.linspace(0, 1, 65):
+            a.setRotation(rotation(phase * tau / 75, False))
+            b.setRotation(rotation(-phase * tau / 10, False))
+            gaps.append(distance(a, b))
+        # Advance the driven tooth out of its gap at this same lift.
+        b.setRotation(rotation((-1 + 0.12) * tau / 10, False))
+        assert distance(a, b) <= 0, ("missing flanks", shift)
+    assert min(gaps) > 0 and max(gaps) < 0.002
+    print("third to fourth through lift", len(gaps), min(gaps), max(gaps))
+    # A 0.416 round shoulder matches one loose width but interrupts
+    # separation after 0.0485 mm. Keep that control on the same axis.
+    trial = trimesh.creation.cylinder(0.416, height=0.66, sections=96)
+    oversized = body(trial.apply_translation(np.r_[center, 0.984 + 0.33]))
+    rim = body(wheel.copy().apply_translation(np.r_[third, 0]))
     assert distance(oversized, rim) > 0.0479
     for shift in (0.0485, 0.35, 0.72):
         rim.setTranslation(np.array([0.0, 0.0, shift]))
-        assert distance(body(post), rim) > 0.0067
-        assert distance(body(lip), rim) > 0.0067
+        assert distance(body(post), rim) > 0.1557
+        assert distance(body(lip), rim) > 0.1557
         assert distance(oversized, rim) <= 0, ("oversize journal passed", shift)
-    print("fourth upper jewel gap, split drive headroom", gap, headroom)
 
 
 def friction(scene):
+    # DTK 33. The lower pipe projects beyond the entire friction land.
     shaft = cylinder(scene, "center", -3, 0.3836)
+    guide = cylinder(scene, "center", -3.3, 0.372)
+    assert abs(guide.bounds[0, 2] + 3.39) < 2e-6
+    assert abs(overlap(guide, shaft) - 0.6) < 2e-6
     pipe = cylinder(scene, "cannon", -3, 0.495)
     bore = radii(pipe, np.zeros(2)).min()
     # Inscribed cylinder of the bore minus the widest vertex. This
@@ -337,7 +374,16 @@ def train(scene):
             web.apply_translation([0, 0, -0.866])
             assert distance(body(web), bridge) <= 0
             print("rejected raised center pinion and lowered center web")
-    for name in ("center", "cannon", "runner", "counter", "fourth", "escape", "fork"):
+    for name in (
+        "center",
+        "cannon",
+        "runner",
+        "counter",
+        "fourth",
+        "drive",
+        "escape",
+        "fork",
+    ):
         joints = pieces(scene.subscene(name))[name]
         if name == "runner":
             runner_links(scene, joints)

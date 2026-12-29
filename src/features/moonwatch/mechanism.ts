@@ -2215,7 +2215,9 @@ export const trainPinions: Readonly<
 > = {
   center: [trainLevels.barrel, 1.67],
   third: [1.03, trainLevels.center + 0.16],
-  fourth: [trainLevels.fourth + 0.226, trainLevels.third + 0.2],
+  // DTK 33. The same flutes continue to the neck of the upper
+  // pivot. The third wheel can slide up them in its working phase.
+  fourth: [trainLevels.fourth + 0.226, 1.595],
   intermediate: [trainLevels.fourth, trainLevels.intermediate + 0.689],
 };
 // DTK 33. The third wheel has a short upper pivot and a longer lower

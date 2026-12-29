@@ -367,12 +367,9 @@ for (const [i, id] of ["center", "third", "fourth"].entries()) {
     id === "center" ? 0.423 : bore
   );
   // The center and third journals extend through the upper ledge.
-  const top = id === "third" ? 2.057 : id === "center" ? 2.145 : 1.701;
+  const top = id === "third" ? 2.057 : id === "center" ? 2.145 : 3.526;
   // DTK 31 shows the stepped open pipe. Its narrower lower section
   // still passes through the mainplate and into the cannon pinion.
-  // The fourth staff steps up at the end of the flutes. Carry its
-  // broader shoulder through the bridge jewel before necking down
-  // into the split drive. The lower plate journal stays narrow.
   const shoulder =
     id === "center" ? 1.25 : id === "fourth" ? high - 0.01 : top - 0.006;
   const journal = id === "third" ? -0.58 - thirdSeatDrop : -0.58;
@@ -391,16 +388,20 @@ for (const [i, id] of ["center", "third", "fourth"].entries()) {
     // staff. The fit is illustrative. Keep a small tessellation clearance
     // at the friction surface so the two solids can turn independently.
     ring(0, 0, -2.56, 0.375, bore, 0.51, "steel", 0.006, 96);
-    ring(0, 0, -3.54, 0.372, 0.151, 0.996, "steel", 0.006, 96);
+    // Trim only the projecting end seen in DTK 33. Keep the whole
+    // 0.60 friction land and the internal shoulder at the same Z.
+    ring(0, 0, -3.39, 0.372, 0.151, 0.846, "steel", 0.006, 96);
     ring(0, 0, -3.23, 0.3836, 0.362, 0.6, "polish", 0.004, 96);
   }
   if (id === "fourth") {
     disc(0, 0, -3.761, registerPostRadius, 3.216, "polish");
-    // Same staff on both sides. Leave the split tube with the wheel
-    // on lift and expose the journal that enters the drive from below.
-    ring(0, 0, high - 0.002, 0.322, 0, top - 0.055 - high, "steel", 0.009, 96);
-    disc(0, 0, 1.654, 0.173, 1.368, "steel");
-    disc(0, 0, 3.01, 0.154, 0.045, "polish");
+    // DTK 33 and the two faces of 022 in DTK 26. One narrow pivot
+    // passes through the bridge jewel and the split sleeve. Leave the
+    // sleeve with the drive when the layers separate.
+    const start = high - 0.026;
+    ring(0, 0, start, 0.173, 0, top - 0.055 - start, "steel", 0.008, 96);
+    ring(0, 0, top - 0.065, 0.173, 0, 0.065, "chrome", 0.006, 96);
+    disc(0, 0, top - 0.021, 0.154, 0.045, "polish", 0.006);
   }
   if (id === "center") {
     // DTK 31 shows an uninterrupted dark opening inside the lip. Clear
@@ -413,9 +414,7 @@ for (const [i, id] of ["center", "third", "fourth"].entries()) {
     ring(0, 0, 2.024, 0.622, 0.421, 0.022, "steel", 0.004, 96);
   } else {
     ring(0, 0, depths[i + 1] + 0.15, 0.56, 0.255, 0.052, "brass");
-    if (id === "fourth")
-      ring(0, 0, top - 0.065, 0.322, bore, 0.065, "chrome", 0.009, 96);
-    else ring(0, 0, top - 0.065, 0.23, bore, 0.065, "chrome");
+    if (id === "third") ring(0, 0, top - 0.065, 0.23, bore, 0.065, "chrome");
   }
 }
 regulator(blindSeats);
