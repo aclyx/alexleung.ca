@@ -97,11 +97,13 @@ export const pivots = {
   brake: [0.055, -5.095],
   hammer: onBack(366, 857),
   hourLock: [4.68, -9.1],
-  lockSpring: [11.49, -2.08],
   clutchHeel: onBack(693, 759),
-  hourSwitch: [9.2, -2.84],
+  // Axis estimates from the empty 3861 plate seats in DTK 37, 45 and 46.
+  // The rocker must also touch the yoke pin. See HOUR-SWITCH.md.
+  lockSpring: [12.03, -1.83],
+  hourSwitch: [10.18, -2.535],
   hourYoke: onBack(855, 683),
-  hourStud: onBack(944, 451),
+  hourStud: [12.04, 1.39],
   hourHammer: [-8.45, -5.97],
 } satisfies Record<string, Point>;
 // Rectified dial reference. The distance from the center to a register
@@ -1520,13 +1522,14 @@ export const shoeRadius =
 // Relief at the end of the brake shoe clears the hammer corner during
 // both halves of the stroke. Use the same arc for the inset and the GLB.
 export const shoeArc = { start: 1.05, end: 1.195, width: 0.39 };
-export const switchFace = 1.645;
-// Keep the two photographed axes. The flat sits one head radius and
-// the display gap below the centre, along the contact normal.
-export const switchPivotRadius = 0.925;
-export const switchRadius = 0.68;
+// DTK 0, 2 and 3. Scale the photographed heads to the new eye-to-head
+// span. The inferred flat normal preserves peak lock lift as the rocker
+// turns through its revised angle.
+export const switchFace = 1.421241015;
+export const switchPivotRadius = 1.047;
+export const switchRadius = 0.762;
 const reach = switchRadius + 0.005;
-const switchEnd: Point = [2.57004, 1.79952];
+const switchEnd: Point = [2.83, 1.8];
 export const switchPin: Point = [
   switchEnd[0] - reach * Math.cos(switchFace),
   switchEnd[1] - reach * Math.sin(switchFace),
@@ -1679,16 +1682,20 @@ export function switchInput(angle: number): Point {
     y + dx * Math.sin(angle) + dy * Math.cos(angle) - pivots.hourSwitch[1],
   ];
 }
-// The pin bears on a radial flat on the outside of the tapered tip.
-// The 3861 switch at 0:32 has no hole at this end. A straight edge
-// tangent to the pin lets the contact slide as the two arcs diverge.
-export const yokeStudRadius = 0.138;
-export const switchEdge = yokeStudRadius + 0.005;
+// The pin drives the tapered side of the nose. Set the bearing edge
+// once at rest. Solve the signed tangent as the yoke advances.
+export const yokeStudRadius = 0.418;
 export const switchRest = switchInput(followerAngle(0));
-const inputAngle = Math.atan2(switchRest[1], switchRest[0]);
+export const inputAngle = 1.33;
+const pinOffset =
+  switchRest[1] * Math.cos(inputAngle) - switchRest[0] * Math.sin(inputAngle);
+export const switchEdge = pinOffset + yokeStudRadius + 0.005;
+function tangentAngle([x, y]: Point) {
+  return Math.atan2(y, x) - Math.asin(pinOffset / Math.hypot(x, y));
+}
+const initialTangent = tangentAngle(switchRest);
 function hourSwitchAngle(yoke: number) {
-  const [x, y] = switchInput(yoke);
-  return Math.atan2(y, x) - inputAngle;
+  return tangentAngle(switchInput(yoke)) - initialTangent;
 }
 // Rotate the output head about the switch screw. Solve tangency with
 // the tilted flat on the lock. The reset pin can open it farther.
