@@ -1359,7 +1359,8 @@ it("holds the oscillator only once the stop spring has reached the balance", () 
   selectCrown(c, true, 0);
   advance(c, 160);
   expect(runningSeconds(c)).toBeCloseTo(0.16);
-  expect(gap()).toBeCloseTo(0.51022, 4);
+  // The re-centred horn follows a different arc between the same ends.
+  expect(gap()).toBeCloseTo(0.50358, 4);
   advance(c, 325);
   expect(runningSeconds(c)).toBeCloseTo(0.32);
   expect(gap()).toBeCloseTo(0.002);
@@ -2281,7 +2282,13 @@ it("moves the selector, yoke and sliding pinion together throughout the pull", (
       stopPivot[0] +
       stopHorn[0] * Math.cos(theta) -
       stopHorn[1] * Math.sin(theta);
-    expect(hornX).toBeCloseTo(translation.slidingPinion[0] - 0.147, 9);
+    const groove = translation.slidingPinion[0] - 0.747;
+    expect(hornX).toBeCloseTo(groove, 9);
+    const toeX =
+      yokePivot[0] +
+      0.183 * Math.cos(rotation.yoke) +
+      yokePivot[1] * Math.sin(rotation.yoke);
+    expect(toeX).toBeCloseTo(groove, 9);
     expect(translation.slidingPinion[0] - keyless.slidingAxis).toBeCloseTo(
       ((-translation.stem[0] - 21.42) * keyless.selectorTravel) /
         keyless.stemTravel,

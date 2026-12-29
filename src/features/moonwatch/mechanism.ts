@@ -431,9 +431,11 @@ function camContact(u: number, v: number, limit: number) {
 export const rearLeaves = {
   root: onBack(821, 797),
   locator: onBack(812, 849),
-  hammerPad: casebackPoint(230, 647),
+  // DTK 10. Locate the pad from the two arms and shorten the blade
+  // together with it. The old spring cannot reach this stud.
+  hammerPad: casebackPoint(238.5, 632.8),
   hammerRadius: 0.395,
-  hammerToe: [-5.45, -11.64] satisfies Point,
+  hammerToe: [-5.035, -10.819] satisfies Point,
   camToe: [-1.78, -10.86] satisfies Point,
   radius: 0.14,
   gap: 0.006,
@@ -571,6 +573,9 @@ const windingPhase = matePhase(
 export const keyless = {
   crownAxis,
   slidingAxis: -8.8,
+  // DTK 44. Centre the groove about two fifths of the way from the
+  // clutch dogs to the setting teeth, keeping both meshes in place.
+  grooveOffset: -0.747,
   // Place the winding end at its new pitch. Carry the setting teeth
   // up to the other face of the same shaft. Z is positive to the back.
   stemZ: -0.865,
@@ -1080,8 +1085,10 @@ function upperLink(
 export const balanceRadius = 5.56;
 export const stopPivot: Point = [-9.12, 3.13];
 export const stopHorn: Point = [
-  keyless.slidingAxis - 0.147 - stopPivot[0],
-  0.494 - stopPivot[1],
+  keyless.slidingAxis + keyless.grooveOffset - stopPivot[0],
+  // Retain the terminal sweep. A 0.600 lateral change needs a rise
+  // of 0.600 tan(0.20776 / 2) to keep the same axial excursion.
+  0.55655 - stopPivot[1],
 ];
 export const stopHalfThickness = 0.055;
 export const stopFace = Math.acos(0.72);
@@ -1140,7 +1147,7 @@ export function settingJumperCenter(lift: number): Point {
   ];
 }
 export const yokeAngle = (lift: number) => {
-  const x = keyless.slidingAxis - 0.219 - yokePivot[0];
+  const x = keyless.slidingAxis + keyless.grooveOffset - yokePivot[0];
   return (
     Math.asin(
       (x + keyless.selectorTravel * lift) / Math.hypot(x, yokePivot[1])

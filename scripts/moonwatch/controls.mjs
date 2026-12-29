@@ -413,23 +413,27 @@ function winding() {
       ((Math.PI - settingPhase) * a.teeth + Math.PI) / slidingLeaves,
       "chrome"
     );
-    ring(0, 0, root - 0.151, 0.986, 0.35, 0.152, "chrome");
-    ring(0, 0, -0.585, 0.45, 0.35, root + 0.49, "steel");
+    // Relocate both shoulders together. Change the stock beneath the
+    // teeth and behind the dogs without shifting either end or socket.
+    const wind = keyless.grooveOffset - 0.182;
+    const setting = keyless.grooveOffset + 0.182;
+    ring(0, 0, setting, 0.986, 0.35, root + 0.001 - setting, "chrome");
+    ring(0, 0, wind - 0.256, 0.45, 0.35, root + 0.161 - wind, "steel");
     // The stop horn swings across the groove as the slider moves.
     // Leave its original thrust land, then chamfer the outer shoulder
     // clear of the neck at full pull. The angle is a functional fit.
     const flange = new LatheGeometry(
       [
-        [0.35, -0.585],
-        [0.953, -0.585],
-        [0.972, -0.566],
-        [0.972, -0.468],
-        [0.955, -0.447],
-        [0.565, -0.329],
-        [0.369, -0.329],
-        [0.35, -0.348],
-        [0.35, -0.585],
-      ].map(([r, x]) => new Vector2(r, x)),
+        [0.35, -0.256],
+        [0.953, -0.256],
+        [0.972, -0.237],
+        [0.972, -0.139],
+        [0.955, -0.118],
+        [0.565, 0],
+        [0.369, 0],
+        [0.35, -0.019],
+        [0.35, -0.256],
+      ].map(([r, x]) => new Vector2(r, wind + x)),
       56
     );
     add(flange.rotateX(Math.PI / 2), "brushed");
@@ -447,7 +451,16 @@ function winding() {
     sleeve.holes.push(socket);
     slab(sleeve, -0.583, root + 0.58, "steel", 0.001);
     const shoulder = joint - slidingAxis + 0.065;
-    ring(0, 0, shoulder, 0.972, 0.35, -0.56 - shoulder, "brushed", 0.018);
+    ring(
+      0,
+      0,
+      shoulder,
+      0.972,
+      0.35,
+      wind - 0.231 - shoulder,
+      "brushed",
+      0.018
+    );
     dogs(shoulder - 0.112, 0.5, 0.953);
   });
   section("keyless", "windingWheel", keyless.crownAxis, 0, "windingWheel");
@@ -687,13 +700,15 @@ function winding() {
   const eye = new Path();
   eye.absarc(0, 0, 0.26, 0, tau, true);
   blade.holes.push(eye);
-  slab(blade, -2.713, 0.161, "steel", 0.015);
+  // Clock the same loose blank around the eye so the full toe fits
+  // under its tongue. The return stud stays at the working flank.
+  slab(blade, -2.713, 0.161, "steel", 0.015, 0, 0, -0.06);
   ring(0, 0, -2.779, 0.41, 0.234, 0.216, "silver", 0.009, 72);
   // DTK 42–44 show the yoke and groove, but not how the end is formed.
-  // Fit the existing contact envelope between the two model shoulders
-  // at −0.329 and +0.03488 with about 0.008 axial play on each side.
+  // Fit the contact envelope in the groove with 0.008 axial play on
+  // each side. Its concealed section is a reconstruction.
   disc(
-    keyless.slidingAxis - 0.147 - yokePivot[0],
+    keyless.slidingAxis + keyless.grooveOffset - yokePivot[0],
     -yokePivot[1],
     -2.6,
     0.174,
@@ -744,8 +759,7 @@ function winding() {
   // a short flare (DTK 35). Retain the working edge in the groove.
   rocker.lineTo(hx + 0.134, hy + 0.2);
   rocker.lineTo(hx + 0.134, -1.03);
-  rocker.lineTo(0.29, -0.86);
-  rocker.quadraticCurveTo(0.3, -0.55, 0.81, -0.44);
+  rocker.bezierCurveTo(-0.26, -0.75, -0.03, -0.5, 0.81, -0.44);
   rocker.lineTo(4.18, -1.11);
   rocker.lineTo(6.52, -1.62);
   rocker.quadraticCurveTo(6.76, -1.69, 6.94, -1.53);
@@ -763,8 +777,7 @@ function winding() {
   rocker.lineTo(-1.66, 0.33);
   rocker.bezierCurveTo(-1.97, 0.3, -1.99, -0.11, -1.64, -0.16);
   rocker.lineTo(-0.82, -0.25);
-  rocker.bezierCurveTo(-0.39, -0.32, -0.01, -0.43, 0.01, -0.94);
-  rocker.lineTo(hx - 0.134, -1.03);
+  rocker.bezierCurveTo(-0.59, -0.32, -0.56, -0.6, hx - 0.134, -1.03);
   rocker.lineTo(hx - 0.134, hy + 0.2);
   rocker.closePath();
   slab(rocker, -0.92, 0.11, "steel", 0.008);

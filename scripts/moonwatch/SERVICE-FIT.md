@@ -53,9 +53,9 @@ The stud now enters a recess in the cock by .037 above the moving ribbon. The no
 | ------------------------ | ------ | -----: | ------: | ----------------------------------: |
 | 025 coupling spring      | DTK 8  |   .084 |    .582 |                     .007058–.007453 |
 | 051 cam jumper candidate | DTK 13 |   .241 |    .529 |                     .005128–.006075 |
-| 052 hammer spring        | DTK 10 |   .109 |    .323 |                     .006030–.006266 |
+| 052 hammer spring        | DTK 10 |   .109 |    .411 |                     .006009–.006266 |
 
-The working ends account for the closest approach in 193, 190 and 86 distinct transform pairs. The unloaded hammer spring has a different curve. The loose press marks on 025 do not uniquely locate the installed pin.
+The working ends account for the closest approach in 193, 190 and 86 distinct transform pairs. [The hammer and its spring](HAMMER-PAD.md) now share a revised landing. The unloaded spring has a different curve. The loose press marks on 025 do not uniquely locate the installed pin.
 
 The switch cam journal passes through both plates. The larger openings, working shoulder and head belong together. The screw beside the hammer bolt and its seat move together. With the operating guide centers as controls, its residual drops from 12.68–20.95 to 1.64–5.99 px in eight views. The exact upper cam identity is tentative.
 

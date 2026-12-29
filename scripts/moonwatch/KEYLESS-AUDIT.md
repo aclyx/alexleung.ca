@@ -1,5 +1,76 @@
 # Winding, setting and seconds stop · 069–083
 
+## Registering the groove and both riders
+
+The [3861 service](https://ameblo.jp/t-watch-blog/entry-12959707282.html)
+shows the stem from both faces. DTK 44 shows a loose pinion with a
+bright, narrow cylinder. Taking the upper end as the clutch dogs, the
+lit strip is centred 39.6–40.8% along the projected length. The narrowest
+outline is at 45.5–46.5%. These differ with viewing angle and which inner
+wall catches the light. The two thrust planes in 073 previously put the
+groove at 69.2% from the dogs. Moving it 0.600 model mm toward the crown
+puts it at 40.4%. Both end faces, the square socket, tooth phases, pivot
+centres and total stem and slider travel stay in place. The length deficit
+in the earlier study below remains.
+
+**Installed check.** Use the projection along the stem from the candidate
+078 bearing to the outer tooth band of 072. Register those endpoints
+without the groove. In the GLB the corresponding X coordinates are
+−6.777 and −11.269, taking the midpoint of the winding teeth outside
+radius 1.0. In the photos, the first two dark lines across the bright
+sleeve bracket the groove. In 42, use the yoke crossing as a proxy with
+about 4 px uncertainty. Each residual is in native pixels, toward the crown.
+
+| View   | Inferred pose         | Photo fraction | Earlier GLB | Revised GLB | Earlier miss | Revised miss |
+| ------ | --------------------- | -------------: | ----------: | ----------: | -----------: | -----------: |
+| DTK 31 | Winding               |          0.711 |       0.483 |       0.617 |         22.1 |          9.2 |
+| DTK 34 | Winding               |          0.707 |       0.483 |       0.617 |         21.9 |          8.9 |
+| DTK 36 | Setting, stop removed |          0.559 |       0.363 |       0.496 |         19.7 |          6.3 |
+| DTK 42 | Setting, dial side    |          0.541 |       0.363 |       0.496 |         19.8 |          4.9 |
+
+In order, the stem lines run from (596,135), (606,148), (626,173)
+and (630,433) through (698,55), (714,69), (756,101) and (786,518).
+Measured along each line from its first point, the bearing / groove /
+outer tooth centre picks are −97.28 / −28.23 / −0.15, −96.76 / −27.50 /
+1.20, −101.53 / −45.43 / −1.25 and −111.17 / −51 / 0.15 px. The stem
+steps and the groove separate by about 27 px between 34 and 36. That
+supports keeping the model's opposite 0.666 and 0.540 travel at about
+23 px per model mm. The states, scale and bearing identity are inferred.
+All views come from one uncalibrated service. The photos do not resolve
+the hidden pin section, exact contact timing or loaded spring shape.
+
+**Attachment and stroke.** Rotate the loose 081 blank 0.060 rad toward
+the crown about its eye. This keeps the full toe under the blade with
+0.048 axial overlap and 0.183 edge margin. Leaving the blade at its
+previous angle would give −0.164 edge margin. In 42 the visible blade
+crossing itself misses by 4.6 px instead of 13.9. The stop post still
+misses its local position in 34 by about 16 px. The apparent post to
+groove separation there is only 1.7 px, versus 3.8 before and 9.3 now.
+The new fit improves the groove at the expense of that local spacing.
+
+The narrow 083 horn follows the same groove. Moving its near end by
+0.063 away from the stem in the plate plane preserves the terminal sweep to five decimal
+places. Its changed arc brings the nearest edge to 0.50358 from the
+nominal balance circle at half pull, previously 0.51022. Measured on
+the faceted rim the gaps are 0.50509 on pull and 0.50368 on return.
+The same 0.008 regression interval now follows this midpoint. The
+endpoints and stop timing are unchanged to the precision tested.
+
+Over 360 control poses the two toe gaps are 0.00800–0.00867. The two
+horn gaps are 0.00724–0.01049. Both riders reach both intended shoulders
+under forced axial displacement. Pull and return retain neutral samples
+9–22 counted from winding. The checks exercise a reconstructed mechanism
+with running clearance. They do not establish real contact force.
+
+To repeat the loose checks, pass the original PDF JPEGs as `--photo` to
+[clutch_profile.py](evidence/clutch_profile.py) (DTK 44),
+[selector_outline.py](evidence/selector_outline.py) (43) and
+[stop_horn.py](evidence/stop_horn.py) (35). Use
+[keyless_contact.py](evidence/keyless_contact.py) for the roots of both
+studs and the stop journal, the shoulders, the floor and the complete
+control sweep. The following sections retain earlier measurements for
+comparison.
+
 ## Clutch and selector follow-up
 
 The earlier tables below record the baseline of that study. This section
