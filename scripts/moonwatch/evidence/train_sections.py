@@ -4,8 +4,8 @@ Run at the repository root with assembly.py's environment. An optional
 first argument replaces the GLB. All dimensions are model regressions.
 """
 
-from math import cos, tau
 import sys
+from math import cos, tau
 
 import numpy as np
 import trimesh
@@ -176,7 +176,7 @@ def reverse(scene):
     ):
         xy = axis(scene, name)
 
-        def centered(m):
+        def centered(m, xy=xy):
             return np.linalg.norm(m.bounds.mean(0)[:2] - xy) < 0.001
 
         (setting,) = filter(centered, rear)
@@ -223,9 +223,10 @@ def escapement(scene):
         axis(scene, "fork"),
         [1.136734],  # 1.224 rad in the bridge frame, turned by -5 degrees
         [
-            (0.52, -0.240, 0.147),
-            (0.75, -0.254, 0.127),
-            (0.95, -0.167, 0.119),
+            (0.52, -0.212, 0.173),
+            (0.75, -0.230, 0.169),
+            (0.95, -0.184, 0.171),
+            (1.05, -0.122, 0.121),
             (1.15, -0.115, 0.115),
         ],
     )
@@ -243,7 +244,7 @@ def escapement(scene):
             (1.69, -0.149, 0.041),
         ],
     )
-    print("fork neck and eight star arms, four sections each")
+    print("five fork neck sections and four sections on each of eight star arms")
 
 
 def train(scene):

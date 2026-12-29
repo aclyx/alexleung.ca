@@ -1,12 +1,13 @@
 """Compare the detached 3861 fork with the held-out ends in DTK 27.
 
 Run from the repo root. The offline camera maps the fork-pivot-to-escape
-frame to pixels in the 800 x 450 PDF image. Fit on six arcs of the web,
+frame to pixels in the 800 x 553 PDF image. Fit on six arcs of the web,
 excluding the guard, horns, staff and jewels. See FORK-AUDIT.md.
 """
 
 import argparse
 from pathlib import Path
+
 import numpy as np
 import trimesh
 from assembly import MODEL
