@@ -11,12 +11,11 @@ import sys
 import fcl
 import numpy as np
 import trimesh
-from scipy.optimize import brentq
-from scipy.spatial import ConvexHull
-
 from chrono_bridge import MODEL, axis, body, solids
 from gears import rotation
 from pickup_seat import PROGRAM, bore
+from scipy.optimize import brentq
+from scipy.spatial import ConvexHull
 
 
 def operating_angles():
@@ -149,7 +148,7 @@ def check(scene):
     for _, finger, pinion in steps[0]:
         teeth.setRotation(rotation(pinion, False))
         assert gap(finger + 0.002) <= 0
-        advance = brentq(lambda a: gap(finger + a) - 1e-7, 0, 0.002)
+        advance = brentq(lambda a, start=finger: gap(start + a) - 1e-7, 0, 0.002)
         turn = rotation(finger + advance, False)
         tip.setRotation(turn)
         result = fcl.DistanceResult()
