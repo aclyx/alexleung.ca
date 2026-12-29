@@ -7,11 +7,12 @@ argument for a regression comparison. Heights are model clearances only.
 import json
 import subprocess
 import sys
-from math import cos, hypot, tau
+from math import cos, hypot, radians, tau
 
 import numpy as np
 import trimesh
-from assembly import MODEL
+from scipy.spatial import ConvexHull
+from assembly import MODEL, POSES
 from chrono_bridge import axis, body, distance, solids
 from gears import rotation
 
@@ -37,47 +38,97 @@ console.log(JSON.stringify({recoil,reset}));
 """
 
 
+def bore(mesh):
+    # Only the central wall lies within .35. Use the exported flats and
+    # tessellated end arcs, independent of the construction path.
+    xy = mesh.vertices[:, :2]
+    wall = xy[np.linalg.norm(xy, axis=1) < 0.35]
+    assert len(wall) and np.linalg.norm(wall, axis=1).min() > 0.31
+    return ConvexHull(wall).equations
+
+
 def support(scene):
     (collar,) = solids(scene, "finger", "silver")
     (bar,) = solids(scene, "finger", "chrome")
     (back,) = solids(scene, "runner", "silver")
     (shaft,) = solids(scene, "runner", "steel", "runnerStaff")
     (fork,) = solids(scene, "levers", "brushed", "runnerSpring")
-    ring, stem, plate, spring = map(body, (collar, shaft, back, fork))
+    web = max(solids(scene, "runner", "brass"), key=lambda m: m.extents[0])
+    for part, openings in ((web, 3), (back, 1), (shaft, 0), (collar, 1)):
+        part.merge_vertices(merge_norm=True, merge_tex=True)
+        assert part.is_volume and part.euler_number == 2 - 2 * openings
+    ring, stem, plate, spring, rim = map(body, (collar, shaft, back, fork, web))
     assert distance(ring, body(bar)) <= 0, "nose detached from collar"
-    # All the way around the staff, at the maximum allowed reset travel.
-    # Turn the ring with its withdrawal direction. The backing disc and
-    # shaft also rotate in the watch, so probe their conservative radial
-    # envelopes independently of azimuth.
-    radii = np.linalg.norm(collar.vertices[:, :2], axis=1)
-    bore = radii.min()
-    radius = np.linalg.norm(shaft.vertices[:, :2], axis=1).max()
-    wall = collar.vertices[abs(radii - bore) < 1e-6, :2]
-    angles = np.sort(np.unique(np.arctan2(wall[:, 1], wall[:, 0])))
-    step = np.diff(np.r_[angles, angles[0] + tau]).max()
-    bound = bore * cos(step / 2) - radius - 0.019
-    print("minimum radial guard including chord loss", bound)
-    assert bound > 0.0039
-    gaps = []
+    assert distance(plate, rim) <= 0, "backing boss detached from rim"
+    np.testing.assert_allclose(back.bounds[:, 2], [2.474, 2.678], atol=1e-6)
+    np.testing.assert_allclose(web.bounds[:, 2], [2.678, 2.780], atol=1e-6)
     direction = bar.vertices[:, :2].mean(0)
-    withdraw = np.r_[-0.019 * direction / np.linalg.norm(direction), 0]
+    direction /= np.linalg.norm(direction)
+    withdraw = np.r_[-0.019 * direction, 0]
+    points = shaft.vertices[:, :2]
+
+    def margin(planes, vertices):
+        return -(vertices @ planes[:, :2].T + planes[:, 2]).max()
+
+    # Sweep the complete registration allowance. Between samples the
+    # largest vertex arc bulges past its chord by less than 0.00000004.
+    wall = bore(web)
+    sweep = np.linspace(-2.25, 2.25, 91)
+    gap = min(
+        margin(wall, points @ rotation(radians(a), False)[:2, :2].T)
+        for a in sweep
+    )
+    radius = np.linalg.norm(points, axis=1).max()
+    assert gap - radius * (1 - cos(radians(0.025))) > 0.00049
+    boss_gap = -bore(back)[:, 2].max() - radius
+    assert 0.00124 < boss_gap < 0.00126
+    # Only translation parallel to the two flats is permitted. The
+    # endpoints of the stroke bound the entire slide in this convex bore.
+    slot = bore(collar)
+    for offset in (0, withdraw[:2]):
+        assert 0.00029 < margin(slot, points - offset) < 0.00031
+
+    samples = json.loads(subprocess.check_output(["node", POSES, "--minute"]))
+    phases = set()
+    for family in ("frames", "controls", "clutch"):
+        for point in samples[family].values():
+            a = point["rotation"]
+            phase = a["heart"] - a["runner"]
+            assert abs(phase) <= radians(2.25) and a["heart"] == a["finger"]
+            phases.add(round(phase, 10))
+            local = rotation(-a["heart"], False)[:2, :2] @ point["translation"]["finger"]
+            assert -0.019001 <= local @ direction <= 1e-7
+            assert abs(local @ [-direction[1], direction[0]]) < 1e-7
+    assert len(phases) > 50
+    for angle in phases:
+        stem.setRotation(rotation(angle, False))
+        assert distance(stem, rim) > 0.00049 and distance(stem, plate) > 0.00124
+    print("rim phases, web and backing margins", len(phases), gap, boss_gap)
+
+    gaps = []
     for a in np.linspace(0, tau, 181):
         rotate = rotation(a, False)
+        stem.setRotation(rotate)
         ring.setRotation(rotate)
         ring.setTranslation(rotate @ withdraw)
         gaps.append([distance(ring, part) for part in (spring, plate, stem)])
-    print(
-        "spring, backing, staff at full withdrawal", np.round(np.min(gaps, axis=0), 7)
-    )
-    np.testing.assert_allclose(np.array(gaps)[:, :2], 0.003, atol=2e-6)
-    assert np.min(gaps, axis=0)[2] >= bound - 1e-6
+    print("spring, backing, staff at full withdrawal", np.min(gaps, axis=0))
+    np.testing.assert_allclose(gaps, np.tile([0.003, 0.003, 0.0003], (181, 1)), atol=2e-6)
     for delta, obstacle in (
         ([0, 0, 0.004], plate),
         ([0, 0, -0.004], spring),
-        ([0.03, 0, 0], stem),
+        (np.r_[0.03 * direction, 0], stem),
     ):
         ring.setTranslation(np.array(delta, float))
         assert distance(ring, obstacle) <= 0, delta
+    # Reject a circular free-running bore even if every clearance passes.
+    for sign in (-1, 1):
+        stem.setRotation(rotation(radians(sign * 2.5), False))
+        assert distance(stem, rim) <= 0, "rim bypassed staff"
+        stem.setRotation(rotation(radians(sign * 0.15), False))
+        for amount in (0, 1):
+            ring.setTranslation(amount * withdraw)
+            assert distance(ring, stem) <= 0, "pickup spun past drive flat"
 
 
 def engagement(scene):

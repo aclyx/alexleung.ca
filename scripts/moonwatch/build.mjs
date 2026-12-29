@@ -49,7 +49,13 @@ import {
   slab,
   trainWheel,
 } from "./geometry.mjs";
-import { dialBores, dialWorks, indexWheel, regulator } from "./internals.mjs";
+import {
+  bladePilotBore,
+  dialBores,
+  dialWorks,
+  indexWheel,
+  regulator,
+} from "./internals.mjs";
 import { original, writeViewer } from "./pack.mjs";
 import { trainReceivers, trainSeats } from "./train-fasteners.mjs";
 
@@ -67,6 +73,9 @@ const lowerBores = [...throughBores, ...dialBores];
 // Receive the backs of the five settings just inside the plate.
 bed(13.47, -2.05, 0.186, "steel", 0, [
   ...lowerBores,
+  // The 103 screw narrows below its thread. End its pilot in a
+  // blind pocket, leaving the next deck intact.
+  bladePilotBore,
   ...reverseSeats.map(([xy, r]) => [...xy, r + 0.026]),
 ]);
 // The mouths are visible in DTK 34, 36 and 46. Do not drill the

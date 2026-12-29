@@ -8,7 +8,7 @@ All DTK numbers use zero-based article order in [dtK's 3861 service](https://ame
 
 - The screwed, striped intermediate support in DTK 23 has disappeared in 25. The wide train bridge remains until later. Record 003 separately from 002 and 005. Removal order within the pair of small bridges is unknown.
 - In DTK 0 the hooked spring at left and the large slotted head beside the spacer appear together. DTK 1 shows a curved, pierced blade and large screw beside the spacer and its three smaller screws. DTK 2 exposes the circular seat while the hooked spring remains. DTK 3 shows that spring loose. Across 12 common centers on DTK 0 and 2, leaving one out at a time puts the large screw within 3.68–4.96 px of the exposed opening.
-- Group 103 carries the additional blade and screw. Its seat stays on 007. The long tab is hidden under 008 in the model. The clock assigns it no load or motion. The inferred installed angle, screw engagement, actual toe position and function remain uncertain. It lifts between the support and setting bridge. The hooked lock spring remains 065.
+- Group 103 carries the additional blade and screw. Its seat stays on 007. The [stepped screw tip](BLADE-PILOT.md) enters a blind recess in 001. The recess depth is inferred. The long tab is hidden under 008 in the model. The clock assigns it no load or motion. The inferred installed angle, screw engagement, actual toe position and function remain uncertain. It lifts between the support and setting bridge. The hooked lock spring remains 065.
 - Seventeen revised links cover those two loose items, the lock and rocker in 2 and 3, cam and lever hardware in 9 and 11, the two-eye brake candidate in 13, the liner in 29 and 30 and reverse settings in 45. Removal in a batch leaves several names tentative.
 
 ## Spacer, jewel openings and dial controls
@@ -27,7 +27,7 @@ Fit the three fixing centers and central opening, then measure the remaining con
 | DTK 0 large screw center miss in px                    |                absent |                 3.38 |
 | DTK 1 blade exterior IoU, anchored on eye and far end  |                absent |                 .881 |
 
-The upper boundary has to clear the modeled fork and balance. Tracing the photo edge literally would cover them. The three round ports are larger and slightly eccentric to the recessed bearings. Each leaves the entire setting visible. The blade clears the plate seat by .003 and the spacer by .012. Its shaft occupies the receiver without penetrating the opposite plate. Recheck the full assembly whenever changing the installed bend.
+The upper boundary has to clear the modeled fork and balance. Tracing the photo edge literally would cover them. The three round ports are larger and slightly eccentric to the recessed bearings. Each leaves the entire setting visible. The blade clears the plate seat by .003 and the spacer by .012. The screw passes into the receiver and stops short of the intact mainplate deck. Recheck the full assembly whenever changing the installed bend.
 
 See [the pierced levers](DIAL-JOURNALS.md) for 063–065, 068, 069 and 081. Compare [the winding and selector profiles](KEYLESS-AUDIT.md) with the 14 visible teeth in DTK 44 and the broader yoke in DTK 43. The sliding pinion is still too short. Shortening the stop horn to the loose image breaks both shoulder contacts. The bent stop blade and post orientation remain unresolved.
 

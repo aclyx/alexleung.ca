@@ -81,6 +81,30 @@ def links(items):
                 parent[j] = k
 
 
+def runner_links(scene, items):
+    # The fine rim indexes relative to the staff. Keep rigid contacts
+    # within each set and require exactly one fitted running interface
+    # in the spanning tree. pickup_seat checks both bores through motion.
+    staff = {
+        scene.graph[node][1]
+        for node in scene.graph.nodes_geometry
+        if scene.graph.transforms.parents[node] == "runner"
+        and scene.graph.transforms.edge_data["runner", node]["metadata"].get("contact")
+        == "runnerStaff"
+    }
+    records = list(links(items))
+    transitions = 0
+    for record in records:
+        mesh, _, neighbor, _, gap = record[:5]
+        if neighbor and (mesh in staff) != (neighbor in staff):
+            transitions += 1
+            assert 0.00124 < gap < 0.00126, record
+        else:
+            assert gap < 1e-5, record
+    assert transitions == 1, ("runner staff bearing", transitions)
+    return records
+
+
 if __name__ == "__main__":
     output = csv.writer(sys.stdout)
     output.writerow(
@@ -152,6 +176,10 @@ if __name__ == "__main__":
         groups["jumperSeat." + name] = parts
     assert len(mounts) == 6, "Unexpected connection between jumper and spring seats"
     for name, items in groups.items():
+        if name == "runner":
+            for record in runner_links(scene, items):
+                output.writerow([name, *record])
+            continue
         if name.startswith("boltGuide."):
             # Check each stationary piece against the actual plate,
             # then check continuity throughout the bent leg below.
