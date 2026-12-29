@@ -1271,15 +1271,22 @@ function dialBridges() {
   // underside at 204 s both show the shallow saddle above the heel.
   hours.bezierCurveTo(-6.15, -2.84, -7.66, -3.46, -8.62, -3.73);
   hours.quadraticCurveTo(-9.66, -4.04, -10.58, -3.18);
-  hours.bezierCurveTo(-11.2, -2.68, -11.94, -2.99, -12.42, -4.32);
-  hours.absarc(
-    0,
-    0,
-    13.36,
-    Math.atan2(-4.32, -12.42),
-    Math.atan2(-12.8, 2.96),
-    false
+  // The lobe above the folded slide rounds back into the rim in
+  // DTK 37 and 38. Join the arc tangentially, past the wing screw.
+  hours.bezierCurveTo(-10.99, -2.8, -11.47, -2.49, -12.03, -2.49);
+  hours.bezierCurveTo(-12.73, -2.49, -13.2, -2.95, -13.2, -3.63);
+  const wingAngle = -Math.PI + 0.486;
+  const u = Math.cos(wingAngle);
+  const v = Math.sin(wingAngle);
+  hours.bezierCurveTo(
+    -13.2,
+    -4.51,
+    13.36 * u + 0.74 * v,
+    13.36 * v - 0.74 * u,
+    13.36 * u,
+    13.36 * v
   );
+  hours.absarc(0, 0, 13.36, wingAngle, Math.atan2(-12.8, 2.96), false);
   hours.closePath();
   const shelf = new Shape();
   shelf.moveTo(3.08, -11.396);
