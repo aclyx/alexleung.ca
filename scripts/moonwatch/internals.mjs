@@ -176,45 +176,49 @@ export function regulator(blindSeats) {
   const horn = axis(bearingTo(p.fork, p.balance));
   const pin = axis(bearingTo(p.balance, p.fork));
   const jewel = axis(direct);
-  // In DTK 27 a continuous shoulder broadens from the heel and
-  // curves up to both horns. Recess the guard between the cheeks.
-  // Keep the lower level and working throat around the roller pin.
+  // DTK 27 shows two straight inner walls before the sloping ends.
+  // Fit the throat to the pin below, with the guard on its own level.
   const root = new Shape();
   const cheekBevel = 0.00945;
   const seam = 1.75 - cheekBevel;
-  const halfGap = 0.157 - 0.0525 - cheekBevel;
+  const lipRadius = 0.012;
+  const halfGap = 0.157 - lipRadius - cheekBevel;
   root.moveTo(...horn(1.26, -0.43));
   root.quadraticCurveTo(...horn(1.25, -0.62), ...horn(1.42, -0.65));
   root.bezierCurveTo(
     ...horn(1.615, -0.662),
     ...horn(seam, -0.531),
-    ...horn(seam, -0.327)
+    ...horn(seam, -0.3315)
   );
   root.lineTo(...horn(seam, -halfGap));
   root.bezierCurveTo(
-    ...horn(1.58, -halfGap),
-    ...horn(1.58, halfGap),
+    ...horn(1.678, -halfGap),
+    ...horn(1.678, halfGap),
     ...horn(seam, halfGap)
   );
-  root.lineTo(...horn(seam, 0.383));
+  root.lineTo(...horn(seam, 0.364));
   root.bezierCurveTo(
-    ...horn(1.43, 0.383),
+    ...horn(1.43, 0.364),
     ...horn(1.295, 0.205),
     ...horn(1.26, -0.43)
   );
   root.closePath();
   slab(root, long - 0.085, 0.07, "chrome", 0);
   for (const side of [-1, 1]) {
-    // DTK 27. The cheeks flare out behind the tips. Keep the
-    // straight impulse faces and roll their ends into the flare.
     const cheek = new Shape();
-    cheek.moveTo(1.75, -0.0525);
-    cheek.lineTo(1.863, -0.0525);
-    cheek.absarc(1.863, 0, 0.0525, -Math.PI / 2, -0.5);
-    cheek.bezierCurveTo(1.932, 0.01, 1.948, 0.09, 2.002, 0.131);
-    cheek.quadraticCurveTo(2.014, 0.144, 1.973, 0.157);
-    const edge = side > 0 ? 0.2165 : 0.134;
-    cheek.quadraticCurveTo(1.893, edge, 1.75, edge);
+    cheek.moveTo(1.75, -lipRadius);
+    cheek.lineTo(1.899, -lipRadius);
+    cheek.absarc(1.899, 0, lipRadius, -Math.PI / 2, -0.5);
+    cheek.bezierCurveTo(1.952, 0.027, 1.964, 0.082, 1.987, 0.115);
+    if (side > 0) {
+      cheek.lineTo(1.998, 0.146);
+      cheek.quadraticCurveTo(2.003, 0.155, 1.992, 0.162);
+      cheek.bezierCurveTo(1.97, 0.1975, 1.916, 0.1975, 1.75, 0.1975);
+    } else {
+      cheek.lineTo(2.005, 0.133);
+      cheek.quadraticCurveTo(2.01, 0.141, 1.997, 0.142);
+      cheek.quadraticCurveTo(1.945, 0.153, 1.75, 0.153);
+    }
     cheek.closePath();
     const profile = new Shape(
       cheek.getPoints(8).map(({ x, y }) => {
@@ -400,10 +404,11 @@ export function regulator(blindSeats) {
   disc(0, 0, 1.377, 0.076, 0.054, "polish", 0.002);
 
   // A guard projects beneath the impulse pin, through the crescent
-  // in the safety roller. Its height and reach are inferred.
+  // in the safety roller. The slimmer bar retains the same outer
+  // reach, including the semicircular end and its bevel.
   disc(...horn(1.56), long - 0.14, 0.053, 0.055, "steel", 0.004);
   contact("guard", () =>
-    bar(...horn(1.56), ...horn(2.254), long - 0.218, 0.18, 0.078, "gold")
+    bar(...horn(1.56), ...horn(2.2658), long - 0.218, 0.16, 0.078, "gold")
   );
   part("roller", 0, p.balance, 0, "balance");
   const safety = new Shape();
@@ -447,9 +452,29 @@ export function regulator(blindSeats) {
   slab(table, short + 0.096, 0.057, "gold", 0.007, 0, 0, direct, 24);
   ring(0, 0, short + 0.15, 0.311, 0.239, 0.043, "gold");
   disc(...pin(0.594), long - 0.091, 0.134, 0.349, "ruby");
-  contact("pin", () =>
-    bar(...pin(0.594), ...pin(rollerPin), long - 0.093, 0.154, 0.087, "ruby")
-  );
+  contact("pin", () => {
+    // DTK 22 constrains the outside width only approximately. Keep
+    // the radial end at 0.93 + 0.09086 so it clears the long star.
+    const nose = new Shape();
+    const bevel = 0.012;
+    const halfWidth = 0.12508 - bevel;
+    const reach = 0.09086 - bevel;
+    nose.moveTo(0.594, -halfWidth);
+    nose.lineTo(rollerPin, -halfWidth);
+    nose.absellipse(rollerPin, 0, reach, halfWidth, -Math.PI / 2, Math.PI / 2);
+    nose.lineTo(0.594, halfWidth);
+    nose.absellipse(0.594, 0, reach, halfWidth, Math.PI / 2, 1.5 * Math.PI);
+    slab(
+      nose,
+      long - 0.093,
+      0.087,
+      "ruby",
+      bevel,
+      0,
+      0,
+      bearingTo(p.balance, p.fork)
+    );
+  });
   contact("direct", () =>
     disc(...jewel(0.795), long + 0.004, 0.156, 0.251, "ruby")
   );

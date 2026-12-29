@@ -1,6 +1,6 @@
 # Escape wheel and pallet fork · 017 and 018
 
-The first measurements describe an earlier fork. See [the web and waist study](TRAIN-SECTIONS.md) and [the latest seats and horn roots](#seats-and-horn-roots) for subsequent changes.
+The first measurements describe an earlier fork. See [the web and waist study](TRAIN-SECTIONS.md), [the seats and horn roots](#seats-and-horn-roots) and [the open fork and roller pin](#the-open-fork-and-roller-pin) for subsequent changes.
 
 Baseline GLB `82725851`. All distances below are model millimetres unless marked as image pixels. The detached fork test previously admitted **0 of 3,952 triangles**. Its old silhouette scores cannot establish the shape of this export.
 
@@ -129,7 +129,7 @@ The earlier solid web occupied 91%, 63% and 86% of the projected entry, middle a
 
 [The seat and shoulder check](evidence/fork_seats.py) screens every pair of fork ranges with common thickness. The largest projected intersection is below 0.000000011 mm². Each stone shares at least 0.77 mm of boundary with its slot, and the exit also shares 0.64 mm with the lower heel. Moving any jewel sideways by 0.020 fouls its seat. Seven sections check both sides of the lower shoulder, including the bend away from the roller.
 
-In the fixed web projection the guard end still misses by about 10 px and the center of the exit jewel color by about 8 px. The roller pin limits horn reach. The revised cheeks clear it by 0.006198. An extra 0.025 on either end strikes it in 13 of 721 samples. The locking facets and motion are unchanged. In the [clearance sweep](evidence/fork_clearance.py), translating only the exit jewel by (0.12899836, 0.02015871) in the fork-to-escape frame would center the projected color. Applying that offset before each fork rotation fouls the long star in 626 of 2,031 poses. A quarter of that shift still fouls it in 190.
+In the fixed web projection the guard end still misses by about 10 px and the center of the exit jewel color by about 8 px. The roller pin limits horn reach. At `31f2820` the cheeks cleared it by 0.006198. An extra 0.025 on either end strikes it in 13 of 721 samples. The locking facets and motion are unchanged. In the [clearance sweep](evidence/fork_clearance.py), translating only the exit jewel by (0.12899836, 0.02015871) in the fork-to-escape frame would center the projected color. Applying that offset before each fork rotation fouls the long star in 626 of 2,031 poses. A quarter of that shift still fouls it in 190.
 
 At gray 195 the whole-outline intersection over union in the frozen web fit rises from 0.7887 to 0.7937 for a flat projection and from 0.8242 to 0.8661 for depth sign −1. Registering on the staff and three jewels instead lowers the flat score from 0.6755 to 0.6629. The distal mask covers 476 px in that registration, with 411–481 px observed across thresholds. A second loose orientation is still needed to resolve tilt, backing heights and the absolute positions of the extremities.
 
@@ -145,3 +145,42 @@ python scripts/moonwatch/evidence/train_sections.py
 The [draw check](evidence/draw.py) failed at `357bfee` and on the revised fork. The calculated equal-phase bank was 0.129972792034 rad against a live dwell of 0.12997278. Before the rigid −5° rotation in `8884339`, the same calculation on the exported contacts gave 0.129972778242 rad. Rotating those earlier vertices about the balance and comparing nearest vertices both ways gives a maximum difference of 0.000000106 mm across both stars and three jewels. Float32 positions and separate triangulations explain the scale of the difference. All five sets of vertices match exactly between `357bfee` and this revision.
 
 The shift in the recovered bank, 0.00000001379 rad, exceeds the former 0.000000010 rad fit limit. Allow one Float32 angular step at this bank, 0.00000001490 rad, for the recovered value. The viewer still uses double precision. Test its motion directly for drift below 0.000000000001 rad through each dwell and a difference below 0.000000010 rad in the two seated wheel phases. The measured difference is 0.00000000124 rad. The gap, recoil, draw and forced advance checks still use the exported solids, the live poses and their original limits on all eight teeth.
+
+## The open fork and roller pin
+
+The steel horns form the U. The gold guard runs on another level between them. At `31f2820` the tips had plausible spacing but the steel curved into the opening. The projected guard hid the throat. The revision carries two straight inside edges back to a rounded root and gives the ends short slopes. The working passage is wider, the gold bar is slightly slimmer and its tip still reaches 2.36027 from the fork axis. The pivots, motion, bank faces and pallet jewels are unchanged.
+
+### What the images constrain
+
+Use DTK 27 (img-044.jpg, 800 × 553) and the same web projection as above. Rotate the image into the guard frame and line up the end of the gold bar for this local comparison. That adjustment of approximately 8.9 px horizontally and 5.2 px vertically removes the absolute guard error from the comparison. It cannot validate the position of the whole part.
+
+| Native px                      |      DTK 27 | At 31f2820 | Revised |
+| ------------------------------ | ----------: | ---------: | ------: |
+| Tip separation                 | 36.35–37.58 |      36.84 |   37.55 |
+| Outside span 5 px behind tips  | 40.85–44.10 |      43.37 |   42.36 |
+| Guard lead over mean tip       | 19.13–19.45 |      19.41 |   19.45 |
+| Inside span 29 px back         |    about 18 |      11.92 |   17.00 |
+| Guard width there              |    about 12 |      13.32 |   11.84 |
+| Clear length on the upper side |   34.0–35.7 |      24.67 |   35.36 |
+| Stagger of the ends            |   0.25–0.55 |       4.51 |    4.22 |
+
+For the upper gap, fit a line through the midpoints of the dark strip at x = 747–755 and find the tip along that line. At gray 195 the tip is near (761.75, 338.39) and the outward direction is (0.9941, −0.1088). Repeat at 160 and 175. Bilinearly sample a parallel line 7 px above the axis every 0.05 px. Take the last bright sample going back from the end. At 215 the line merges with the guard. On the lower side even gray 195 merges the walls at some stations. A line 6.2 px below the axis stays bright to 34–35 px at 160–175 but only 23 px at 195. The model gives 37.07 px at 7 px below. These are sensitivity checks on one blurred photo. The affine fit itself staggers the tips. Absolute placement and the lower edge are still uncertain.
+
+Using the archived [installed picks](evidence/fork_service.py) from the second service at 344 and 346 seconds with four and five controls, the −0.13 rad pose gives a right horn error of 4.31–6.25 px, previously 3.73–5.62. The left changes from 3.92–5.24 to 3.84–5.24 and the guard stays within 3.74–4.80. These are projections against existing annotations. The source frames were unavailable for new pixel measurements. The installed right endpoint is a slightly worse fit.
+
+### Why the pin changed with the U
+
+DTK 22 (img-038.jpg, 800 × 450) shows an elongated red feature and a separate round red feature on the loose balance. The [pin measurement](evidence/pin_reference.py) uses nine sections of the elongated feature. Across five axis angles the two dark lines are 6.15–6.20 px apart, while the outer gradients span 8.55–8.60 px. Gray thresholds 80–125 give 7.6–9.5 px. Moving the origin by half a pixel expands the range to 7.6–10.2. Under the balance rim fit the old 0.18172 width projects to 6.24–6.39 px and the revised 0.25016 to 8.59–8.80. Tilt across the modeled height can add about one pixel before beveling. The outer silhouette supports the broader trial. These data cannot identify the working face.
+
+Keeping the narrow pin in the wider fork leaves 0.04534–0.04560 gaps at samples 353 and 713, outside the 0.016 impulse limit. Putting the wider pin in the earlier throat intersects both horns. An elliptical end keeps the pin reach at 1.02089 (previously 1.02093). The fitted pair gives 0.01150–0.01191 at these two samples and a minimum of 0.00658 through the stroke. The long star clears the pin by 0.03126 and the guard clears the safety roller by 0.07740. A forced crossover away from the notch is blocked. Extending either horn by 0.025 causes interference in 13 left and 11 right samples out of 721. These are model checks, with no inference about real forces or timing.
+
+Run these offline from the repo root. The profile check also rejects an obstruction in either side of the slot that leaves all four outer measurements intact. Supplying the earlier GLB with `--model` should fail.
+
+```sh
+python scripts/moonwatch/evidence/pin_reference.py /path/to/img-038.jpg
+python scripts/moonwatch/evidence/fork_profile.py
+python scripts/moonwatch/evidence/fork_seats.py
+python scripts/moonwatch/evidence/regulator.py
+python scripts/moonwatch/evidence/horn_reach.py
+python scripts/moonwatch/evidence/impulse.py
+```
