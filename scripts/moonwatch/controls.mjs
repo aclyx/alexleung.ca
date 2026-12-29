@@ -20,10 +20,12 @@ import {
   settingPhase,
   settingPivot,
   socketRadius,
-  stopArm,
-  stopPad,
-  stopPin,
-  stopTip,
+  stopAngle,
+  stopFace,
+  stopHalfThickness,
+  stopHorn,
+  stopPivot,
+  stopTipAt,
   tau,
   yokeAngle,
   yokePivot,
@@ -594,11 +596,9 @@ function winding() {
   lever.bezierCurveTo(-0.056, 2.53, -0.358, 1.661, -0.594, 0.12);
   lever.closePath();
   slab(lever, -2.983, 0.16, "steel", 0.003);
-  bar(-0.41, 0.07, ...stopArm, -2.954, 0.34, 0.13, "brushed");
   disc(0, 0, -3.046, 0.435, 0.25, "chrome");
   disc(0, 0, -2.8, 0.173, 0.706, "steel");
   disc(0, -settingPivot[1], -2.91, 0.192, 2.56 + keyless.stemZ, "gold");
-  disc(...stopArm, -2.94, 0.148, 2.037, "polish");
   section("keyless", "yoke", yokePivot, 0, "slidingPinion");
   const blade = new Shape();
   blade.moveTo(-0.54, -0.13);
@@ -620,57 +620,107 @@ function winding() {
   ring(0, 0, -2.779, 0.41, 0.234, 0.216, "silver");
   disc(0, 0, -2.81, 0.219, 0.716, "polish");
   disc(0, 0, -3.078, 0.186, 0.272, "steel");
+  // DTK 42–44 show the yoke and groove, but not how the end is formed.
+  // Fit the existing contact envelope between the two model shoulders
+  // at −0.329 and +0.03488 with about 0.008 axial play on each side.
   disc(
-    keyless.slidingAxis - 0.219 - yokePivot[0],
+    keyless.slidingAxis - 0.147 - yokePivot[0],
     -yokePivot[1],
     -2.6,
-    0.05,
+    0.174,
     2.143 + keyless.stemZ,
     "gold"
   );
-  // The return wire bears on the yoke stud. Its stiffness is unknown.
+  // DTK 42–43. A single hairpin wraps around a post. The shorter
+  // leg sits against the relieved dial plate, the longer one follows
+  // the yoke. Bend the loop between those legs in the viewer.
   section("keyless", "yokeSpring", yokeReturn.anchor, 0, "slidingPinion");
   const wire = new Shape();
-  wire.moveTo(1.07, -3.52);
-  wire.lineTo(0.46, -0.03);
-  wire.bezierCurveTo(0.21, 0.77, -0.64, 0.67, -0.49, -0.26);
+  wire.moveTo(0.742, -3.21);
+  wire.lineTo(0.742, -2.98);
+  wire.lineTo(0.635, -1.56);
+  wire.lineTo(0.396, 0);
+  wire.absarc(0, 0, 0.396, 0, Math.PI);
+  wire.lineTo(-0.607, -1.539);
   wire.lineTo(-0.83, -3.22);
   wire.lineTo(-0.7, -3.22);
-  wire.lineTo(-0.34, -0.23);
-  wire.bezierCurveTo(-0.46, 0.46, 0.19, 0.47, 0.33, -0.1);
-  wire.lineTo(0.94, -3.58);
+  wire.lineTo(-0.48, -1.56);
+  wire.lineTo(-0.266, 0);
+  wire.absarc(0, 0, 0.266, Math.PI, 0, true);
+  wire.lineTo(0.506, -1.58);
+  wire.lineTo(0.612, -2.98);
+  wire.lineTo(0.612, -3.21);
   wire.closePath();
-  slab(wire, -2.785, 0.053, "brushed", 0.007);
+  slab(wire, -2.785, 0.053, "brushed", 0.007, 0, 0, 0, 18);
   disc(...yokeReturn.toe, -2.788, yokeReturn.radius, 0.059, "brushed");
-  disc(0, 0, -2.794, 0.249, 0.09, "silver");
-  disc(0, 0, -2.712, 0.14, 0.618, "steel");
-  // 3:56 and 4:08 show a narrow blade crossing the stem side with
-  // an offset toe. Its terminal rises into the balance well.
-  section("keyless", "balanceStop", stopPin(0), 0, "balanceStop");
-  const [px, py] = stopPin(1);
-  const x = stopTip[0] - px,
-    y = stopTip[1] - py;
-  // Carry the new setting post to the long flat without moving
-  // the three exposed landmarks on the plate.
-  const [bx, by] = stopPin(0);
-  const dx = -13.33 - bx,
-    dy = 2.39 - by;
-  bar(0, 0, 1.32 + dx, 0.28 + dy, -0.899, 0.545, 0.116, "steel");
-  // The 3:56 stem-side view shows the long flat, the short spur
-  // and the inboard elbow. The folded end under the rim is inferred.
-  const path = [
-    [1.23 + dx, 0.26 + dy],
-    [4.16 + dx, 0.49 + dy],
-    [9.14 + dx, 0.1 + dy],
-    [11.56 + dx, -1.11 + dy],
-    [x - 0.55, y - 0.59],
-    [x, y],
-  ];
-  for (let i = 1; i < path.length; i++)
-    bar(...path[i - 1], ...path[i], -0.914, 0.215, 0.11, "steel");
-  bar(4.16 + dx, 0.49 + dy, 4.47 + dx, 1.28 + dy, -0.91, 0.229, 0.109, "steel");
-  disc(x, y, -0.92, 0.106, 2.44, "chrome");
-  disc(x, y, 1.45, stopPad, 0.25, "polish", 0.025);
+  fixedHead(() => {
+    disc(0, 0, -2.794, 0.249, 0.09, "silver");
+    disc(0, 0, -2.712, 0.14, 0.618, "steel");
+  });
+  // DTK 34–36. The two horns, pivot, long arm and rectangular side tab
+  // belong to one bent blank. Only the edge of its narrow horn is seen
+  // by the sliding pinion, so its working width is a model fit.
+  section("keyless", "balanceStop", stopPivot, 0, "balanceStop");
+  const [hx, hy] = stopHorn;
+  const [tx, ty] = stopTipAt(0);
+  const x = tx - stopPivot[0],
+    y = ty - stopPivot[1];
+  const face = stopFace - stopAngle(1);
+  const sx = 0.22 * Math.sin(face),
+    sy = 0.22 * Math.cos(face);
+  const rocker = new Shape();
+  rocker.moveTo(hx - 0.166, hy);
+  rocker.lineTo(hx + 0.166, hy);
+  // On the loose lever the horn has a nearly parallel neck behind
+  // a short flare (DTK 35). Retain the working edge in the groove.
+  rocker.lineTo(hx + 0.134, hy + 0.2);
+  rocker.lineTo(hx + 0.134, -1.03);
+  rocker.lineTo(0.29, -0.86);
+  rocker.quadraticCurveTo(0.3, -0.55, 0.81, -0.44);
+  rocker.lineTo(4.18, -1.11);
+  rocker.lineTo(6.52, -1.62);
+  rocker.quadraticCurveTo(6.76, -1.69, 6.94, -1.53);
+  rocker.lineTo(x + sx, y - sy);
+  rocker.lineTo(x - sx, y + sy);
+  rocker.lineTo(6.66, -1.14);
+  rocker.quadraticCurveTo(6.57, -1.27, 6.37, -1.22);
+  rocker.lineTo(4.85, -0.91);
+  rocker.lineTo(4.9, -0.64);
+  rocker.lineTo(4.43, -0.54);
+  rocker.lineTo(4.38, -0.82);
+  rocker.lineTo(0.81, -0.11);
+  rocker.bezierCurveTo(0.57, -0.05, 0.58, 0.59, 0.04, 0.64);
+  rocker.bezierCurveTo(-0.45, 0.69, -0.59, 0.41, -0.96, 0.39);
+  rocker.lineTo(-1.66, 0.33);
+  rocker.bezierCurveTo(-1.97, 0.3, -1.99, -0.11, -1.64, -0.16);
+  rocker.lineTo(-0.82, -0.25);
+  rocker.bezierCurveTo(-0.39, -0.32, -0.01, -0.43, 0.01, -0.94);
+  rocker.lineTo(hx - 0.134, -1.03);
+  rocker.lineTo(hx - 0.134, hy + 0.2);
+  rocker.closePath();
+  slab(rocker, -0.92, 0.11, "steel", 0.008);
+  // The post stays with the loose blade in DTK 35. The length and
+  // fit of its lower journal in the plate are unknown.
+  disc(0, 0, -1.093, 0.211, 0.48, "polish", 0.008);
+  disc(0, 0, -0.993, 0.34, 0.188, "steel", 0.009);
+  // Turn the terminal up into the balance well, with its broad face
+  // tangent to the rim at full pull. This fold height is illustrative.
+  const d = stopHalfThickness - 0.007;
+  slab(
+    [
+      [-d, -0.22],
+      [d, -0.22],
+      [d, 0.22],
+      [-d, 0.22],
+    ],
+    -0.908,
+    2.608,
+    "steel",
+    0.007,
+    x,
+    y,
+    face
+  );
 }
 export function controls() {
   shell();

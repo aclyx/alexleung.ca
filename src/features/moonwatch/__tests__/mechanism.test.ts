@@ -119,9 +119,12 @@ import {
   springSpec,
   springTurns,
   startTravel,
-  stopPad,
-  stopPin,
-  stopTip,
+  stopAngle,
+  stopFace,
+  stopHalfThickness,
+  stopHorn,
+  stopPivot,
+  stopTipAt,
   swingRadius,
   switchArc,
   switchEdge,
@@ -1338,24 +1341,25 @@ it("moves the upright pin between the two seats on the setting spring", () => {
 });
 it("holds the oscillator only once the stop spring has reached the balance", () => {
   const c = initialClock();
+  // The flat terminal contacts the rim along its edge first. Measure
+  // from the nearest point of the rotating rectangle, including corners.
   const gap = () => {
-    const pin = pose(c).translation.balanceStop;
-    const contact = stopPin(1);
-    return (
-      Math.hypot(
-        ...[0, 1].map(
-          (i) => pin[i] + stopTip[i] - contact[i] - pivots.balance[i]
-        )
-      ) -
-      balanceRadius -
-      stopPad
-    );
+    const [x, y] = stopTipAt(0);
+    const angle = pose(c).rotation.balanceStop;
+    const dx = pivots.balance[0] - stopPivot[0];
+    const dy = pivots.balance[1] - stopPivot[1];
+    const u = dx * Math.cos(angle) + dy * Math.sin(angle) - x + stopPivot[0];
+    const v = dy * Math.cos(angle) - dx * Math.sin(angle) - y + stopPivot[1];
+    const face = stopFace - stopAngle(1);
+    const radial = u * Math.cos(face) + v * Math.sin(face) - stopHalfThickness;
+    const offset = Math.abs(v * Math.cos(face) - u * Math.sin(face));
+    return Math.hypot(radial, Math.max(0, offset - 0.227)) - balanceRadius;
   };
-  expect(gap()).toBeCloseTo(0.41114, 4);
+  expect(gap()).toBeCloseTo(1.09932, 4);
   selectCrown(c, true, 0);
   advance(c, 160);
   expect(runningSeconds(c)).toBeCloseTo(0.16);
-  expect(gap()).toBeCloseTo(0.21525, 4);
+  expect(gap()).toBeCloseTo(0.51022, 4);
   advance(c, 325);
   expect(runningSeconds(c)).toBeCloseTo(0.32);
   expect(gap()).toBeCloseTo(0.002);
@@ -1364,7 +1368,7 @@ it("holds the oscillator only once the stop spring has reached the balance", () 
   expect(pose(c).rotation.balance).toEqual(held.rotation.balance);
   selectCrown(c, false, 1400);
   advance(c, 1780);
-  expect(gap()).toBeCloseTo(0.41114, 4);
+  expect(gap()).toBeCloseTo(1.09932, 4);
   expect(runningSeconds(c)).toBeCloseTo(0.7);
 });
 it("indexes the cam plates and follower while the fixed pivot stays still", () => {
@@ -2272,6 +2276,12 @@ it("moves the selector, yoke and sliding pinion together throughout the pull", (
     const { translation, rotation } = pose({ ...c, lift: t });
     expect(rotation.settingLever).toBeCloseTo(settingAngle(lift), 10);
     expect(rotation.yoke).toBeCloseTo(yokeAngle(lift), 10);
+    const theta = rotation.balanceStop;
+    const hornX =
+      stopPivot[0] +
+      stopHorn[0] * Math.cos(theta) -
+      stopHorn[1] * Math.sin(theta);
+    expect(hornX).toBeCloseTo(translation.slidingPinion[0] - 0.147, 9);
     expect(translation.slidingPinion[0] - keyless.slidingAxis).toBeCloseTo(
       ((-translation.stem[0] - 21.42) * keyless.selectorTravel) /
         keyless.stemTravel,

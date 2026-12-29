@@ -15,8 +15,12 @@ const b = fs.readFileSync("public/assets/moonwatch/movement.glb");
 const gltf = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)));
 const part = (key) => gltf.nodes.find((n) => n.name === key);
 const fitting = (key, i) => {
-  const { x, y } = part(key).extras.fittings[i];
-  return [x, y];
+  // Fittings are local to their exported groups. The fixed screws of the
+  // setting bridge share the offset origin at the spring's root.
+  const group = part(key);
+  const { x, y } = group.extras.fittings[i];
+  const [u, v] = group.matrix?.slice(12, 14) ?? [0, 0];
+  return [x + u, y + v];
 };
 const offset = ([x, y], [u, v], a = 0) => [
   x + u * Math.cos(a) - v * Math.sin(a),

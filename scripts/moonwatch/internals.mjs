@@ -70,6 +70,7 @@ import {
   ring,
   slab,
   slabGeometry,
+  trainFlanks,
   trainWheel,
   wingPost,
 } from "./geometry.mjs";
@@ -88,7 +89,8 @@ export function regulator(blindSeats) {
     end - start,
     "steel",
     0,
-    pinionPhase(train[3])
+    pinionPhase(train[3]),
+    { flanks: trainFlanks(train[3].leaves, 1.3) }
   );
   trainWheel("intermediate", train[4], pinion, 0.097, "brass");
   disc(0, 0, -0.58, 0.21, 2.952, "steel");
@@ -108,7 +110,8 @@ export function regulator(blindSeats) {
       0.089,
       "steel",
       0,
-      pinionPhase(train[4])
+      pinionPhase(train[4]),
+      { flanks: trainFlanks(train[4].leaves, 1.15) }
     )
   );
   // A driven pinion and two working levels. The lower star has radial
@@ -290,8 +293,10 @@ export function regulator(blindSeats) {
   tail.moveTo(0, -0.225);
   tail.quadraticCurveTo(0.55, -0.18, 0.898, -0.15);
   tail.lineTo(0.995, -width);
-  tail.lineTo(1.36, -width);
-  tail.absarc(1.36, 0, width, -Math.PI / 2, Math.PI / 2);
+  // DTK 27 shows a shorter rounded end beyond the banking faces.
+  // Keep the straight flanks past both contact points at u ≈ 1.338.
+  tail.lineTo(1.344, -width);
+  tail.absellipse(1.344, 0, 0.04, width, -Math.PI / 2, Math.PI / 2, false);
   tail.lineTo(0.995, width);
   tail.lineTo(0.898, 0.15);
   tail.quadraticCurveTo(0.55, 0.185, 0, 0.226);
@@ -379,8 +384,10 @@ export function indexWheel() {
   disc(0, 0, 3.345, 0.056, 0.658, "polish", 0.006);
   part("finger", 2, p.center, 0, "transfer");
   // The open collar accommodates the inferred spring travel on reset.
+  // Between the fork (2.257) and the runner backing (2.474), retain
+  // the same 0.003 numerical guard at each face. The seat is inferred.
+  ring(0, 0, 2.26, 0.61, 0.345, 0.211, "silver");
   // The capsule includes the slab bevel on each side of its outline.
-  ring(0, 0, 2.26, 0.61, 0.345, 0.2, "silver");
   const [x, y] = fingerTip;
   bar(
     x * 0.24,
@@ -756,6 +763,22 @@ export function dialWorks() {
   // end visible through the setting spring.
   disc(...keyless.settingIdlerAxis, -3.102, 0.496, 1.023, "polish", 0.014);
   disc(...keyless.settingIdlerAxis, -2.146, 0.575, 0.074, "steel", 0.008);
+  // The plate wall next to the spring in DTK 42 remains visible
+  // after removal in 45. Fit just the exposed edge of the relief.
+  // The depth and the contact against this wall are inferred.
+  slab(
+    [
+      [-7.555, 2.59],
+      [-7.555, 4.91],
+      [-7.217, 4.58],
+      [-7.217, 3.18],
+      [-7.42, 2.59],
+    ],
+    -2.807,
+    0.737,
+    "silver",
+    0.008
+  );
   // The underside of each recessed seat lifts with the plate. Leave
   // a running fit between its screw and the bored receiver for removal.
   for (const { feet, seat, bore } of dialSeats) {
