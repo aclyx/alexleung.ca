@@ -67,7 +67,7 @@ sweep = json.loads(
             "--input-type=module",
             "-e",
             """
-import {initialClock, fullWind, turnCrown, pose, advance, hookRegistration}
+import {initialClock, fullWind, keyless, turnCrown, pose, advance, hookRegistration}
   from './src/features/moonwatch/mechanism.ts';
 const c = initialClock(0);
 const out = [];
@@ -76,8 +76,15 @@ const capture = id => {
   out.push([id,compaction,r.arbor+hookRegistration(c.preload)-r.coil]);
 };
 capture('empty');
+// Releasing the crown lets an incomplete ratchet step recoil. Round the
+// cumulative travel to whole clicks so 200 releases lose at most one click
+// at the reserve ceiling. Keep the original pose times and winding rate.
+const clicks = keyless.windingLeaves;
+let requested = 0;
 for(let i=1;i<=200;i++){
-  turnCrown(c,fullWind/200,1000*i);
+  const target = Math.ceil(i * fullWind * clicks / 200);
+  turnCrown(c,(target-requested)/clicks,1000*i);
+  requested = target;
   advance(c,1000*i+990);
   capture('wind'+i);
 }
@@ -90,7 +97,9 @@ console.log(JSON.stringify(out));
         ]
     )
 )
-assert max(p[1] for p in sweep) > 0.99 and sweep[-1][1] < 0.001
+wind = np.array([q for label, q, _ in sweep if label.startswith("wind")])
+assert len(wind) == 200 and np.all(np.diff(wind) > 0), "stalled winding sweep"
+assert wind[-1] > 0.99 and sweep[-1][1] < 0.001, (wind[-1], sweep[-1])
 observed.extend(sweep)
 levels = list(dict.fromkeys(p[1] for p in observed))
 strips, faces, _ = ribbons(levels)
