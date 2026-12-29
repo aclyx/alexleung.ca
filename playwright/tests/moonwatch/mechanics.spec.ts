@@ -170,15 +170,9 @@ test("inspects the Moonwatch layers, hands and escapement", async ({
   await expect(page.getByLabel("Layer separation")).toHaveValue("100");
   const layers = page.getByLabel("Space around");
   await expect(layers.getByRole("option", { name: "Caseback" })).toHaveCount(0);
-  await layers.selectOption("Crown and pushers");
-  await settings.click();
-  await housing.click();
-  await expect(layers).toHaveValue("");
-  await layers.selectOption("Bezel");
-  await housing.click();
-  await expect(layers).toHaveValue("");
-  await expect(page.getByLabel("Extra gap")).toHaveCount(0);
-  await housing.click();
+  await expect(
+    layers.getByRole("option", { name: "Crown and pushers" })
+  ).toHaveCount(1);
   await page.getByLabel("Layer separation").press("ArrowLeft");
   await expect(page.getByLabel("Layer separation")).toHaveValue("99");
   await page.getByLabel("Layer separation").press("End");
@@ -963,6 +957,15 @@ test("shows the forked lever and split-eye fitting in their exploded layers", as
   await expect(
     page.getByText(/slotted fitting lifts with the split end of the yoke/)
   ).toBeVisible();
+  await viewer.settings.click();
+  const housing = viewer.toggle("Case");
+  await layer.selectOption("Bezel");
+  await housing.click();
+  await expect(layer).toHaveValue("");
+  await expect(page.getByLabel("Extra gap")).toHaveCount(0);
+  await layer.selectOption("Crown and pushers");
+  await housing.click();
+  await expect(layer).toHaveValue("");
   expect(viewer.errors).toEqual([]);
 });
 
