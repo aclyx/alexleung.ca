@@ -18,6 +18,21 @@ test("switching tabs keeps the page preference and discards stale cutaway option
   expect(viewUrl(hands.href, viewQuery(initialView)).search).toBe("?view=page");
 });
 
+test("history resolves exploded layers with the current case and crystal settings", () => {
+  const current = { ...initialView, showCase: false, rearGlass: false };
+  const restore = (layer: string) =>
+    readView(new URLSearchParams("detail=layers&layer=" + layer), current);
+  for (const id of ["caseBand", "bezel", "rim", "rearGlass"]) {
+    expect(restore(id).spaceAround).toBe("");
+  }
+  expect(restore("frontGlass").spaceAround).toBe("Front crystal");
+  const controls = restore("upperPusher");
+  expect(controls.spaceAround).toBe("Crown and pushers");
+  expect(readView(new URLSearchParams(viewQuery(controls)), current)).toEqual(
+    controls
+  );
+});
+
 test("every hand can be shared from either end of the train", () => {
   for (const hand of Object.keys(handPaths)) {
     for (const from of ["escape", "mainspring"]) {

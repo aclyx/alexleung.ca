@@ -55,7 +55,7 @@ async function openWatch(page: Page, query = "") {
     activeView: views.locator('[aria-pressed="true"]'),
     camera: page.getByRole("combobox", { name: "Camera" }),
     inspector: page.getByRole("combobox", { name: "Inspect", exact: true }),
-    glass: (name: string) => page.getByRole("switch", { name }),
+    toggle: (name: string) => page.getByRole("switch", { name, exact: true }),
     settings: page.getByText("Display settings", { exact: true }),
   };
 }
@@ -73,7 +73,7 @@ test("inspects the Moonwatch layers, hands and escapement", async ({
     activeView,
     camera,
     inspector,
-    glass,
+    toggle,
     settings,
   } = viewer;
   const speed = page.getByRole("combobox", { name: "Playback speed" });
@@ -88,15 +88,25 @@ test("inspects the Moonwatch layers, hands and escapement", async ({
     await expect(camera).toHaveValue(angle);
   }
   await settings.click();
-  await glass("Front crystal").click();
-  await expect(glass("Rear crystal")).toHaveAttribute("aria-checked", "true");
+  const housing = toggle("Case");
+  await expect(housing).toBeChecked();
+  await housing.click();
+  await expect(toggle("Front crystal")).toBeChecked();
+  await toggle("Front crystal").click();
+  await expect(toggle("Rear crystal")).toBeChecked();
   await button("Dial").click();
-  await expect(glass("Front crystal")).toHaveAttribute("aria-checked", "false");
-  await glass("Rear crystal").click();
+  await expect(housing).not.toBeChecked();
+  await expect(toggle("Front crystal")).not.toBeChecked();
+  await toggle("Rear crystal").click();
   await button("Movement").click();
-  await expect(glass("Rear crystal")).toHaveAttribute("aria-checked", "false");
-  await glass("Front crystal").click();
-  await glass("Rear crystal").click();
+  await expect(toggle("Rear crystal")).not.toBeChecked();
+  await toggle("Front crystal").click();
+  await toggle("Rear crystal").click();
+  await expect(housing).not.toBeChecked();
+  await inspector.selectOption("caseBand");
+  await expect(housing).toBeChecked();
+  await housing.click();
+  await expect(inspector).toHaveValue("");
   await expect(views.getByRole("button")).toHaveText(watchTabs);
   await views.getByRole("button", { name: "Hands", exact: true }).click();
   const picker = page.getByRole("group", { name: "Choose a hand" });
@@ -158,6 +168,11 @@ test("inspects the Moonwatch layers, hands and escapement", async ({
   await button("Movement").click();
   await button("Exploded").click();
   await expect(page.getByLabel("Layer separation")).toHaveValue("100");
+  const layers = page.getByLabel("Space around");
+  await expect(layers.getByRole("option", { name: "Caseback" })).toHaveCount(0);
+  await expect(
+    layers.getByRole("option", { name: "Crown and pushers" })
+  ).toHaveCount(1);
   await page.getByLabel("Layer separation").press("ArrowLeft");
   await expect(page.getByLabel("Layer separation")).toHaveValue("99");
   await page.getByLabel("Layer separation").press("End");
@@ -238,7 +253,7 @@ test("operates the Moonwatch chronograph and traces its reset", async ({
   test.setTimeout(240000);
   const viewer = await openWatch(page, "?view=page&detail=chronograph");
   if (!viewer) return;
-  const { button, errors, activeView, camera, inspector, glass, settings } =
+  const { button, errors, activeView, camera, inspector, toggle, settings } =
     viewer;
   const status = page.locator('[role="status"][data-clutch]');
   await expect(status).toHaveText("Clutch disengaged");
@@ -360,16 +375,19 @@ test("operates the Moonwatch chronograph and traces its reset", async ({
   await expect(button("Full movement")).toHaveAttribute("aria-pressed", "true");
   await camera.selectOption("Macro");
   await expectFrame(page.getByText("144%", { exact: true })).toBeVisible();
-  const tags = glass("Show part labels");
+  const tags = toggle("Show part labels");
   await expect(tags).toHaveAttribute("aria-checked", "false");
   await expect(page.locator('[data-part="runner"]')).toBeHidden();
   await tags.click();
   await expectFrame(page.locator('[data-part="runner"]')).toBeVisible();
   await tags.click();
   await settings.click();
-  await glass("Rear crystal").click();
-  await expect(glass("Rear crystal")).toHaveAttribute("aria-checked", "false");
-  await glass("Rear crystal").click();
+  await toggle("Case").click();
+  await toggle("Rear crystal").click();
+  await expect(toggle("Rear crystal")).not.toBeChecked();
+  await expect(toggle("Case")).not.toBeChecked();
+  await toggle("Case").click();
+  await toggle("Rear crystal").click();
   await button("Clutch").click();
   await button("Teeth").click();
   await expectFrame(page.getByText("1350%", { exact: true })).toBeVisible();
@@ -939,6 +957,15 @@ test("shows the forked lever and split-eye fitting in their exploded layers", as
   await expect(
     page.getByText(/slotted fitting lifts with the split end of the yoke/)
   ).toBeVisible();
+  await viewer.settings.click();
+  const housing = viewer.toggle("Case");
+  await layer.selectOption("Bezel");
+  await housing.click();
+  await expect(layer).toHaveValue("");
+  await expect(page.getByLabel("Extra gap")).toHaveCount(0);
+  await layer.selectOption("Crown and pushers");
+  await housing.click();
+  await expect(layer).toHaveValue("");
   expect(viewer.errors).toEqual([]);
 });
 

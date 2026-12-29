@@ -109,8 +109,10 @@ import {
 import s from "./moonwatch.module.css";
 import { readView, viewQuery, viewUrl } from "./navigation";
 import {
+  caseGroups,
   crownStudy,
   cutaways,
+  displayPreferences,
   driveNotes,
   explosion,
   gearNotes,
@@ -144,7 +146,12 @@ const caseViews: View["angle"][] = [
   "Left side",
   "Crown side",
 ];
-const lenses: ("frontGlass" | "rearGlass")[] = ["frontGlass", "rearGlass"];
+type DisplayOption = keyof ReturnType<typeof displayPreferences>;
+const displayOptions: [DisplayOption, string][] = [
+  ["showCase", "Case"],
+  ["frontGlass", "Front crystal"],
+  ["rearGlass", "Rear crystal"],
+];
 const speeds: Speed[] = [0.1, 1, 60];
 const beatSpeeds: Speed[] = [0.01, 0.1, 1];
 const springTargets: Parameters<typeof inspectBeat>[1][] = [
@@ -1252,7 +1259,7 @@ export function Moonwatch() {
 
     function restoreView(url: URL) {
       if (url.href === route.current?.href) return;
-      const next = readView(url.searchParams);
+      const next = readView(url.searchParams, state.current);
       route.current = { query: viewQuery(next), href: url.href };
       const c = clock.current;
       if (c.setting && next.mode !== "Crown") {
@@ -1264,8 +1271,6 @@ export function Moonwatch() {
         ...next,
         hand: next.mode === "Hands" ? next.hand : v.hand,
         timing: next.timing ?? v.timing,
-        frontGlass: v.frontGlass,
-        rearGlass: v.rearGlass,
         reset: v.reset + 1,
       }));
     }
@@ -1498,7 +1503,9 @@ export function Moonwatch() {
   const runner = view.study?.runner;
   const cover = dial ? undefined : view.study?.cover;
   const path = tracePath(view);
-  const flank = view.angle === "Crown side" || view.angle === "Left side";
+  const flank =
+    view.angle === "Crown side" ||
+    (view.showCase && view.angle === "Left side");
   const explorerCrown =
     mode === "Explore" && (section === "keyless" || section === "hack");
   const chronoGroup =
@@ -1623,8 +1630,7 @@ export function Moonwatch() {
     update({
       ...initialView,
       hand: current.hand,
-      frontGlass: current.frontGlass,
-      rearGlass: current.rearGlass,
+      ...displayPreferences(current),
       mode,
       section,
       timing: current.timing ?? true,
@@ -1719,26 +1725,31 @@ export function Moonwatch() {
       </select>
     </label>
   );
-  const crystalSettings = (
+  function toggleDisplay(id: DisplayOption) {
+    const changes: Partial<View> = { [id]: !view[id] };
+    if (changes.showCase === false && selected && caseGroups.has(selected))
+      changes.selected = null;
+    if (
+      view.spaceAround &&
+      !explosion({ ...view, ...changes }).layers.some(
+        (layer) => layer.name === view.spaceAround
+      )
+    )
+      changes.spaceAround = "";
+    update(changes);
+  }
+  const displaySettings = (
     <details className={s.more}>
       <summary>Display settings</summary>
-      {lenses.map((id) => (
+      {displayOptions.map(([id, label]) => (
         <button
           key={id}
           className={s.switch}
           role="switch"
           aria-checked={view[id]}
-          onClick={() =>
-            update({
-              [id]: !view[id],
-              ...(view.spaceAround ===
-              (id === "frontGlass" ? "Front crystal" : "Rear crystal")
-                ? { spaceAround: "" }
-                : {}),
-            })
-          }
+          onClick={() => toggleDisplay(id)}
         >
-          {id === "frontGlass" ? "Front crystal" : "Rear crystal"}
+          {label}
           <span>{view[id] && <FiCheck />}</span>
         </button>
       ))}
@@ -2806,7 +2817,7 @@ export function Moonwatch() {
           {closeUp && view.clutchView === "Movement" && (
             <>
               {cameraMenu(["Straight", "Macro", "Oblique"])}
-              {crystalSettings}
+              {displaySettings}
               {partLabels}
             </>
           )}
@@ -3476,6 +3487,7 @@ export function Moonwatch() {
                     }
                     update({
                       selected: isPart(id) ? id : null,
+                      showCase: view.showCase || caseGroups.has(id),
                       section: sectionForPart(isPart(id) ? id : null),
                       dial: id === "dial",
                       spread: 0,
@@ -3510,7 +3522,7 @@ export function Moonwatch() {
                   </optgroup>
                 </select>
               </label>
-              {section === "full" && !(dial && spread) && crystalSettings}
+              {section === "full" && !(dial && spread) && displaySettings}
             </div>
           )}
           {mode === "Explore" && regulator && (

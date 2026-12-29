@@ -34,6 +34,7 @@ import {
   type Clock,
 } from "./mechanism";
 import {
+  caseGroups,
   chronographFitting,
   cutaways,
   explosion,
@@ -1419,6 +1420,14 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
           !detail(v) &&
           (v.dial || v.section === "full" || v.section === "chronograph");
       else if (section) o.visible = false;
+      // Dedicated cutaways above keep their own hardware, including the
+      // sleeves in the pusher linkage. The crystals have separate switches.
+      else if (
+        !v.showCase &&
+        (v.dial || v.section === "full") &&
+        caseGroups.has(name)
+      )
+        o.visible = false;
       else if (name === "rim") o.visible = encased;
       else if (exterior)
         o.visible =
