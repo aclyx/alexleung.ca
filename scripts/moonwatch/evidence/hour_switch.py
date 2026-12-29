@@ -12,8 +12,9 @@ import sys
 import numpy as np
 import trimesh
 from chrono_bridge import MODEL, POSES, axis, body, distance, solids
-from dial_journals import radial
+from dial_journals import pieces, radial
 from gears import rotation
+from hour_switch_fit import tip_errors
 
 
 def cylinder_center(mesh):
@@ -30,8 +31,9 @@ def flanks(blade, origin, head):
     uv = (segments[:, :, :2] - origin) @ frame
     # Model regression windows at stations visible in the loose photograph.
     for u, low, high in (
-        (-0.75, -0.21, -0.025),
-        (-0.6, -0.236, -0.03),
+        (-0.8, -0.237, -0.114),
+        (-0.75, -0.249, -0.09),
+        (-0.6, -0.249, -0.042),
         (-0.45, -0.234, -0.01),
         (-0.3, -0.231, 0.031),
         (0.3, -0.211, 0.043),
@@ -45,15 +47,24 @@ def flanks(blade, origin, head):
         print("web", u, v.round(4))
         assert len(v) == 2 and np.max(abs(v - [low, high])) < 0.026, (u, v)
     points = (blade.vertices[:, :2] - origin) @ frame
-    reach = np.linalg.norm(points[points[:, 0] < 0], axis=1).max()
-    print("input reach / captive screw span", reach)
-    assert 1.05 < reach < 1.08
+    nose = points[points[:, 0] < 0]
+    reach = np.linalg.norm(nose, axis=1)
+    tip = nose[np.argmax(reach)]
+    print("tip in pivot-to-screw frame", tip, "relative reach", reach.max())
+    # The installed view has a partly obscured end. DTK 3 is clearer.
+    installed, loose = tip_errors(tip)
+    print("tip miss, native pixels", installed, loose)
+    assert installed < 9 and loose < 4, (tip, installed, loose)
+    # Reject a spur on the other side, even when the furthest point agrees.
+    assert 0.80 < reach.max() < 0.87 and nose[nose[:, 0] < -0.72, 1].max() < -0.06
 
 
 def passage(scene, group):
     # Keep every face that can be near the pin. This includes the bevel,
     # channel walls and both faces of the plate, even if batched together.
-    mesh = trimesh.util.concatenate(list(solids(scene, group)))
+    mesh = trimesh.util.concatenate(
+        [m for fixed in (False, True) for m in pieces(scene, group, fixed)]
+    )
     bounds = mesh.triangles[:, :, :2]
     keep = np.all(bounds.max(axis=1) >= [10.7, 0.1], axis=1) & np.all(
         bounds.min(axis=1) <= [13.4, 2.8], axis=1
@@ -83,6 +94,16 @@ def force(driver, driven, shift):
     driver.setTranslation(original)
 
 
+def drive(driver, angle, follower):
+    # Freeze each follower and turn its driver about the actual axis.
+    # A contact on the opposite flank would reverse these inequalities.
+    driver.setRotation(rotation(angle + 0.006, False))
+    assert distance(driver, follower) <= 0, "forward stroke missed the follower"
+    driver.setRotation(rotation(angle - 0.006, False))
+    assert distance(driver, follower) > 0.012, "reverse stroke failed to release"
+    driver.setRotation(rotation(angle, False))
+
+
 def check(scene):
     yoke = axis(scene, "switchTail")
     center = axis(scene, "hourSwitch")
@@ -97,8 +118,9 @@ def check(scene):
     ]
     pin_center = cylinder_center(shaft)
     screw = cylinder_center(cap)
-    np.testing.assert_allclose(center, [9.2, -2.84], atol=1e-6)
-    np.testing.assert_allclose(screw, [7.25004, -7.30048], atol=1e-6)
+    flanks(web, center, screw)
+    np.testing.assert_allclose(center, [10.18, -2.535], atol=1e-6)
+    np.testing.assert_allclose(screw, [7.51, -7.30], atol=1e-6)
     np.testing.assert_allclose(yoke, [9.585, -4.941], atol=1e-6)
     assert distance(body(shaft), body(arm)) <= 0
     assert distance(body(web), body(cap)) <= 0
@@ -107,7 +129,6 @@ def check(scene):
         radius = radial(shaft, pin_center, z)
         ratio = 2 * radius / np.linalg.norm(pin_center - yoke)
         assert np.all((0.122 < ratio) & (ratio < 0.124)), (z, ratio)
-    flanks(web, center, screw)
 
     port = [passage(scene, g) for g in ("plate", "dialPlate", "bridge", "centerBridge")]
     pin = movable(shaft, yoke)
@@ -139,13 +160,19 @@ def check(scene):
         # An extra 0.012 toward either loaded face must cause interference.
         force(pin, blade, [-0.010, 0.0066])
         force(head, stop, [0.0, -0.012])
+        drive(pin, a, blade)
+        drive(head, b, stop)
     lo, hi = np.min(gaps, axis=0), np.max(gaps, axis=0)
     print(len(distinct), "pin, screw, plate, dial plate, bridge, upper port")
     print("min", lo.round(7), "max", hi.round(7))
     print(len(opened), "reset separations", min(opened), max(opened))
     assert len(distinct) >= 30 and len(opened) >= 10
+    # Check the reaction directions and lock travel including peak lift.
+    stroke = np.array(sorted((a, b, c) for a, b, c in angles if b > 0 or c == 0))
+    assert np.all(np.diff(stroke[:, 1]) > 0) and np.all(np.diff(stroke[:, 2]) < 0)
+    np.testing.assert_allclose(stroke[-1, 2], -0.047298267, atol=1e-7)
     assert lo[0] > 0.0049 and hi[0] < 0.0053
-    assert lo[1] > 0.0049 and hi[1] < 0.007
+    assert lo[1] > 0.0049 and hi[1] < 0.0055
     assert np.min(lo[2:]) > 0.015
     assert min(opened) > hi[1] and max(opened) > 0.1
 

@@ -323,9 +323,9 @@ export function recessedHead(
   r,
   h,
   finish,
-  { axis, width, depth, edge = 0.045 }
+  { axis, width, depth, edge = 0.045, segments }
 ) {
-  const body = turned(r, 0, h, edge, undefined, true);
+  const body = turned(r, 0, h, edge, segments, true);
   const rim = [];
   const { position } = body.attributes;
   for (let i = 0; i < body.parameters.segments; i++) {

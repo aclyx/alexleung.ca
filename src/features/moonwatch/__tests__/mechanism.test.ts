@@ -2078,7 +2078,7 @@ it("guides the yoke pin along the solid switch nose and opens the hour lock from
       const along = (x * c + y * s) * u + (y * c - x * s) * v;
       const across = (y * c - x * s) * u - (x * c + y * s) * v;
       const seat = switchRest[0] * u + switchRest[1] * v;
-      expect(along).toBeGreaterThan(seat - 0.152);
+      expect(along).toBeGreaterThan(seat - 0.064);
       expect(along).toBeLessThan(seat + 0.024);
       expect(switchEdge - across - yokeStudRadius).toBeCloseTo(0.005, 8);
       const [hx, hy] = switchHead;

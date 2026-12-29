@@ -71,6 +71,6 @@ The minimum openings in group order 063, 064, 065, 068, 081, 069 are
 0.60541, 0.50152, 0.34067, 0.29671, 0.23378 and 0.24776 mm in radius.
 The radial clearances are 0.01597, 0.01499, 0.01698, 0.03996, 0.01499 and
 0.02898 mm. The stationary shelf post clears the moving lock relief by
-0.06901–0.14580 mm across 31 distinct lock angles. The 063 and 064
+0.06901–0.14580 mm across 30 distinct lock angles. The 063 and 064
 shoulders keep 0.008 mm axial play in the 1,304 lock-return samples.
 These are measurements of the educational assembly only.

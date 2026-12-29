@@ -17,6 +17,7 @@ from scipy.ndimage import binary_erosion, distance_transform_edt, label, map_coo
 
 from chrono_bridge import MODEL, axis, solids
 from dial_journals import pieces
+from support_service import PLATE
 
 # Pivot, captive screw and held-out estimate of the furthest tip.
 INSTALLED = np.array([[166.8, 261.2], [165.0, 379.9], [186.0, 165.3]])
@@ -32,6 +33,38 @@ def source(directory, name, digest):
 def frame(start, end):
     u = end - start
     return np.array([u, [-u[1], u[0]]])
+
+
+def tip_errors(tip):
+    # Only the two screw centers enter the fit in each photograph.
+    for view, squeeze in ((INSTALLED, 0.9), (LOOSE, 0.85)):
+        p, q, held_out = view / [1, squeeze]
+        err = (p + tip @ frame(p, q) - held_out) * [1, squeeze]
+        yield np.linalg.norm(err)
+
+
+def seat_errors(scene):
+    # These affine fits use only train and regulator seats. The exposed
+    # rocker bore and spring seat do not enter any fit. DTK 46 shows the
+    # opposite face, where the spring fixing is difficult to identify.
+    marks = {
+        37: ([[403, 305], [302, 300], [264, 232], [298, 163], [369, 140],
+              [393, 99], [433, 141]], [[168, 242], [126, 209]]),
+        45: (np.array(PLATE[45][:7]) / 1.35, [[181, 203], [146, 163]]),
+        46: (np.array(PLATE[46][:7]) / 1.35, [[171, 378]]),
+    }
+    refs = ("center", "third", "fourth", "intermediate", "escape", "fork", "balance")
+    anchors = np.array([np.r_[axis(scene, name), 1] for name in refs])
+    held = np.array([np.r_[axis(scene, name), 1] for name in ("hourSwitch", "lockSpring")])
+    for j, (observed, seats) in marks.items():
+        errors = []
+        for omitted in range(-1, len(anchors)):
+            keep = np.arange(len(anchors)) != omitted
+            camera = np.linalg.lstsq(anchors[keep], np.array(observed)[keep], rcond=None)[0]
+            pred = held[:len(seats)] @ camera
+            errors.append(np.linalg.norm(pred - seats, axis=1))
+        print("dtK", j, "seat error, all / min / max with one omitted",
+              np.round([errors[0], np.min(errors[1:], 0), np.max(errors[1:], 0)], 2))
 
 
 def pin_ratio(image):
@@ -62,6 +95,7 @@ def measure(path, image):
     radius = np.linalg.norm(pin.vertices[:, :2] - center, axis=1).max()
     print(path, "pin ratio", 2 * radius / np.linalg.norm(axis(scene, "switchTail") - center))
 
+    seat_errors(scene)
     pivot = axis(scene, "hourSwitch")
     (head,) = [m for m in solids(scene, "hourSwitch", "silver") if m.extents[2] > 0.3]
     (web,) = [m for m in solids(scene, "hourSwitch", "brushed") if m.extents[0] > 3]
@@ -70,10 +104,7 @@ def measure(path, image):
     left = local[local[:, 0] < 0]
     tip = left[np.argmax(np.linalg.norm(left, axis=1))]
     print("signed offset and reach", tip[1], np.linalg.norm(tip))
-    for j, view, squeeze in ((2, INSTALLED, 0.9), (3, LOOSE, 0.85)):
-        p, q, held_out = view / [1, squeeze]
-        err = (p + tip @ frame(p, q) - held_out) * [1, squeeze]
-        print("dtK", j, "tip error px", np.linalg.norm(err))
+    print("dtK 2 and 3 tip errors in px", np.round(list(tip_errors(tip)), 2))
 
     # Project all moving metal, including the output screw. Leave out the
     # pivot screw which stays in the plate when the rocker is removed.
