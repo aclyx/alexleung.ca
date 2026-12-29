@@ -11,14 +11,13 @@ from pathlib import Path
 import numpy as np
 import shapely
 import trimesh
-from PIL import Image
-from scipy.ndimage import map_coordinates
-from scipy.optimize import least_squares
-
 from chrono_bridge import MODEL, axis, solids
 from pickup_drive import operating_angles
+from PIL import Image
 from recorder_comparison import image
 from recorder_faces import section
+from scipy.ndimage import map_coordinates
+from scipy.optimize import least_squares
 
 
 def radius(mesh):
