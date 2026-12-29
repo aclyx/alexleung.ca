@@ -399,6 +399,33 @@ function checkBridgeBevel() {
 }
 checkBridgeBevel();
 
+// The polished port and the striped deck share a wall between the two
+// bevels. Check both ends of each wall so a single contact cannot hide
+// a gap elsewhere. The viewer pack preserves Float32 positions exactly.
+function checkSidePort() {
+  const bridge = scene.getObjectByName("centerBridge");
+  function profile(finish, z) {
+    const points = new Set();
+    const p = new Vector3();
+    for (const mesh of bridge.children) {
+      if (mesh.material.name !== finish) continue;
+      const { position } = mesh.geometry.attributes;
+      for (let i = 0; i < position.count; i++) {
+        p.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
+        if (Math.abs(p.z - z) > 1e-6) continue;
+        const r = Math.hypot(p.x - 12.16, p.y - 1.61);
+        if (Math.abs(r - 0.861) < 1e-6) points.add([p.x, p.y].join());
+      }
+    }
+    assert.equal(points.size, 80, `Side port ${finish} at ${z}`);
+    return points;
+  }
+  const wall = profile("polish", 2.087);
+  assert.deepEqual(profile("polish", 2.1), wall);
+  for (const z of [2.066, 2.121]) assert.deepEqual(profile("stripes", z), wall);
+}
+checkSidePort();
+
 // Fixed stations along the jewel-to-screw diagonal. Cast back along
 // its normal at the face, halfway down the bevel, on the straight wall
 // and just above the underside. Offsets are signed model mm.

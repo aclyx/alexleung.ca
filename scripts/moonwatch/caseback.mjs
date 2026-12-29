@@ -845,9 +845,26 @@ function bridges() {
   // The stripe runs to the balance well. Only the circular port has
   // a polished bevel, flush with the surrounding face (DTK 21 and 29).
   const sidePort = [12.16, 1.61];
-  ring(...sidePort, 2.066, 0.861, 0.792, 0.055, "polish", 0.021, 80);
+  const portRadius = 0.861;
+  // The lathe rounds local coordinates to Float32 before translation.
+  // Match that order so the two walls meet at every vertex.
+  const [rim] = circle([0, 0], portRadius);
+  const portCut = rim.map(([x, y]) => [
+    sidePort[0] + Math.fround(x),
+    sidePort[1] + Math.fround(y),
+  ]);
+  ring(
+    ...sidePort,
+    2.066,
+    portRadius,
+    0.792,
+    0.055,
+    "polish",
+    0.021,
+    rim.length
+  );
   machineDeck(
-    difference(top, ...bearingHoles, circle(sidePort, 0.862)),
+    difference(top, ...bearingHoles, [portCut]),
     2.066,
     0.055,
     "stripes",
