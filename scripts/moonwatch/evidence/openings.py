@@ -58,9 +58,18 @@ def check(group, feature, point, gap, lower):
 rim = faces("windingWheel")
 support = faces("windingWheel", fixed=True)
 check("windingWheel", "annulus over disc", (0, 0), inner(rim) - outer(support), 0.01)
+# Different sections of the stepped staff run inside the rear offset
+# passage and the dial-side sleeve. Compare each over its own Z range.
+def crossing(triangles, seat):
+    z = triangles[:, :, 2]
+    return triangles[
+        (z.max(axis=1) >= seat[:, :, 2].min())
+        & (z.min(axis=1) <= seat[:, :, 2].max())
+    ]
+
+
 counter = faces("counter")
-z = counter[:, :, 2]
-shaft = counter[(z.max(axis=1) >= support[:, :, 2].min()) & (z.min(axis=1) <= support[:, :, 2].max())]
+shaft = crossing(counter, support)
 offset = scene.graph["counter"][0][:2, 3] - scene.graph["windingWheel"][0][:2, 3]
 assert np.allclose(offset, [0.973, 0])
 check("counter", "staff in offset pipe", offset, inner(support, offset) - outer(shaft), 0.065)
@@ -88,7 +97,19 @@ setting = faces("settingGear")
 assert np.allclose(scene.graph["counter"][0][:2, 3], scene.graph["settingGear"][0][:2, 3])
 sleeve = plate[(plate[:, :, 2].min(axis=1) < -1.68)
                & (np.linalg.norm(plate[:, :, :2], axis=2).max(axis=1) < 0.55)]
-check("counter", "inside setting sleeve", (0, 0), inner(sleeve) - outer(shaft), 0.015)
+check("counter", "inside setting sleeve", (0, 0),
+      inner(sleeve) - outer(crossing(counter, sleeve)), 0.015)
+minute = faces("minute")
+# The curved blade projects above the hand socket. Split at a plane
+# between the eye and the runner step, including straddling triangles
+# on both sides. The global projections would conflate those heights.
+post = crossing(faces("runner"), minute)
+for sign in (-1, 1):
+    def band(tri):
+        return tri[(sign * (tri[:, :, 2] + 4.14)).max(axis=1) >= 0]
+
+    check("runner", "minute eye" if sign < 0 else "minute blade", (0, 0),
+          inner(band(minute)) - outer(band(post)), 0.025)
 check("settingGear", "over sleeve", (0, 0), inner(setting) - outer(sleeve), 0.01)
 # Include both end faces of the setting wheel and the recessed plate.
 for name in ("dialPlate", "plate"):

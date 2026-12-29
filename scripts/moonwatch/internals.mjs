@@ -67,6 +67,7 @@ import {
   plateHoles,
   recessedHead,
   registerPostRadius,
+  reverseSeats,
   ring,
   slab,
   slabGeometry,
@@ -90,7 +91,7 @@ export function regulator(blindSeats) {
     "steel",
     0,
     pinionPhase(train[3]),
-    { flanks: trainFlanks(train[3].leaves, 1.3) }
+    { flanks: trainFlanks(train[3].leaves) }
   );
   trainWheel("intermediate", train[4], pinion, 0.097, "brass");
   disc(0, 0, -0.58, 0.21, 2.952, "steel");
@@ -107,11 +108,11 @@ export function regulator(blindSeats) {
       train[4].pinion,
       train[4].leaves,
       pinion,
-      0.089,
+      escapeLevels.pinionFace - pinion,
       "steel",
       0,
       pinionPhase(train[4]),
-      { flanks: trainFlanks(train[4].leaves, 1.15) }
+      { flanks: trainFlanks(train[4].leaves) }
     )
   );
   // A driven pinion and two working levels. The lower star has radial
@@ -136,8 +137,12 @@ export function regulator(blindSeats) {
     [-0.29, 1.32],
     [-0.025, 1.844],
     [0.025, 1.844],
-    [0.015, 1.58],
-    [-0.09, 0.92],
+    // Keep the last 0.13 of the working flank on its original
+    // line. The thinner return follows the long arms in DTK 27.
+    [0.0203101213056, 1.7099787072733],
+    [-0.034, 1.507],
+    [-0.104, 1.25],
+    [-0.16, 0.92],
     [-0.08, 0.76],
   ]);
   contact("long", () => slab(star, long, 0.083, "gold", 0.013));
@@ -291,15 +296,18 @@ export function regulator(blindSeats) {
   const width = banking.halfWidth - bevel;
   const tail = new Shape();
   tail.moveTo(0, -0.225);
-  tail.quadraticCurveTo(0.55, -0.18, 0.898, -0.15);
-  tail.lineTo(0.995, -width);
+  // The loose fork shows a swept neck, widest just inside the
+  // banking faces. Keep the two straight contact lands in place.
+  tail.bezierCurveTo(0.37, -0.192, 0.5, -0.249, 0.755, -0.249);
+  tail.bezierCurveTo(0.86, -0.249, 0.89, -0.161, 0.995, -0.151);
+  tail.lineTo(1.06, -width);
   // DTK 27 shows a shorter rounded end beyond the banking faces.
   // Keep the straight flanks past both contact points at u ≈ 1.338.
   tail.lineTo(1.344, -width);
   tail.absellipse(1.344, 0, 0.04, width, -Math.PI / 2, Math.PI / 2, false);
   tail.lineTo(0.995, width);
-  tail.lineTo(0.898, 0.15);
-  tail.quadraticCurveTo(0.55, 0.185, 0, 0.226);
+  tail.lineTo(0.898, 0.118);
+  tail.quadraticCurveTo(0.55, 0.116, 0, 0.226);
   tail.closePath();
   contact("forkTail", () =>
     slab(tail, short - 0.001, 0.087, "silver", bevel, 0, 0, banking.direction)
@@ -410,7 +418,7 @@ export function dialWorks() {
   gear(a.pinion, a.leaves, -2.29, 0.14, "steel", 0, pinionPhase(a), {
     bore: 0.43,
   });
-  ring(0, 0, -3.905, 0.495, 0.152, 1.765, "chrome", 0.008, 96);
+  ring(0, 0, -3.905, 0.495, 0.384, 1.765, "chrome", 0.008, 96);
   ring(0, 0, -3.938, 0.577, 0.452, 0.617, "steel", 0.012, 96);
   ring(0, 0, -2.825, 0.586, 0.46, 0.541, "steel", 0.012, 96);
   ring(0, 0, -4.173, 0.535, 0.348, 0.277, "polish", 0.01, 96);
@@ -755,7 +763,10 @@ export function dialWorks() {
   );
   dialBridges();
   part("dialPlate", -2, p.center, 0, "plate");
-  bed(13.21, -2.09, 0.038, "silver", 0, dialBores);
+  bed(13.21, -2.09, 0.038, "silver", 0, [
+    ...dialBores,
+    ...reverseSeats.map(([xy, r]) => [...xy, r + 0.01]),
+  ]);
   // The post remains in the circular seat after the minute wheel
   // comes away (DTK 42–45). Projection and running fit are estimates.
   disc(...p.motion, -2.581, 0.312, 0.51, "polish", 0.008);
@@ -832,11 +843,12 @@ export function dialWorks() {
     ))
       slab(rim.slice(0, -1), -2.16, 0.08, "steel", 0.005);
   }
-  for (const xy of [p.fourth, p.third, p.intermediate, p.escape, p.fork]) {
-    const r = 0.54;
+  // In DTK 45 the two larger faces measure about 14 px radius and
+  // the other three about 10 px. These are the backs of the settings.
+  for (const [xy, r] of reverseSeats) {
     const bore = xy === p.fourth ? 0.17 : 0.125;
-    ring(...xy, -2.117, r + 0.15, r, 0.035, "steel");
-    ring(...xy, -2.139, r, bore, 0.058, "ruby", 0.015);
+    ring(...xy, -2.117, r + 0.15, r - 0.006, 0.045, "steel", 0.006, 72);
+    ring(...xy, -2.139, r, bore, 0.267, "ruby", 0.015, 72);
     // DTK 45 shows the reverse faces of the settings. Only the
     // fourth staff continues through to a hand. Leave the other
     // centres recessed, without separate imitation pivot ends.

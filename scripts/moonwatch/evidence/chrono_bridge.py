@@ -104,13 +104,13 @@ def check_bearings(scene):
     # Check the other supports independently of the upper bridge. Select
     # by axis and a witness plane through each journal, then measure the
     # overlap and minimum distance on the complete solids. The model
-    # counter has both a bushing and a second, looser annular setting.
+    # counter has both a bushing and a stepped journal in the annular setting.
     for name, finish, owner, metal, z, overlap, gap in (
         ("coupling", "silver", "arm", "steel", 2.43, 0.102, 0.027),
         ("coupling", "polish", "arm", "ruby", 3.29, 0.163, 0.018),
         ("transfer", "polish", "centerBridge", "ruby", 2.10, 0.065, 0.018),
         ("counter", "chrome", "plate", "brass", -2.0, 1.489, 0.025),
-        ("counter", "chrome", "plate", "ruby", -0.72, 0.16, 0.071),
+        ("counter", "chrome", "plate", "ruby", -0.72, 0.16, 0.018),
         ("hourRecorder", "steel", "dialPlate", "brass", -2.25, 0.248, 0.018),
         ("hourRecorder", "polish", "hourBridge", "steel", -3.14, 0.088, 0.018),
     ):

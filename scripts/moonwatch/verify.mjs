@@ -874,7 +874,29 @@ for (const z of [-3.16, -2.94, -2.71]) {
     "Check center friction fit at " + z
   );
 }
-console.log("Center arbor inside cannon pinion, chronograph staff clear");
+// Resolve the steps independently on the exported solids. A thin
+// wire reaches both hands but misses most of the receiving surfaces.
+for (const [name, z, radius] of [
+  ["runner", -4.16, 0.097],
+  ["runner", -4.08, 0.133],
+  ["runner", -2.52, 0.133],
+  ["runner", -2.44, 0.21],
+  ["runner", -0.45, 0.21],
+  ["runner", 2.12, 0.21],
+  ["center", -3.43, 0.372],
+  ["center", -3, 0.3836],
+  ["center", -2.31, 0.375],
+  ["center", -1.8, 0.389],
+  ["counter", -1.05, 0.129],
+  ["counter", -0.99, 0.222],
+  ["counter", 0.08, 0.222],
+  ["counter", 1.38, 0.222],
+]) {
+  const { x, y } = scene.getObjectByName(name).position;
+  const section = radialSpan(name, z, x, y);
+  assert(Math.abs(section.outer - radius) < 0.00001, name + " shaft at " + z);
+}
+console.log("Stepped counter, runner and center arbor inside cannon pinion");
 // Measure the exposed pipe ends separately from the full tooth rings.
 // The service photograph gives proportions, not a scale in millimetres.
 const cannonTip = radialSpan("cannon", -4.13).outer;
@@ -1644,7 +1666,7 @@ const support = scene.getObjectByName("intermediateBridge");
 {
   const barrel = scene.getObjectByName("barrel");
   const { x, y } = barrel.position;
-  const tip = radialSpan("barrel", -0.17, x, y).outer;
+  const tip = radialSpan("barrel", -0.035, x, y).outer;
   assert(tip > 6.17 && tip < 6.19, "Missing barrel tooth band");
   let samples = 0;
   for (let i = -1450; i <= -850; i++) {
@@ -2018,10 +2040,10 @@ function wheel(name, material, base, count) {
   // Independent of the profile generator. These are model dimensions.
   const height =
     {
-      "fourth/gold": 1.4,
-      "intermediate/steel": 1.3,
-      "intermediate/brass": 1.4,
-      "escape/steel": 1.15,
+      "fourth/gold": 0.95,
+      "intermediate/steel": 1.18,
+      "intermediate/brass": 1.2,
+      "escape/steel": 1.13,
     }[name + "/" + material] ?? addendum;
   const expected = {
     drive: 2.9376 + 5.56 * 0.01836,
@@ -2103,10 +2125,7 @@ function contact(a, b, step = 1) {
   );
 }
 console.log("Exported pitch circles, model units");
-contact(
-  wheel("barrel", "gold", trainLevels.barrel, 86),
-  wheel("center", "silver", trainLevels.barrel, 12)
-);
+trainContact("barrel", "center", "gold", "silver", 86, 12, 0.21);
 trainContact("center", "third", "gold", "silver", 80, 10, 0.12);
 trainContact("third", "fourth", "brass", "silver", 75, 10, 0.15);
 trainContact("fourth", "intermediate", "gold", "steel", 60, 16, 0.15);
@@ -2357,6 +2376,10 @@ const shortStar = wheel("escape", "brass", escapeLevels.short, 8);
       hits[0]?.object.userData.contact,
       "escapePinion",
       "Hidden escape pinion"
+    );
+    assert(
+      Math.abs(hits[0].point.z - 0.221) < 1e-5,
+      "Escape pinion face at ray " + i
     );
     for (const tag of ["long", "short"])
       assert(
@@ -3022,7 +3045,9 @@ const clearance =
   drum.position.distanceTo(minuteCounter.position) -
   Math.max(...drum.children.map(envelope)) -
   envelope(staff);
-assert(drum.position.y < 0 && clearance > 1);
+// Include the broad upper shank visible in DTK 19. The full-turn
+// envelopes clear by 0.92897 mm at the existing centers.
+assert(drum.position.y < 0 && Math.abs(clearance - 0.92897) < 0.00002);
 assert(
   Math.abs(bounds("minutes").max.z - staffBox.min.z - 0.143) < 0.001 &&
     staffBox.max.z >= 1.53
@@ -3168,7 +3193,12 @@ console.log(
 // Verify the pivots at both ends of the seven train and regulator
 // axes, including the two stations on the projecting drive journal.
 const seats = [
-  ["center", "plate", -0.7, 0.27, 0.286],
+  ["center", "plate", -0.7, 0.392, 0.408],
+  ["runner", "center", -3, 0.133, 0.151],
+  ["runner", "center", -2.3, 0.21, 0.228],
+  ["runner", "center", -0.05, 0.21, 0.228],
+  ["counter", "plate", -0.72, 0.222, 0.24],
+  ["counter", "plate", -2.3, 0.129, 0.154],
   ["third", "plate", -1.375, 0.124, 0.142],
   ["fourth", "plate", -0.7, 0.27, 0.286],
   ["intermediate", "plate", -0.7, 0.112, 0.13],
@@ -4131,7 +4161,36 @@ console.log("Mainplate, 816 rays across seventeen openings");
       const seat = cast(base, u, v, 0, -1);
       assert.equal(seat.object.material.name, "ruby");
       assert(Math.abs(seat.point.z + 1.27) < 0.0001);
-      assert(Math.abs(cast(base, u, v, -3, 1).point.z + 2.05) < 0.0001);
+      assert(Math.abs(cast(base, u, v, -3, 1).point.z + 1.866) < 0.0001);
+    }
+  }
+  // DTK 45 shows the reverse settings on the same plate. Measure
+  // both lips of each counterbore and the back of its insert.
+  for (const [axis, r] of [
+    [pivots.third, 0.62],
+    [pivots.fourth, 0.633],
+    [pivots.intermediate, 0.45],
+    [pivots.escape, 0.45],
+    [pivots.fork, 0.45],
+  ]) {
+    for (let i = 0; i < 12; ++i) {
+      const a = (i * Math.PI) / 6;
+      const probe = (node, d, start = -3, sign = 1) =>
+        cast(
+          node,
+          axis[0] + d * Math.cos(a),
+          axis[1] + d * Math.sin(a),
+          start,
+          sign
+        );
+      const face = probe(dial, r - 0.04);
+      assert.equal(face.object.material.name, "ruby");
+      assert.equal(probe(dial, r + 0.04).object.material.name, "steel");
+      const insert = probe(dial, r - 0.04, -1.8, -1).point.z;
+      const floor = probe(base, r - 0.04).point.z;
+      assert(Math.abs(floor - insert - 0.006) < 1e-5);
+      assert(Math.abs(insert - face.point.z - 0.267) < 1e-5);
+      assert(Math.abs(probe(base, r + 0.05).point.z + 2.05) < 1e-5);
     }
   }
   // Check the caseback face against the measured boundaries. These

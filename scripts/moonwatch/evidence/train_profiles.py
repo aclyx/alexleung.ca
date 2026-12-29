@@ -15,13 +15,10 @@ from chrono_bridge import axis, solids
 from pinion_profile import fit, star, tips
 from power_path import radii, teeth
 
-ANGLE = radians(20)
-
-
-def profile(mesh, count, pitch):
+def profile(mesh, count, pitch, angle):
     # Exclude the web and the radial dedendum below the base circle.
     # Each working station has two corners per tooth on each face.
-    base = pitch * cos(ANGLE)
+    base = pitch * cos(angle)
     corners = np.unique(mesh.vertices, axis=0)
     r = np.linalg.norm(corners[:, :2], axis=1)
     tip = r.max()
@@ -37,7 +34,7 @@ def profile(mesh, count, pitch):
     measured = abs(np.angle(u / phase)) / count
     active = (r >= base - 1e-6) & (r < tip - 1e-5)
     beta = np.arccos(np.minimum(1, base / r[active]))
-    expected = (tau / 4 - 0.024) / count + tan(ANGLE) - ANGLE - (np.tan(beta) - beta)
+    expected = (tau / 4 - 0.024) / count + tan(angle) - angle - (np.tan(beta) - beta)
     # Tangential tolerance in model mm, above float32 quantization.
     assert np.max(abs(measured[active] - expected) * r[active]) < 2e-6
     return sqrt(shoulder**2 - base**2)
@@ -60,18 +57,19 @@ def check(scene):
     pin, wheel = [fit(pts, len(pts), np.arange(len(pts)))[4] for pts in (tips, star)]
     print("tips mm", sizes, "ratios", ratio, "DTK 27 escape ratio", pin / wheel)
     assert 0.258 < ratio[0] < 0.264 and abs(ratio[1] - pin / wheel) < 0.002
-    for i, a, b, n, m in (
-        (0, "fourth", "intermediate", 60, 16),
-        (2, "intermediate", "escape", 78, 13),
+    for i, a, b, n, m, degrees in (
+        (0, "fourth", "intermediate", 60, 16, 14),
+        (2, "intermediate", "escape", 78, 13, 17),
     ):
         span = np.linalg.norm(axis(scene, a) - axis(scene, b))
+        angle = radians(degrees)
         unit = span / (n + m)
-        reaches = [profile(bodies[i + j], k, k * unit) for j, k in enumerate((n, m))]
+        reaches = [profile(bodies[i + j], k, k * unit, angle) for j, k in enumerate((n, m))]
         # Involute path on the common tangent, ending *before* the relief.
         # Neither end may extend past the mate's base circle tangency.
-        tangent = span * sin(ANGLE)
+        tangent = span * sin(angle)
         assert max(reaches) < tangent
-        coverage = (sum(reaches) - tangent) / (tau * unit * cos(ANGLE))
+        coverage = (sum(reaches) - tangent) / (tau * unit * cos(angle))
         assert coverage > 1.05, (a, b, coverage)
         print(a, b, "ideal working path / base pitch", round(coverage, 6))
 

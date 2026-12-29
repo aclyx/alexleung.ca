@@ -1,5 +1,7 @@
 # Escape wheel and pallet fork · 017 and 018
 
+See [the subsequent shoulder and waist changes](TRAIN-SECTIONS.md) for the latest detached fit. The measurements here describe the earlier fork.
+
 Baseline GLB `82725851`. All distances below are model millimetres unless marked as image pixels. The detached fork test previously admitted **0 of 3,952 triangles**. Its old silhouette scores cannot establish the shape of this export.
 
 ## What the 3861 evidence supports

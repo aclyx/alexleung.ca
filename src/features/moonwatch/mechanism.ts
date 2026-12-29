@@ -2164,11 +2164,17 @@ export const bank = 0.13;
 // DTK 27. The detached intermediate wheel puts its upper tip about
 // 0.86 rim radii above the web. Retain the measured wheel order and
 // the model's bearing positions. The levels are estimates in model units.
-export const escapeLevels = { long: -0.449, short: -0.348, pinion: -0.249 };
+export const escapeLevels = {
+  long: -0.449,
+  short: -0.348,
+  pinion: -0.249,
+  // DTK 27, fitted to the offset between star and pinion centers.
+  pinionFace: 0.221,
+};
 // One height per mesh, from the barrel to the two stars. DTK 25 and
 // 27 show the intermediate pinion on the caseback side of its web.
 export const trainLevels = {
-  barrel: -0.28,
+  barrel: -0.14,
   center: 1.888,
   third: 0.786,
   fourth: -0.096,
@@ -2177,8 +2183,12 @@ export const trainLevels = {
 // The pinions project past the adjacent wheel. Keep a single toothed
 // solid for each mesh, including the span visible between the two rims.
 export const trainPinions: Readonly<
-  Record<"third" | "fourth" | "intermediate", readonly [number, number]>
+  Record<
+    "center" | "third" | "fourth" | "intermediate",
+    readonly [number, number]
+  >
 > = {
+  center: [trainLevels.barrel, 1.67],
   third: [1.03, trainLevels.center + 0.16],
   fourth: [trainLevels.fourth + 0.226, trainLevels.third + 0.2],
   intermediate: [trainLevels.fourth, trainLevels.intermediate + 0.689],
@@ -3291,7 +3301,9 @@ export const hairspring = {
   turns: 13,
   segments: 13 * 64,
   inner: 0.438,
-  outer: 1.99,
+  // DTK 22. Normalize the visible terminal against the tilted balance
+  // rim. The fitting is partly occluded and the depth is inferred.
+  outer: 2.445,
   width: 0.031,
   studRadius: 0.13,
   pinRadius: 0.075,
@@ -3305,7 +3317,7 @@ function hairRadius(t: number) {
   const { inner, outer, turns } = hairspring;
   const u = Math.min(1, Math.max(0, 2 * (1 - turns * (1 - t))));
   const terminal = u * u * (3 - 2 * u);
-  return inner + (outer - inner) * t + 0.235 * (terminal - t * t);
+  return inner + (outer - inner) * t + 0.305 * (terminal - t * t);
 }
 const hairRest = Array.from({ length: hairspring.segments + 1 }, (_, i) => {
   const t = i / hairspring.segments;

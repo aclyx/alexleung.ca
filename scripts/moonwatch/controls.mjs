@@ -427,10 +427,12 @@ function winding() {
     core.holes.push(hole, ...ports);
     slab(core, crownZ, crownDepth, "steel", 0.004);
     ring(0, 0, 0.144, 2.37, 2.152, 0.128, "chrome", 0.007);
-    ring(eccentric, 0, -0.637, 0.31, 0.213, 0.562, "steel");
-    ring(eccentric, 0, -0.14, 0.396, 0.26, 0.38, "steel");
-    ring(eccentric, 0, 0.104, 0.61, 0.26, 0.043, "chrome", 0.006);
-    ring(eccentric, 0, 0.229, 0.61, 0.26, 0.082, "chrome", 0.009);
+    // Keep the offset passage clear of the wide section of the
+    // minute counter staff in DTK 19, including both end lips.
+    ring(eccentric, 0, -0.637, 0.335, 0.29, 0.562, "steel", 0.009, 72);
+    ring(eccentric, 0, -0.14, 0.396, 0.291, 0.38, "steel", 0.012, 72);
+    ring(eccentric, 0, 0.104, 0.61, 0.292, 0.043, "chrome", 0.006, 72);
+    ring(eccentric, 0, 0.229, 0.61, 0.292, 0.082, "chrome", 0.009, 72);
     fitting(
       eccentric,
       0,
