@@ -1261,14 +1261,19 @@ export const heartOutline: Point[] = Array.from(
 // The projected seat is 0.42–0.50 in DTK 18. The two installed
 // ends in DTK 9 put it slightly farther out. Use a common fit.
 export const rearSeat = 0.52;
+// The last four 2.5° intervals meet the corner of the hammer face.
+// Near the high point the radius gained in one interval is smaller
+// than the sag of its chord. A polygon then has extra local maxima.
+const halfSegments = 72;
+const arcStartSegment = halfSegments - 4;
+const rearArcStart = arcStartSegment / halfSegments;
 function rearCam(radius: number, halfFlat: number) {
   // Interpolate the distance h to the tangent with normal (-cos a,
   // sin a). Its derivative is the coordinate along that tangent. The
   // two samples at a=0 bound one straight edge across the whole seat.
   const rise = radius - rearSeat;
-  const half = Array.from({ length: 73 }, (_, i): Point => {
-    const u = i / 72,
-      a = u * Math.PI,
+  function at(u: number): Point {
+    const a = u * Math.PI,
       q = 1 - u;
     const h = rearSeat + rise * u * u * (3 - 2 * u) + halfFlat * a * q * q;
     const d = (6 * rise * u * q) / Math.PI + halfFlat * q * (1 - 3 * u);
@@ -1276,23 +1281,37 @@ function rearCam(radius: number, halfFlat: number) {
       -h * Math.cos(a) + d * Math.sin(a),
       h * Math.sin(a) + d * Math.cos(a),
     ];
-  });
-  return [
-    ...half,
-    ...half
-      .slice(0, -1)
-      .reverse()
-      .map(([x, y]): Point => [x, -y]),
-  ];
+  }
+  // Keep the original vertices, including the join. Subdivide only the
+  // corner-contact arc to bound the clearance to the continuous cam.
+  const half: Point[] = [];
+  for (let i = 0; i < halfSegments; i++) {
+    const slices = i < arcStartSegment ? 1 : 16;
+    for (let j = 0; j < slices; j++)
+      half.push(at((i + j / slices) / halfSegments));
+  }
+  half.push(at(1));
+  return {
+    at,
+    radius,
+    join: Math.hypot(...at(rearArcStart)),
+    outline: [
+      ...half,
+      ...half
+        .slice(0, -1)
+        .reverse()
+        .map(([x, y]): Point => [x, -y]),
+    ],
+  };
 }
 const secondsCam = rearCam(1.82, 0.5);
 const minutesCam = rearCam(1.82, 0.82);
 export const secondsEdge = { start: -0.56, end: 1.15, angle: rearSeatAngle };
 export const minutesEdge = { start: -0.9, end: 1.13, angle: minuteSeatAngle };
 export function camOutline(axis: Point) {
-  if (axis[0] === pivots.counter[0]) return minutesCam;
+  if (axis[0] === pivots.counter[0]) return minutesCam.outline;
   if (axis[0] === pivots.center[0] && axis[1] === pivots.center[1])
-    return secondsCam;
+    return secondsCam.outline;
   return heartOutline;
 }
 export function heartReach(angle: number, axis: Point = pivots.hourRecorder) {
@@ -1397,6 +1416,31 @@ function turnLimit(axis: Point) {
 }
 const secondsLimit = turnLimit(pivots.center);
 const minutesLimit = turnLimit(pivots.counter);
+// On both rear cams the near corner still contacts the high arc at
+// the join. In the hammer frame it is (-distance, low). Match radii
+// first, then turn that point of the continuous cam onto the corner.
+// Keep the initial reading until contact on its own return branch.
+function rearArc(axis: Point, initial: number, opening: number) {
+  const cam = axis === pivots.center ? secondsCam : minutesCam;
+  const distance = faceDistance(axis, opening);
+  const { low } = edgeFrame(axis, opening);
+  const r = Math.hypot(distance, low);
+  if (low <= 0 || r < cam.join) return null;
+  if (r >= cam.radius) return initial;
+  let lo = rearArcStart,
+    hi = 1;
+  for (let i = 0; i < 32; i++) {
+    const u = (lo + hi) / 2;
+    if (Math.hypot(...cam.at(u)) < r) lo = u;
+    else hi = u;
+  }
+  const [x, y] = cam.at(lo);
+  const angle = Math.atan2(y, x);
+  const corner = opening + Math.atan2(low, -distance);
+  return initial > 0
+    ? Math.min(initial, corner - angle)
+    : Math.max(initial, corner + angle - tau);
+}
 // At the high end of the hour heart, successive polygon corners
 // create local peaks in the support distance. Follow the tangent of
 // the same radius law used to cut the outline. Its normal lags the
@@ -1440,18 +1484,17 @@ function resetAngle(
   const distance = front ? faceDistance(axis, opening, pivot) : 0;
   if (front && distance >= hourArcDistance)
     return hourArc(initial, opening, distance);
+  if (!front) {
+    const angle = rearArc(axis, initial, opening);
+    if (angle !== null) return angle;
+  }
   const gap = (angle: number) =>
     front
       ? distance - heartReach(angle - opening)
       : rearContact(axis, angle, opening).gap;
   if (gap(initial) >= 0) return initial;
-  const limit = axis[0] === pivots.counter[0] ? minutesLimit : secondsLimit;
   let lo = 0,
     hi = initial;
-  if (!front) {
-    if (hi > limit) hi -= tau;
-    if (hi < limit - tau) hi += tau;
-  }
   for (let i = 0; i < 26; i++) {
     const mid = (hi + lo) / 2;
     if (gap(mid) < 0) hi = mid;
@@ -2125,14 +2168,15 @@ export function heartReset(
   const drop = hammerDrop(progress),
     opening = hammerSwing * (1 - drop);
   const hourOpening = hourHammerAngle(resetStroke(progress));
-  const shortest = (turns: number) => (((turns + 0.5) % 1) - 0.5) * tau;
+  // The finite seconds face reaches the high point before half a turn.
+  // Choose its branch before contact, as for the other two hearts.
+  const turns = elapsed / 60;
+  const seconds = (turns - Math.ceil(turns - secondsLimit / tau)) * tau;
   return {
     drop,
     opening,
     seconds:
-      progress >= rearSeated
-        ? 0
-        : resetAngle(pivots.center, shortest(elapsed / 60), opening),
+      progress >= rearSeated ? 0 : resetAngle(pivots.center, seconds, opening),
     minutes:
       progress >= rearSeated
         ? 0

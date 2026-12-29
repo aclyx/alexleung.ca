@@ -1468,6 +1468,51 @@ it("turns the hands only when the hammer faces reach the hearts", () => {
     }
   }
 });
+it("resets across both rear cam tips without jumping between contact roots", () => {
+  // Each pair straddles the measured change of return direction. The
+  // former 2.5° chords jumped between two roots over these intervals.
+  for (const [beat, phase, hand, direction] of [
+    [145, 0.26005195, "seconds", -1],
+    [146, 0.26003634, "seconds", 1],
+    [5756, 0.30458963, "minutes", -1],
+    [5757, 0.30459264, "minutes", 1],
+  ] as const) {
+    const c = initialClock(36);
+    const stop = (beat * 1000) / 6;
+    push(c, "toggle", 0);
+    push(c, "toggle", stop);
+    push(c, "reset", stop + 350);
+    const start = pose(c).rotation;
+    const seconds = hand === "seconds";
+    const axis = seconds ? pivots.center : pivots.counter;
+    const reading = seconds ? "finger" : "counter";
+    expect(Math.sign(start[reading])).toBe(-direction);
+    const at = (p: number) => {
+      advance(c, stop + 350 + 1000 * resetTime(p));
+      const r = pose(c).rotation;
+      const opening = hammerSwing + r.hammerFeet;
+      const contact = rearContact(axis, r[reading], opening);
+      expect(contact.gap).toBeGreaterThanOrEqual(-1e-7);
+      expect(contact.gap).toBeLessThan(0.000003);
+      expect(r.finger).toBe(r.sweep);
+      expect(r.counter).toBe(r.minutes);
+      expect(r.counter).toBe(r.minuteHeart);
+      return r;
+    };
+    const a = at(phase - 1e-8);
+    const b = at(phase + 1e-8);
+    const step = (b[reading] - a[reading]) * direction;
+    expect(step).toBeGreaterThan(0);
+    expect(step).toBeLessThan((0.001 * tau) / 360);
+    expect(b.transfer - a.transfer).toBeCloseTo(
+      -(b.counter - a.counter) * minuteIndex.ratio,
+      9
+    );
+    advance(c, stop + 350 + 1000 * resetTime(0.61));
+    expect(pose(c).rotation[reading]).toBeCloseTo(0, 8);
+  }
+});
+
 it("reports Reset until the rear hammer seats, even at slow speed", () => {
   const c = initialClock();
   push(c, "toggle", 0);
