@@ -98,7 +98,7 @@ def observations(rows):
                     29,
                     10,
                 ): "Stem release seen loose. Only a fixed candidate insert modeled",
-                (44, 7): "Loose jewel. Exact assignment unresolved",
+                (44, 7): "Loose pink setting. Lower balance bearing candidate, still unassigned",
             }
             yield {
                 **mark,
