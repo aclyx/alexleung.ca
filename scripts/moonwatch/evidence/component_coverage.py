@@ -94,12 +94,11 @@ def observations(rows):
             # The source caption identifies the loose cylinder. Whether the
             # model's fixed insert represents this cylinder is still open.
             special = {
-                (17, 5): "Missing second land and projection",
                 (
                     29,
                     10,
                 ): "Stem release seen loose. Only a fixed candidate insert modeled",
-                (44, 7): "Loose jewel. Exact assignment unresolved",
+                (44, 7): "Loose pink setting. Lower balance bearing candidate, still unassigned",
             }
             yield {
                 **mark,

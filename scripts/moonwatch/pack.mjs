@@ -11,7 +11,13 @@ export const control = ".cache/movement.exact.glb";
 
 const compression = "EXT_meshopt_compression";
 const quantization = "KHR_mesh_quantization";
-const dynamic = new Set(["coil", "spring", "boltSpring", "tripSpring"]);
+const dynamic = new Set([
+  "coil",
+  "spring",
+  "boltSpring",
+  "tripSpring",
+  "yokeSpring",
+]);
 const align = (n) => Math.ceil(n / 4) * 4;
 
 function unpack(file) {
@@ -67,7 +73,7 @@ function glb(doc, streams) {
 }
 
 // extras.part is a selection alias. Only the immediate parent's name
-// identifies the four groups whose attributes must stay writable floats.
+// identifies the groups whose attributes must stay writable floats.
 function layout({ scenes, scene, nodes, meshes, accessors, bufferViews }) {
   const streams = new Map();
   const seen = new Set();

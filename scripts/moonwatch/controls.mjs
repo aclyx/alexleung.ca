@@ -631,22 +631,32 @@ function winding() {
     2.143 + keyless.stemZ,
     "gold"
   );
-  // The return wire bears on the yoke stud. Its stiffness is unknown.
+  // DTK 42–43. A single hairpin wraps around a post. The shorter
+  // leg sits against the relieved dial plate, the longer one follows
+  // the yoke. Bend the loop between those legs in the viewer.
   section("keyless", "yokeSpring", yokeReturn.anchor, 0, "slidingPinion");
   const wire = new Shape();
-  wire.moveTo(1.07, -3.52);
-  wire.lineTo(0.46, -0.03);
-  wire.bezierCurveTo(0.21, 0.77, -0.64, 0.67, -0.49, -0.26);
+  wire.moveTo(0.742, -3.21);
+  wire.lineTo(0.742, -2.98);
+  wire.lineTo(0.635, -1.56);
+  wire.lineTo(0.396, 0);
+  wire.absarc(0, 0, 0.396, 0, Math.PI);
+  wire.lineTo(-0.607, -1.539);
   wire.lineTo(-0.83, -3.22);
   wire.lineTo(-0.7, -3.22);
-  wire.lineTo(-0.34, -0.23);
-  wire.bezierCurveTo(-0.46, 0.46, 0.19, 0.47, 0.33, -0.1);
-  wire.lineTo(0.94, -3.58);
+  wire.lineTo(-0.48, -1.56);
+  wire.lineTo(-0.266, 0);
+  wire.absarc(0, 0, 0.266, Math.PI, 0, true);
+  wire.lineTo(0.506, -1.58);
+  wire.lineTo(0.612, -2.98);
+  wire.lineTo(0.612, -3.21);
   wire.closePath();
-  slab(wire, -2.785, 0.053, "brushed", 0.007);
+  slab(wire, -2.785, 0.053, "brushed", 0.007, 0, 0, 0, 18);
   disc(...yokeReturn.toe, -2.788, yokeReturn.radius, 0.059, "brushed");
-  disc(0, 0, -2.794, 0.249, 0.09, "silver");
-  disc(0, 0, -2.712, 0.14, 0.618, "steel");
+  fixedHead(() => {
+    disc(0, 0, -2.794, 0.249, 0.09, "silver");
+    disc(0, 0, -2.712, 0.14, 0.618, "steel");
+  });
   // DTK 34–36. The two horns, pivot, long arm and rectangular side tab
   // belong to one bent blank. Only the edge of its narrow horn is seen
   // by the sliding pinion, so its working width is a model fit.
@@ -661,7 +671,10 @@ function winding() {
   const rocker = new Shape();
   rocker.moveTo(hx - 0.166, hy);
   rocker.lineTo(hx + 0.166, hy);
-  rocker.lineTo(hx + 0.108, hy + 0.24);
+  // On the loose lever the horn has a nearly parallel neck behind
+  // a short flare (DTK 35). Retain the working edge in the groove.
+  rocker.lineTo(hx + 0.134, hy + 0.2);
+  rocker.lineTo(hx + 0.134, -1.03);
   rocker.lineTo(0.29, -0.86);
   rocker.quadraticCurveTo(0.3, -0.55, 0.81, -0.44);
   rocker.lineTo(4.18, -1.11);
@@ -682,7 +695,8 @@ function winding() {
   rocker.bezierCurveTo(-1.97, 0.3, -1.99, -0.11, -1.64, -0.16);
   rocker.lineTo(-0.82, -0.25);
   rocker.bezierCurveTo(-0.39, -0.32, -0.01, -0.43, 0.01, -0.94);
-  rocker.lineTo(hx - 0.11, hy + 0.24);
+  rocker.lineTo(hx - 0.134, -1.03);
+  rocker.lineTo(hx - 0.134, hy + 0.2);
   rocker.closePath();
   slab(rocker, -0.92, 0.11, "steel", 0.008);
   // The post stays with the loose blade in DTK 35. The length and

@@ -105,7 +105,13 @@ export function compareScenes(source, candidate, exact) {
     meshes = 0,
     vertices = 0,
     triangles = 0;
-  const mutable = new Set(["coil", "spring", "boltSpring", "tripSpring"]);
+  const mutable = new Set([
+    "coil",
+    "spring",
+    "boltSpring",
+    "tripSpring",
+    "yokeSpring",
+  ]);
   const geometries = new Set();
   function visit(left, right) {
     assert.equal(right.name, left.name);
@@ -117,6 +123,12 @@ export function compareScenes(source, candidate, exact) {
     if (right.name === "tripSpring") {
       assert.equal(right.children.length, 1);
       assert(right.children[0].isMesh);
+    }
+    if (right.name === "yokeSpring") {
+      const wires = right.children.filter((m) => !m.userData.fixed);
+      assert.equal(wires.length, 1);
+      assert.equal(wires[0].userData.solidFaces.length, 2);
+      assert.equal(right.children.length, 3);
     }
     for (const [i, child] of right.children.entries()) {
       assert.equal(child.parent, right);
