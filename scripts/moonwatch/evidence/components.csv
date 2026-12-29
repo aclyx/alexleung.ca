@@ -1,5 +1,5 @@
 number,group,part,counterpart,shape,status,reference,comments
-001,plate,plate,Mainplate and lower bearings,"Round deck with barrel opening, nested pockets, jewel seats and banks",split,DTK 28/34/45/46,"One plate with 007. Pocket depths, bearing shoulders and liner material are estimates."
+001,plate,plate,Mainplate and lower bearings,"Round deck with barrel opening, nested pockets, jewel seats and banks",split,DTK 28/34/42/44/45/46,"One plate with 007. Lower balance cap may correspond to loose pink assembly. Keeper opening appears wide. Pocket depths, bearing shoulders and liner material are estimates."
 002,bridge,bridge,Train and barrel bridge,"Broad relieved plate with arbor and fourth bearings, screws and winding recess",composite,DTK 25/28/29/30,Part of the same bridge as 005. DTK identifies a stem-release cylinder. A fixed model insert is nearby. Its identity and operation are unconfirmed.
 003,intermediateBridge,bridge,Intermediate bearing land of train bridge,Striped arm with a round seat beside the balance,split,DTK 23/24/25/28,The seat remains when 004 lifts. Evidence does not establish a separate loose bridge here.
 004,escapeBridge,bridge,Escapement bridge,"Crescent with stepped opening, two jewel seats and two screws",composite,DTK 23/24/25,Supports 017 and 018 opposite 001. Underside relief and endshake unresolved.
@@ -80,7 +80,7 @@ number,group,part,counterpart,shape,status,reference,comments
 079,settingIdler,settingGear,Setting idler,Small toothed wheel on post by sleeve,physical,DTK 42/43,Connects 073 to 078. Which loose wheel matches the modeled thin web remains uncertain.
 080,settingLever,slidingPinion,Setting lever,"Broad paddle, pivot and stem follower",physical,DTK 34/42/43,Follows stem groove and indexes 069. The old direct driver to 083 was removed. The model now drives 083 from 073.
 081,yoke,slidingPinion,Sliding pinion yoke,Narrow pivoting arm with follower and groove toe,physical,DTK 42/43/44,"Toe fits between both groove shoulders. Actual fold, stud or fork at the end unresolved."
-082,yokeSpring,slidingPinion,Yoke spring,Hairpin with unequal legs,physical,DTK 42/43,Flat section rocking about a hub approximates bent wire. Far-end reaction and loaded curvature missing.
+082,yokeSpring,slidingPinion,Yoke spring,Hairpin with unequal legs,physical,DTK 42/43/45,Short leg bears on a fitted plate wall. Loop bends around a stationary post. Section and loaded curvature are approximate.
 083,balanceStop,balanceStop,Seconds-stop lever,"Forked rocker with post, side tab, long blade and upturned end",physical,DTK 31/34/35/36,"Post remains on loose blade. Horn contact, post depth and fold up to the balance rim are estimated."
 084,subplate,dial,White register floors,Light backing beneath three apertures,split,DIAL-FIT.md,Shares the dial assembly with 085. Continuous backing and fastening inferred.
 085,dial,dial,Main dial and applied markers,"Stepped black face with polished apertures, applied markers and twin plots",composite,DIAL-FIT.md,Viewer supplies printed scales. Feet and attachment unresolved. Finish thickness estimated.

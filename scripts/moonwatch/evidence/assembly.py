@@ -23,7 +23,7 @@ POSES = Path("scripts/moonwatch/evidence/poses.mjs")
 SHARED = {
     ("hammer", "hammerFeet"),
     ("balance", "spring"), ("barrel", "lid"), ("counter", "minuteHeart"),
-    ("finger", "runner"), ("heart", "runner"),
+    ("heart", "runner"),
 }
 # These four interfaces intersected in the earlier reconstruction.
 LIMITS = {
@@ -109,7 +109,7 @@ def audit():
             mounts[parent].append(scene.geometry[key].copy().apply_transform(matrix))
             continue
         fixed = meta.get("fixed")
-        target = anchors if fixed and parent in ("windingWheel", "click", "clickSpring", "camJumper", "hammerSpring", "settingBridge") else groups
+        target = anchors if fixed and parent in ("windingWheel", "click", "clickSpring", "camJumper", "hammerSpring", "settingBridge", "yokeSpring") else groups
         target[parent].append(scene.geometry[key].copy().apply_transform(matrix))
 
     centers = {k: scene.graph[k][0][:3, 3] for k in groups}
@@ -158,8 +158,26 @@ def audit():
     bends = leaf_shapes(yoke_leaf, centers["tripSpring"], (
         p for table in (frames, samples["controls"], samples["clutch"]) for p in table.values()
     ))
+    wire, = groups["yokeSpring"]
+    post = trimesh.util.concatenate(anchors["yokeSpring"])
+    returns = leaf_shapes(wire, centers["yokeSpring"], (
+        p for table in (frames, samples["controls"], samples["clutch"]) for p in table.values()
+    ), selector=True)
     mounts_at = {}
     def transform(pose):
+        # Reassemble the bending wire and stationary post into one
+        # collision body, as both must clear every adjacent group.
+        angle = pose["rotation"]["yokeSpring"]
+        if mounts_at.get("yokeSpring") != angle:
+            mounts_at["yokeSpring"] = angle
+            pin = post.copy()
+            pin.apply_transform(trimesh.transformations.rotation_matrix(
+                -angle, [0, 0, 1], centers["yokeSpring"]
+            ))
+            part = trimesh.util.concatenate([wire, pin])
+            vertices = np.vstack([returns[angle], pin.vertices - centers["yokeSpring"]])
+            objects["yokeSpring"] = fcl.CollisionObject(shape(vertices, part.faces))
+            objects["yokeSpring"].setTranslation(centers["yokeSpring"])
         vertices = bends[pose["rotation"]["resetTrip"]]
         objects["tripSpring"] = fcl.CollisionObject(shape(vertices, yoke_leaf.faces))
         objects["tripSpring"].setTranslation(centers["tripSpring"])
@@ -240,7 +258,8 @@ def audit():
                     raise ValueError(f"{label} setting {part} to pin or lever {gap}")
                 ranges[part, "settingLever"].append(gap)
             for (driver, member), limit in supports.items():
-                gap = fcl.distance(stationary.get(driver, objects[driver]), objects[member],
+                body = objects[driver] if driver == "yokeSpring" else stationary.get(driver, objects[driver])
+                gap = fcl.distance(body, objects[member],
                                    fcl.DistanceRequest(), fcl.DistanceResult())
                 if not 0 < gap < limit:
                     raise ValueError(f"{label} {driver} to {member} clearance {gap}")
