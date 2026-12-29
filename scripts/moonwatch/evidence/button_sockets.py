@@ -49,6 +49,55 @@ def load(scene, tag):
     return fcl.CollisionObject(shape(mesh.vertices, mesh.faces)), mesh.vertices
 
 
+def independent_offsets(name, cap, rod, origin, face, n, t):
+    # Their relative transform is constant throughout the five strokes.
+    # Break that constraint deliberately and test only the two mating
+    # surfaces. A collision with the case cannot satisfy these controls.
+    outward = np.r_[n, 0.0]
+    zero = np.zeros(3)
+
+    def witnesses():
+        request = fcl.CollisionRequest(num_max_contacts=2048, enable_contact=True)
+        result = fcl.CollisionResult()
+        count = fcl.collide(cap, rod, request, result)
+        assert count, (name, "missed overrun")
+        return np.array([hit.pos for hit in result.contacts])
+
+    # Drive the cap inward, then repeat by moving only the rod outward.
+    # A blocked shoulder could mask a missing floor or vice versa.
+    for moving, direction in [(cap, -outward), (rod, outward)]:
+        moving.setTranslation(0.008 * direction)
+        assert abs(fcl.distance(cap, rod) - 0.001) < 2e-6, (name, "early contact")
+        moving.setTranslation(0.010 * direction)
+        depth = face + (0.010 if moving is rod else 0) - witnesses() @ outward
+        assert np.any(abs(depth) < 0.002), (name, "missed shoulder")
+        assert np.any(abs(depth - 0.379) < 0.002), (name, "missed socket floor")
+        # Reverse the perturbation. The two groups alone contain no
+        # modeled catch preventing withdrawal beyond the insertion.
+        for travel in (0.010, 0.10, 0.20, 0.30, 0.38):
+            moving.setTranslation(-travel * direction)
+            assert fcl.distance(cap, rod) > 0, (name, "blocked withdrawal", travel)
+        moving.setTranslation(zero)
+
+    # Independently displace the cap across the watch and through its
+    # thickness. Require a hit on the loaded side, inside the bore.
+    for direction in (np.r_[t, 0.0], np.array([0.0, 0.0, 1.0])):
+        for sign in (-1, 1):
+            offset = sign * direction
+            cap.setTranslation(0.014 * offset)
+            assert 0 < fcl.distance(cap, rod) < 0.0011, (name, "tight bore", offset)
+            cap.setTranslation(0.020 * offset)
+            points = witnesses()
+            depth = face - points @ outward
+            loaded = (points - origin) @ offset > 0.35
+            assert np.any(loaded & (depth > 0.01) & (depth < 0.367)), (
+                name,
+                "missed bore wall",
+                offset,
+            )
+    cap.setTranslation(zero)
+
+
 def run():
     scene = trimesh.load_scene(MODEL, process=False)
     samples = json.loads(
@@ -103,7 +152,8 @@ def run():
         chord = np.max(np.diff(np.r_[angles, angles[0] + 2 * np.pi]))
         radial = inner * np.cos(chord / 2) - pin_radius
         assert 0.014 < radial < 0.015, (name, radial)
-        assert fcl.distance(cap, rod) > 0.006
+        assert abs(fcl.distance(cap, rod) - 0.009) < 2e-6
+        independent_offsets(name, cap, rod, origin, face, n, t)
         # The shoulder diameter and its case recess must work together.
         # Include the bevel and guard walls, even on the inboard side.
         assert abs(2 * cr.max() - 4.916) < 2e-5
@@ -126,7 +176,12 @@ def run():
             guard = clearances[key]
             assert guard > 0.07, (name, label, i, guard)
             out.writerow(
-                [name, label, i, *np.round([travel, insertion, end, radial, *gaps, guard], 7)]
+                [
+                    name,
+                    label,
+                    i,
+                    *np.round([travel, insertion, end, radial, *gaps, guard], 7),
+                ]
             )
         for label, peak in peaks.items():
             active = (side == "lower") == (label == "Reset")

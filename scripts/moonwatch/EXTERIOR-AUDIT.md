@@ -19,7 +19,7 @@ On the old GLB (`82725851`), clipping all triangles to a 0.8-wide square around 
 | 007 `dialPlate`                          | Recesses, screw seats, bearings and posts visible in 059 and 062. Plate layers represent machined relief. Polished centres at the third, intermediate, escape and fork bearings are fixed visual proxies in the baseline. A bright centre alone cannot prove a separate plug or a through pivot. |
 | 008 `dialSupport`                        | Windowed spacer, central tongue and three screws in 009–010. See [the new aperture and blade comparison](SERVICE-FIT.md) for 008 and 103. Hidden seating and endshake remain inferred.                                                                                                           |
 | 058 `cannon`                             | Stepped hollow pinion inside the hour pipe, visible in 015 and loose in 019. Carries the minute hand. The [earlier proportion check](REVISION-18.md) supports the enlarged lip. Friction is prescribed.                                                                                          |
-| 059 `motion`                             | Solid-web compound wheel with a smaller pierced pinion. The modeled 12-to-36 and 12-to-48 meshes reduce the cannon speed by twelve at the hour wheel. The concealed leaf count remains provisional.                                                                                              |
+| 059 `motion`                             | Solid-web compound wheel with a smaller pierced pinion. The modeled 12-to-36 and 12-to-48 meshes reduce the cannon speed by twelve at the hour wheel. The installed views favor twelve leaves on 059. The loose view depends on contrast.                                                        |
 | 060 `hourWheel`                          | Gold wheel with flared pipe over the cannon. Image 019 shows a continuous web around the central shoulder. The former “spoked” index entry was misleading. The reverse face and washer section remain uncertain.                                                                                 |
 | 084 `subplate`, 085 `dial`               | White register floors below a stepped black face, polished aperture rims, applied markers and twin plots at twelve. One continuous backing is modeled. The photographs do not resolve attachment, feet or varnish depth. The viewer supplies printed scales.                                     |
 | 086 `bezel`                              | Steel carrier, rehaut and ceramic insert, 39.62 across. The tachymeter artwork follows the front views. The hidden shoulder and locking geometry remain estimates.                                                                                                                               |
@@ -38,3 +38,39 @@ Run `python scripts/moonwatch/evidence/dial_mounts.py` and `python scripts/moonw
 All six hands form internally connected groups. Axial overlaps in 087–092 order are 0.139, 0.143, 0.139, 0.078, 0.044 and 0.065. The first five keep phase with their shafts through 1,052 poses. The sweep tracks the heart. Its 0.04115 rad variation against the runner is an intentional model distinction. The hand fits leave roughly 0.0005 clearance, so attachment remains kinematic.
 
 At rest the white layer clears the spacer by 0.034 and the black dial by 0.010. Crystal-to-surround gaps are 0.0568 front and 0.1262 rear. Displacing either crystal sideways by 0.250 causes interference. The sweep clears the front by 0.8046 and the chronograph bridge clears the back by 0.234. These are distances between exported surfaces. They establish neither sealing nor actual retention.
+
+## Minute pinion · 059
+
+The model turns the hour wheel through the smaller steel pinion on the
+compound minute wheel. The [rim survey](REVISION-9.md) counted the 36 teeth
+on the large wheel. To test the pinion separately, use DTK 4 and 42
+installed and DTK 43 loose. These are three views from one service.
+
+The [offline count](evidence/minute_leaves.py) centers the annulus on the
+post or opening. It compares the strongest angular repeat from 6 to 24
+cycles without using the gear ratio or the model pitch. Each view gets
+81 trials across three annuli, ±0.5 px center shifts on both axes and
+±3.5% vertical scaling. The second signal favors the gray steel tips over
+the yellow web by subtracting the absolute red–blue difference from blue.
+
+| View   | Center, native px | Twelve strongest by mean RGB | Twelve strongest by steel contrast |
+| ------ | ----------------- | ---------------------------: | ---------------------------------: |
+| DTK 4  | 476.12, 265.63    |                        81/81 |                              81/81 |
+| DTK 42 | 474.72, 262.59    |                        78/81 |                              81/81 |
+| DTK 43 | 139.76, 204.67    |                         4/81 |                              80/81 |
+
+The loose wheel favors eleven by intensity in 77 of 81 trials. The shadow
+under the pinion is also visible between the tips. These trials measure
+sensitivity to how we read the same pixels. The two mounted views support
+keeping twelve leaves on 059. This does not independently count the
+partly hidden leaves on 058, resolve the seat depth or establish the
+working profile.
+
+For comparison the script intersects the exported 059 flanks with three
+circles at each of three heights. Each slice has 24 crossings in two
+sets at 30° pitch. Run from the repository root with the assembly
+environment and Pillow. Omit the photo option for just the GLB check.
+
+```sh
+python scripts/moonwatch/evidence/minute_leaves.py --photos /path/to/extracted-images
+```
