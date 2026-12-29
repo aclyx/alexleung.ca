@@ -15,6 +15,7 @@ import numpy as np
 import trimesh
 
 from assembly import MODEL, POSES, shape
+from yoke_leaf import leaf_shapes
 
 
 def pieces(scene, group):
@@ -38,9 +39,75 @@ def gap(a, b):
     return fcl.distance(a, b, fcl.DistanceRequest(), fcl.DistanceResult())
 
 
-def check(path, old_toe):
+def check_return(scene, controls, rigid):
+    """Separate the leg reaction from the much closer post-to-plate gap."""
+    name = "yokeSpring"
+    pin, wire = [], []
+    for node in scene.graph.nodes_geometry:
+        if scene.graph.transforms.parents[node] != name:
+            continue
+        matrix, key = scene.graph[node]
+        meta = scene.graph.transforms.edge_data[name, node]["metadata"]
+        target = pin if meta.get("fixed") else wire
+        target.append(scene.geometry[key].copy().apply_transform(matrix))
+    assert len(pin) == 2 and len(wire) == 1
+    (wire,) = wire
+    pivot = scene.graph[name][0][:3, 3]
+    rest = wire.vertices - pivot
+    shapes = leaf_shapes(wire, pivot, controls.values(), selector=True)
+    # The bent strip and its rounded end are two spans in one mesh.
+    (strip,) = [m for m in pieces(scene, name) if m.extents[1] > 3]
+    strip.merge_vertices()
+    assert strip.is_volume and len(strip.split()) == 1
+    (wall,) = [
+        m for m in pieces(scene, "dialPlate")
+        if -7.6 < m.bounds[0, 0] < -7.5 and 2.5 < m.bounds[0, 1] < 2.65
+    ]
+    (plate,) = [
+        m for m in pieces(scene, "dialPlate")
+        if m.extents[0] > 25 and m.extents[2] < 0.05
+    ]
+
+    def obj(m):
+        return fcl.CollisionObject(shape(m.vertices, m.faces))
+
+    bank = obj(wall)
+    post = obj(trimesh.util.concatenate(pin))
+    assert gap(bank, obj(plate)) <= 0
+    heel = (rest[:, 0] > 0.5) & (rest[:, 1] < -2.9)
+    toe = (rest[:, 0] < -0.6) & (rest[:, 1] < -3)
+    assert heel.any() and toe.any()
+    wall_gap, post_gap, travel = [], [], []
+    for angle, vertices in shapes.items():
+        c, s = np.cos(angle), np.sin(angle)
+        turn = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
+        local = (rest if rigid else vertices) @ turn.T
+        body = fcl.CollisionObject(shape(local + pivot, wire.faces))
+        wall_gap.append(gap(body, bank))
+        post_gap.append(gap(body, post))
+        travel.append(np.mean(local[toe, 0]))
+        # The working end follows the rocker's return angle, while the
+        # other end stays banked. This rejects rigid animation even if
+        # the whole-pair minimum still comes from the fixed post.
+        assert np.max(np.abs(local[toe] - rest[toe] @ turn.T)) < 1e-6
+        assert np.max(np.abs(local[heel] - rest[heel])) < 1e-6, (
+            "The short leg left the plate wall", angle, wall_gap[-1]
+        )
+        body.setTranslation(np.array([0.012, 0, 0]))
+        assert gap(body, bank) <= 0, angle
+        body.setTranslation(np.array([-0.012, 0, 0]))
+        assert gap(body, bank) > 0.018, angle
+    print("Distinct return angles and toe travel", len(shapes), np.ptp(travel))
+    assert len(shapes) >= 33 and 0.28 < np.ptp(travel) < 0.30
+    for label, values in (("plate wall", wall_gap), ("post", post_gap)):
+        print("Return wire /", label, len(values), min(values), max(values))
+        assert 0.005 < min(values) <= max(values) < 0.013, label
+
+
+def check(path, old_toe, rigid_return=False):
     controls = json.loads(subprocess.check_output(["node", POSES]))["controls"]
     scene = trimesh.load_scene(path, process=False)
+    check_return(scene, controls, rigid_return)
     parts = {}
     origin = {}
 
@@ -289,5 +356,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", nargs="?", default=MODEL)
     parser.add_argument("--old-toe", action="store_true")
+    parser.add_argument("--rigid-return", action="store_true")
     args = parser.parse_args()
-    check(args.model, args.old_toe)
+    check(args.model, args.old_toe, args.rigid_return)

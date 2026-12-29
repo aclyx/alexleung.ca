@@ -18,6 +18,7 @@ from bank_registration import affine
 from bridge_service import homography, project
 from power_path import axis, radii, teeth
 from support_service import FIXINGS, PLATE
+from train_stack import loose, pinion
 from train_wheels import EXTRA, RIMS, profile, rectify, unit, widths
 from well_registration import movement_nodes
 
@@ -117,6 +118,18 @@ def native_rims(directory):
             assert rays > 100 and gaps > 20, (name, rays, gaps)
             fractions.append([inner[1], *widths(image, center, basis)])
             if view == 27:
+                if threshold == 18:
+                    # Match revision 54's rim definition. At contrast
+                    # threshold 0 the PDF merges two points (9 of 10).
+                    rim = np.linalg.svd(basis, compute_uv=False)[0]
+                    for level in range(1, 6):
+                        _, marks = loose(image, level)
+                        _, axes, error = pinion((marks + 0.5) * s - 0.5, 16)
+                        print(
+                            "DTK 27 steel threshold, major radii px, ratio, held-out RMS px",
+                            level,
+                            np.round([axes[0], rim, axes[0] / rim, error], 5),
+                        )
                 continue  # detached scale unknown
             origin = np.array([547, 381] if view == 31 else [543, 388]) * s
             for edge in (175, 205, 225):
