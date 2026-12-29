@@ -196,3 +196,40 @@ Planar intersection over union rises from 0.648 to 0.770 over rows 382–404 lef
 A more pronounced bend gave 0.919 in the neck region but left less than 0.300 model mm to the open bank. Turning the whole tail by −0.14 rad brings the loose planar endpoint within about 3.4 px but strikes a pin even at neutral. Moving the pins with the arm preserves relative banking at the expense of installed alignment. Fit the fork and escape axes and two screw seats, then repeat including the balance. Use the archived pin center picks on DTK 28, 31, 34, 36 and 46 without including them in these fits. The mean errors for the two pins rise from 1.49 and 1.39 to 7.01 and 6.61 px respectively on the 1080 px reference grid. These are repeated observations from one teardown.
 
 [Banking](evidence/banking.py) still checks all 721 live poses, 521 uniform angles and both directions of overtravel. Minimum model gaps are 0.001140 and 0.001118. Opposite-bank gaps are 0.30757 and 0.33255. The changed silver web clears the escape assembly by 0.01800 and the roller assembly by 0.05984 over the live poses. These checks constrain the reconstruction. A second loose orientation would help resolve the end independently.
+
+## Can the guard reach farther with this stack?
+
+Keep the guard, banking tail, pivots and motion unchanged. Extending the guard to match its installed position fouls the safety roller. A smaller extension increases the error relative to the horn tips in the loose view. The endpoints still need a better registration.
+
+[The depth check](evidence/fork_depth.py) uses the exported heights of the controls as well as the full contact meshes. It fits a weak perspective camera with one scale, rigid rotation and image translation. Start with both possible depth directions of the planar fit. Neither the guard, the horns, the tail nor the two stops sets the camera. Angles below are trial poses, not observed bank angles.
+
+### Installed ends and the safety roller
+
+In DTK 25 (offline 041, 800 × 640), the balance is off and the fork is in place. On the dark lower setting, find the highest bright pixel row of the guard at columns 457–461. Between the stops find the lowest dark row of the tail at columns 447–452. Take the mean column of the qualifying pixels in each row. At gray thresholds 130 and 110 the ends are (460, 466) and (450.5, 552). Repeating at 115/100 and 145/130 moves either row by at most one pixel. Shadow near the tail and the blurred horn edges limit the reading.
+
+Fit the two exposed arbor ends and both empty screw seats. That camera has only 0.38 px control RMS but misses the lower balance jewel by **23.86 px**. Adding this fifth, deeper control gives 1.98 px RMS. At +0.13 rad the two ends miss by 4.02 and 2.91 px. At neutral they miss by 6.33 and 4.24 px, at −0.13 by 13.15 and 8.25 px. The test moves each control coordinate by ±1 px and requires the two errors at +0.13 to stay below 6 and 4 px respectively. Moving each end 0.30 model mm toward the staff independently fails its bound.
+
+For the [second service](https://www.bilibili.com/video/BV1dUZ4B2EYr/?t=344) use the archived annotations at 898 × 505. The original video frames were unavailable for new measurements. Both frames favor −0.13 rad using the combined errors of the guard and horns. They come from one service. For each camera, project the guard error onto the bar axis to estimate a trial extension. This leaves a transverse residual. The ranges perturb only the controls, with the end picks and pose held fixed.
+
+| View   | Guard miss, px | Extension, model mm | ±1 px trials, model mm | Samples hitting the safety roller out of 721 |
+| ------ | -------------: | ------------------: | ---------------------: | -------------------------------------------: |
+| DTK 25 |           4.02 |              0.1455 |          0.1069–0.1838 |                                          626 |
+| 344 s  |           8.03 |              0.1807 |          0.1629–0.1984 |                                          649 |
+| 346 s  |           6.28 |              0.1479 |          0.1299–0.1659 |                                          628 |
+
+The trial moves the rounded end, preserving the near end, support, width and height. The original minimum gap to the safety roller is **0.077403** model mm. Adding 0.090 leaves 0.005087, while 0.100 already intersects in 610 poses. In the independent web projection of DTK 27, 0.090 would increase guard lead over the two horns from 19.45 to 24.48 px against an observed 19.13–19.45. Lengthening the bar alone takes the loose profile farther from the observed lead. The collision screen applies to the existing model and prescribed poses.
+
+### Detached staff and banking tail
+
+Fit the three jewel tips on the caseback flats and try two interpretations of the pivot in DTK 27 (offline 044, 800 × 553). The archived eye center at web height gives two fits near 44.5° tilt and 2.2 px RMS. Their projected upper pivots miss the small dark dot at (625, 356) by 82–90 px. The guard misses by 14–39 px and the tail by 12–15 px. Treating that dot as the upper pivot instead yields about 12.1° and 2.38 px RMS, but the guard misses by 23 px and the tail by 37 px. These trials use the outermost column of the guard and row of the tail at gray 195. The identity of the dot, the visible jewel facets, the staff length and the true inclination remain uncertain.
+
+On DTK 28, 31, 34, 36 and 46 use the exposed lower bearings in place of the two arbor ends. Fit with and without the balance. Comparing the top centers of the two posts to the archived dark circles gives mean errors of 2.59 and 1.66 px on the 1080 px grid. Turning both posts with the tail by −0.14 rad raises these to 7.98 and 7.62 px. The circles may include the bases. Their exact heights remain unresolved.
+
+Run the diagnostic from the repo root. Omit the directory to use the archived picks alone. The photos are optional and the trial meshes stay in memory.
+
+```sh
+python scripts/moonwatch/evidence/fork_depth.py /directory/with/offline/jpegs
+python scripts/moonwatch/evidence/fork_profile.py
+python scripts/moonwatch/evidence/banking.py
+python scripts/moonwatch/evidence/regulator.py
+```
