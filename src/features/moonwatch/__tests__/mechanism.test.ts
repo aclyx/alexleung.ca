@@ -2359,7 +2359,7 @@ it("keeps the wire on the catch shaft throughout the slot", () => {
     const dy = pin[1] - latch.bend[1];
     const normal = dy * Math.cos(a) - dx * Math.sin(a);
     const reach = dx * Math.cos(a) + dy * Math.sin(a);
-    expect(normal - latch.radius - latch.wire).toBeCloseTo(latch.gap, 10);
+    expect(normal - latch.guideRadius - latch.wire).toBeCloseTo(latch.gap, 10);
     expect(reach).toBeGreaterThan(0);
     shortest = Math.min(shortest, latch.legLength - reach);
   }

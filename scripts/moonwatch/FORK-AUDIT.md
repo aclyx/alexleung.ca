@@ -184,3 +184,15 @@ python scripts/moonwatch/evidence/regulator.py
 python scripts/moonwatch/evidence/horn_reach.py
 python scripts/moonwatch/evidence/impulse.py
 ```
+
+## The curved neck and the two installed stops
+
+DTK 27 shows the long arm narrowing as it sweeps away from the pivot. In this fit, bend both sides of 018 in the same direction and carry the thinner neck back to the two original straight lands. Leave 019, the guard, horns, jewels and motion unchanged. No new physical part is needed.
+
+With the shaft and three tips as camera controls, [test_fork.py](evidence/test_fork.py) measures both edges at eight levels on the loose arm. Take the connected fork at gray 195 in the 800 × 553 JPEG, rows 382 to 403 at intervals of 3 px. The measurement is independent of the registration. It informed the contour. Mean absolute error over the sixteen points drops from 5.56 to 3.00 native px. The left edge still misses by 5.25 on average, the right by 0.75. Distorting the middle of the neck fails with the controls and terminal cap unchanged. [Seven transverse sections](evidence/train_sections.py) include both straight contact lands.
+
+Planar intersection over union rises from 0.648 to 0.770 over rows 382–404 left of column 620, from 0.233 to 0.257 in the distal region and from 0.663 to 0.677 for the whole fork. Repeating the neck comparison with the two depth signs gives 0.553 → 0.634 and 0.789 → 0.896. The terminal cap still misses by 9.69–14.97 px at thresholds 175–215. Its planar error changes from 11.09 to 11.24 px at gray 195, within raster rounding. The large local miss at the opposite guard in this projection also persists. A planar fit cannot resolve the depth of that separate level.
+
+A more pronounced bend gave 0.919 in the neck region but left less than 0.300 model mm to the open bank. Turning the whole tail by −0.14 rad brings the loose planar endpoint within about 3.4 px but strikes a pin even at neutral. Moving the pins with the arm preserves relative banking at the expense of installed alignment. Fit the fork and escape axes and two screw seats, then repeat including the balance. Use the archived pin center picks on DTK 28, 31, 34, 36 and 46 without including them in these fits. The mean errors for the two pins rise from 1.49 and 1.39 to 7.01 and 6.61 px respectively on the 1080 px reference grid. These are repeated observations from one teardown.
+
+[Banking](evidence/banking.py) still checks all 721 live poses, 521 uniform angles and both directions of overtravel. Minimum model gaps are 0.001140 and 0.001118. Opposite-bank gaps are 0.30757 and 0.33255. The changed silver web clears the escape assembly by 0.01800 and the roller assembly by 0.05984 over the live poses. These checks constrain the reconstruction. A second loose orientation would help resolve the end independently.

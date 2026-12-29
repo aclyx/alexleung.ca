@@ -59,6 +59,10 @@ def main():
     assert len(samples) == 721 and abs(samples.min() + samples.max()) < 1e-9
     limit = samples.max()
     assert 0.12 < limit < 0.14
+    # The in-plane fit of the loose end alone would turn it by about
+    # -0.14 rad relative to the web. Even in the neutral pose this
+    # would put it through the negative pin if the stops stayed put.
+    assert gaps(-0.14)[0] <= 0
     out = csv.writer(sys.stdout)
     out.writerow(["sample", "index", "radians", *PINS])
     for name, angles in (("live", samples), ("angle", np.linspace(-limit, limit, 521))):

@@ -669,10 +669,34 @@ test("follows the cam, both brakes, the slipping spring and the escapement", asy
   const turn = (id: string) =>
     page.locator('[data-motion="' + id + '"]').getAttribute("transform");
   const pin = page.locator('[data-motion="pin"]');
-  const bolt = async () => [
-    Number(await pin.getAttribute("cx")),
-    Number(await pin.getAttribute("cy")),
-  ];
+  const bolt = async () => {
+    const { center, pilot, land, gap } = await pin.evaluate((el) => {
+      const scope = el.parentElement!;
+      const bearing = scope.querySelector<SVGCircleElement>(
+        '[data-motion="guide-land"]'
+      )!;
+      const wire = scope.querySelector<SVGPathElement>('[data-motion="wire"]')!;
+      const x = bearing.cx.baseVal.value;
+      const y = bearing.cy.baseVal.value;
+      const local = wire.getCTM()!.inverse().multiply(bearing.getCTM()!);
+      const normal = Math.abs(new DOMPoint(x, y).matrixTransform(local).y);
+      const radius = bearing.r.baseVal.value;
+      return {
+        center: [Number(el.getAttribute("cx")), Number(el.getAttribute("cy"))],
+        pilot: Number(el.getAttribute("r")),
+        land: [
+          Number(bearing.getAttribute("cx")),
+          Number(bearing.getAttribute("cy")),
+          Number(bearing.getAttribute("r")),
+        ],
+        gap: normal - radius - Number(wire.getAttribute("stroke-width")) / 2,
+      };
+    });
+    expect(pilot).toBe(0.094);
+    expect(land).toEqual([...center, 0.152]);
+    expect(gap).toBeCloseTo(0.005, 4);
+    return center;
+  };
   const home = await bolt();
   await button("Lift").click();
   await expect(page.getByText("Entry ramp", { exact: true })).toBeVisible();

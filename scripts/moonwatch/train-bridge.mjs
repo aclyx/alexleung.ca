@@ -125,7 +125,11 @@ function boltChannel(radius) {
 }
 export const boltMouth = boltChannel(0.451);
 // The .012 bevel rolls into the slot. Leave .007 to the round pin.
-const floor = difference(blank, ...holes, boltChannel(latch.radius + 0.019));
+const floor = difference(
+  blank,
+  ...holes,
+  boltChannel(latch.guideRadius + 0.019)
+);
 const face = difference(
   floor,
   boltMouth,
