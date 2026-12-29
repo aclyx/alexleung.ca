@@ -1,0 +1,64 @@
+# The power train, nested shafts and reverse settings
+
+The [DTK 3861 service](https://ameblo.jp/t-watch-blog/entry-12959707282.html) shows the assembled plate, loose wheels and the underside. The following comparisons use JPEGs embedded in its PDF print. Views 19, 27, 33 and 45 are print objects 035, 044, 050 and 062. They come from one service. The numbers in **pixels** describe these frames. All **mm**, tooth forms, depths and running fits below describe this reconstruction.
+
+## What changes in the images
+
+[train_photo.py](evidence/train_photo.py) projects the exported triangles of the earlier and current meshes in red onto each image. Loose objects have independent poses and scales. A silhouette can test relative proportions, with no absolute calibration. Widths are transverse to the shaft. Areas use intersection over union (IoU). The same controls are applied to both exports.
+
+| Frame and control              | Held-out feature                         | Photo, px | Before, px |    Now, px |
+| ------------------------------ | ---------------------------------------- | --------: | ---------: | ---------: |
+| 19, shaft ends and wheel width | Runner at 53% from upper pivot           | 16.1–19.6 |        7.9 |       17.1 |
+| 19, shaft ends and wheel width | Runner at 89%                            | 10.1–14.8 |        7.9 |       10.8 |
+| 19, shaft ends and wheel width | Minute counter at 51%                    | 18.1–22.1 |       10.8 |       18.5 |
+| 33, ellipse through outer rim  | Center pipe at −152 px                   |      26.9 |       11.3 |       26.6 |
+| 33, same rim                   | Center pinion at −38 px                  |      61.7 |       18.4 |       63.1 |
+| 33, same rim                   | Center transition at −52 px              |      30.4 |       18.3 |       63.0 |
+| 33, fourth rim                 | Fourth journal at +54 px                 |      27.9 |       12.1 |       17.1 |
+| 45, seven axes and six seats   | Third and fourth setting radii           | 13.8–14.5 |       12.1 | 13.9, 14.1 |
+| 45, same scale                 | Intermediate, escape, fork setting radii |  9.8–10.7 |       12.1 |       10.1 |
+
+- **19.** The loose arbors have broad shanks, then narrow hand ends. Sample brightness thresholds 115, 150, 180 and 210 of 255. Use the end-to-end distance for axial fractions and the maximum transverse wheel extent for scale. The plate and heart positions along the shafts remain uncertain. The underside of the hand and the unseen bearing depths constrain where each step can go.
+- **33.** Fit the rim away from the central shaft, correct for projected wheel thickness and hold the spoke rotation fixed. Stations are signed distances from the rim center, positive toward the caseback. The table uses gray 185. Across 150, 185 and 220, the center shaft IoU in a 68 px strip from −182 to −27 px rises from 0.472–0.491 to 0.701–0.714. **The pinion remains too long** and the −52 px section gets worse. Lifting its lower end to Z +0.85 alone would leave a 0.78 mm axial gap above the barrel teeth. Moving the complete drive requires a joint refit of barrel wall, spring, wheels and supports. The fourth wheel's broader upper journal still projects too narrow. The comparison does not establish the exact end lengths.
+- **45.** Use the mean of the two affine scales and re-center on each observed setting. Measure the outermost dark radius in the median of 360 radial traces at thresholds 105, 125 and 145. This compares size only. The two larger faces and three smaller ones are visible. The stepped pockets and retaining rims below their surfaces are inferred. Group 007 carries these reverse faces in the exploded view. Its separation from 001 is for display. The five faces do not establish five additional physical jewels.
+
+## Connected fits
+
+The runner (026) now steps from radius 0.210 to 0.133 to 0.097 through the hollow center arbor (013) and minute hand. The center arbor itself changes section through the plate bushing and inside the cannon pinion (058). The 0.3836 radius land overlaps the 0.384 bore by 0.60 axially. Its minimum clearance over 193 sampled relative phases is 0.000194 mm, consistent with a lower bound from the inscribed bore. This represents a fitted interface visually. No friction or torque is simulated. The minute counter (027) now steps from 0.222 to 0.129 through the enlarged fixed winding sleeve and the two levels of the plate bearing. The enlarged jewel has a flat annulus opposite the fixed sleeve. The gap is 0.003. An earlier bevel left 0.00707, beyond the 0.005 seat limit. Forcing the sleeve 0.004 into the new seat produces interference. The hand seats and pivot locations are unchanged.
+
+The [section checks](evidence/train_sections.py) measure gaps of 0.01778 and 0.01792 between the two runner steps and the center tube. The runner clears the minute hand by 0.02959 and the minute counter clears the winding sleeve by 0.06772. Extending either runner shoulder into the next bore causes interference. So does offsetting the fitted center arbor by 0.001. The reverse settings pass through the display skin and sit inside five counterbores with 0.006 clearance to the floors. Each rim meets both the face and the surrounding skin. Moving each setting 0.010 deeper strikes the plate. Only the fourth staff passes through to this side.
+
+## Teeth and axial overlap
+
+The barrel rim moves toward the caseback while remaining on the drum. The longer center pinion now covers the full 0.210 of that rim. The fourth and intermediate wheels and both driven pinions are fitted together at fixed centers and speeds. [The previous fit](TRAIN-MESH.md) describes the uncalibrated same-staff radius measurements and the ideal working-path calculation.
+
+| Model pair                  | Illustrative pressure angle |     Tip radii, mm | Axial overlap, mm | Ideal path / base pitch | Clearance, 481 phases, mm |
+| --------------------------- | --------------------------: | ----------------: | ----------------: | ----------------------: | ------------------------: |
+| Fourth 60 / intermediate 16 |                         14° | 2.89600 / 0.81630 |             0.150 |                   1.085 |         0.002214–0.002371 |
+| Intermediate 78 / escape 13 |                         17° | 3.14238 / 0.56063 |             0.097 |                   1.061 |         0.001662–0.001883 |
+
+The ratios on the intermediate and escape staffs are 0.25977 and 0.30187 against 0.2581–0.2612 and 0.30164 in DTK 27. The fitted involutes provide positive running clearance with flank engagement on either side of the play. Shortening the rims alone, shifting the phase or removing axial overlap fails [power_path.py](evidence/power_path.py).
+
+**The absolute size disagreement remains.** Conditional installed estimates put the fourth and intermediate tips at 2.646–2.749 and 2.797–2.947 mm in model coordinates. Both upper limits are inside the model pitch circles. None of 88 plate registrations in [train_fit.py](evidence/train_fit.py) puts both matched pairs in the historical bands. An independent view of the axes and a better constraint on counts are needed before inferring a new layout.
+
+## Co-axial wheel and lever
+
+In DTK 27, register the eight long tips and hold out the arms and the pinion. The new return flank narrows the long arms while retaining the working tips. At gray 220 the outer annulus IoU rises from 0.526 to 0.590 for the view with the pinion projecting upward in the image. Moving the pinion face from Z −0.160 to +0.221 reduces the projected center error from 10.97 to 3.20 px in this pose. Reversing the depth sign **increases** this error from 23.79 to 33.80 px. The planar result is 17.33 px in both models. The photo supports the direction much better than the exact height.
+
+Fit the fork using its staff and three stones. The swept neck improves planar IoU from 0.650 to 0.665 at gray 195. The free end still misses by 10–15 px across three depth signs and thresholds 175–215. The two banking lands stay in place because the [installed controls](evidence/bank_registration.py) constrain their posts. The two minimum approach gaps in [banking.py](evidence/banking.py) are 0.001089 and 0.001100. The long and short levels, three stones, pivot centers and motion are preserved. A swept geometry test bounds sampled gaps. Real lock, impulse and draw under load remain unresolved.
+
+## Replay
+
+Run at the repository root with the assembly evidence environment, Pillow, SciPy and Shapely. The last command additionally needs the user-provided print extracted with `pdfimages -j PRINT.pdf DIR/img`, the earlier GLB and a destination directory. The script checks all four image hashes. These standalone checks add no CI job.
+
+```sh
+python scripts/moonwatch/evidence/train_sections.py
+python scripts/moonwatch/evidence/train_profiles.py
+python scripts/moonwatch/evidence/train_clearance.py
+python scripts/moonwatch/evidence/power_path.py
+python scripts/moonwatch/evidence/openings.py
+python scripts/moonwatch/evidence/test_fork.py
+python scripts/moonwatch/evidence/banking.py
+python scripts/moonwatch/evidence/train_fit.py DIR
+python scripts/moonwatch/evidence/train_photo.py DIR before.glb public/assets/moonwatch/movement.glb outlines > comparison.csv
+```

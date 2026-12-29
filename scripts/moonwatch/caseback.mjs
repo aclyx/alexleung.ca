@@ -295,7 +295,7 @@ function machineDeck(
   // of the circular seat. Leave the staff bore unchanged.
   clear(p.fourth, trainDeck === "broad" ? 0.592 : 0.34, 0, 1.38);
   clear(p.fourth, 0.66, 1.38, 2.56);
-  clear(p.counter, 0.17, -0.6, 1.54);
+  clear(p.counter, 0.222, -0.6, 1.54);
   clear(p.counter, 0.31, 1.52, 3.48);
   clear(p.counter, minuteIndex.wheel + 0.14, 2.27, 2.47);
   clear([11.96, 1.34], 0.39, -2.64, 2.74);
@@ -960,15 +960,12 @@ function bridges() {
     [0, 0],
     0.033
   );
-  // The terminal fixes to the cock, under the slotted stud carrier.
-  disc(
-    p.balance[0] + hairspring.outer,
-    p.balance[1],
-    2.034,
-    0.126,
-    0.283,
-    "brushed"
-  );
+  // DTK 22 locates the terminal by the dark fitting. Recess the
+  // underside of its carrier around the gold stud, above the free
+  // ribbon. The attachment and the hidden fit are inferred.
+  const stud = [p.balance[0] + hairspring.outer, p.balance[1]];
+  ring(...stud, 1.989, 0.174, 0.138, 0.075, "brushed", 0.004, 72);
+  disc(...stud, 2.034, 0.174, 0.283, "brushed", 0.005);
   bar(
     p.balance[0] + hairspring.outer,
     p.balance[1],
@@ -1553,7 +1550,11 @@ function wheels() {
   tagMesh("runnerStaff", () => {
     disc(0, 0, 2.155, 0.32, 1.335, "steel");
     disc(0, 0, 3.476, 0.083, 0.56, "polish", 0.007);
-    disc(0, 0, -4.437, 0.097, 6.62, "polish");
+    // DTK 19. Step down near three quarters of the distance from
+    // the upper pivot, then again to the existing hand socket.
+    ring(0, 0, -2.48, 0.21, 0, 4.663, "polish", 0.009, 64);
+    ring(0, 0, -4.104, 0.133, 0, 1.644, "polish", 0.006, 64);
+    disc(0, 0, -4.437, 0.097, 0.351, "polish", 0.004);
   });
 
   part("counter", 2, p.counter);
@@ -1593,8 +1594,10 @@ function wheels() {
   ring(0, 0, 2.773, 0.71, 0.383, 0.063, "steel", 0.009);
   disc(0, 0, 1.53, 0.28, 1.94, "silver");
   disc(0, 0, 3.456, 0.083, 0.58, "polish", 0.007);
-  // The same solid runs to the hand in both assembled and trace views.
-  disc(0, 0, -3.765, registerPostRadius, 5.32, "chrome", 0.008);
+  // The loose minute staff in DTK 19 steps down earlier than the
+  // runner. The shoulder clears the rear of the setting-wheel pipe.
+  ring(0, 0, -1.026, 0.222, 0, 2.581, "chrome", 0.008, 64);
+  disc(0, 0, -3.765, registerPostRadius, 2.758, "chrome", 0.008);
 
   // Underside of the detached bridge. The rocker pivots outside the
   // teeth. Its separate long leaf bears on a heel, away from the nose.

@@ -43,6 +43,7 @@ import {
   part,
   plateHoles,
   registerPostRadius,
+  reverseSeats,
   ring,
   seatWith,
   slab,
@@ -63,7 +64,11 @@ const throughBores = [
 ];
 // The two registered openings below continue to the dial screws.
 const lowerBores = [...throughBores, ...dialBores];
-bed(13.47, -2.05, 0.186, "steel", 0, lowerBores);
+// Receive the backs of the five settings just inside the plate.
+bed(13.47, -2.05, 0.186, "steel", 0, [
+  ...lowerBores,
+  ...reverseSeats.map(([xy, r]) => [...xy, r + 0.026]),
+]);
 // The mouths are visible in DTK 34, 36 and 46. Do not drill the
 // opposite skin on the strength of a dark opening on this side.
 // Keep the existing dial screw sockets coaxial with their screws.
@@ -106,8 +111,10 @@ trainReceivers();
 // Its bore must leave the independent recorder shaft free.
 ring(...p.counter, -3.102, 0.496, 0.154, 1.489, "brass", 0.012, 64);
 ring(...p.counter, -1.65, 0.356, 0.154, 0.566, "silver");
-ring(...p.counter, -1, 0.308, 0.22, 0.2, "silver");
-ring(...p.counter, -0.8, 0.294, 0.2, 0.16, "ruby", 0.015);
+ring(...p.counter, -1, 0.308, 0.25, 0.2, "silver", 0.01, 72);
+// Leave a flat annulus opposite the reamed winding sleeve. The
+// 0.003 axial play is the same as before the stepped staff.
+ring(...p.counter, -0.8, 0.308, 0.24, 0.16, "ruby", 0.005, 72);
 bed(13.48, -1.115, 0.565, "silver", 12.78, bridgeBores);
 bed(13.4, -0.55, 0.07, "chrome", 13.28, bridgeBores);
 bed(12.79, -1.005, 0.155, "dark", 12.52, bridgeBores);
@@ -125,14 +132,21 @@ const blindSeats = {
 };
 for (const point of [p.center, p.fourth]) {
   const base = point === p.center ? -1 : -1.11;
-  ring(...point, base, 1, 0.289, -0.797 - base, "silver");
+  ring(
+    ...point,
+    base,
+    1,
+    point === p.center ? 0.414 : 0.289,
+    -0.797 - base,
+    "silver"
+  );
   // The center wheel runs in a replaceable mainplate bushing. The
   // warm finish follows DTK 46. The replacement alloy is unconfirmed.
   ring(
     ...point,
     -0.798,
     point === p.center ? 0.92 : 0.633,
-    0.286,
+    point === p.center ? 0.408 : 0.286,
     0.197,
     point === p.center ? "bushing" : "ruby",
     0.02,
@@ -239,7 +253,7 @@ for (let i = 1; i < 192; i++) {
   rimCut.lineTo(5.225 * Math.cos(a), 5.225 * Math.sin(a));
 }
 rimCut.closePath();
-gear(train[0].wheel, train[0].teeth, -0.28, 0.21, "gold", 0, 0, {
+gear(train[0].wheel, train[0].teeth, trainLevels.barrel, 0.21, "gold", 0, 0, {
   windows: [rimCut],
 });
 seatWith("lid");
@@ -322,13 +336,18 @@ for (const [i, id] of ["center", "third", "fourth"].entries()) {
   part(id, -1 + i * 0.23, p[id]);
   const a = train[i],
     b = train[i + 1];
-  const bore = id === "center" ? 0.141 : 0;
-  const [low, high] = trainPinions[id] ?? [depths[i], depths[i] + 0.2];
+  // DTK 19 and 33. Leave a through passage for the broad section of
+  // the runner, including the bore through the toothed shoulder.
+  const bore = id === "center" ? 0.228 : 0;
+  const radius = id === "center" ? 0.392 : 0.27;
+  const [low, high] = trainPinions[id];
   gear(a.pinion, a.leaves, low, high - low, "silver", 0, pinionPhase(a), {
     // Subdivide only the fourth pinion to reduce variation in the angle
     // needed to reach the driving flank of the 75-tooth third wheel.
     flanks: id === "fourth" ? toothFlanks(a.leaves, 14) : undefined,
-    bore,
+    // DTK 33 places the start of the flutes near the web. The pipe
+    // passes through them, with a narrower runner seat further down.
+    bore: id === "center" ? 0.3 : bore,
   });
   trainWheel(
     id,
@@ -339,31 +358,34 @@ for (const [i, id] of ["center", "third", "fourth"].entries()) {
     id === "center" ? 0.423 : bore
   );
   // The center and third journals extend through the upper ledge.
-  const top = id === "third" ? 2.057 : id === "center" ? 2.145 : 1.375;
+  const top = id === "third" ? 2.057 : id === "center" ? 2.145 : 1.675;
   // DTK 31 shows the stepped open pipe. Its narrower lower section
   // still passes through the mainplate and into the cannon pinion.
   const shoulder = id === "center" ? 1.25 : top - 0.006;
   const journal = id === "third" ? -0.58 - thirdSeatDrop : -0.58;
-  ring(0, 0, journal, 0.27, bore, shoulder - journal, "steel");
+  if (id === "center")
+    ring(0, 0, journal, radius, bore, shoulder - journal, "steel", 0.009, 72);
+  else ring(0, 0, journal, radius, bore, shoulder - journal, "steel");
   if (id === "third") {
     disc(0, 0, -0.775 - thirdSeatDrop, blindSeats.third, 0.21, "polish");
     disc(0, 0, 2.038, 0.151, 0.103, "polish");
   } else {
-    ring(0, 0, -0.903, 0.27, bore, 0.352, "steel", 0.009, 72);
+    ring(0, 0, -0.903, radius, bore, 0.352, "steel", 0.009, 72);
   }
   if (id === "center") {
-    ring(0, 0, -2.138, 0.231, 0.144, 1.624, "polish");
+    ring(0, 0, -2.138, 0.389, 0.23, 1.624, "polish", 0.007, 72);
     // The hollow arbor enters the cannon pinion around the chronograph
     // staff. The fit is illustrative. Keep a small tessellation clearance
     // at the friction surface so the two solids can turn independently.
-    ring(0, 0, -3.54, 0.146, 0.118, 1.49, "steel", 0.006);
-    ring(0, 0, -3.23, 0.1518, 0.137, 0.6, "polish", 0.004, 96);
+    ring(0, 0, -2.56, 0.375, bore, 0.51, "steel", 0.006, 96);
+    ring(0, 0, -3.54, 0.372, 0.151, 0.996, "steel", 0.006, 96);
+    ring(0, 0, -3.23, 0.3836, 0.362, 0.6, "polish", 0.004, 96);
   }
   if (id === "fourth") {
     disc(0, 0, -3.761, registerPostRadius, 3.216, "polish");
     // Same staff on both sides. Leave the split tube with the wheel
     // on lift and expose the journal that enters the drive from below.
-    disc(0, 0, 1.354, 0.173, 1.668, "steel");
+    disc(0, 0, 1.654, 0.173, 1.368, "steel");
     disc(0, 0, 3.01, 0.154, 0.045, "polish");
   }
   if (id === "center") {
@@ -384,6 +406,9 @@ regulator(blindSeats);
 part("balance", 0, p.balance);
 // Four inward bosses and radial timing screws, seen from below at 2:40.
 const rimShift = balanceRadius - 5.18;
+// The tilted rim in DTK 22 puts the four inward adjuster heads at
+// radii 4.24–4.48. Keep the existing boss seats and extend the shanks.
+const headShift = rimShift - 0.25;
 ring(0, 0, 1.43, balanceRadius, balanceRadius - 0.32, 0.36, "gold");
 ring(0, 0, 1.79, balanceRadius - 0.01, balanceRadius - 0.31, 0.07, "brass");
 for (let i = 0; i < 4; i++) {
@@ -411,8 +436,8 @@ for (let i = 0; i < 4; i++) {
   pad.closePath();
   slab(pad, 1.448, 0.353, "gold", 0.026, rimShift * u, rimShift * v, a0);
   fitting(
-    (4.39 + rimShift) * u,
-    (4.39 + rimShift) * v,
+    (4.39 + headShift) * u,
+    (4.39 + headShift) * v,
     1.5,
     0.32,
     0.235,
@@ -420,8 +445,8 @@ for (let i = 0; i < 4; i++) {
     "Moving these masses toward the rim increases the wheel’s inertia and slows its beat. Opposed adjustments help keep the balance poised. They move with the wheel."
   );
   bar(
-    u * (4.25 + rimShift),
-    v * (4.25 + rimShift),
+    u * (4.25 + headShift),
+    v * (4.25 + headShift),
     u * (4.69 + rimShift),
     v * (4.69 + rimShift),
     1.54,
@@ -431,10 +456,10 @@ for (let i = 0; i < 4; i++) {
   );
   for (const d of [4.23, 4.3, 4.45])
     bar(
-      u * (d + rimShift) - 0.158 * v,
-      v * (d + rimShift) + 0.158 * u,
-      u * (d + rimShift) + 0.158 * v,
-      v * (d + rimShift) - 0.158 * u,
+      u * (d + headShift) - 0.158 * v,
+      v * (d + headShift) + 0.158 * u,
+      u * (d + headShift) + 0.158 * v,
+      v * (d + headShift) - 0.158 * u,
       1.494,
       0.064,
       0.228,

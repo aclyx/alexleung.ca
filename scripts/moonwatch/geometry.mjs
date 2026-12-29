@@ -492,6 +492,16 @@ export function palletWindows() {
     path.getPoints(16).map((p) => [p.x, p.y]),
   ]);
 }
+// DTK 45. Two broad reverse settings and three narrower ones on
+// the same plate. The shoulder on the hidden side is reconstructed.
+export const reverseSeats = [
+  [p.fourth, 0.633],
+  [p.third, 0.62],
+  [p.intermediate, 0.45],
+  [p.escape, 0.45],
+  [p.fork, 0.45],
+];
+
 export function bed(
   outer,
   z,
@@ -533,7 +543,7 @@ export function bed(
     z >= -1.88 ? pocket : circle(recorderMarks.aperture, 3.16, 120),
     circle(p.balance, 0.944, 96),
     circle(settingWindow, 0.36, 72),
-    circle(p.center, 0.29),
+    circle(p.center, 0.424, 96),
     circle(p.fourth, 0.23),
     // The tall setting wheel meets the face pinion at its upper edge.
     // Relieve the plate at the tooth tips. Preserve the upper bearing.
@@ -797,12 +807,18 @@ const webs = {
   fourth: [0.27, 0.77, 0.065],
   intermediate: [0.36, 0.79, 0.06],
 };
-// Both ends of the last two meshes share a shallower pressure angle.
-// Keep the pitch, roots and narrow top lands. The last 0.07 radius/count
-// is relieved beyond the working flank. See TRAIN-MESH.md.
-const wheelHeight = 1.4;
-export function trainFlanks(teeth, height = wheelHeight) {
-  const profile = toothFlanks(teeth, 6, height - 0.07, (20 * tau) / 360);
+// At fixed centers and speeds both members need the same pressure
+// angle. Fit the pinion on its own staff, then set the adjacent wheel
+// for more than one base pitch of active flank before tip relief.
+const meshProfiles = {
+  60: [14, 0.95],
+  16: [14, 1.18],
+  78: [17, 1.2],
+  13: [17, 1.13],
+};
+export function trainFlanks(teeth) {
+  const [angle, height] = meshProfiles[teeth];
+  const profile = toothFlanks(teeth, 6, height - 0.07, (angle * tau) / 360);
   const half = halfTooth(teeth, 1 + addendum / teeth);
   const tip = 1 + height / teeth;
   profile.splice(profile.length / 2, 0, [-half, tip], [half, tip]);
@@ -811,7 +827,8 @@ export function trainFlanks(teeth, height = wheelHeight) {
 
 export function trainWheel(id, { wheel, teeth }, z, h, finish, bore = 0) {
   const fitted = id === "fourth" || id === "intermediate";
-  const tip = wheel * (1 + (fitted ? wheelHeight : addendum) / teeth);
+  const tip =
+    wheel * (1 + (fitted ? meshProfiles[teeth][1] : addendum) / teeth);
   const [hub, rim, halfWidth] = webs[id];
   gear(wheel, teeth, z, h, finish, 0, 0, {
     bore,

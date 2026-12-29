@@ -1,5 +1,7 @@
 # Two coupled train meshes
 
+This records the earlier fit. [Train sections](TRAIN-SECTIONS.md) gives the later paired profiles and the measured axial stack.
+
 ## Evidence and fit
 
 [DTK 27](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/80/56/j/o1080074715760513427.jpg) shows a steel pinion above a five-window wheel and another above two stars. Compare **major radii on the same staff**. The loose assemblies have no common absolute scale.
