@@ -16,7 +16,7 @@ server can hide errors in the exported files.
 Set `PLAYWRIGHT_BASE_URL` to use an existing server and skip the build.
 For example, `PLAYWRIGHT_BASE_URL=https://alexleung.ca yarn test:e2e` tests the
 published site. The [shared fixture](../playwright/fixtures/stableRendering.ts)
-blocks analytics and provides separate fixtures for the desktop and standard site.
+blocks analytics and provides separate fixtures for the desktop and Simple View.
 
 ## Run the checks
 

@@ -145,6 +145,12 @@ describe("seo jsonld builders", () => {
       },
       {
         "@type": "SiteNavigationElement",
+        "@id": "https://alexleung.ca/#site-navigation-tools",
+        name: "Tools and games",
+        url: "https://alexleung.ca/#tools",
+      },
+      {
+        "@type": "SiteNavigationElement",
         "@id": "https://alexleung.ca/#site-navigation-now",
         name: "Now",
         url: "https://alexleung.ca/now/",

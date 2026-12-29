@@ -45,24 +45,20 @@ Keep the two cats in About Alex independent of any particular essay. The
 illustration opens a random listed post, including when reduced motion is on.
 Use the static image as the resting pose for the eyelids and tail.
 
-## Standard pages
+## Simple View
 
-The site is a personal homepage and writing archive. Let the writing, a current
-reading note, and occasional photographs carry its character. Use Georgia for
-page titles and editorial headings, a system sans-serif for body copy, and quiet
-rules to separate sections. Keep work history compact and navigation visible.
-Avoid giving every subject the same card, illustration, or introductory label.
+The desktop is the default. Simple View keeps each exported document useful
+with or without JavaScript. Its header links the domain to the directory and
+offers **Open Desktop** when the current document can switch views. Keep the
+skip link first. Use the same warm paper, Georgia headings, and quiet dividers
+as the reading pages.
 
 ## Shared Content
 
-Edit `NOW_CONTENT.homePreview`, `NOW_CONTENT.entries`, and
-`NOW_CONTENT.updatedAt` in [`src/constants/now.tsx`](../src/constants/now.tsx)
-to update Home and Now. The homepage uses a compact reading line beneath the
-introduction; Now renders all entries. Keep their reading details consistent
-and the Now update date tied to content changes. `WritingList` receives post
-titles and excerpts from blog frontmatter, so they stay consistent across the
-homepage and archive.
-Contact and the shared footer use profile URLs from
+Edit `NOW_CONTENT.entries` and `NOW_CONTENT.updatedAt` in
+[`src/constants/now.tsx`](../src/constants/now.tsx) to update Now. The
+directory uses that date, the listed article count, and the existing tool,
+game, and radio lists. Contact uses the profile URLs from
 [`src/constants/socialLinks.tsx`](../src/constants/socialLinks.tsx).
 
 ## Color
@@ -103,7 +99,6 @@ defined in `globals.css` for recurring roles:
 - `text-editorial-heading`: Georgia, 24px, normal weight, for writing titles
   and reading sections
 - `text-editorial-label`: 14px medium-weight sans-serif for short section labels
-- `text-hero-description`: `text-lg md:text-xl lg:text-2xl`
 
 `PageShell` renders the page title as an `h1` with optional eyebrow,
 description, and metadata. The homepage hero uses the same `text-page-title`
@@ -139,11 +134,9 @@ and `paper` text, while inline code stays on the light surface.
   with four rem of bottom space on mobile and six rem at `md`.
 - Use `headerRail="prose"` on `PageShell` for article-shaped pages and the
   default content rail elsewhere.
-- The homepage introduction pairs the name, a short line, the reading note, and
-  a "Previously at" line with one photograph that links to its post. From `md`
-  the photo sits beside the text; on mobile it follows the text. Selected
-  writing and browser tools follow as full-width sections separated by
-  dividers.
+- The homepage pairs the short introduction with the two cats. The four
+  directory rows link to Writing, disclose the tools and games, and link to
+  Now and Contact. Keep the photo collection reachable by its fragment.
 
 Prefer open sections and dividers over wrapping every region in a card. At each
 breakpoint, check line length and column balance rather than preserving a
@@ -154,10 +147,7 @@ between sections. The shared subscription form uses a divider and an editorial
 heading on Contact, the writing archive, and individual posts. Inputs and actions
 stack on mobile and share a row from `sm` upward.
 
-The footer provides GitHub, LinkedIn, X, RSS, and Contact on every page. Keep
-these as text links with 44px targets; the name sits above the links on mobile.
-
-Every post list (the homepage, the writing archive, topic archives, and related
+Every post list (the writing archive, topic archives, and related
 posts) uses `WritingList`: a monospace date, a serif title, the excerpt, and a
 small decorative cover thumbnail. From `md` the date and thumbnail sit in side
 columns; on mobile the date sits above a title-and-thumbnail line and the
@@ -185,11 +175,8 @@ Use the shared card classes in `globals.css` on the appropriate HTML element.
   Keep this feedback off inline links and other reading surfaces.
 - Apply padding to the card or its content with Tailwind utilities.
 
-Homepage browser tools use `surface-interactive` links from
-`BROWSER_TOOLS` in [`src/constants/browserTools.ts`](../src/constants/browserTools.ts):
-a preview image, a monospace field label, the tool name, and one line of
-description. The featured tool spans two columns from `sm`. Preview images are
-WebP files under `public/assets/tools/`.
+The tools disclosure uses the icons and labels from the desktop catalog.
+Keep links available in the exported HTML, including games and radio.
 
 Use `actionClassNames` for links and buttons that share control styling. It
 provides `primary`, `secondary`, and `quiet` variants in `sm` and `md` sizes,
@@ -208,7 +195,7 @@ for checkbox rows; typography and section spacing stay with the caller.
 Use `standalone` for 44px navigation targets. Dense link lists can opt into
 `standalone="compact"`: 32px rows at `md` and above with a fine pointer, and
 44px on mobile or coarse-pointer devices. A link inside a wrapping sentence,
-such as Now in the homepage reading line, can use `standalone="inline"`: padding
+can use `standalone="inline"`: padding
 brings its target to 44px while it stays inline, so line spacing does not
 change. Do not add
 extra vertical gaps between those rows.
@@ -283,11 +270,8 @@ to understand state.
 Tailwind's default breakpoints are in use. Mobile is the baseline; `md`
 (`768px`) is the main multi-column transition.
 
-- Home, Writing, Now, and Contact stay visible at every width. The domain and
-  navigation wrap onto two rows only when the available width requires it.
-- The homepage columns collapse into a readable single-column flow on smaller
-  screens. The compact reading line stays beneath the introduction at every
-  width.
+- Keep both header controls on one line. Hide secondary directory details on
+  the narrowest phones before reducing tap targets.
 - Topic rows pair a small thumbnail with the title and date; excerpts occupy the
   full row on mobile. Related writing stays in one column at every width.
 - Mobile controls and links should provide a 44px target. Compact chips may
@@ -300,9 +284,7 @@ Tailwind's default breakpoints are in use. Mobile is the baseline; `md`
 - Keep one visible `h1` per route and preserve a logical heading order.
 - Keep the skip link's `#main-content` target intact when changing the root
   layout.
-- Use `aria-current` for active navigation. Writing remains active on individual
-  posts and topic archives. Navigation links remain in the normal tab order on
-  mobile and desktop.
+- Keep the directory and disclosures in the normal tab order on all devices.
 - Keyboard focus must remain clearly visible with the accent ring and the
   appropriate `paper` or `surface` offset. If hover changes elevation, color,
   an image, or an arrow, provide an equivalent focus state without layout

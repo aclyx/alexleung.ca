@@ -1,26 +1,21 @@
+import { FiArrowDown, FiArrowRight, FiArrowUpRight } from "react-icons/fi";
 import { JsonLd } from "react-schemaorg";
 
-import { Metadata } from "next";
-import Link from "next/link";
+import type { Metadata } from "next";
 
 import type { ProfilePage } from "schema-dts";
 
-import { BrowserToolGrid } from "@/app/_components/BrowserToolGrid";
+import { FragmentDetails } from "@/components/FragmentDetails";
 import { Hero } from "@/components/Hero";
 import { HomeSectionAnalytics } from "@/components/HomeSectionAnalytics";
-import { LinkText } from "@/components/LinkText";
-import { ResponsiveContainer } from "@/components/ResponsiveContainer";
-import { ResponsiveImage } from "@/components/ResponsiveImage";
-import { WritingList } from "@/components/WritingList";
+import { PageLink } from "@/components/PageLink";
+import { BROWSER_TOOLS } from "@/constants/browserTools";
 import { BROWSER_GAMES } from "@/constants/games";
+import { NOW_CONTENT } from "@/constants/now";
 import { extraPhotos, postAlbums } from "@/constants/photos";
-import { selectedPostSlugs } from "@/constants/profile";
 import { RADIO } from "@/constants/radio";
-import { getPostBySlug } from "@/lib/blogApi";
-import {
-  getStaticImageFallback,
-  getStaticImageSourceSet,
-} from "@/lib/localImageMetadata";
+import { Icon } from "@/features/desktop/Icon";
+import { getAllPosts } from "@/lib/blogApi";
 import { buildPageMetadata, buildProfilePageSchema } from "@/lib/seo";
 
 const title = "Alex Leung | Software Engineer and Writer";
@@ -36,83 +31,99 @@ export const metadata: Metadata = buildPageMetadata({
   path,
 });
 
-export default function Page() {
-  const selectedPosts = selectedPostSlugs
-    .map((slug) =>
-      getPostBySlug(slug, [
-        "slug",
-        "title",
-        "date",
-        "excerpt",
-        "coverImage",
-        "unlisted",
-      ])
-    )
-    .filter((post) => post !== null)
-    .filter((post) => !post.unlisted);
-  const featuredPost = getPostBySlug("two-nights-in-desolation-wilderness", [
-    "slug",
-    "title",
-    "unlisted",
-  ]);
-  const photo = getStaticImageFallback("homeFeature");
-  const featuredPhoto =
-    featuredPost && !featuredPost.unlisted ? (
-      <figure>
-        <Link
-          href={`/blog/${featuredPost.slug}/`}
-          aria-label={`Read ${featuredPost.title}`}
-          className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-link focus-visible:ring-offset-4 focus-visible:ring-offset-paper"
-        >
-          <ResponsiveImage
-            src={photo.path}
-            srcSet={getStaticImageSourceSet("homeFeature")}
-            placeholder={photo.placeholder}
-            alt="Campsite beside Granite Lake, with backpacks and cooking gear on the granite"
-            width={photo.width}
-            height={photo.height}
-            sizes="(min-width: 1120px) 440px, (min-width: 768px) 40vw, calc(100vw - 2.5rem)"
-            className="aspect-[3/2] w-full rounded-lg object-cover"
-            pictureClassName="block"
-            loading="lazy"
-            decoding="async"
-          />
-        </Link>
-        <figcaption className="mt-3 text-sm leading-relaxed text-muted">
-          Our first campsite, at Granite Lake, from{" "}
-          <LinkText href={`/blog/${featuredPost.slug}/`}>
-            {featuredPost.title}
-          </LinkText>
-          .
-        </figcaption>
-      </figure>
-    ) : null;
+const applications = [
+  ...BROWSER_TOOLS.map(({ href, title, icon }) => ({
+    path: href,
+    name: title,
+    icon,
+  })),
+  ...BROWSER_GAMES,
+  RADIO,
+];
 
+function DirectoryLink({
+  href,
+  icon,
+  name,
+  detail,
+  id,
+}: {
+  href: string;
+  icon: string;
+  name: string;
+  detail: string;
+  id?: string;
+}) {
+  return (
+    <PageLink id={id} className="directory-row" href={href}>
+      <Icon name={icon} size={28} />
+      <span>{name}</span>
+      <small>{detail}</small>
+      <FiArrowRight aria-hidden />
+    </PageLink>
+  );
+}
+
+export default function Page() {
+  const slugs = getAllPosts(["slug"]).map((post) => post.slug);
+  const updated = new Date(NOW_CONTENT.updatedAt).toLocaleDateString("en-US", {
+    timeZone: "UTC",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
   return (
     <>
       <JsonLd<ProfilePage>
         item={buildProfilePageSchema({ path, title, description })}
       />
       <HomeSectionAnalytics />
-      <Hero aside={featuredPhoto} />
-      <ResponsiveContainer>
-        <section
-          id="writing"
-          aria-labelledby="selected-writing-heading"
-          className="py-8 md:py-10"
+      <div className="simple-rail pb-8">
+        <Hero slugs={slugs} />
+        <nav
+          aria-label="Directory"
+          className="divide-y divide-line border-y border-line"
         >
-          <div className="mb-2 flex items-center justify-between gap-5">
-            <h2 id="selected-writing-heading" className="text-editorial-label">
-              Selected writing
-            </h2>
-            <div className="flex text-sm">
-              <LinkText href="/blog/" standalone>
-                All writing →
-              </LinkText>
+          <DirectoryLink
+            href="/blog/"
+            id="writing"
+            name="Writing"
+            icon="folder"
+            detail={`${slugs.length} posts`}
+          />
+          <FragmentDetails>
+            <summary className="directory-row">
+              <Icon name="apps" size={28} />
+              <span>Tools and games</span>
+              <small>{applications.length} apps</small>
+              <FiArrowDown aria-hidden className="group-open:rotate-180" />
+            </summary>
+            <div
+              id="tools"
+              className="grid gap-x-5 pb-4 pl-9 sm:grid-cols-2 sm:pl-12"
+            >
+              {applications.map(({ name, path, icon }) => (
+                <PageLink className="simple-link gap-3" key={path} href={path}>
+                  <Icon name={icon} size={21} />
+                  {name}
+                  <FiArrowRight aria-hidden />
+                </PageLink>
+              ))}
             </div>
-          </div>
-          <WritingList posts={selectedPosts} headingLevel="h3" />
-        </section>
+          </FragmentDetails>
+          <DirectoryLink href="/now/" name="Now" icon="now" detail={updated} />
+          <DirectoryLink
+            href="/contact/"
+            name="Contact"
+            icon="mail"
+            detail="Email and profiles"
+          />
+        </nav>
+        <div className="mt-2 flex justify-end">
+          <a className="simple-link" href="/feed.xml">
+            RSS feed <FiArrowUpRight aria-hidden />
+          </a>
+        </div>
         <section
           id="photos"
           className="hidden scroll-mt-6 py-8 target:block has-[:target]:block"
@@ -120,9 +131,13 @@ export default function Page() {
           <h2 className="text-editorial-label">Photos</h2>
           <div className="flex flex-wrap gap-x-6">
             {Object.entries(postAlbums).map(([slug, album]) => (
-              <LinkText key={slug} standalone href={`/blog/${slug}/`}>
+              <PageLink
+                key={slug}
+                className="simple-link"
+                href={`/blog/${slug}/`}
+              >
                 {album}
-              </LinkText>
+              </PageLink>
             ))}
           </div>
           <div className="grid gap-6 sm:grid-cols-2">
@@ -145,35 +160,7 @@ export default function Page() {
             ))}
           </div>
         </section>
-        <section
-          id="tools"
-          aria-labelledby="browser-tools-heading"
-          className="border-t border-line py-8 md:py-10"
-        >
-          <h2 id="browser-tools-heading" className="text-editorial-label mb-5">
-            Browser tools
-          </h2>
-          <BrowserToolGrid />
-        </section>
-        <section
-          aria-labelledby="games-heading"
-          className="border-t border-line py-8 md:py-10"
-        >
-          <h2 id="games-heading" className="text-editorial-label mb-2">
-            Games and radio
-          </h2>
-          <div className="flex flex-wrap gap-x-5">
-            {BROWSER_GAMES.map((game) => (
-              <LinkText key={game.id} href={game.path} standalone>
-                {game.name}
-              </LinkText>
-            ))}
-            <LinkText href={RADIO.path} standalone>
-              {RADIO.name}
-            </LinkText>
-          </div>
-        </section>
-      </ResponsiveContainer>
+      </div>
     </>
   );
 }

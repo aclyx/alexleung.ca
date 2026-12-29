@@ -756,6 +756,23 @@ test("Restore Layout keeps live apps and Undo restores their positions", async (
   await expect(slider).toHaveValue("105");
 });
 
+test("Simple View remembers an explicit choice and returns to the current document", async ({
+  page,
+}) => {
+  await page.goto("/blog/a-desktop-for-my-website/#section-2");
+  await page.getByRole("button", { name: "System", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Use simple view" }).click();
+  await expect(page.locator("#section-2")).toBeInViewport();
+  await page.goto("/blog/a-desktop-for-my-website/?source=bookmark#section-2");
+  await page.getByRole("button", { name: "Open Desktop" }).click();
+  await expect(
+    page.locator('.front .bodytext [id$="-section-2"]')
+  ).toBeInViewport();
+  await expect(page).toHaveURL(/source=bookmark#section-2$/);
+  await page.goto("/blog/");
+  await expect(page.locator("#desk")).toBeVisible();
+});
+
 test("switching to the desktop preserves code backgrounds and a monospace fallback", async ({
   page,
 }) => {
@@ -764,7 +781,7 @@ test("switching to the desktop preserves code backgrounds and a monospace fallba
     .locator("main article .prose pre")
     .first()
     .evaluate((block) => getComputedStyle(block).backgroundColor);
-  await page.getByRole("button", { name: "Use desktop view" }).click();
+  await page.getByRole("button", { name: "Open Desktop" }).click();
   await expect(page.locator(".bodytext pre").first()).toHaveCSS(
     "background-color",
     background

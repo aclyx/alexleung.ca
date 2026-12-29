@@ -3,8 +3,6 @@ import { JsonLd } from "react-schemaorg";
 
 import type { Metadata, Viewport } from "next";
 
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
 import { SiteLinkAnalytics } from "@/components/SiteLinkAnalytics";
 import { BASE_URL } from "@/constants";
 import { buildCatalog } from "@/features/desktop/catalog";
@@ -93,11 +91,9 @@ export default function RootLayout({ children }: PropsWithChildren) {
           Skip to main content
         </a>
         <SiteView catalog={buildCatalog()}>
-          <Header />
           <main id="main-content" tabIndex={-1} className="flex grow flex-col">
             {children}
           </main>
-          <Footer />
         </SiteView>
         <SiteLinkAnalytics />
         <JsonLd item={buildPersonSchema()} />
