@@ -9,9 +9,10 @@ lit strip is centred 39.6–40.8% along the projected length. The narrowest
 outline is at 45.5–46.5%. These differ with viewing angle and which inner
 wall catches the light. The two thrust planes in 073 previously put the
 groove at 69.2% from the dogs. Moving it 0.600 model mm toward the crown
-puts it at 40.4%. Both end faces, the square socket, tooth phases, pivot
-centres and total stem and slider travel stay in place. The length deficit
-in the earlier study below remains.
+put it at 40.4%. The [later pinion fit](PINION-STACK.md) extends the
+dog end while keeping those planes fixed, bringing the fraction to
+44.4%. The square socket, tooth phases, pivot centres and total stem
+and slider travel stay in place. The length deficit remains.
 
 **Installed check.** Use the projection along the stem from the candidate
 078 bearing to the outer tooth band of 072. Register those endpoints
@@ -79,6 +80,10 @@ clearances. See [Dial side journals](DIAL-JOURNALS.md) for the through
 bearing shared by the yoke and its cap.
 
 ### Winding end and groove
+
+The table and clearances below describe the earlier backing and groove
+iteration. See [Pinion profiles](PINION-STACK.md) for the later dog
+seam, revised 073 aspect and stop clearances.
 
 The 3861 service shows a toothed silhouette around a round hole in DTK 44.
 The teeth in the previous winding pinion were present on the face but

@@ -444,17 +444,24 @@ export const plateDrills = [
 // recess. The cover edge must still show through both cuts.
 function barrelWindows(windowEdge) {
   const [x, y] = p.barrel;
-  const a = (62.6 * tau) / 360;
+  // The broad cut runs farther out than the narrow slot. Register the
+  // opening on the plate seats, leaving the barrel and both lips out
+  // of the fit. Keep a land before the 5.84 pocket wall on the back.
+  const a = (65.5 * tau) / 360;
   const c = Math.cos(a);
   const s = Math.sin(a);
-  const lens = outline([
-    [4.91, -2.64],
-    [4.63, -2.64, 4.48, -2.42],
-    [3.76, -1.17, 3.76, 1.17, 4.48, 2.42],
-    [4.63, 2.64, 4.91, 2.64],
-    [5.6, 2.64],
-    [5.6, -2.64],
-  ]);
+  const lens = new T.Shape();
+  const edge = 5.735;
+  const end = (29.5 * tau) / 360;
+  lens.absarc(0, 0, edge, -end, end, false);
+  lens.quadraticCurveTo(4.89, 2.93, 4.73, 2.7);
+  lens.bezierCurveTo(4.02, 1.18, 4.02, -1.18, 4.73, -2.7);
+  lens.quadraticCurveTo(
+    4.89,
+    -2.93,
+    edge * Math.cos(end),
+    -edge * Math.sin(end)
+  );
   const wide = lens
     .getPoints(22)
     .map(({ x: u, y: v }) => [x + u * c - v * s, y + u * s + v * c]);
@@ -470,7 +477,7 @@ function barrelWindows(windowEdge) {
     const angle = (deg * tau) / 360;
     arc.push([x + 6 * Math.cos(angle), y + 6 * Math.sin(angle)]);
   }
-  return [wide, arc].flatMap((rim) => intersection([rim], windowEdge));
+  return [[wide], ...intersection([arc], windowEdge)];
 }
 
 // Two pierced windows flank the lower pallet bearing in DTK 28 and
@@ -546,7 +553,9 @@ export function bed(
     // DTK 4, 6 and 37. A plain through-opening around the moving hour
     // stud. There is no visible raised washer on either plate face.
     circle([12.01, 1.4], 0.71, 72),
-    circle(p.center, 0.424, 96),
+    // Clearance for the broad cannon teeth in the two dial-side
+    // skins. Keep the original shaft bore beyond the recess floor.
+    circle(p.center, z < -1.88 ? 1.13 : 0.424, 96),
     circle(p.fourth, 0.23),
     // The tall setting wheel meets the face pinion at its upper edge.
     // Relieve the plate at the tooth tips. Preserve the upper bearing.
