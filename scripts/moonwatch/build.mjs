@@ -441,7 +441,9 @@ for (let i = 0; i < 4; i++) {
       d === 4.3 ? "steel" : "polish"
     );
 }
-disc(0, 0, -0.696, 0.235, 3.246, "steel");
+// Run the staff through the pierced upper setting. Mirror the estimated
+// 0.019 end clearance at the lower pivot, retaining both pivot axes.
+disc(0, 0, -0.696, 0.235, 3.565, "steel");
 // The lower pivot passes through the pierced jewel to the cap stone.
 // The end clearance and length inside the setting are reconstructed.
 disc(0, 0, -1.815, 0.095, 1.332, "polish", 0.008);

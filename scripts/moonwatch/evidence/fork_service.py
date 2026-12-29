@@ -18,6 +18,7 @@ import numpy as np
 import trimesh
 from assembly import MODEL
 from bank_registration import affine, pts
+from fork_projection import fork_meshes
 from PIL import Image
 from well_registration import SEATS, live_axes, read_seats
 
@@ -58,25 +59,7 @@ def controls(model):
 
 def fork(path):
     scene = trimesh.load_scene(path, process=False)
-    origin = scene.graph["fork"][0][:3, 3]
-    pieces = []
-    for node in scene.graph.nodes_geometry:
-        if scene.graph.transforms.parents[node] != "fork":
-            continue
-        tag = scene.graph.transforms.edge_data["fork", node]["metadata"].get("contact")
-        t, g = scene.graph[node]
-        m = scene.geometry[g].copy().apply_transform(t)
-        # The staff crosses the origin plane. The working web, horns and
-        # stones all moved below it when the two escape levels were lowered.
-        # A positive-z filter silently discarded the entire current fork.
-        if not tag and m.bounds[0, 2] < origin[2] < m.bounds[1, 2]:
-            continue
-        pieces.append((tag, m.vertices[:, :2] - origin[:2], m.faces))
-    required = {"entry", "middle", "exit", "forkTail", "guard", "hornLeft", "hornRight"}
-    missing = required.difference(tag for tag, _, _ in pieces)
-    if missing:
-        raise ValueError(f"Missing fork features in {path}: {sorted(missing)}")
-    return pieces
+    return [(tag, v[:, :2], faces) for tag, v, faces in fork_meshes(scene)]
 
 
 def project(pieces, cam, origin, angle):
@@ -97,7 +80,7 @@ def section(triangles, col, at):
     return a[cut, 1 - col] * (1 - t) + b[cut, 1 - col] * t
 
 
-def samples(i, im, projected, pivot):
+def landmarks(i, projected, pivot):
     tagged = {tag: xy for tag, xy, _ in projected if tag}
     for name, obs in PICKS[i].items():
         if name.endswith("Arm"):
@@ -110,6 +93,10 @@ def samples(i, im, projected, pivot):
         else:
             v = tagged[name]
             yield name, obs, v[np.argmax((v - pivot) @ (v.mean(0) - pivot))]
+
+
+def samples(i, im, projected, pivot):
+    yield from landmarks(i, projected, pivot)
     # The shaft runs across pale plate between the head and stops. At
     # three levels, measure the continuous dark band containing x = 427.
     tail = next(v[faces] for name, v, faces in projected if name == "forkTail")

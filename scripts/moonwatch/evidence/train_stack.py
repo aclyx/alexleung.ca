@@ -48,7 +48,10 @@ def loose(image, threshold):
     angles = np.arange(-100, 230, 0.25)
     r = np.arange(37, 77, 0.1)
     xy = origin + unit(angles)[:, None, :] * r[None, :, None]
-    scan = map_coordinates(contrast, xy.transpose(2, 0, 1)[::-1], order=1)
+    # Report in the original pick grid, sampling the JPEG at its native
+    # pixel centres. The reduced PDF object is 800 px wide.
+    sample = (xy + 0.5) * (image.width / 1080) - 0.5
+    scan = map_coordinates(contrast, sample.transpose(2, 0, 1)[::-1], order=1)
     edge = np.max(np.where(scan > threshold, r, 0), axis=1)
     peaks = find_peaks(gaussian_filter1d(edge, 3), prominence=2, distance=56)[0]
     peaks = peaks[(angles[peaks] > -64) & (angles[peaks] < 165)]

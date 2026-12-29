@@ -17,6 +17,7 @@ import {
   recorderMarks,
   startTravel,
   tau,
+  toothFlanks,
 } from "../../src/features/moonwatch/mechanism.ts";
 
 const finishes = {
@@ -392,7 +393,7 @@ export function disc(x, y, z, r, h, finish, edge) {
 export const cockMount = {
   screw: [-4.35, 11.58, 0.41],
   near: [-2.84, 12.59, 0.405],
-  far: [-7.37, 10.24, 0.39],
+  far: [-7.55, 10.24, 0.39],
   landing: 0.96,
 };
 export const settingWindow = [3.05, 7.025];
@@ -796,11 +797,25 @@ const webs = {
   fourth: [0.27, 0.77, 0.065],
   intermediate: [0.36, 0.79, 0.06],
 };
+// Both ends of the last two meshes share a shallower pressure angle.
+// Keep the pitch, roots and narrow top lands. The last 0.07 radius/count
+// is relieved beyond the working flank. See TRAIN-MESH.md.
+const wheelHeight = 1.4;
+export function trainFlanks(teeth, height = wheelHeight) {
+  const profile = toothFlanks(teeth, 6, height - 0.07, (20 * tau) / 360);
+  const half = halfTooth(teeth, 1 + addendum / teeth);
+  const tip = 1 + height / teeth;
+  profile.splice(profile.length / 2, 0, [-half, tip], [half, tip]);
+  return profile;
+}
+
 export function trainWheel(id, { wheel, teeth }, z, h, finish, bore = 0) {
-  const tip = wheel * (1 + addendum / teeth);
+  const fitted = id === "fourth" || id === "intermediate";
+  const tip = wheel * (1 + (fitted ? wheelHeight : addendum) / teeth);
   const [hub, rim, halfWidth] = webs[id];
   gear(wheel, teeth, z, h, finish, 0, 0, {
     bore,
+    flanks: fitted ? trainFlanks(teeth) : undefined,
     windows: wheelWindows(tip * hub, tip * rim, tip * halfWidth, 0),
   });
 }
