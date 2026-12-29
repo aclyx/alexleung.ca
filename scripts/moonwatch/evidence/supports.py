@@ -108,6 +108,26 @@ if __name__ == "__main__":
     assert len(lining) == 1 and len(wire) == 3 and len(guide) == 4
     groups["boltGuide.lining"] = lining
     groups["boltGuide.wire"] = wire
+    # DTK 17 shows two independent fixings on the underside of works.
+    # A path between them would require the fictitious diagonal strip.
+    # Test each at its own axis, including the small gap to the deck.
+    # The fraction of each end that is backed is checked in chrono_bridge.
+    mounts = groups.pop("jumperSeat")
+    for name, count in (("minuteJumper", 1), ("minuteLeaf", 2)):
+        pivot = scene.graph[name][0][:2, 3]
+        parts = [
+            piece for piece in mounts
+            if np.linalg.norm((piece[3][:2] + piece[4][:2]) / 2 - pivot) < 0.002
+        ]
+        assert len(parts) == count, (name, len(parts))
+        gap = min(
+            fcl.distance(a[2], b[2], fcl.DistanceRequest(), fcl.DistanceResult())
+            for a in parts for b in groups["works"]
+        )
+        assert 0.0039 < gap < 0.0041, (name, gap)
+        print(name, "mount to works", round(gap, 6), file=sys.stderr)
+        groups["jumperSeat." + name] = parts
+    assert len(mounts) == 3, "Unexpected connection between jumper and spring seats"
     for name, items in groups.items():
         if name.startswith("boltGuide."):
             # Check each stationary piece against the actual plate,

@@ -317,6 +317,9 @@ function machineDeck(
   // Both straight and oblique views show a through-hole beside the
   // runner. The brass below it changes with the wheel orientation.
   clear(onBack(434, 458), 0.515, 3.38, 3.8);
+  // The main fixing passes through the detached bridge in DTK 16–17.
+  // The receiving bore in the train bridge is visible in DTK 18 and 21.
+  clear(onBack(318, 311), 0.48, 3.38, 3.8);
   const deck = cuts.length ? difference(outer, ...cuts) : outer;
   draw(deck, z, h, metal, edge);
 }
@@ -1146,6 +1149,28 @@ function chronographBridge() {
     ring(...xy, 3.881, 0.975, 0.734, 0.071, "polish", 0.019);
     bearing(...xy, 3.834, 0.747, 0.623, 0.101);
   }
+  // DTK 17, broad underside land around the screw. Its two concave
+  // arcs pass above the transfer and counter. Keep inside the estimated
+  // edge near the spring. The step and its running gaps are modeled.
+  const land = new Shape();
+  land.moveTo(-1.07, 3.57);
+  land.lineTo(-1.23, 4.79);
+  land.lineTo(-3.73, 6.77);
+  land.bezierCurveTo(-4.1, 6.15, -4.63, 5.77, -5.62, 6.08);
+  land.lineTo(-7.27, 3.27);
+  land.quadraticCurveTo(-6.01, 3.32, -5.08, 2.96);
+  land.bezierCurveTo(-4.5, 4.27, -2.37, 4.69, -1.45, 3.42);
+  land.closePath();
+  const fixing = new Path();
+  fixing.absarc(...onBack(318, 311), 0.53, 0, tau, true);
+  land.holes.push(fixing);
+  slab(land, 2.125, 1.245, "brushed", 0.012, 0, 0, 0, 24);
+  // The round projection and receiving hole are held out in
+  // evidence/chrono_bridge.py. Stop above the rotating balance.
+  disc(-2.27, 4.7, 1.96, 0.38, 0.165, "brushed", 0.009);
+  // Smooth envelope of the threaded shank. Its diameter, penetration
+  // into the existing train bridge bore and head seating are estimates.
+  disc(...onBack(318, 311), 1.66, 0.38, 2.14, "steel", 0.008);
   bolt(
     318,
     311,
@@ -1153,7 +1178,7 @@ function chronographBridge() {
     31,
     -1.016,
     "Chronograph bridge screw",
-    "This screw holds down the bridge over the runner and minute counter. Locating pins align the jewel holes with the shafts."
+    "This screw holds the bridge over the runner and minute counter. The model shows a smooth shank where the loose screw has threads."
   );
   bearing(...p.transfer, 3.8, 0.56, 0.48, 0.074);
   pin(302, 231, 3.8, 12, "chrome");
@@ -1474,10 +1499,11 @@ function wheels() {
   disc(...jumper.heel, 2.694, jumper.heelRadius, 0.146, "steel");
   part("minuteLeaf", 2, jumper.root, 0, "counter");
   flatLeaf(6.13, jumper.halfWidth, 2.788, 0.05);
+  // DTK 17 shows a rocker pivot and a separate spring clamp. No
+  // diagonal tie is visible between them. Post heights are estimated.
   part("jumperSeat", 2, [0, 0], 0, "bridge");
   disc(...jumper.axis, 2.67, 0.146, 0.696, "steel");
   disc(...jumper.root, 2.845, 0.179, 0.521, "brass");
-  bar(...jumper.root, ...jumper.axis, 3.318, 0.172, 0.044, "steel");
   ring(...jumper.root, 2.842, 0.212, 0.103, 0.055, "gold");
 
   for (const [name, point, id] of [

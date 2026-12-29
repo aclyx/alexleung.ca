@@ -33,7 +33,7 @@ export const parts = {
   ],
   transfer: [
     "Minute transfer",
-    "Once per turn, a finger beneath the central runner indexes this wheel. It moves the minute counter by one division. The small bridge jewel suggests the pivot location.",
+    "In the model, a finger under the central runner pushes this wheel once a minute. The small bridge jewel marks the pivot. The finger’s shape and attachment are estimates.",
   ],
   motion: [
     "Motion works",
@@ -281,7 +281,7 @@ export const handPaths = {
       "counter",
       "minutes",
     ],
-    note: "Just before the long hand reaches twelve, a finger on its shaft pushes the transfer wheel. Watch the spring on the minute counter lift over a tooth and settle into the next gap.",
+    note: "As the long hand nears twelve, the transfer wheel advances the minute counter. A tooth lifts the pointed jumper. The long spring pushes it into the next gap.",
   },
   hours: {
     title: "Elapsed hours",
@@ -554,7 +554,7 @@ export const cutaways = {
   index: {
     label: "Minute transfer",
     title: "One step per minute",
-    text: "Start the chronograph and pause on the next minute step. The finger pushes the transfer wheel until the spring on the counter rides over a tooth. The spring then seats the hand at the next mark. The transfer pivot is visible in the photo. The tooth profile is estimated.",
+    text: "Start the chronograph and pause on the next minute step. Watch a tooth lift the pointed jumper. A separate spring pushes the jumper into the next gap. The photo shows the transfer pivot. The shape of the finger that drives the wheel is an estimate.",
     tags: ["transfer", "counter", "finger"],
   },
   train: {
