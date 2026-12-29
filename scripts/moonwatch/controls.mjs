@@ -76,13 +76,34 @@ function shell() {
     });
   }
 }
+// In DTK 0–6 the case is off and the broad ends are still on the
+// movement. Retain the estimated engagement depth, with the narrow
+// shaft on the case side. The concealed socket is a fit assumption.
+function inputHead(z, radius, length, bevel) {
+  const section = [
+    [0, 0.379],
+    [0.362, 0.379],
+    [0.377, 0.364],
+    [0.377, 0.009],
+    [0.386, 0],
+    [radius - bevel, 0],
+    [radius, bevel],
+    [radius, length - bevel],
+    [radius - bevel, length],
+    [0, length],
+  ];
+  const head = new LatheGeometry(
+    section.map(([r, d]) => new Vector2(r, d)),
+    48
+  );
+  add(head.rotateX(Math.PI / 2), "polish", 0, 0, z);
+}
+
 function buttons() {
-  // Both rods seat in the moving button shafts. The overlapping socket
-  // depth is inferred. Keep both rods clear of the fixed collars.
-  const joint = pusherDistance - 16.22;
-  const rodStart = joint - 0.37;
   for (const side of [-1, 1]) {
     const [x, y] = pusherDirection(side);
+    const joint =
+      pusherDistance - (side === 1 ? plunger.radius + plunger.length : 16.08);
     const name = side === 1 ? "upperPusher" : "lowerPusher";
     part(name, -0.4, [pusherDistance * x, pusherDistance * y], plunger.z, name);
     axial(-side * pusherSlope, () => {
@@ -93,8 +114,8 @@ function buttons() {
       disc(0, 0, 0.89, 2.136, 0.115, "steel", 0.036);
       disc(0, 0, 0.975, 1.81, 0.135, "chrome", 0.036);
       disc(0, 0, 1.05, 1.43, 1.68, "polish");
-      disc(0, 0, 2.68, 0.54, joint - 2.68 - 0.38, "chrome");
-      ring(0, 0, joint - 0.39, 0.54, 0.377, 0.39, "chrome", 0.004);
+      disc(0, 0, 2.68, 0.54, joint - 2.68 - 0.009, "chrome", 0.012);
+      disc(0, 0, joint - 0.02, 0.362, 0.39, "steel", 0.016);
     });
     if (side === 1) {
       // The stepped end enters the open plate recess. A raised shoe
@@ -108,10 +129,9 @@ function buttons() {
       );
       const end = pusherDistance - plunger.radius;
       axial(-pusherSlope, () => {
-        disc(0, 0, rodStart, 0.362, end - rodStart, "steel");
         // The short polished shoulder remains visible with the case off.
         const edge = end - plunger.length;
-        disc(0, 0, edge, plunger.shoulder, 0.833, "polish", 0.058);
+        inputHead(edge, plunger.shoulder, 0.833, 0.058);
         disc(0, 0, edge + 0.816, plunger.shoulder - 0.062, 0.126, "dark", 0.01);
         disc(
           0,
@@ -134,17 +154,9 @@ function buttons() {
       name
     );
     axial(-side * pusherSlope, () => {
-      disc(
-        0,
-        0,
-        rodStart,
-        0.365,
-        pusherDistance - hourLink.pin - rodStart,
-        "steel"
-      );
       // DTK 0, 4 and 6 show a broad end below the dial-side bridge.
       // Its underside and connection to the transfer pin remain estimates.
-      disc(0, 0, pusherDistance - 16.08, 0.95, 0.87, "polish", 0.055);
+      inputHead(joint, 0.95, 0.87, 0.055);
     });
     const contact = pusherDistance - hourLink.pin;
     disc(

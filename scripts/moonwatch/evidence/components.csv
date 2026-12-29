@@ -95,10 +95,10 @@ number,group,part,counterpart,shape,status,reference,comments
 094,rim,rim,Caseback and movement surround,"Window seat, six tool recesses and interrupted spacer arcs",composite,CONTROLS.md,Spacer arcs approximate retention. Back thread and gasket stack unresolved.
 095,frontGlass,caseBand,Front crystal,Raised domed sapphire over hands,physical,CONTROLS.md,"Inner curve, buried seat and sealing geometry unresolved."
 096,rearGlass,caseBand,Display back crystal,Flat rear sapphire inside stepped ring,physical,CONTROLS.md,"Assembled views leave edge profile, gasket and retention unknown."
-097,lowerSleeve,rim,Reset pusher sleeve,Fixed stepped collar around lower rod,physical,CONTROLS.md,Moving neck enters the lip. Travel stops and sealing unresolved.
-098,upperSleeve,rim,Start and stop pusher sleeve,Fixed stepped collar around upper rod,physical,CONTROLS.md,Bore guides 102. Hidden stop and seal arrangement uncertain.
-099,lowerPusher,lowerPusher,Reset button,Cylindrical polished cap with narrow moving neck,physical,CONTROLS.md,Socket for 100 inferred. Retainer and return spring unresolved.
-100,lowerPusherRod,lowerPusher,Reset pusher rod,Long shaft with widened inner end and transverse pin,proxy,DTK 0/4/6,A broad end is visible. Continuous linkage to 056 and 067 and socket depth reconstructed.
-101,upperPusher,upperPusher,Start and stop button,Flat polished cap with rolled shoulder over narrow neck,physical,CONTROLS.md,Socket for 102 inferred. Retainer and return spring unresolved.
-102,upperPusherRod,upperPusher,Start and stop pusher rod,Stepped rod and raised contact beneath lever stud,proxy,CHRONOGRAPH-AUDIT.md,"Input visible uncased. Exact rod length, end shape and connection to 041 reconstructed."
+097,lowerSleeve,rim,Reset pusher sleeve,Fixed stepped collar around lower shaft,physical,CONTROLS.md,Moving neck enters the lip. Travel stops and sealing unresolved.
+098,upperSleeve,rim,Start and stop pusher sleeve,Fixed stepped collar around upper rod,physical,CONTROLS.md,Bore guides 101. Hidden stop and seal arrangement uncertain.
+099,lowerPusher,lowerPusher,Reset button,Cylindrical polished cap with narrow moving neck,physical,CONTROLS.md,Case shaft enters 100. Joint inferred. Retainer and return spring unresolved.
+100,lowerPusherRod,lowerPusher,Reset pusher rod,Broad input with blind seat and transverse pin,proxy,DTK 0/4/6,A broad end is visible. Continuous linkage to 056 and 067 and socket depth reconstructed.
+101,upperPusher,upperPusher,Start and stop button,Flat polished cap with rolled shoulder over narrow neck,physical,CONTROLS.md,Case shaft enters 102. Joint inferred. Retainer and return spring unresolved.
+102,upperPusherRod,upperPusher,Start and stop pusher rod,Grooved head with blind seat and raised contact beneath lever stud,proxy,DTK 0/2/4/6/12,"Input visible uncased. Exact rod length, end shape and connection to 041 reconstructed."
 103,dialBlade,plate,Curved blade and large screw,"Pierced heel with short tab, bowed blade and broad toe, slotted screw",composite,DTK 0/1/2/3,"Separate from the hooked spring 065 retained in 2. The installed angle under 008, load, screw joint and toe contact are uncertain."

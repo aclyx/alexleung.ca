@@ -83,15 +83,22 @@ def run():
         rod_x = r[:, :2] @ n
         insertion = rod_x.max() - cap_x.min()
         assert 0.35 < insertion < 0.39, (name, "missing axial overlap", insertion)
+        # Strip off the case. In DTK 0–6 neither bare head has a long
+        # projecting pin. Check the extreme against its wide face as
+        # well as the original axes, so moving a whole input also fails.
         cr = np.hypot(c[:, :2] @ t, c[:, 2] - origin[2])
-        end = cap_x[(cap_x < 17) & (cr < 0.03)].min() - rod_x.max()
+        rr = np.hypot(r[:, :2] @ t, r[:, 2] - origin[2])
+        face = rod_x[rr > 0.52].max()
+        assert abs(face - (14.77 if side == "upper" else 16.08)) < 2e-5
+        assert abs(rod_x.max() - face) < 2e-5, (name, "uncased projection")
+        assert 0.006 < cap_x[cr > 0.50].min() - face < 0.012
+        end = cap_x.min() - rod_x[rr < 0.03].max()
         assert 0.005 < end < 0.015, (name, end)
-        # Only the portion projecting into the socket can touch its bore.
-        pin = r[rod_x > cap_x.min()]
-        pin_radius = np.hypot(pin[:, :2] @ t, pin[:, 2] - origin[2]).max()
-        bore = (cap_x < 17) & (cr > 0.2) & (cr < 0.44)
-        inner = cr[bore].min()
-        rim = c[bore & (np.abs(cr - inner) < 1e-5)]
+        pin_radius = cr[cap_x < face].max()
+        # Locate the cylindrical wall between the two socket chamfers.
+        bore = (rod_x < face - 0.006) & (rod_x > face - 0.367) & (rr > 0.3)
+        inner = rr[bore].min()
+        rim = r[bore & (np.abs(rr - inner) < 1e-5)]
         angles = np.sort(np.arctan2(rim[:, :2] @ t, rim[:, 2] - origin[2]))
         chord = np.max(np.diff(np.r_[angles, angles[0] + 2 * np.pi]))
         radial = inner * np.cos(chord / 2) - pin_radius

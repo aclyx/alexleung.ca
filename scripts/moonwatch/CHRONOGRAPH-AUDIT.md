@@ -193,7 +193,7 @@ DTK 2–4 exposes the hook, long spring and short rocker before and after remova
 | 068 `hourBridge`                           | Broad curved bridge, scalloped inner edge, two screw seats, jewel and smaller seat, DTK 37–39. | Post assignment and depth uncertain.                                                  |
 | 097 `lowerSleeve`, 098 `upperSleeve`       | Stationary collars around pusher rods.                                                         | Internal travel stops and sealing arrangement unresolved.                             |
 | 099 `lowerPusher`, 101 `upperPusher`       | Cylindrical button caps on either side of the signed crown.                                    | External profile visible. Interior retention and return springs unresolved.           |
-| 100 `lowerPusherRod`, 102 `upperPusherRod` | Lower input widens near folded slide. Upper input approaches blade.                            | Continuous hidden linkage, tip depth and cap sockets estimated.                       |
+| 100 `lowerPusherRod`, 102 `upperPusherRod` | Lower input widens near folded slide. Upper input approaches blade.                            | Hidden linkage, contact depth and fit to the cap shafts estimated.                    |
 
 ## Engagement and handoff checks
 
@@ -218,3 +218,9 @@ The bridge check now requires both post caps to seat fully by default. The origi
 python scripts/moonwatch/evidence/chrono_bridge.py
 python scripts/moonwatch/evidence/chrono_states.py
 ```
+
+## Which end travels with the case?
+
+The uncased movement in [DTK 0](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/bd/8c/j/o1080086415760513221.jpg) and DTK 2, 4 and 6 retains the broad input ends. The background is clear beyond them. Earlier the uncased groups extended another 1.82 model mm at the upper end and 0.51 at the lower end. The broad faces now terminate 102 and 100. The narrow shafts remain with the moving case buttons 101 and 099. The angled face in 056 is still part of the lower input.
+
+With the case fitted, the buttons and inputs retain their common displacement. The hidden joint is modeled as a 0.370 insertion into a blind seat in the broad end. Neither its construction nor the button retention and sealing arrangement can be read from these views. The [socket check](evidence/button_sockets.py) measures both the bare silhouette and the fitted joint in the export. It exercises Start, Stop, Restart, Stop and Reset with the sleeves and case in place.
