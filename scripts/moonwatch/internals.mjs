@@ -76,7 +76,7 @@ import {
   trainWheel,
   wingPost,
 } from "./geometry.mjs";
-import { runnerProfile } from "./runner-drive.mjs";
+import { recorderBore, runnerProfile } from "./runner-drive.mjs";
 import { thread } from "./train-fasteners.mjs";
 
 export function regulator(blindSeats) {
@@ -496,9 +496,11 @@ export function indexWheel() {
     0.18,
     "brass",
     0,
-    transferPhase
+    transferPhase,
+    // DTK 18 and 19 show the same warm face on both sides of the
+    // former raised ring boundary. Fit the wheel directly to its staff.
+    { windows: [recorderBore(0.25)] }
   );
-  ring(0, 0, 2.46, minuteIndex.pinion * 0.72, 0.37, 0.055, "steel");
   // A reduced pivot enters each of the two independent bridges.
   disc(0, 0, 2.162, 0.25, 1.198, "chrome");
   disc(0, 0, 2.068, 0.056, 0.112, "polish", 0.006);
