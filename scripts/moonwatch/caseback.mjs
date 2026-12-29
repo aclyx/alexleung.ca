@@ -87,6 +87,7 @@ import {
   fitting,
   fixedHead,
   gear,
+  outline,
   part,
   registerPostRadius,
   ring,
@@ -487,7 +488,10 @@ function aperture(x, y) {
 }
 const runnerSpringEye = [-4.16, -2.17];
 const photoPoint = (x, y) => onBack(...aperture(x, y));
-const boltScrew = photoPoint(83, 506);
+// DTK 12, 14, 18, 21, 23 and 29. Use the two operating-guide centers
+// to register the screw and the receiving pocket together. Its axis is
+// independent of the sliding catch and moves with neither pusher.
+const boltScrew = [-10.74, -4.78];
 function trace(points, ...args) {
   profile(
     points.map((row) =>
@@ -1486,14 +1490,42 @@ function wheels() {
   const [rx, ry] = clutchSpringRoot;
   const tipX = clutchSpringToe[0] - rx,
     tipY = clutchSpringToe[1] - ry;
-  const leaf = new Shape();
-  leaf.moveTo(-0.42, 0.22);
-  leaf.bezierCurveTo(-1.56, -0.79, -1.39, -3.18, tipX, tipY + 0.044);
-  leaf.lineTo(tipX, tipY - 0.077);
-  leaf.bezierCurveTo(-1.25, -3.37, -1.11, -1.09, -0.17, -0.46);
-  leaf.closePath();
-  slab(leaf, 2.457, 0.095, "steel", 0.009);
-  ring(0, 0, 2.449, 0.535, 0.323, 0.112, "brushed");
+  // The detached spring (DTK 8) has a broad pierced foot and a
+  // flared return at the heel. Keep the two round impressions shallow.
+  // DTK 9 does not resolve blind marks versus ends of separate pins.
+  const couplingFoot = outline([
+    [1.17, 0.98],
+    [1.03, 1.29, 0.76, 1.31, 0.51, 1.24],
+    [-1.22, 0.78],
+    [-1.76, 0.6, -1.74, 0.03, -1.39, -0.22],
+    [-0.82, -0.66],
+    [-0.43, -1.03, -0.48, -1.53, -0.76, -2.02],
+    [-1.31, -2.73],
+    [-1.08, -2.95],
+    [0.67, -1.84, 1.28, -0.5, 1.21, 0.43],
+    [1.27, 0.67, 1.27, 0.85, 1.17, 0.98],
+  ]);
+  for (const [a, b, r] of [
+    [0, 0, 0.405],
+    [0, -1.15, 0.398],
+  ]) {
+    const opening = new Path();
+    opening.absarc(a, b, r, 0, tau, true);
+    couplingFoot.holes.push(opening);
+  }
+  springFoot(couplingFoot);
+  const leaf = outline([
+    [-1.21, -2.56],
+    [-1.9, -4.01, -2.45, -4.49, -3.06, -4.56],
+    [-3.58, -4.65, -4.09, -4.68, -4.68, -4.51],
+    [-5.17, -4.44, tipX + 0.45, tipY - 0.37, tipX + 0.1, tipY],
+    [tipX - 0.11, tipY - 0.02],
+    [tipX - 0.22, tipY - 1.15],
+    [tipX - 0.25, -4.7, -5.96, -4.84, -5.57, -4.84],
+    [-4.32, -5.0, -3.19, -5.03, -2.65, -4.78],
+    [-1.86, -4.41, -1.54, -3.86, -0.91, -2.77],
+  ]);
+  slab(leaf, 2.457, 0.092, "steel", 0.009);
   ring(tipX, tipY, 2.443, toeRadius, 0, 0.135, "polish", 0.019, 64);
   part("runner", 2);
   // Two openings in the brass web. The eccentric round port and long
@@ -1730,6 +1762,79 @@ function wheels() {
     disc(0, 0, 3.11, 0.41, 0.19, "chrome");
   }
 }
+// Cut the paired shallow impressions into the upper face. Retain one
+// closed piece with a continuous underside and two through holes.
+function springFoot(path) {
+  const height = 0.112;
+  const { geo, bevel } = slabGeometry(path, height, 0.008, 16);
+  const p = geo.attributes.position;
+  const top = Math.fround(height - bevel);
+  const floor = top - 0.023;
+  const triangles = [];
+  for (let i = 0; i < p.count; i += 3) {
+    const face = [i, i + 1, i + 2];
+    if (face.every((j) => p.getZ(j) === top)) continue;
+    for (const j of face) triangles.push(p.getX(j), p.getY(j), p.getZ(j));
+  }
+  const { shape, holes } = path.extractPoints(16);
+  for (const [x, y] of [
+    [0.81, 0.67],
+    [-1.04, 0.22],
+  ]) {
+    const points = (r) =>
+      Array.from({ length: 32 }, (_, i) => {
+        const a = (tau * i) / 32;
+        return new Vector2(x + r * Math.cos(a), y + r * Math.sin(a));
+      });
+    const outer = points(0.22),
+      inner = points(0.186);
+    holes.push(outer);
+    for (let i = 0; i < outer.length; i++) {
+      const j = (i + 1) % outer.length;
+      const a = outer[i],
+        b = outer[j],
+        c = inner[j],
+        d = inner[i];
+      triangles.push(
+        a.x,
+        a.y,
+        top,
+        b.x,
+        b.y,
+        top,
+        c.x,
+        c.y,
+        floor,
+        c.x,
+        c.y,
+        floor,
+        d.x,
+        d.y,
+        floor,
+        a.x,
+        a.y,
+        top,
+        x,
+        y,
+        floor,
+        d.x,
+        d.y,
+        floor,
+        c.x,
+        c.y,
+        floor
+      );
+    }
+  }
+  const faces = ShapeUtils.triangulateShape(shape, holes);
+  const points = shape.concat(...holes);
+  for (const face of faces)
+    for (const j of face) triangles.push(points[j].x, points[j].y, top);
+  geo.setAttribute("position", new Float32BufferAttribute(triangles, 3));
+  geo.deleteAttribute("normal");
+  geo.computeVertexNormals();
+  add(geo, "brushed", 0, 0, 2.449 + bevel);
+}
 // Estimated shoulder bores on the switching cam and hour yoke.
 function shoulderBore(radius) {
   const opening = new Path();
@@ -1806,7 +1911,7 @@ function rearSprings() {
     part(name, 2, rearLeaves.root, 0, name === "camJumper" ? "cam" : "hammer");
     if (name === "hammerSpring")
       fixedHead(() => {
-        ring(0, 0, 2.708, 0.462, 0.329, 0.032, "steel", 0.003);
+        ring(0, 0, 2.708, 0.647, 0.386, 0.032, "steel", 0.003);
         screw(
           0,
           0,
@@ -1817,40 +1922,75 @@ function rearSprings() {
           "One screw and two locating pins hold two curved leaves. The lower one bears on the switching cam. The longer upper one returns the hammer. The seat and spacing are reconstructed."
         );
       });
-    const foot = new Shape();
-    foot.moveTo(-0.74, -0.13);
-    foot.lineTo(-0.73, -1.64);
-    foot.quadraticCurveTo(-0.53, -2.045, 0.012, -1.84);
-    foot.lineTo(0.69, -0.54);
-    foot.lineTo(0.64, 1.298);
-    foot.quadraticCurveTo(0.47, 2.07, -0.396, 1.735);
-    foot.lineTo(-0.74, 0.27);
-    foot.closePath();
+    // DTK 10 and 13 show two different clamping feet. The strip
+    // below has an inward sweep beside the upper locating pin. The
+    // long strip has a broader triangular heel and a smooth throat.
+    const lower = name === "camJumper";
+    const foot = outline(
+      lower
+        ? [
+            [-1.79, -2.56],
+            [-0.71, -2.22, -0.33, -2.03, 0.15, -1.66],
+            [1.55, -0.69],
+            [1.85, -0.48, 1.81, -0.21, 1.66, 0.05],
+            [0.43, 2.07],
+            [0.11, 2.62, -0.95, 2.59, -1.11, 1.92],
+            [-1.64, -0.16],
+            [-1.84, -0.81, -1.53, -1.05, -1.18, -1.22],
+            [-0.66, -1.6, -1.04, -1.96, -1.82, -2.21],
+          ]
+        : [
+            [-1.94, -2.77],
+            [-0.96, -2.37, 0.82, -1.43, 1.79, -0.51],
+            [2.01, -0.14, 1.92, 0.12, 1.64, 0.47],
+            [0.43, 2.21],
+            [-0.02, 2.91, -1.12, 2.65, -1.24, 1.97],
+            [-1.75, -0.42],
+            [-1.83, -1.02, -0.97, -1.19, -1.19, -1.8],
+            [-1.2, -2.09, -1.6, -2.29, -1.99, -2.45],
+          ]
+    );
     for (const [a, b] of all) {
       const bore = new Path();
-      bore.absarc(a, b, b === 0 ? 0.305 : 0.157, 0, tau, true);
+      bore.absarc(
+        a,
+        b,
+        b === 0 ? (lower ? 0.471 : 0.551) : 0.213,
+        0,
+        tau,
+        true
+      );
       foot.holes.push(bore);
     }
-    const h = name === "camJumper" ? 0.062 : 0.065;
-    fixedHead(() => slab(foot, z, h, "brushed", 0));
+    const h = lower ? 0.062 : 0.065;
+    fixedHead(() => slab(foot, z, h, "brushed", 0, 0, 0, 0, 16));
     const [u, v] = at(toe);
-    const leaf = new Shape();
-    leaf.moveTo(-0.39, -1.23);
-    if (name === "camJumper") {
-      leaf.bezierCurveTo(-2.18, -3.16, -6.35, -4.22, -9.47, -4.11);
-      leaf.lineTo(u - 0.17, v - 1.23);
-      leaf.lineTo(u - 0.09, v);
-      leaf.lineTo(u + 0.075, v - 0.025);
-      leaf.lineTo(u + 0.44, v - 0.978);
-      leaf.bezierCurveTo(-6.24, -4.02, -2.41, -2.977, -0.62, -0.86);
-    } else {
-      leaf.bezierCurveTo(-3.24, -4.38, -8.57, -5.71, -13.9, -4.17);
-      leaf.lineTo(u - 0.121, v - 0.09);
-      leaf.lineTo(u + 0.09, v);
-      leaf.lineTo(u + 0.677, v - 0.4);
-      leaf.bezierCurveTo(-8.82, -5.35, -3.68, -4.48, -0.59, -0.924);
-    }
-    leaf.closePath();
+    // The widened metal behind each working radius is visible on the
+    // tray. Retain the same tangent between that radius and its follower.
+    const leaf = outline(
+      lower
+        ? [
+            [-1.31, -2.36],
+            [-2.8, -3.22, -6.42, -4.28, -9.35, -4.14],
+            [u - 0.36, v - 1.24],
+            [u - 0.82, v - 1.19, u - 0.88, v - 0.86, u - 0.67, v - 0.58],
+            [u - 0.14, v - 0.04],
+            [u + 0.06, v - 0.02],
+            [u + 0.27, v - 0.61, u + 0.58, v - 0.92, u + 1.28, v - 0.91],
+            [-6.28, -3.79, -3.35, -2.97, -1.4, -2.09],
+          ]
+        : [
+            [-1.58, -2.64],
+            [-4.74, -5.01, -10.3, -5.44, -14.28, -4.26],
+            [u - 0.96, v - 0.34],
+            [u - 1.41, v - 0.2, u - 1.34, v + 0.19, u - 1.03, v + 0.18],
+            [u - 0.52, v + 0.13],
+            [u - 0.16, v + 0.05],
+            [u + 0.07, v - 0.03],
+            [u + 0.18, v - 0.37, u + 0.39, v - 0.41, u + 0.78, v - 0.45],
+            [-8.73, -4.98, -4.49, -4.35, -1.74, -2.29],
+          ]
+    );
     // Both feet fit under the hour yoke. The longer spring rises to the
     // hammer pin while the jumper stays in the plane of the lower cam.
     const span = new ExtrudeGeometry(leaf, {
@@ -1861,7 +2001,10 @@ function rearSprings() {
     const vertices = span.attributes.position;
     const rise = name === "hammerSpring" ? 0.71 : 0;
     for (let i = 0; i < vertices.count; i++) {
-      const k = Math.max(0, Math.min(1, (vertices.getX(i) + 0.73) / (u + 1.8)));
+      const k = Math.max(
+        0,
+        Math.min(1, (vertices.getX(i) + 1.98) / (u + 3.02))
+      );
       vertices.setZ(i, vertices.getZ(i) + k * rise);
     }
     span.computeVertexNormals();
@@ -1913,9 +2056,25 @@ function controls() {
     path.absarc(x, y, radius, 0, tau, true);
     return path;
   }
+  // DTK 13. The open central bores measure about 34 px across against
+  // 85 px between the brake eyes. The hidden journal and seating ledge
+  // are fitted estimates. Both cam plates run on the same shoulder.
+  const journal = 0.585;
+  // The straight journal wall is the narrowest section. Trace each
+  // mouth counterclockwise and allow for the radial bevel offset.
+  function camJournal(bevel) {
+    const n = 64;
+    const mouth = journal + bevel / Math.cos(Math.PI / n);
+    return new Path(
+      Array.from({ length: n }, (_, i) => {
+        const angle = (tau * i) / n;
+        return new Vector2(mouth * Math.cos(angle), mouth * Math.sin(angle));
+      })
+    );
+  }
   profile(lowerCam, 2.35, 0.46, "steel", p.cam, camTeeth.bevel, {
     holes: [
-      ...shoulderBore(0.34),
+      camJournal(camTeeth.bevel),
       camBore(hammerPin, 0.234),
       camBore(lowerPin, 0.193),
     ],
@@ -1939,11 +2098,11 @@ function controls() {
     "steel",
     p.cam,
     0.036,
-    { holes: shoulderBore(0.34) }
+    { holes: [camJournal(0.036)] }
   );
   // Shallow register on the common hub couples the upper and lower
   // plates. Keep the bore free for the stationary shoulder screw.
-  ring(0, 0, 2.8, 0.69, 0.35, 0.031, "steel", 0.004);
+  ring(0, 0, 2.8, 0.704, journal + 0.01, 0.031, "steel", 0.004);
   disc(...hammerPin, 2.36, 0.221, 0.46, "steel", 0.007);
   disc(...hammerPin, 3.06, 0.32, 0.035, "dark");
   disc(...hammerPin, 3.095, 0.26, 0.06, "steel");
@@ -1955,8 +2114,8 @@ function controls() {
   part("camPivot", 2, p.cam, 0, "supports");
   // The common shoulder supports both cam plates on the train deck.
   pilot(seats.cam);
-  disc(0, 0, 2.301, 0.516, 0.042, "steel", 0.006);
-  disc(0, 0, 2.321, 0.267, 0.761, "steel");
+  disc(0, 0, 2.301, 0.701, 0.042, "steel", 0.006);
+  disc(0, 0, 2.321, journal - 0.021, 0.761, "steel");
   screw(
     0,
     0,

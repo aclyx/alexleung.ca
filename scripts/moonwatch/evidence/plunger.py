@@ -22,8 +22,8 @@ for(const [name,t] of [["Start",0],["Stop",1200],["Restart",2400],["Stop again",
   push(c,name==="Reset"?"reset":"toggle",t);
   for(let i=0;i<=256;i++){
     advance(c,t+600*i/256);
-    const v=pose(c).translation;
-    out.push([name,i,v.upperPusherRod,v.upperLever,v.upperPusher]);
+    const z=pose(c),v=z.translation;
+    out.push([name,i,v.upperPusherRod,v.upperLever,v.upperPusher,z.rotation.upperLever]);
   }
 }
 console.log(JSON.stringify(out));
@@ -71,12 +71,15 @@ def measure():
     out = csv.writer(sys.stdout)
     out.writerow(["action", "frame", "travel", "pin_pad", "plate", "sleeve", "bridge"])
     excursions = {}
-    for action, frame, position, lever, cap in poses:
+    for action, frame, position, lever, cap, angle in poses:
         assert cap == position
         shift = np.array([*(position - origin), 0.0])
         rod.setTranslation(shift)
         tip.setTranslation(shift)
-        shoe.setTranslation(np.array([*(lever - foot), 0.0]))
+        c, s = np.cos(angle), np.sin(angle)
+        rotation = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
+        shoe.setRotation(rotation)
+        shoe.setTranslation(np.r_[lever, 0.0] - rotation @ np.r_[foot, 0.0])
         travel = np.linalg.norm(shift)
         excursions[action] = max(travel, excursions.get(action, 0))
         pad_gap = distance(tip, shoe)
@@ -89,7 +92,7 @@ def measure():
         )
         out.writerow([action, frame, *np.round([travel, pad_gap, *gaps], 7)])
     for action, peak in excursions.items():
-        expected = 0 if action == "Reset" else 0.68
+        expected = 0 if action == "Reset" else 0.90
         assert abs(peak - expected) < 0.0001, (action, peak)
 
 

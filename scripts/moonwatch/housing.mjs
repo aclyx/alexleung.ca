@@ -139,9 +139,11 @@ function middle() {
     bore(drill(1.98, 14.2));
     // The straight rear reference shows the fixed collar behind each cap.
     // Open the seat through the back of the shoulder, leaving the lug intact.
-    bore(drill(2.46, 19.05));
+    // The cap needs its own relief through the full press. Leave
+    // the fixed collar seat and the outer lug faces unchanged.
+    bore(drill(2.536, 19.05));
     bore(
-      Manifold.cube([9, 4.94, 7], true)
+      Manifold.cube([9, 5.092, 7], true)
         .rotate([0, 0, 180 - (sign * pusherSlope * 360) / tau])
         .translate([23.55 * x, 23.55 * y, 2.9])
     );
