@@ -17,6 +17,7 @@ from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 from assembly import MODEL, POSES, shape
+from bridge_views import project
 
 
 def solids(scene, name, material=None, contact=None):
@@ -54,21 +55,50 @@ def check_bearings(scene):
     # Resolve each through jewel by the shaft it surrounds. A nearest
     # surface alone could be a washer beside the shaft or an end gap.
     jewels = list(solids(scene, "works", "ruby"))
-    for name in ("runner", "counter", "transfer"):
+    (deck,) = solids(scene, "works", "stripes")
+    assert len(jewels) == 3
+    for name, radius, bore in (
+        ("runner", 0.623, 0.101), ("counter", 0.623, 0.101), ("transfer", 0.480, 0.074)
+    ):
         center = axis(scene, name)
         (shaft,) = [m for m in solids(scene, name, "polish") if m.bounds[1, 2] > 3.9]
         rings = [
             m for m in jewels if np.linalg.norm(m.bounds.mean(0)[:2] - center) < 0.001
         ]
-        assert len(rings) == 2, name
-        jewel = trimesh.util.concatenate(rings)
+        (jewel,) = rings
+        # Require a through stone flush against the machined wall. Across
+        # the straight seat the deck and ruby must match in all directions.
+        # Two millionths of a mm allow for Float32 at the counter.
+        v = jewel.vertices
+        r = np.linalg.norm(v[:, :2] - center, axis=1)
+        assert abs(r.max() - radius) < 2e-6
+        assert abs(r.min() - bore) < 2e-6
+        assert abs(v[:, 2].min() - 3.42) < 2e-6
+        seat = deck.vertices
+        wall = seat[(seat[:, 2] > 3.39) & (seat[:, 2] < 3.78), :2] - center
+        wall = wall[np.linalg.norm(wall, axis=1) < radius + 0.02]
+        assert len(wall) and abs(np.linalg.norm(wall, axis=1) - radius).max() < 2e-6
+        for points in (wall, v[abs(r - radius) < 2e-6, :2] - center):
+            angles = np.sort(np.arctan2(points[:, 1], points[:, 0]))
+            assert np.diff(angles, append=angles[0] + 2 * np.pi).max() < 0.08
+        assert distance(body(deck), body(jewel)) < 2e-6
+        # The broad lower cup must also clear the full rotating shoulder.
+        (shoulder,) = [
+            m for m in solids(scene, name)
+            if 3.32 < m.bounds[1, 2] < 3.6 and m.extents[2] > 0.5
+            and np.linalg.norm(m.bounds.mean(0)[:2] - center) < 0.01
+        ]
+        gap = distance(body(shoulder), body(jewel))
+        assert gap > 0.038, (name, gap)
+        journal = v[abs(r - bore) < 2e-6, 2]
         assert np.linalg.norm(shaft.bounds.mean(0)[:2] - center) < 0.001, name
-        low = max(shaft.bounds[0, 2], jewel.bounds[0, 2])
-        high = min(shaft.bounds[1, 2], jewel.bounds[1, 2])
+        low = max(shaft.bounds[0, 2], journal.min())
+        high = min(shaft.bounds[1, 2], journal.max())
         radial = distance(body(shaft), body(jewel))
         assert high - low > 0.17 and 0.017 < radial < 0.019, (name, low, high, radial)
         print(
-            f"{name} shaft in jewel, overlap {high - low:.4f}, surface gap {radial:.6f}"
+            f"{name} shaft in jewel, journal {high - low:.4f}, gap {radial:.6f}, "
+            f"shoulder gap {gap:.6f}, ruby radius {radius:.3f}"
         )
 
     # Check the other supports independently of the upper bridge. Select
@@ -156,11 +186,11 @@ def flat_face(mesh, high):
 
 def check_fixing(scene, controls, plate):
     # Use the receiving openings in the exported train bridge as the
-    # observations. Do not register any view with the two possible dowels.
+    # observations. Neither proposed dowel is a camera control.
     (receiver,) = solids(scene, "centerBridge", "stripes")
     face = flat_face(receiver, True)
     openings = np.array([h.centroid.coords[0] for h in face.interiors])
-    marks = np.array([[-2.27, 4.70], [-8.245, 7.365], controls[-1]])
+    marks = np.array([[-2.16, 4.74], [-8.14, 7.375], controls[-1]])
     holes = openings[
         np.linalg.norm(openings[None] - marks[:, None], axis=2).argmin(axis=1)
     ]
@@ -191,7 +221,7 @@ def check_fixing(scene, controls, plate):
             prediction = np.c_[holes, np.ones(3)] @ fit
             err = np.linalg.norm(prediction - picks[[-2, -1, -3]], axis=1)
             print(
-                f"DTK {view}, {n} controls, held-out projection errors {err[0]:.2f}/{err[1]:.2f} px"
+                f"DTK {view}, {n} controls, projection errors {err[0]:.2f}/{err[1]:.2f} px"
                 + (f", fixing {err[2]:.2f} px" if n == 3 else "")
             )
             if n > 3:
@@ -202,18 +232,25 @@ def check_fixing(scene, controls, plate):
     # The previous diagonal tie between those posts was over 5 mm long.
     seats = list(solids(scene, "jumperSeat"))
     assert seats and all(
-        np.linalg.norm(m.extents[:2]) < 1 for m in seats
+        any(
+            np.linalg.norm(m.vertices[:, :2] - axis(scene, name), axis=1).max() < 1.01
+            for name in ("minuteJumper", "minuteLeaf")
+        )
+        for m in seats
     ), "Unexpected tie between seats"
 
-    (shank,) = [
-        m
-        for m in solids(scene, "works", "steel")
-        if m.bounds[0, 2] < receiver.bounds[1, 2]
+    # The shaft, runout and thread share the working axis. Include
+    # the whole helix in clearance measurements, not just its core.
+    stems = [
+        m for m in solids(scene, "works", "steel", "chronographScrew")
+        if m.bounds[0, 2] < plate.bounds[0, 2]
     ]
+    assert len(stems) == 3
+    shank = trimesh.util.concatenate(stems)
     tip = flat_face(shank, False)
     assert tip.centroid.distance(Point(holes[2])) < 0.001, "Off-axis shank"
     low, high = shank.bounds[:, 2]
-    assert low < receiver.bounds[0, 2] and abs(high - plate.bounds[1, 2]) < 1e-6
+    assert low < receiver.bounds[0, 2] and abs(high - 3.398) < 1e-6
     # Resolve the two steps independently by their sockets. An axial
     # match alone would accept a second projection beside the first.
     steps = list(solids(scene, "works", "brushed"))
@@ -265,15 +302,16 @@ def check_fixing(scene, controls, plate):
     # perched on the train face. The tiny axial display gap between the
     # land and receiver is intentional. No clamp force is simulated.
     underside = flat_face(plate, False)
-    # Bound the balance in Z independently of its angular position.
-    balance_top = max(
-        m.bounds[1, 2]
+    # Bound the balance over a full turn with a cylinder per solid.
+    # Include hub and masses, even where they sit higher than the rim.
+    center = axis(scene, "balance")
+    sweep = [
+        (np.linalg.norm(m.vertices[:, :2] - center, axis=1).max(), m.bounds[1, 2])
         for m in solids(scene, "balance")
-        if np.linalg.norm(m.extents[:2]) > 4
-    )
-    for label, xy, (land, pilot), area, ratio, limits in zip(
+    ]
+    for label, xy, (land, pilot), area, ratio, depth, clearance_target, pixels in zip(
         ("round", "slot"), holes[:2], supports, (9, 3), (0.8, 0.65),
-        ((0.12, 0.15), (0.05, 0.07)),
+        (0.221, 0.311), (0.045, 0.035), ([231, 128], [499, 56]),
     ):
         foot = flat_face(land, False)
         cap = flat_face(pilot, True)
@@ -281,7 +319,16 @@ def check_fixing(scene, controls, plate):
         assert abs(land.bounds[1, 2] - plate.bounds[0, 2]) < 1e-6
         assert abs(pilot.bounds[1, 2] - land.bounds[0, 2]) < 1e-6
         assert foot.contains(cap) and cap.centroid.distance(point) < 0.001
-        assert foot.area > area and 0.42 < cap.area < 0.44
+        assert foot.area > area and 0.67 < cap.area < 0.68
+        tip = pilot.bounds[0, 2]
+        radius = np.linalg.norm(pilot.vertices[:, :2] - xy, axis=1).max()
+        orbit = np.linalg.norm(center - xy) - radius
+        margin_to_balance = min(max(orbit - r, tip - top) for r, top in sweep)
+        assert margin_to_balance > 0.039
+        # Projection centers above include the shaded sides. Here compare
+        # the exposed flat ends themselves on the registered 3D camera.
+        miss = np.linalg.norm(project(17, [*xy, tip]) - pixels)
+        assert miss < 4, (label, miss)
         backing = underside.intersection(foot).area / foot.area
         seat = foot.intersection(face).area / foot.area
         gap = land.bounds[0, 2] - receiver.bounds[1, 2]
@@ -291,11 +338,12 @@ def check_fixing(scene, controls, plate):
         print(
             f"{label} land, deck margin {margin:.4f}, backing {backing:.1%}, "
             f"over receiver {seat:.1%}, axial gap {gap:.5f}, insertion {insertion:.4f}, "
-            f"clearance {clearance:.5f}, rim Z margin {pilot.bounds[0, 2] - balance_top:.5f}"
+            f"clearance {clearance:.5f}, swept balance margin {margin_to_balance:.5f}, "
+            f"DTK 17 end miss {miss:.2f} px"
         )
         assert underside.contains(cap) and backing > 0.98
-        assert seat > ratio and 0 < gap < 0.005 and 0.15 < insertion < 0.17
-        assert limits[0] < clearance < limits[1] and pilot.bounds[0, 2] > balance_top + 0.09
+        assert seat > ratio and 0 < gap < 0.005 and abs(insertion - depth) < 1e-5
+        assert abs(clearance - clearance_target) < 0.001
 
 
 def report_support(scene):
@@ -373,11 +421,12 @@ def report_support(scene):
 
     controls = np.array(
         [axis(scene, n) for n in ("runner", "counter", "transfer")]
-        + [feature("polish", [-1.782, 1.132]), feature("black", [-4.914, 5.103])]
+        + [feature("polish", [-1.782, 1.132]), feature("slot", [-4.914, 5.103])]
     )
     check_fixing(scene, controls, plate)
-    top = [feature("steel", [-9.099, 2.673]), feature("chrome", [-5.346, 7.263])]
+    top = [feature("steel", [-9.17, 2.84]), feature("brass", [-5.346, 7.263])]
     lower = [axis(scene, "minuteJumper"), axis(scene, "minuteLeaf")]
+    np.testing.assert_allclose(top, lower, atol=1e-5, rtol=0)
     for view, picks in views.items():
         for n in ((3,) if view == "DTK17" else (3, 5)):
             fit, _, rank, _ = np.linalg.lstsq(

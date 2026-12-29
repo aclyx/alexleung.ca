@@ -1184,9 +1184,9 @@ Model center (9.584999999999999, -4.941, 3.096), radius 1.04652, height 0.185.
 
 The slotted bridge screw aligns to the through hole near the engraved edge. It clamps the bridge independently of the underside spring mounting.
 
-**Open** DTK 16–17 show a loose threaded shank and a stepped opening. The model uses a smooth shank. Thread engagement, preload and the height of the underside land remain uncertain.
+**Open** DTK 16–17 show a loose threaded shank and a stepped opening. The [refit](CHRONOGRAPH-AUDIT.md#detached-bridge-refit) models the visible thread and recessed head. The receiving bore stays smooth for axial separation. Thread engagement, preload and the height of the underside land remain uncertain.
 
-Model center (-4.914, 5.103, 3.8), radius 0.9541799999999999, height 0.185.
+Model head seat (−4.914, 5.103, 3.398), radius 0.81, height 0.602.
 
 [DTK 14](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/2f/27/j/o1080086415760513251.jpg) · [DTK 16](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/fc/37/j/o1080060715760513391.jpg) · [DTK 17](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/f5/92/j/o1080060715760513394.jpg) · [DTK 18](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/36/bd/j/o1080086415760513397.jpg)
 

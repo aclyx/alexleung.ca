@@ -330,25 +330,56 @@ export function decals(nodes: Record<string, T.Object3D>) {
       27
     );
   }
+  // DTK 16. The large letters have a low crossbar and splayed M.
+  // Trace the cuts on this face so the widths and spacing are independent
+  // of the installed fonts. The shared bevel passes supply their edges.
   lettering("works", 3.81, (c) => {
-    c.font = "51px Georgia,serif";
-    c.fillText("Ω", 250, 365);
-    c.font = "500 33px Arial,sans-serif";
-    c.letterSpacing = "2px";
-    c.fillText("OMEGA", 255, 404);
-    c.font = "500 31px Arial,sans-serif";
-    c.fillText("3861", 255, 440);
-    c.letterSpacing = "0px";
-    c.font = "600 19.5px Arial,sans-serif";
-    const text = "MASTER CO-AXIAL";
-    for (let i = 0; i < text.length; i++) {
-      const a = 2.994 - i * 0.0585;
+    c.strokeStyle = c.fillStyle;
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    c.lineWidth = 2.7;
+    const cuts = [
+      // Ω
+      "M231 369L233 373H243V371A16 16 0 1 1 257 371V373H267L269 369",
+      // OMEGA
+      "M182 395A11.5 11.5 0 1 1 205 395A11.5 11.5 0 1 1 182 395Z",
+      "M214 405L220 385L228 405L235 385L241 406",
+      "M263 386H251V408H263M251 397H262",
+      "M292 389A11.5 11.5 0 1 0 294 404V398H285",
+      "M300 408L311 387L322 409M303 403H319",
+      // 3861
+      "M207 429C208 421 219 423 219 430Q219 435 213 436C224 436 222 450 213 450Q207 450 205 445",
+      "M231 430A6 6 0 1 1 243 430A6 6 0 1 1 231 430ZM230 443A7 7 0 1 1 244 443A7 7 0 1 1 230 443Z",
+      "M262 425L254.5 438.75A7.5 7.5 0 1 0 267.5 446.25A7.5 7.5 0 1 0 254.5 438.75M280 429L286 425V450",
+    ];
+    c.stroke(new Path2D(cuts.join("")));
+    // MASTER CO-AXIAL follows the arc with tighter intervals at I and L.
+    const letters: Record<string, string> = {
+      M: "M-9 6L-6 -6L0 6L6 -6L9 6",
+      A: "M-7 6L0 -6L7 6M-5 2H5",
+      S: "M4 -4C3 -8 -5 -7 -4 -3C-4 1 4 -1 4 3C4 8 -4 8 -4.5 4.5",
+      T: "M-5 -6H5M0 -6V6",
+      E: "M4 -6H-4V6H4M-4 0H3",
+      R: "M-4 6V-6H1C7 -6 7 1 1 1H-4M0 1L5 6",
+      C: "M5 -4A6.5 6.5 0 1 0 5 4",
+      O: "M-7 0A7 6.5 0 1 0 7 0A7 6.5 0 1 0 -7 0Z",
+      "-": "M-3.5 1H3.5",
+      X: "M-5 -6L5 6M5 -6L-5 6",
+      I: "M0 -6V6",
+      L: "M-4 -6V6H4",
+    };
+    const centers = [
+      -3, 19, 35, 49, 64, 78, 101, 123, 139, 156, 175, 186, 199, 215,
+    ];
+    c.lineWidth = 1.8;
+    [..."MASTERCO-AXIAL"].forEach((ch, i) => {
+      const a = 2.9867 - centers[i] / 266;
       c.save();
-      c.translate(618 + 266 * Math.cos(a), 215 + 266 * Math.sin(a));
+      c.translate(617 + 264.8 * Math.cos(a), 213 + 264.8 * Math.sin(a));
       c.rotate(a - Math.PI / 2);
-      c.fillText(text[i], 0, 0);
+      c.stroke(new Path2D(letters[ch]));
       c.restore();
-    }
+    });
   });
   lettering("balanceCock", 2.69, (c) => {
     // In the uncased view the word lies along the edge of the foot,

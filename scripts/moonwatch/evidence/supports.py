@@ -133,11 +133,13 @@ if __name__ == "__main__":
     # Test each at its own axis, including contact with the deck.
     # The fraction of each end that is backed is checked in chrono_bridge.
     mounts = groups.pop("jumperSeat")
-    for name, count in (("minuteJumper", 1), ("minuteLeaf", 2)):
+    for name, count in (("minuteJumper", 2), ("minuteLeaf", 4)):
         pivot = scene.graph[name][0][:2, 3]
         parts = [
             piece for piece in mounts
-            if np.linalg.norm((piece[3][:2] + piece[4][:2]) / 2 - pivot) < 0.002
+            # The clamp lips are offset from the post. Bound the full
+            # rectangle of each piece at one seat and test its joints below.
+            if np.linalg.norm(np.maximum(abs(piece[3][:2] - pivot), abs(piece[4][:2] - pivot))) < 1.3
         ]
         assert len(parts) == count, (name, len(parts))
         gap = min(
@@ -147,7 +149,7 @@ if __name__ == "__main__":
         assert gap == 0, (name, gap)
         print(name, "mount to works", round(gap, 6), file=sys.stderr)
         groups["jumperSeat." + name] = parts
-    assert len(mounts) == 3, "Unexpected connection between jumper and spring seats"
+    assert len(mounts) == 6, "Unexpected connection between jumper and spring seats"
     for name, items in groups.items():
         if name.startswith("boltGuide."):
             # Check each stationary piece against the actual plate,
