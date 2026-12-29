@@ -1,7 +1,7 @@
 // Functional reconstructions. Center distances outside the observed
 // chronograph pivots are not service dimensions. See README for the evidence.
 import { difference, intersection, union } from "polyclip-ts";
-import { Path, Shape } from "three";
+import { Path, Shape, Vector2 } from "three";
 
 import {
   escapeLevels,
@@ -195,15 +195,25 @@ export function regulator(blindSeats) {
       0.07,
       "chrome"
     );
+    // DTK 27. The cheeks flare out behind the tips. Keep the
+    // straight impulse faces and roll their ends into the flare.
+    const cheek = new Shape();
+    cheek.moveTo(1.72, -0.0525);
+    cheek.lineTo(1.863, -0.0525);
+    cheek.absarc(1.863, 0, 0.0525, -Math.PI / 2, -0.5);
+    cheek.bezierCurveTo(1.938, 0.028, 1.936, 0.108, 1.999, 0.141);
+    cheek.quadraticCurveTo(2.004, 0.154, 1.956, 0.17);
+    cheek.quadraticCurveTo(1.9, 0.171, 1.86, 0.156);
+    cheek.quadraticCurveTo(1.749, 0.13, 1.6885, 0.042);
+    cheek.absarc(1.72, 0, 0.0525, Math.atan2(0.042, -0.0315), 1.5 * Math.PI);
+    const profile = new Shape(
+      cheek.getPoints(8).map(({ x, y }) => {
+        const [u, v] = horn(x, side * (0.157 + y));
+        return new Vector2(u, v);
+      })
+    );
     contact(side > 0 ? "hornRight" : "hornLeft", () =>
-      bar(
-        ...horn(1.72, side * 0.157),
-        ...horn(1.863, side * 0.157),
-        long - 0.085,
-        0.105,
-        0.07,
-        "chrome"
-      )
+      slab(profile, long - 0.085, 0.07, "chrome", 0.00945)
     );
   }
   // DTK 27. The two outer stone seats have different angles and
@@ -321,7 +331,7 @@ export function regulator(blindSeats) {
   // in the safety roller. Its height and reach are inferred.
   disc(...horn(1.63), long - 0.211, 0.098, 0.166, "steel");
   contact("guard", () =>
-    bar(...horn(1.63), ...horn(2.401), long - 0.218, 0.076, 0.078, "gold")
+    bar(...horn(1.63), ...horn(2.26), long - 0.218, 0.18, 0.078, "gold")
   );
   part("roller", 0, p.balance, 0, "balance");
   const safety = new Shape();
