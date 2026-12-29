@@ -1669,10 +1669,19 @@ it("winds a strip of nearly constant length without crossing adjacent turns", ()
 it("fits the twelve outer spring ridges in the open-barrel reference", () => {
   const { turns, knee } = springProfile(0);
   const r = (n: number) => springRadius(turns - n, turns, knee);
-  expect(r(11) / r(0)).toBeGreaterThan(0.728);
-  expect(r(11) / r(0)).toBeLessThan(0.735);
-  for (let n = 1; n <= 11; n++) expect(r(n - 1) - r(n)).toBeCloseTo(0.1225, 5);
-  expect(r(11) - r(12)).toBeGreaterThan(0.25);
+  // The archived ratio is between diameters. A single radius
+  // misses a free bend intruding on the opposite twelfth ridge.
+  for (const phase of [0, 0.05, 0.1]) {
+    const diameter = (n: number) => r(n + phase) + r(n + phase + 0.5);
+    const ratio = diameter(11) / diameter(0);
+    expect(ratio).toBeGreaterThanOrEqual(0.7286);
+    expect(ratio).toBeLessThanOrEqual(0.734);
+    for (const side of [phase, phase + 0.5]) {
+      for (let i = 0; i < 11; i++)
+        expect(r(side + i) - r(side + i + 1)).toBeCloseTo(0.1225, 5);
+      expect(r(side + 11) - r(side + 12)).toBeGreaterThan(0.25);
+    }
+  }
 });
 it("keeps two pierced eyes on the installed arbor and barrel", () => {
   const end = 4 * (springSpec.segments + 1);

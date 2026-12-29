@@ -13,7 +13,7 @@ import trimesh
 from assembly import MODEL
 
 
-def ribbons(levels, release=0):
+def ribbons(levels, release=0, *, trial_span=None):
     # Use the same Float32 vertices as the renderer. Send the topology once.
     data = subprocess.check_output(
         [
@@ -26,13 +26,17 @@ def ribbons(levels, release=0):
         const faces = Uint32Array.from(mainspringIndices());
         process.stdout.write(Buffer.from(new Uint32Array([faces.length,4*(springSpec.segments+1)]).buffer));
         process.stdout.write(Buffer.from(faces.buffer));
-        const {levels, release} = JSON.parse(readFileSync(0));
+        const {levels, release, trial} = JSON.parse(readFileSync(0));
+        // Negative control for coil_ridges.py in this child process only.
+        if (trial !== null) springSpec.free = trial;
         for(const q of levels) {
           process.stdout.write(Buffer.from(mainspringRibbon(q,undefined,release).buffer));
         }
         """,
         ],
-        input=json.dumps({"levels": levels, "release": release}).encode(),
+        input=json.dumps(
+            {"levels": levels, "release": release, "trial": trial_span}
+        ).encode(),
     )
     n = int(np.frombuffer(data, dtype=np.uint32, count=1)[0])
     faces = np.frombuffer(data, dtype=np.uint32, count=n, offset=8).reshape(-1, 3)
