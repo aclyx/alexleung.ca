@@ -92,7 +92,14 @@ if __name__ == "__main__":
     # Verify each fixed post separately from the moving part on it.
     exceptions = {"resetScale", "startPivot", "hammerFeet", "levers"}
     scene = trimesh.load_scene(MODEL, process=False)
-    bearings = {"windingWheel": (0.01, 0.017), "click": (0.015, 0.016), "clickSpring": (0.009, 0.011)}
+    bearings = {
+        "windingWheel": (0.01, 0.017),
+        "click": (0.015, 0.016),
+        "clickSpring": (0.009, 0.011),
+        # Only the moving loop to fixed post may have a running gap.
+        # keyless_contact checks the deformed wire and bank throughout travel.
+        "yokeSpring": (0.0097, 0.0098),
+    }
     fixed = {
         scene.graph[node][1]
         for node in scene.graph.nodes_geometry
