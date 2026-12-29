@@ -15,6 +15,7 @@ import {
   hourSeatAngle,
   hourSlideOrigin,
   hourSlidePosition,
+  inputAngle,
   keyless,
   lockHeel,
   lockHook,
@@ -710,43 +711,70 @@ export function dialWorks() {
   );
 
   part("hourSwitch", -2.39, p.hourSwitch, 0, "hourRecorder");
-  const [sx, sy] = switchRest;
-  const phi = Math.atan2(sy, sx);
-  const lengthToPin = Math.hypot(sx, sy);
-  const face = switchEdge;
+  const [u, v] = switchHead;
+  // Trace the long outside flank and both waists in the pivot-to-head
+  // frame of DTK 3. The working flat at the tip is constrained separately
+  // by the pin travelling through the measured rear port.
+  const point = (along, across) => [
+    u * along - v * across,
+    v * along + u * across,
+  ];
+  const c = Math.cos(inputAngle),
+    s = Math.sin(inputAngle);
+  const contactAt = (along) => [
+    c * along - s * switchEdge,
+    s * along + c * switchEdge,
+  ];
+  const studStation = switchRest[0] * c + switchRest[1] * s;
   const input = new Shape();
-  input.moveTo(-0.17, -0.42);
-  input.quadraticCurveTo(1.3, -0.09, lengthToPin - 0.84, face);
-  input.lineTo(lengthToPin + 0.08, face);
-  input.quadraticCurveTo(
-    lengthToPin + 0.41,
-    face + 0.12,
-    lengthToPin + 0.14,
-    face + 0.4
+  input.moveTo(...point(-0.112, 0.15));
+  input.bezierCurveTo(
+    ...point(-0.254, -0.012),
+    ...point(-0.462, 0.02),
+    ...point(-0.631, -0.052)
   );
-  input.bezierCurveTo(lengthToPin - 0.94, face + 0.57, 1.13, 0.41, 0.14, 0.48);
+  // A short flat on the flank, followed by the rounded end. Keep the
+  // working interval inside the flat throughout the yoke stroke.
+  input.quadraticCurveTo(
+    ...point(-0.72, -0.088),
+    ...contactAt(studStation - 0.064)
+  );
+  input.lineTo(...contactAt(studStation + 0.024));
+  input.bezierCurveTo(
+    ...point(-0.867, -0.132),
+    ...point(-0.839, -0.249),
+    ...point(-0.759, -0.249)
+  );
+  input.quadraticCurveTo(...point(-0.283, -0.249), ...point(0.035, -0.233));
+  input.lineTo(...point(0.04, -0.08));
   input.closePath();
 
-  const [u, v] = switchHead;
   const output = new Shape();
-  output.moveTo(-0.48, 0.27);
-  output.bezierCurveTo(-0.59, -1.38, -1.12, -3.21, u - 0.32, v + 0.39);
-  output.lineTo(u + 0.35, v - 0.21);
-  output.bezierCurveTo(-0.63, -2.98, -0.26, -1.18, 0.36, -0.32);
+  output.moveTo(...point(-0.03, -0.228));
+  output.bezierCurveTo(
+    ...point(0.317, -0.231),
+    ...point(0.38, -0.202),
+    ...point(0.793, -0.067)
+  );
+  output.quadraticCurveTo(...point(0.856, -0.046), ...point(0.914, -0.098));
+  output.lineTo(...point(1.098, 0.028));
+  output.quadraticCurveTo(...point(1.148, 0.211), ...point(1.04, 0.202));
+  output.bezierCurveTo(
+    ...point(0.92, 0.179),
+    ...point(0.49, -0.006),
+    ...point(0.313, 0.035)
+  );
+  output.quadraticCurveTo(...point(0.238, 0.046), ...point(0.138, 0.147));
+  output.lineTo(...point(-0.03, 0.124));
   output.closePath();
   // Union the two limbs before piercing. An annular trim alone would
   // leave both blade roots crossing the center of the photographed eye.
-  const path = (s, a = 0) => [
-    s
-      .getPoints(8)
-      .map(({ x, y }) => [
-        x * Math.cos(a) - y * Math.sin(a),
-        x * Math.sin(a) + y * Math.cos(a),
-      ]),
+  const path = (shape, steps = 8) => [
+    shape.getPoints(steps).map(({ x, y }) => [x, y]),
   ];
   const hub = new Shape();
-  hub.absarc(0, 0, 0.89, 0, tau);
-  const [[rockerRim]] = union(path(input, phi), path(output), path(hub));
+  hub.absarc(0, 0, 1.225, 0, tau);
+  const [[rockerRim]] = union(path(input, 16), path(output, 16), path(hub, 36));
   const rocker = outline(rockerRim.slice(0, -1));
   eye(rocker, [0, 0], 0.509);
   slab(rocker, -2.68, 0.131, "brushed", 0);
@@ -763,10 +791,12 @@ export function dialWorks() {
     axis: [0.155, 0.604],
     width: 0.087,
     depth: 0.082,
+    // Keep chord loss below 0.00041 mm at the lock contact.
+    segments: 96,
     edge: 0.015,
   });
   // The loose switch has a raised annular land around the pivot.
-  ring(0, 0, -2.726, 1.02, 0.502, 0.165, "brushed", 0.008, 72);
+  ring(0, 0, -2.726, 1.12, 0.502, 0.165, "brushed", 0.008, 72);
   fixedHead(() => {
     hourShank(hourPivots.rocker);
     fitting(
@@ -1424,10 +1454,10 @@ function dialBridges() {
   // Leave a shoulder outside the relocated screw.
   top.bezierCurveTo(7.21, 9.55, 10.04, 6.44, 11.17, 2.66);
   top.quadraticCurveTo(11.37, 2.05, 10.93, 1.91);
-  // The installed plate leaves the entire rocker pivot exposed.
+  // DTK 0. Follow the new rocker seat while leaving its full head exposed.
   top.bezierCurveTo(10.62, 1.81, 10.04, 1.74, 9.42, 1.63);
-  top.quadraticCurveTo(9.04, 1.56, 8.94, 1.12);
-  top.bezierCurveTo(8.62, -0.23, 7.99, -2.49, 7.4, -4.74);
+  top.quadraticCurveTo(9.12, 1.56, 9.09, 1.12);
+  top.bezierCurveTo(9.14, -1.48, 8.91, -3.71, 7.4, -4.74);
   top.quadraticCurveTo(7.36, -4.95, 7.1, -5.03);
   bore(top, p.center, 1.17);
   // DTK 0 and 1. The openings are larger than the staff ends.

@@ -57,6 +57,7 @@ import {
   indexingMinute,
   indicatedElapsed,
   initialClock,
+  inputAngle,
   inspectBeat,
   inspectMinute,
   jumperAngle,
@@ -2073,12 +2074,13 @@ it("guides the yoke pin along the solid switch nose and opens the hour lock from
       const [x, y] = switchInput(r.switchTail);
       const c = Math.cos(r.hourSwitch),
         s = Math.sin(r.hourSwitch);
-      const [u, v] = switchRest;
-      const radius = Math.hypot(u, v);
-      const along = ((x * c + y * s) * u + (y * c - x * s) * v) / radius;
-      const across = ((y * c - x * s) * u - (x * c + y * s) * v) / radius;
-      expect(along).toBeGreaterThan(radius - 0.84);
-      expect(along).toBeLessThan(radius + 0.08);
+      const u = Math.cos(inputAngle),
+        v = Math.sin(inputAngle);
+      const along = (x * c + y * s) * u + (y * c - x * s) * v;
+      const across = (y * c - x * s) * u - (x * c + y * s) * v;
+      const seat = switchRest[0] * u + switchRest[1] * v;
+      expect(along).toBeGreaterThan(seat - 0.064);
+      expect(along).toBeLessThan(seat + 0.024);
       expect(switchEdge - across - yokeStudRadius).toBeCloseTo(0.005, 8);
       const [hx, hy] = switchHead;
       const dx = pivots.hourSwitch[0] + hx * c - hy * s - pivots.hourLock[0];
