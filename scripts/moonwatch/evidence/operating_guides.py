@@ -35,6 +35,18 @@ for node in scene.graph.nodes_geometry:
         fixed = meta.get("fixed", False)
         pieces[group, fixed].append(mesh)
         finish = mesh.visual.material.name
+        if group == "upperLever" and finish == "brushed":
+            pieces["blade", fixed].append(mesh)
+            origins["blade"] = origins[group]
+        if group == "pawl" and finish == "polish":
+            pieces["post", fixed].append(mesh)
+            origins["post"] = origins[group]
+        if group == "upperLever" and finish == "brushed":
+            pieces["blade", fixed].append(mesh)
+            origins["blade"] = origins[group]
+        if group == "pawl" and finish == "polish":
+            pieces["post", fixed].append(mesh)
+            origins["post"] = origins[group]
         if group == "upperLever" and finish == "steel" and not meta.get("seat"):
             # The stud lies entirely at positive world Y, the cup at negative Y.
             # No triangle may straddle the space between it and the cup.
@@ -43,10 +55,18 @@ for node in scene.graph.nodes_geometry:
             assert fork.any() and not fork.all()
             pieces["cup", fixed].append(mesh.submesh([fork.all(axis=1)], append=True))
             origins["cup"] = origins[group]
+            pieces["bare", fixed].append(mesh.submesh([~fork.all(axis=1)], append=True))
+        elif group == "upperLever":
+            pieces["bare", fixed].append(mesh)
+            pieces["bare", fixed].append(mesh.submesh([~fork.all(axis=1)], append=True))
+        elif group == "upperLever":
+            pieces["bare", fixed].append(mesh)
         if group == "pawl" and finish == "brushed":
             pieces["web", fixed].append(mesh)
             origins["web"] = origins[group]
 
+origins["bare"] = origins["upperLever"]
+origins["bare"] = origins["upperLever"]
 bodies = defaultdict(dict)
 for (group, fixed), parts in pieces.items():
     mesh = trimesh.util.concatenate(parts)
@@ -107,3 +127,103 @@ measure("upperLever", "pawl", "upperLever", "pawl")
 low, high, count = measure("cup", "web", "upperLever", "pawl")
 assert count == 144, count
 assert abs(low - 0.0088911) < 1e-5 and abs(high - 0.0088916) < 1e-5, (low, high)
+
+# Ablate only the hidden saddle. Include the entire visible pawl and
+# pin, and every other surface of the lever, including the pusher stud.
+# A near miss by the raised pin is not a substitute thrust contact.
+for name in ("bare", "blade", "post"):
+    assert set(bodies[name]) == {False}, name
+for a, b in (("bare", "pawl"), ("blade", "web"), ("bare", "post")):
+    minimum, maximum, count = measure(a, b, "upperLever", "pawl")
+    assert count == 144
+    if b == "web":
+        assert abs(minimum - 0.084) < 1e-5 and abs(maximum - 0.084) < 1e-5
+    else:
+        assert minimum > 0.02, (a, b, minimum)
+
+
+def check_thrust():
+    # A lagging pawl should be caught by the inside of the socket.
+    # Find that direction in the exported steel, independent of the pin.
+    cup = pieces["cup", False][0]
+    direction = cup.center_mass[:2] - origins["pawl"][:2]
+    direction /= np.linalg.norm(direction)
+    seen = set()
+    for bank in ("frames", "controls"):
+        for pose in poses[bank].values():
+            driver = transform("upperLever", pose)
+            driven = transform("pawl", pose)
+            if (driver, driven) in seen:
+                continue
+            seen.add((driver, driven))
+            a = driver[2]
+            c, s = np.cos(a), np.sin(a)
+            normal = np.array([[c, -s], [s, c]]) @ direction
+            place("cup", driver)
+            place("bare", driver)
+            for shift in (-0.012, 0.012):
+                state = (*np.array(driven[:2]) + normal * shift, driven[2])
+                place("web", state)
+                place("pawl", state)
+                gap = fcl.distance(bodies["cup"][False], bodies["web"][False])
+                absent = fcl.distance(bodies["bare"][False], bodies["pawl"][False])
+                assert absent > 0, (driver, driven, absent)
+                if shift > 0:
+                    assert gap <= 0, (driver, driven, gap)
+                else:
+                    assert gap > 0.012, (driver, driven, gap)
+    assert len(seen) == 144
+    print("Thrust, release and missing socket control", len(seen), "poses")
+
+
+check_thrust()
+
+# Ablate only the hidden saddle. Include the entire visible pawl and
+# pin, and every other surface of the lever, including the pusher stud.
+# A near miss by the raised pin is not a substitute thrust contact.
+for name in ("bare", "blade", "post"):
+    assert set(bodies[name]) == {False}, name
+for a, b in (("bare", "pawl"), ("blade", "web"), ("bare", "post")):
+    minimum, maximum, count = measure(a, b, "upperLever", "pawl")
+    assert count == 144
+    if b == "web":
+        assert abs(minimum - 0.084) < 1e-5 and abs(maximum - 0.084) < 1e-5
+    else:
+        assert minimum > 0.02, (a, b, minimum)
+
+
+def check_thrust():
+    # A lagging pawl should be caught by the inside of the socket.
+    # Find that direction in the exported steel, independent of the pin.
+    cup = pieces["cup", False][0]
+    direction = cup.center_mass[:2] - origins["pawl"][:2]
+    direction /= np.linalg.norm(direction)
+    seen = set()
+    for bank in ("frames", "controls"):
+        for pose in poses[bank].values():
+            driver = transform("upperLever", pose)
+            driven = transform("pawl", pose)
+            if (driver, driven) in seen:
+                continue
+            seen.add((driver, driven))
+            a = driver[2]
+            c, s = np.cos(a), np.sin(a)
+            normal = np.array([[c, -s], [s, c]]) @ direction
+            place("cup", driver)
+            place("bare", driver)
+            for shift in (-0.012, 0.012):
+                state = (*np.array(driven[:2]) + normal * shift, driven[2])
+                place("web", state)
+                place("pawl", state)
+                gap = fcl.distance(bodies["cup"][False], bodies["web"][False])
+                absent = fcl.distance(bodies["bare"][False], bodies["pawl"][False])
+                assert absent > 0, (driver, driven, absent)
+                if shift > 0:
+                    assert gap <= 0, (driver, driven, gap)
+                else:
+                    assert gap > 0.012, (driver, driven, gap)
+    assert len(seen) == 144
+    print("Thrust, release and missing socket control", len(seen), "poses")
+
+
+check_thrust()
