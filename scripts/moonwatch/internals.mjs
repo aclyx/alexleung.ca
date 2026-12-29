@@ -76,6 +76,7 @@ import {
   trainWheel,
   wingPost,
 } from "./geometry.mjs";
+import { recorderBore, runnerProfile } from "./runner-drive.mjs";
 import { thread } from "./train-fasteners.mjs";
 
 export function regulator(blindSeats) {
@@ -235,12 +236,12 @@ export function regulator(blindSeats) {
   // Both portions of the web meet on one section. Its dividing
   // plane marks the boundary of the contact tag only.
   const neck = axis(banking.direction);
-  const near = neck(0.475, -0.212);
-  const far = neck(0.475, 0.181);
+  const near = neck(0.475, -0.25);
+  const far = neck(0.475, 0.132);
   const body = new Shape();
   body.moveTo(...near);
   body.bezierCurveTo(
-    ...neck(0.246, -0.228),
+    ...neck(0.246, -0.22),
     ...tip(-0.085, 0.649),
     ...tip(-0.245, 0.857)
   );
@@ -273,7 +274,7 @@ export function regulator(blindSeats) {
   body.quadraticCurveTo(...tip(0.344, -1.904), ...tip(0.075, -1.876));
   body.quadraticCurveTo(...tip(-0.217, -1.705), ...tip(-0.24, -1.42));
   body.quadraticCurveTo(...tip(-0.293, -0.746), ...tip(-0.355, -0.319));
-  body.bezierCurveTo(...tip(-0.37, -0.077), ...neck(0.386, 0.2), ...far);
+  body.bezierCurveTo(...tip(-0.37, -0.077), ...neck(0.386, 0.143), ...far);
   body.closePath();
   const heel = new Shape();
   heel.moveTo(...tip(0.28, -1.31));
@@ -358,35 +359,40 @@ export function regulator(blindSeats) {
     "steel"
   );
 
-  // The loose tail retains its broader shoulder until the step into
-  // the two banking lands. Leave the tangencies at u ≈ 1.338 intact.
+  // DTK 27. Both edges sweep to the same side before the narrower
+  // straight lands. Rejoin the existing bank line before either
+  // tangency at u ≈ 1.338. The installed pins constrain the end.
   const tail = new Shape();
   const width = banking.halfWidth;
   tail.moveTo(...near);
   tail.bezierCurveTo(
-    ...neck(0.56, -0.207),
-    ...neck(0.64, -0.23),
-    ...neck(0.755, -0.23)
+    ...neck(0.575, -0.263),
+    ...neck(0.628, -0.29),
+    ...neck(0.688, -0.29)
   );
   tail.bezierCurveTo(
-    ...neck(0.915, -0.23),
-    ...neck(0.897, -0.203),
-    ...neck(1.0, -0.159)
+    ...neck(0.787, -0.29),
+    ...neck(0.817, -0.207),
+    ...neck(0.942, -0.185)
   );
-  tail.lineTo(...neck(1.06, -width));
+  tail.bezierCurveTo(
+    ...neck(1.065, -0.15),
+    ...neck(1.115, -width),
+    ...neck(1.205, -width)
+  );
   tail.lineTo(...neck(1.344, -width));
   tail.bezierCurveTo(
     ...neck(1.409, -width),
     ...neck(1.409, width),
     ...neck(1.344, width)
   );
-  tail.lineTo(...neck(1.084, width));
+  tail.lineTo(...neck(1.25, width));
   tail.bezierCurveTo(
-    ...neck(1.012, width),
-    ...neck(1.009, 0.173),
-    ...neck(0.926, 0.173)
+    ...neck(1.145, width),
+    ...neck(1.115, 0.088),
+    ...neck(0.982, 0.104)
   );
-  tail.bezierCurveTo(...neck(0.712, 0.173), ...neck(0.587, 0.154), ...far);
+  tail.bezierCurveTo(...neck(0.79, 0.082), ...neck(0.612, 0.115), ...far);
   tail.closePath();
   // Same twenty flats as the staff. The visible rim at the pivot
   // is roughly 21 px across in DTK 27. The underside is inferred.
@@ -490,9 +496,11 @@ export function indexWheel() {
     0.18,
     "brass",
     0,
-    transferPhase
+    transferPhase,
+    // DTK 18 and 19 show the same warm face on both sides of the
+    // former raised ring boundary. Fit the wheel directly to its staff.
+    { windows: [recorderBore(0.25)] }
   );
-  ring(0, 0, 2.46, minuteIndex.pinion * 0.72, 0.37, 0.055, "steel");
   // A reduced pivot enters each of the two independent bridges.
   disc(0, 0, 2.162, 0.25, 1.198, "chrome");
   disc(0, 0, 2.068, 0.056, 0.112, "polish", 0.006);
@@ -501,7 +509,10 @@ export function indexWheel() {
   // The open collar accommodates the inferred spring travel on reset.
   // Between the fork (2.257) and the runner backing (2.474), retain
   // the same 0.003 numerical guard at each face. The seat is inferred.
-  ring(0, 0, 2.26, 0.61, 0.345, 0.211, "silver");
+  const collar = new Shape();
+  collar.absarc(0, 0, 0.61, 0, tau);
+  collar.holes.push(new Path(runnerProfile(0.345, 0.2643)));
+  slab(collar, 2.26, 0.211, "silver", 0, 0, 0, 0, 24);
   // The capsule includes the slab bevel on each side of its outline.
   const [x, y] = fingerTip;
   bar(
@@ -587,13 +598,16 @@ export function dialWorks() {
   part("cannon", -2.19, p.center, 0, "motion");
   // Keep the inner friction land on the centre arbor. The broader
   // stepped tube outside it follows the loose 3861 pinion at 0:42.
-  gear(a.pinion, a.leaves, -2.29, 0.14, "steel", 0, pinionPhase(a), {
+  // DTK 5 shows axial tooth walls at the broad end. Keep the full
+  // overlap with the minute wheel and sink the remainder into the
+  // shallow centre recess. The bearing and upper deck stay closed.
+  gear(a.pinion, a.leaves, -2.29, 0.406, "steel", 0, pinionPhase(a), {
     bore: 0.43,
   });
   ring(0, 0, -3.905, 0.495, 0.384, 1.765, "chrome", 0.008, 96);
-  ring(0, 0, -3.938, 0.577, 0.452, 0.617, "steel", 0.012, 96);
-  ring(0, 0, -2.825, 0.586, 0.46, 0.541, "steel", 0.012, 96);
-  ring(0, 0, -4.173, 0.535, 0.348, 0.277, "polish", 0.01, 96);
+  ring(0, 0, -3.938, 0.618, 0.452, 0.617, "steel", 0.012, 96);
+  ring(0, 0, -2.825, 0.622, 0.46, 0.541, "steel", 0.012, 96);
+  ring(0, 0, -4.28, 0.535, 0.348, 0.384, "polish", 0.01, 96);
   part("motion", -2.2, p.motion);
   // DTK 43 shows daylight through the pinion (about 14 px radius
   // against 122 px to the wheel tips). The sleeve section is inferred.
@@ -1159,9 +1173,13 @@ const bladeSeat = {
   head: 0.892,
   seat: -3.063,
   bore: 0.369,
-  turns: 5,
-  end: -2.063,
+  // DTK 1 shows a short broad section and a narrower projecting end.
+  // The thread count, pilot depth and fit inside the plate are inferred.
+  turns: 3,
+  end: -2.293,
+  pilot: { radius: 0.218, end: -1.879 },
 };
+export const bladePilotBore = [...bladeSeat.feet[0], 0.247];
 const dialSeats = [spacerSeats, hourSeats, settingSeats];
 export const dialBores = dialSeats.flatMap(({ feet, bore }) =>
   feet.map((xy) => [...xy, bore])
@@ -1225,7 +1243,7 @@ function dialBridges() {
     }
   };
   const fastener = (
-    { feet, head: r, seat, bore: pilot, turns, end },
+    { feet, head: r, seat, bore, turns, end, pilot },
     index,
     a,
     title,
@@ -1235,15 +1253,19 @@ function dialBridges() {
     const face = -3.221;
     fitting(x, y, face, r + 0.082, seat - face, title, role);
     const pitch = (end - seat - 0.157) / (turns + 1),
-      root = pilot - 0.092;
+      root = bore - 0.092;
     disc(x, y, seat - 0.04, root, end - seat + 0.04, "steel", 0.013);
     thread(x, y, {
       turns,
       pitch,
       root: root - 0.011,
-      crest: pilot - 0.022,
+      crest: bore - 0.022,
       start: seat + 0.096 + pitch / 2,
     });
+    if (pilot) {
+      const start = end - 0.024;
+      disc(x, y, start, pilot.radius, pilot.end - start, "steel", 0.012);
+    }
     disc(x, y, face + 0.093, r, seat - face - 0.093, "steel", 0.019);
     disc(x, y, face + 0.082, r * 0.972, 0.013, "dark", 0.003);
     const flat = new Shape();
@@ -1271,15 +1293,22 @@ function dialBridges() {
   // underside at 204 s both show the shallow saddle above the heel.
   hours.bezierCurveTo(-6.15, -2.84, -7.66, -3.46, -8.62, -3.73);
   hours.quadraticCurveTo(-9.66, -4.04, -10.58, -3.18);
-  hours.bezierCurveTo(-11.2, -2.68, -11.94, -2.99, -12.42, -4.32);
-  hours.absarc(
-    0,
-    0,
-    13.36,
-    Math.atan2(-4.32, -12.42),
-    Math.atan2(-12.8, 2.96),
-    false
+  // The lobe above the folded slide rounds back into the rim in
+  // DTK 37 and 38. Join the arc tangentially, past the wing screw.
+  hours.bezierCurveTo(-10.99, -2.8, -11.47, -2.49, -12.03, -2.49);
+  hours.bezierCurveTo(-12.73, -2.49, -13.2, -2.95, -13.2, -3.63);
+  const wingAngle = -Math.PI + 0.486;
+  const u = Math.cos(wingAngle);
+  const v = Math.sin(wingAngle);
+  hours.bezierCurveTo(
+    -13.2,
+    -4.51,
+    13.36 * u + 0.74 * v,
+    13.36 * v - 0.74 * u,
+    13.36 * u,
+    13.36 * v
   );
+  hours.absarc(0, 0, 13.36, wingAngle, Math.atan2(-12.8, 2.96), false);
   hours.closePath();
   const shelf = new Shape();
   shelf.moveTo(3.08, -11.396);

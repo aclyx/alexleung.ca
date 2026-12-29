@@ -74,3 +74,33 @@ The radial clearances are 0.01597, 0.01499, 0.01698, 0.03996, 0.01499 and
 0.06901–0.14580 mm across 30 distinct lock angles. The 063 and 064
 shoulders keep 0.008 mm axial play in the 1,304 lock-return samples.
 These are measurements of the educational assembly only.
+
+## Outer wing of the hour bridge · 068
+
+The loose bridge in DTK 38 has a broad, rounded lobe beyond the pivot
+and screw next to the folded slide. The installed edge is harder to
+distinguish from the underlying plate in DTK 37. The revised wing blends
+into the outer arc tangentially. The six holes, adjoining saddle, bearing
+depths and slide motion stay in place.
+
+Run `python scripts/moonwatch/evidence/hour_wing.py` to measure the raw
+GLB. An optional GLB path allows a regression check against an earlier
+export. Fit each view independently to the two screw openings, recorder,
+barrel, hammer and wing post. Compare the six installed and ten detached
+boundary picks with the nearest projected exterior edge in native pixels.
+Positive horizontal errors mean the model stops short of the right edge.
+
+| DTK          | Control RMS | Mean edge error before → after | Right edge before → after |
+| ------------ | ----------: | -----------------------------: | ------------------------: |
+| 37 installed |        4.65 |                   11.74 → 5.30 |            +14.65 → −9.96 |
+| 38 loose     |        6.45 |                  27.84 → 10.54 |            +46.41 → +8.71 |
+
+The different signs matter. Extending the model to the loose extreme
+would worsen the installed comparison. The perimeter was held out of
+registration but informed the contour. One service, parallax and several
+pixels of uncertainty at the installed edge limit the interpretation.
+
+To catch a sharp join, the test also checks tangent changes at 0.3 mm
+intervals around the nose. The exported wing clears the setting bridge by
+0.13228 model mm and the folded slide by 0.03000 at all 18 sampled slide
+positions. Those margins describe the reconstruction only.

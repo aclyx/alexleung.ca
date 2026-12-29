@@ -10,6 +10,8 @@ import fcl
 import numpy as np
 import trimesh
 from assembly import MODEL
+from bank_registration import affine, bridge_controls, pts
+from banking import PINS, surfaces
 from fork_projection import (
     FEATURES,
     OBSERVED,
@@ -85,6 +87,76 @@ class ForkTest(unittest.TestCase):
             print(
                 "sign, area, tail end and area", sign, mask.sum(), point, area, counts
             )
+
+    def test_neck_edges(self):
+        # Independent edges of the dark connected fork at gray 195,
+        # native DTK 27, above the old free-end crop. The camera still
+        # uses only the staff and three jewel tips.
+        observed, _, _ = regions(OFFLINE)
+        cam, shift = camera(self.xy, observed)
+        picks = np.array(
+            [
+                [585, 612],
+                [582, 609],
+                [580, 607],
+                [578, 604],
+                [576, 602],
+                [574, 600],
+                [574, 597],
+                [572, 595],
+            ]
+        )
+
+        def check(parts):
+            mask, _ = project(parts, cam, shift, 0, OFFLINE)
+            edges = np.array(
+                [np.flatnonzero(mask[y, :620])[[0, -1]] for y in range(382, 406, 3)]
+            )
+            errors = np.abs(edges - picks)
+            print("Neck edge mean, max errors, px", errors.mean(0), errors.max(0))
+            # The far bank limits the sweep of the left edge. Test the
+            # mean across both sides, with a separate right-edge bound.
+            self.assertLess(errors.mean(), 4)
+            self.assertLess(errors[:, 1].mean(), 2)
+            self.assertLessEqual(errors.max(), 9)
+
+        check(self.parts)
+        # Straighten the bend by displacing the middle of the tail.
+        # Keep the tip and the controls fixed.
+        straight = []
+        for tag, xy, z, faces in self.parts:
+            if tag == "forkTail":
+                radius = np.linalg.norm(xy, axis=1)
+                w = np.maximum(0, 1 - abs(radius - 0.79) / 0.31)
+                xy = xy + w[:, None] * ([11, 0] @ np.linalg.inv(cam[:2]))
+            straight.append((tag, xy, z, faces))
+        with self.assertRaises(AssertionError):
+            check(straight)
+
+    def test_installed_pin_positions(self):
+        # The two pins never enter the camera fit. A loose-only solution
+        # that turns the tail by -0.14 rad needs the same turn on both
+        # pins to keep the bank angles. Test it on installed views.
+        origin, parts = surfaces()
+        controls = bridge_controls()
+        centers = np.array([parts[tag].bounds.mean(0)[:2] for tag in PINS])
+
+        def misses(angle):
+            c, s = np.cos(angle), np.sin(angle)
+            trial = (centers - origin[:2]) @ [[c, s], [-s, c]] + origin[:2]
+            errors = []
+            for i in (28, 31, 34, 36, 46):
+                row = pts[i]
+                for count in (4, 5):
+                    cam = affine(controls[:count], row[:count])
+                    delta = np.c_[trial, np.ones(2)] @ cam - row[-2:]
+                    errors.append(np.linalg.norm(delta, axis=1))
+            return np.mean(errors, 0)
+
+        current, trial = misses(0), misses(-0.14)
+        print("Mean pin misses at reference resolution", current, trial)
+        self.assertTrue(np.all(current < 2))
+        self.assertTrue(np.all(trial > 6))
 
     def test_free_end(self):
         # Native PDF image 044. Fit only the staff and three stones.
