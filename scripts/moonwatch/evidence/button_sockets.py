@@ -82,7 +82,7 @@ def run():
         cap_x = c[:, :2] @ n
         rod_x = r[:, :2] @ n
         insertion = rod_x.max() - cap_x.min()
-        assert 0.35 < insertion < 0.39, (name, "missing axial overlap", insertion)
+        assert abs(insertion - 0.370) < 1e-5, (name, "missing axial overlap", insertion)
         # Strip off the case. In DTK 0–6 neither bare head has a long
         # projecting pin. Check the extreme against its wide face as
         # well as the original axes, so moving a whole input also fails.
@@ -91,9 +91,9 @@ def run():
         face = rod_x[rr > 0.52].max()
         assert abs(face - (14.77 if side == "upper" else 16.08)) < 2e-5
         assert abs(rod_x.max() - face) < 2e-5, (name, "uncased projection")
-        assert 0.006 < cap_x[cr > 0.50].min() - face < 0.012
+        assert abs(cap_x[cr > 0.50].min() - face - 0.009) < 1e-5
         end = cap_x.min() - rod_x[rr < 0.03].max()
-        assert 0.005 < end < 0.015, (name, end)
+        assert abs(end - 0.009) < 1e-5, (name, end)
         pin_radius = cr[cap_x < face].max()
         # Locate the cylindrical wall between the two socket chamfers.
         bore = (rod_x < face - 0.006) & (rod_x > face - 0.367) & (rr > 0.3)
@@ -102,7 +102,7 @@ def run():
         angles = np.sort(np.arctan2(rim[:, :2] @ t, rim[:, 2] - origin[2]))
         chord = np.max(np.diff(np.r_[angles, angles[0] + 2 * np.pi]))
         radial = inner * np.cos(chord / 2) - pin_radius
-        assert 0.006 < radial < 0.017, (name, radial)
+        assert 0.014 < radial < 0.015, (name, radial)
         assert fcl.distance(cap, rod) > 0.006
         # The shoulder diameter and its case recess must work together.
         # Include the bevel and guard walls, even on the inboard side.
