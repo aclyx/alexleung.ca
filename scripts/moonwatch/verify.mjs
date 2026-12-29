@@ -4388,7 +4388,11 @@ console.log(
 {
   const drum = scene.getObjectByName("barrel");
   for (const [start, end, radii] of [
-    [41, 84, [4.56, 4.86, 5.1]],
+    // Taper the inner stations with the curved ends. The outer
+    // samples now reach the newly exposed edge of the brass cover.
+    [50, 81, [4.56]],
+    [43, 88, [5.1]],
+    [39, 92, [5.46]],
     [107, 143, [5.05, 5.14]],
   ]) {
     for (let i = 0; i < 32; i++) {
