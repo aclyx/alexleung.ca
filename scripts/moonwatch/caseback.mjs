@@ -480,13 +480,15 @@ function drivingWheel(drivePhase) {
   foot.absarc(0, 0, sleeve, outside, tau - outside, false);
   foot.absarc(0, 0, bore, tau - inside, inside, true);
   foot.closePath();
-  slab(foot, 1.721, 0.68, "gold", 0, 0, 0, -Math.PI / 2, 48);
+  // DTK 26. Fit the offset from each face of the web to its bore
+  // separately. The higher hub is opposite the split foot.
+  slab(foot, 1.896, 0.505, "gold", 0, 0, 0, -Math.PI / 2, 48);
   ring(0, 0, 2.394, sleeve, bore, 0.124, "gold", 0.004, 96);
   ring(0, 0, 2.485, 0.57, bore, 0.081, "gold", 0.014, 96);
   ring(0, 0, 2.648, 0.78, bore, 0.085, "gold", 0.022, 96);
-  ring(0, 0, 2.718, 0.71, bore, 0.205, "brass", 0.025, 96);
-  ring(0, 0, 2.908, 0.59, bore, 0.093, "gold", 0.018, 96);
-  ring(0, 0, 2.993, 0.31, bore, 0.045, "brass", 0.008, 96);
+  ring(0, 0, 2.718, 0.71, bore, 0.378, "brass", 0.025, 96);
+  ring(0, 0, 3.081, 0.59, bore, 0.415, "gold", 0.018, 96);
+  ring(0, 0, 3.488, 0.31, bore, 0.045, "brass", 0.008, 96);
 }
 
 // Pixels in the 730-square crop of the upright assembled view. Register
@@ -616,10 +618,11 @@ function bridges() {
   // The arbor seats opposite the hour bridge. The transfer runs on the upper ledge.
   ring(...p.barrel, 1.035, 0.803, 0.698, 0.341, "polish", 0.009, 96);
   ring(...p.barrel, 1.047, 0.71, 0.243, 0.325, "ruby", 0.017, 96);
-  // The fourth staff passes through a jewel below the split drive.
-  // The running clearance and axial section are modeled.
-  ring(...p.fourth, 1.082, 0.653, 0.508, 0.25, "polish", 0.012, 96);
-  ring(...p.fourth, 1.077, 0.522, 0.34, 0.261, "ruby", 0.008, 96);
+  // DTK 29–30. Retain the visible stone diameter and seat the rim
+  // against the upper bore wall. Its depth between the ends of the
+  // fourth pinion and split drive is inferred from DTK 33 and 26.
+  ring(...p.fourth, 1.62, 0.706, 0.508, 0.25, "polish", 0.012, 96);
+  ring(...p.fourth, 1.615, 0.522, 0.191, 0.261, "ruby", 0.008, 96);
   // A round lip remains around the empty pivot in DTK 23 and 28.
   // Keep the whole split shoulder supported at the edge of the well.
   // The exposed radius measures about 0.39 in DTK 21 and 23. Keep the
