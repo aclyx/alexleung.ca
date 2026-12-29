@@ -577,7 +577,7 @@ function hourShank({ seat, bore, shoulder, start, end, turns }) {
   });
 }
 
-function eye(blank, [x, y], radius) {
+function roundOpening([x, y], radius) {
   const hole = new Path();
   for (let i = 0; i < 72; i++) {
     const t = (tau * i) / 72;
@@ -587,7 +587,11 @@ function eye(blank, [x, y], radius) {
     else hole.moveTo(u, v);
   }
   hole.closePath();
-  blank.holes.push(hole);
+  return hole;
+}
+
+function eye(blank, center, radius) {
+  blank.holes.push(roundOpening(center, radius));
 }
 
 const shelfPin = [p.hourLock[0] + lockPort[0], p.hourLock[1] + lockPort[1]];
@@ -602,7 +606,9 @@ export function dialWorks() {
   // overlap with the minute wheel and sink the remainder into the
   // shallow centre recess. The bearing and upper deck stay closed.
   gear(a.pinion, a.leaves, -2.29, 0.406, "steel", 0, pinionPhase(a), {
-    bore: 0.43,
+    // The mouth visible in DTK 5 is wider than the friction bore.
+    // End the counterbore at the existing inner sleeve.
+    windows: [roundOpening([0, 0], 0.476)],
   });
   ring(0, 0, -3.905, 0.495, 0.384, 1.765, "chrome", 0.008, 96);
   ring(0, 0, -3.938, 0.618, 0.452, 0.617, "steel", 0.012, 96);
