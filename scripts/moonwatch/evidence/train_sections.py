@@ -14,7 +14,7 @@ from chrono_bridge import axis, body, distance, solids
 from fork_service import section
 from gears import rotation
 from power_path import angular_step, overlap, radii, teeth
-from supports import links, pieces
+from supports import links, pieces, runner_links
 from test_fork import tip_centres
 
 
@@ -328,7 +328,10 @@ def train(scene):
             print("rejected raised center pinion and lowered center web")
     for name in ("center", "cannon", "runner", "counter", "fourth", "escape", "fork"):
         joints = pieces(scene.subscene(name))[name]
-        assert max(row[5] for row in links(joints)) < 1e-5, name
+        if name == "runner":
+            runner_links(scene, joints)
+        else:
+            assert max(row[5] for row in links(joints)) < 1e-5, name
 
 
 if __name__ == "__main__":

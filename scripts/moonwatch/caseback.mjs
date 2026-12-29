@@ -100,6 +100,7 @@ import {
   contact as tagMesh,
   wheelWindows,
 } from "./geometry.mjs";
+import { runnerProfile } from "./runner-drive.mjs";
 import {
   boltMouth,
   bridgeBlank,
@@ -1547,11 +1548,31 @@ function wheels() {
   port.absarc(1.74, 0.39, 0.744, 0, tau, true);
   const sector = new Path();
   // Measure clockwise from the port, independent of wheel rotation.
-  // The photos resolve the ends near the rim. Keep both walls radial.
   const nearWall = portAngle - MathUtils.degToRad(35.75);
-  const farWall = portAngle - MathUtils.degToRad(168);
-  sector.absarc(0, 0, 2.48, nearWall, farWall, true);
+  // DTK 18. Follow the inward turn in the gold rim before the web
+  // returns at the inside of the sector. Depth is unresolved.
+  const polar = (a, r) => {
+    const angle = portAngle - MathUtils.degToRad(a);
+    return [r * Math.cos(angle), r * Math.sin(angle)];
+  };
+  const farWall = portAngle - MathUtils.degToRad(194.5);
+  sector.absarc(
+    0,
+    0,
+    2.48,
+    nearWall,
+    portAngle - MathUtils.degToRad(164),
+    true
+  );
+  for (let i = 1; i <= 24; i++) {
+    const a = (i * Math.PI) / 24;
+    sector.lineTo(...polar(172 - 8 * Math.cos(a), 2.48 - 0.325 * Math.sin(a)));
+  }
+  sector.absarc(0, 0, 2.48, portAngle - MathUtils.degToRad(180), farWall, true);
   sector.absarc(0, 0, 1.605, farWall, nearWall, false);
+  // Leave room for the fine rim to index by up to one tooth pitch
+  // against the staff. The bore still arrests larger relative turns.
+  const staffBore = new Path(runnerProfile(0.3215, 0.2714, webAngle));
   sector.closePath();
   gear(
     driveRadius,
@@ -1561,12 +1582,28 @@ function wheels() {
     "brass",
     0,
     contact + Math.PI / chronoTeeth.runner - webAngle,
-    { windows: [port, sector], flanks: chronoTooth("runner") }
+    { windows: [port, sector, staffBore], flanks: chronoTooth("runner") }
   );
   ring(0, 0, 2.779, 2.758, 2.616, 0.041, "gold");
   // Pins and the backing plate are below the web, clear of the indexing
   // finger. Their concealed extents are reconstructed from the openings.
-  disc(0, 0, 2.474, 1.787, 0.051, "silver");
+  // Turn the backing and its hub as a single pierced solid. Its raised
+  // center meets the underside of the toothed web around the staff.
+  const backing = new LatheGeometry(
+    [
+      [0.3215, 2.474],
+      [1.767, 2.474],
+      [1.787, 2.494],
+      [1.787, 2.505],
+      [1.767, 2.525],
+      [0.56, 2.525],
+      [0.56, 2.678],
+      [0.3215, 2.678],
+      [0.3215, 2.474],
+    ].map(([r, z]) => new Vector2(r, z)),
+    80
+  );
+  add(backing.rotateX(Math.PI / 2), "silver");
   ring(0, 0, 2.496, 1.791, 1.721, 0.044, "steel");
   for (const [u, v] of [
     [1.47, 0.27],
@@ -1588,7 +1625,27 @@ function wheels() {
   // The hand, heart and staff turn as one. Only the pictured teeth
   // need the small correction that aligns the coupling on engagement.
   tagMesh("runnerStaff", () => {
-    disc(0, 0, 2.155, 0.32, 1.335, "steel");
+    // Preserve the shoulder relief at the upper jewel and the lower
+    // shoulder. The full flats run only between the two 0.045 bevels.
+    const shaft = new ExtrudeGeometry(new Shape(runnerProfile(0.32, 0.264)), {
+      depth: 3,
+      steps: 3,
+      bevelEnabled: false,
+    });
+    const positions = shaft.attributes.position;
+    const levels = [0, 0.045, 1.29, 1.335];
+    for (let i = 0; i < positions.count; i++) {
+      const level = positions.getZ(i);
+      const scale = level === 0 || level === 3 ? 0.275 / 0.32 : 1;
+      positions.setXYZ(
+        i,
+        scale * positions.getX(i),
+        scale * positions.getY(i),
+        levels[level]
+      );
+    }
+    shaft.computeVertexNormals();
+    add(shaft, "steel", 0, 0, 2.155);
     disc(0, 0, 3.476, 0.083, 0.56, "polish", 0.007);
     // DTK 19. Step down near three quarters of the distance from
     // the upper pivot, then again to the existing hand socket.

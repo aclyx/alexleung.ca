@@ -76,6 +76,7 @@ import {
   trainWheel,
   wingPost,
 } from "./geometry.mjs";
+import { runnerProfile } from "./runner-drive.mjs";
 import { thread } from "./train-fasteners.mjs";
 
 export function regulator(blindSeats) {
@@ -506,7 +507,10 @@ export function indexWheel() {
   // The open collar accommodates the inferred spring travel on reset.
   // Between the fork (2.257) and the runner backing (2.474), retain
   // the same 0.003 numerical guard at each face. The seat is inferred.
-  ring(0, 0, 2.26, 0.61, 0.345, 0.211, "silver");
+  const collar = new Shape();
+  collar.absarc(0, 0, 0.61, 0, tau);
+  collar.holes.push(new Path(runnerProfile(0.345, 0.2643)));
+  slab(collar, 2.26, 0.211, "silver", 0, 0, 0, 0, 24);
   // The capsule includes the slab bevel on each side of its outline.
   const [x, y] = fingerTip;
   bar(
