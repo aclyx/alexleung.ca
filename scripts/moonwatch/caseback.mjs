@@ -60,8 +60,7 @@ import {
   returnStudRadius,
   secondsEdge,
   socketRadius,
-  stopPin,
-  stopTip,
+  stopTipAt,
   swingRadius,
   switchArc,
   tau,
@@ -205,17 +204,8 @@ function machineDeck(
     for (const x of [74, 83, 92, 101])
       clear(photoPoint(x, 243), 0.611, 0.58, 2.53);
   }
-  // Cut the balance stop slot along the actual setting lever travel.
-  const end = stopPin(1);
-  for (let i = 0; i <= 8; i++) {
-    const pin = stopPin(i / 8);
-    clear(
-      [pin[0] + stopTip[0] - end[0], pin[1] + stopTip[1] - end[1]],
-      0.223,
-      -0.925,
-      1.73
-    );
-  }
+  // Sweep the folded terminal of the seconds-stop lever around its post.
+  for (let i = 0; i <= 12; i++) clear(stopTipAt(i / 12), 0.25, -0.925, 1.73);
   clear(p.balance, trainDeck ? 0.72 : 0.26, 0, 2.57);
   // The stepped hole continues through every ledge over the seat.
   // The two bridge layers overlap by .002 at the bearing floor.

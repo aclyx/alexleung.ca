@@ -1,0 +1,293 @@
+"""Check exported selector thrust faces and seconds-stop witnesses.
+
+Run from the repo root with assembly.py's dependencies. Pass an optional
+uncompressed GLB path for comparison. Use --old-toe to restore the
+narrow 081 toe from bedce62 in memory as a negative control.
+"""
+
+import argparse
+from collections import defaultdict
+import json
+import subprocess
+
+import fcl
+import numpy as np
+import trimesh
+
+from assembly import MODEL, POSES, shape
+
+
+def pieces(scene, group):
+    """Resolve actual solids within material batches in assembly coordinates."""
+    for node in scene.graph.nodes_geometry:
+        if scene.graph.transforms.parents[node] != group:
+            continue
+        matrix, key = scene.graph[node]
+        mesh = scene.geometry[key].copy().apply_transform(matrix)
+        start = 0
+        meta = scene.graph.transforms.edge_data[group, node]["metadata"]
+        for count in meta["solidFaces"]:
+            yield mesh.submesh(
+                [np.arange(start, start + count)], append=True, repair=False
+            )
+            start += count
+        assert start == len(mesh.faces)
+
+
+def gap(a, b):
+    return fcl.distance(a, b, fcl.DistanceRequest(), fcl.DistanceResult())
+
+
+def check(path, old_toe):
+    controls = json.loads(subprocess.check_output(["node", POSES]))["controls"]
+    scene = trimesh.load_scene(path, process=False)
+    parts = {}
+    origin = {}
+
+    def add(name, group, mesh):
+        center = origin[group] = scene.graph[group][0][:3, 3]
+        parts[name] = group, fcl.CollisionObject(
+            shape(mesh.vertices - center, mesh.faces)
+        )
+
+    def move(pose):
+        for group, obj in parts.values():
+            axial = group in pose["axial"]
+            angle = pose["axial" if axial else "rotation"].get(group, 0)
+            c, s = np.cos(angle), np.sin(angle)
+            obj.setRotation(
+                np.array(
+                    [[1, 0, 0], [0, c, -s], [0, s, c]]
+                    if axial
+                    else [[c, -s, 0], [s, c, 0], [0, 0, 1]]
+                )
+            )
+            xyz = origin[group].copy()
+            if group in pose["translation"]:
+                xyz[:2] = pose["translation"][group]
+            obj.setTranslation(xyz)
+
+    # The yoke's long downward projection at the stem line is distinct
+    # from the return follower near the setting lever.
+    yoke = list(pieces(scene, "yoke"))
+    (toe,) = [
+        m for m in yoke if m.extents[2] > 1 and abs(m.bounds.mean(axis=0)[1]) < 0.5
+    ]
+    (blade,) = [m for m in yoke if m.extents[1] > 5]
+    (follower,) = [
+        m for m in yoke if m.extents[1] < 0.5 and 2 < m.bounds.mean(axis=0)[1] < 3
+    ]
+    add("blade", "yoke", blade)
+    add("follower", "yoke", follower)
+
+    # Two annular flanges straddle the toe. Measure each separately.
+    # The smaller radius between them only restrains radial motion.
+    slider = list(pieces(scene, "slidingPinion"))
+    wind, setting = sorted(
+        [m for m in slider if m.extents[1] > 1 and m.extents[0] < 0.3],
+        key=lambda m: m.bounds[0, 0],
+    )
+    (floor,) = [m for m in slider if 0.8 < m.extents[1] < 1 and m.extents[0] > 0.5]
+    add("winding shoulder", "slidingPinion", wind)
+    add("setting shoulder", "slidingPinion", setting)
+    add("floor", "slidingPinion", floor)
+    left, right = wind.bounds[1, 0], setting.bounds[0, 0]
+    if old_toe:
+        # Replay only the old toe on the present assembly, so the new
+        # stop linkage and poses are identical in both tests.
+        center = toe.bounds.mean(axis=0)[:2]
+        old_x = origin["slidingPinion"][0] - 0.219
+        toe.vertices[:, :2] = (toe.vertices[:, :2] - center) * (
+            0.100 / toe.extents[0]
+        ) + [old_x, 0]
+    add("toe", "yoke", toe)
+    print("groove width / toe width", right - left, toe.extents[0])
+
+    lever = list(pieces(scene, "settingLever"))
+    (flank,) = [m for m in lever if m.extents[1] > 4]
+    add("flank", "settingLever", flank)
+    (spring,) = [m for m in pieces(scene, "yokeSpring") if m.bounds[1, 1] < 3]
+    add("return", "yokeSpring", spring)
+    stop = list(pieces(scene, "balanceStop"))
+    (blank,) = [m for m in stop if m.extents[0] > 5]
+    (journal,) = [m for m in stop if m.bounds[0, 2] < -1]
+    (tip,) = [m for m in stop if m.bounds[1, 2] > 1]
+    blank.merge_vertices()
+    assert blank.is_volume and len(blank.split()) == 1
+    assert np.allclose(tip.bounds[:, 2], [-0.908, 1.700], atol=1e-5)
+    add("blank", "balanceStop", blank)
+    add("journal", "balanceStop", journal)
+    add("tip", "balanceStop", tip)
+    add(
+        "stop body",
+        "balanceStop",
+        trimesh.util.concatenate([m for m in stop if m is not tip]),
+    )
+    add("plate", "plate", trimesh.util.concatenate(list(pieces(scene, "plate"))))
+    add("slider", "slidingPinion", trimesh.util.concatenate(slider))
+    for name in ("stem", "settingGear", "windingPinion"):
+        add(name, name, trimesh.util.concatenate(list(pieces(scene, name))))
+    balance = trimesh.util.concatenate(list(pieces(scene, "balance")))
+    add("balance", "balance", balance)
+    axis = origin["balance"][:2]
+    rim_radius = np.linalg.norm(balance.vertices[:, :2] - axis, axis=1).max()
+    assert abs(rim_radius - 5.56) < 1e-5
+    pivot = origin["balanceStop"]
+    assert np.allclose(journal.bounds.mean(axis=0)[:2], pivot[:2], atol=1e-5)
+    # The terminal is a flat fold. Measure its stock and width along the
+    # two principal axes of its upper horizontal cross section.
+    top = tip.vertices[tip.vertices[:, 2] > 1.65, :2]
+    contour = np.unique(np.round(top, 6), axis=0)
+    _, axes = np.linalg.eigh(np.cov(contour.T))
+    assert np.allclose(np.ptp(contour @ axes, axis=0), [0.110, 0.454], atol=1e-5)
+    obj = {key: value for key, (_, value) in parts.items()}
+    ranges = defaultdict(list)
+    phases = defaultdict(list)
+    for label, pose in controls.items():
+        move(pose)
+        for a, b in (
+            ("slider", "windingPinion"),
+            ("slider", "settingGear"),
+            ("toe", "winding shoulder"),
+            ("toe", "setting shoulder"),
+            ("toe", "floor"),
+            ("toe", "settingGear"),
+            ("toe", "stem"),
+            ("follower", "flank"),
+            ("follower", "return"),
+            ("tip", "balance"),
+            ("blank", "winding shoulder"),
+            ("blank", "setting shoulder"),
+            ("blank", "floor"),
+            ("blank", "stem"),
+            ("journal", "plate"),
+            ("stop body", "balance"),
+        ):
+            ranges[a, b].append((gap(obj[a], obj[b]), label))
+
+        # Forced angular interference identifies which set of teeth
+        # can constrain the pinion. An intermediate pose can
+        # constrain one direction before both flanks are in reach.
+        if label.startswith(("pull", "in")):
+            stem = pose["axial"]["slidingPinion"]
+            for sign in (-1, 1):
+                angle = stem + sign * 0.06 * (2 * np.pi / 12)
+                c, s = np.cos(angle), np.sin(angle)
+                obj["slider"].setRotation(np.array([[1, 0, 0], [0, c, -s], [0, s, c]]))
+                wind = gap(obj["slider"], obj["windingPinion"]) <= 0
+                setting = gap(obj["slider"], obj["settingGear"]) <= 0
+                assert not (wind and setting), label
+                phases[label].append(int(setting) - int(wind))
+
+    for (a, b), values in ranges.items():
+        print(a, "/", b, len(values), min(values), max(values))
+
+    for gear in ("windingPinion", "settingGear"):
+        assert min(ranges["slider", gear])[0] > 0
+    for prefix in ("pull", "in"):
+        order = range(33) if prefix == "pull" else reversed(range(33))
+        sweep = np.array([phases[f"{prefix}{i}"] for i in order])
+        assert (sweep[0] == -1).all() and (sweep[-1] == 1).all()
+        assert (np.diff(sweep, axis=0) >= 0).all()
+        neutral = np.flatnonzero((sweep == 0).all(axis=1))
+        assert len(neutral) > 0
+        print(prefix, "neutral in both directions (indexed from wind)", neutral)
+    # Hand setting slips the cannon against the held train. The watch
+    # resumes as the stop withdraws, including on an ordinary insertion.
+    hold = [controls[f"set{i}"]["rotation"] for i in range(66)]
+    for key in ("balance", "fourth", "center", "windingWheel"):
+        assert all(p[key] == hold[0][key] for p in hold), key
+    assert np.isclose(hold[-1]["cannon"] - hold[0]["cannon"], np.pi / 2)
+    assert controls["in16"]["rotation"]["fourth"] > hold[0]["fourth"]
+
+    # A small radial gap at the groove floor cannot establish availability
+    # of either axial thrust face. Check both throughout the stroke.
+    missing = []
+    for name in ("winding shoulder", "setting shoulder", "floor"):
+        values = ranges["toe", name]
+        assert min(values)[0] > 0.005, name
+        if name == "floor":
+            assert max(values)[0] < 0.016
+        elif max(values)[0] >= 0.012:
+            missing.append(name)
+    for pair in (("toe", "stem"), ("toe", "settingGear"), ("stop body", "balance")):
+        assert min(ranges[pair])[0] > 0.005, pair
+    for pair in (("follower", "flank"), ("follower", "return"), ("journal", "plate")):
+        assert 0 < min(ranges[pair])[0] <= max(ranges[pair])[0] < 0.014, pair
+    for name in ("winding shoulder", "setting shoulder"):
+        values = ranges["blank", name]
+        assert 0.005 < min(values)[0] <= max(values)[0] < 0.020, name
+    for name in ("floor", "stem"):
+        assert min(ranges["blank", name])[0] > 0.005
+    assert min(ranges["tip", "balance"])[0] > 0
+    rim = {key: value for value, key in ranges["tip", "balance"]}
+    assert all(rim[key] < 0.01 for key in rim if key.startswith("set"))
+    assert all(rim[key] > 0.4 for key in rim if key.startswith("wind"))
+
+    # The independent assembly projection covers the complete stroke.
+    # The rendered gap may vary slightly with the faceted rim, but the
+    # stationary post and direction of the rocker must never switch.
+    assert all("balanceStop" not in pose["translation"] for pose in controls.values())
+    for prefix, sign in (("pull", 1), ("in", -1)):
+        labels = [f"{prefix}{i}" for i in range(33)]
+        angles = [controls[k]["rotation"]["balanceStop"] for k in labels]
+        assert (np.diff(angles) * sign > 0).all()
+        assert (np.diff([rim[k] for k in labels]) * sign < 0.004).all()
+    move(controls["pull0"])
+    assert gap(obj["blank"], obj["tip"]) <= 0
+    assert gap(obj["blank"], obj["journal"]) <= 0
+    # Catch a missing receiver, floating shaft or absent floor. Each
+    # displacement starts from the true centre and moves only the journal.
+    for offset in (
+        [0.022, 0, 0],
+        [-0.022, 0, 0],
+        [0, 0.022, 0],
+        [0, -0.022, 0],
+        [0, 0, -0.012],
+    ):
+        obj["journal"].setTranslation(pivot + offset)
+        assert gap(obj["journal"], obj["plate"]) <= 0, offset
+
+    # Counterfactual overtravel in either direction must hit the intended
+    # shoulder before the opposite shoulder or the groove floor.
+    misses = []
+    for label in ("pull0", "pull16", "pull32", "in16", "in32"):
+        move(controls[label])
+        assert gap(obj["toe"], obj["blade"]) <= 0
+        for sign, side, other in (
+            (-1, "winding shoulder", "setting shoulder"),
+            (1, "setting shoulder", "winding shoulder"),
+        ):
+            obj["blank"].setTranslation(pivot + [sign * 0.020, 0, 0])
+            assert gap(obj["blank"], obj[side]) <= 0, (label, side)
+            assert (
+                gap(obj["blank"], obj[other]) > 0
+                and gap(obj["blank"], obj["floor"]) > 0
+            )
+            obj["toe"].setTranslation(origin["yoke"] + [sign * 0.012, 0, 0])
+            if gap(obj["toe"], obj[side]) > 0:
+                misses.append((label, side))
+            assert gap(obj["toe"], obj[other]) > 0 and gap(obj["toe"], obj["floor"]) > 0
+    print("Missed thrust faces after 0.012 model mm overtravel", len(misses), "of 10")
+    move(controls["pull32"])
+    center = pivot + obj["tip"].getRotation() @ (tip.bounds.mean(axis=0) - pivot)
+    direction = origin["balance"] - center
+    direction[2] = 0
+    direction /= np.linalg.norm(direction)
+    for name in ("tip", "stop body"):
+        obj[name].setTranslation(obj[name].getTranslation() + 0.012 * direction)
+    assert gap(obj["tip"], obj["balance"]) <= 0
+    assert gap(obj["stop body"], obj["balance"]) > 0
+    print("Forced stop overtravel hits only the model tip")
+    if missing or misses:
+        raise ValueError(
+            f"Yoke cannot reach both axial shoulders within 0.012 model mm: {missing}, {misses}"
+        )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("model", nargs="?", default=MODEL)
+    parser.add_argument("--old-toe", action="store_true")
+    args = parser.parse_args()
+    check(args.model, args.old_toe)

@@ -18,6 +18,7 @@ import {
   ribbonIndices,
   springDatum,
   springSpec,
+  stopPivot,
   tau,
   thirdSeatDrop,
   toothFlanks,
@@ -92,7 +93,7 @@ const crescent = outline([
   [7.37, -0.11],
   [5.77, -3.08],
 ]);
-const mouths = [...throughBores, ...seats, ...recesses];
+const mouths = [...throughBores, ...seats, ...recesses, [...stopPivot, 0.227]];
 const pocket = trainPocket();
 bed(13.2, -1.12, 0.07, "brushed", 0, mouths, [pocket]);
 bed(13.2, -1.064, 0.064, "pearls", 0, mouths, [

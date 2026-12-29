@@ -25,8 +25,9 @@ import {
   resetStroke,
   ribbonIndices,
   springSpec,
-  stopPin,
+  stopPivot,
   stopTip,
+  stopTipAt,
   takeUp,
   trainLevels,
   type Clock,
@@ -1836,8 +1837,10 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
             .add(node.position);
       }
       if (id === "balanceStop") {
-        const [px, py] = stopPin(1);
-        p.set(stopTip[0] - px, stopTip[1] - py, 1.58).add(node.position);
+        const [x, y] = stopTipAt(0);
+        p.set(x - stopPivot[0], y - stopPivot[1], 1.58)
+          .applyQuaternion(node.quaternion)
+          .add(node.position);
       }
       if (winding(v) && id === "slidingPinion") p.z = node.position.z + 0.68;
       if (settingView(v)) {

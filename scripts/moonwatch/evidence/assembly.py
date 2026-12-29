@@ -216,6 +216,7 @@ def audit():
         contacts = defaultdict(list)
         measured = {}
         supports = {
+            ("balanceStop", "slidingPinion"): .012, ("balanceStop", "plate"): .011,
             ("stem", "slidingPinion"): .009, ("yokeSpring", "yoke"): .014,
             ("settingLever", "stem"): .012, ("settingLever", "yoke"): .012,
             ("yoke", "slidingPinion"): .016, ("click", "bridge"): .006,
@@ -296,16 +297,25 @@ def audit():
                     contacts[pair].append(label)
         for pair, values in ranges.items():
             print("Support", *pair, len(values), min(values), max(values))
-        # The stud travels on a circular arc. Project its displacement
-        # onto the rim using the fitted angle and nominal pad/rim radii.
-        # Compare both sweeps to the analytic gap, including the middle.
+        # The stop now rotates around a post. Project the full width of
+        # its upturned face against the nominal balance circle, including
+        # the terminal corner that is closest during most of the pull.
+        from scipy.spatial import ConvexHull
+        stop = trimesh.util.concatenate(groups["balanceStop"])
+        top = stop.vertices[stop.vertices[:, 2] > 1.4, :2]
+        tip = top[ConvexHull(top).vertices] - centers["balanceStop"][:2]
+        lengths = np.roll(tip, -1, axis=0) - tip
+        d = centers["balance"][:2] - centers["balanceStop"][:2]
         for prefix in ("pull", "in"):
             errors = []
             for i in range(33):
                 label = f"{prefix}{i}"
-                x, y = samples["controls"][label]["translation"]["balanceStop"]
-                u, v = samples["controls"]["pull32"]["translation"]["balanceStop"]
-                predicted = math.hypot(x-u-.824*5.352, y-v-math.sqrt(1-.824**2)*5.352)-5.35
+                angle = samples["controls"][label]["rotation"]["balanceStop"]
+                c, s = math.cos(angle), math.sin(angle)
+                delta = np.array([[c, s], [-s, c]]) @ d - tip
+                u = np.sum(delta * lengths, axis=1) / np.sum(lengths ** 2, axis=1)
+                nearest = delta - np.clip(u, 0, 1)[:, None] * lengths
+                predicted = np.linalg.norm(nearest, axis=1).min() - 5.56
                 actual = measured[label, "balanceStop"]
                 errors.append(abs(actual - predicted))
                 if actual <= 0 or errors[-1] > .007:
@@ -314,7 +324,7 @@ def audit():
             print(prefix, "balance to stop", ends, "max projection error", max(errors))
             if prefix == "in":
                 ends.reverse()
-            if not (.41 < ends[0] < .42 and .215 < ends[1] < .224 and ends[2] < .01):
+            if not (1.099 < ends[0] < 1.107 and .51 < ends[1] < .518 and ends[2] < .01):
                 raise ValueError("Stop blade does not reach and release the rim")
         for cam in ["heart","minuteHeart"]:
             for key in ("start0", "zero38", "zero58"):
@@ -337,8 +347,7 @@ def audit():
                 raise ValueError(f"Check cover clearance {pair}")
         if contacts.get(("brake","hammerFeet")):
             raise ValueError("Brake fouls hammer")
-        joins = {("balanceStop","settingLever"),
-                 ("settingLever","stem"),
+        joins = {("settingLever","stem"),
                  ("hourHammer","hourRecorder")}
         print("Pairs in full assembly",len(set(pairs)|cross), "of",len(assembled)*(len(assembled)-1)//2)
         for pair in sorted(cross-joins):

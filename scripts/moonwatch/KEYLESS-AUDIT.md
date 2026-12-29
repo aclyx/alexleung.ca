@@ -1,0 +1,91 @@
+# Winding, setting and seconds stop · 069–083
+
+Baseline `bedce62`. All lengths below are in model millimetres unless labelled in pixels. The supplied PDF of [DTK’s 3861 teardown](https://ameblo.jp/t-watch-blog/entry-12959707282.html), the [stored locations](PHOTO-INDEX-31.csv) and the video crops used by [revision 23](REVISION-23.md) document a single service. Images 048, 051–053 and 059–063 in the PDF extraction correspond to DTK 31, 34–36 and 42–46 in the repository.
+
+## What changed and why
+
+In the two installed views the stop has its own round post, a fork at the stem, a narrow flat and a small rectangular tab. The loose part on page 12 carries the post, both unequal horns and a bent terminal. The caption identifies a seconds-stop lever absent from 1861 and 861. After removal the pinions remain beside the empty channel. On page 13 the opposite face shows the yoke crossing the sliding pinion and the spring loop held around a separate post. The loose yoke and spring on page 14 have distinct outlines.
+
+The old stop translated with an extra spur and long vertical driver on the setting lever. Seven bars, a cylindrical riser and a round pad approximated the stop. These were modelling choices. The new export removes that spur and driver. A single forked blank rotates on its own post. A flat return represents the bent end of that same lever. It swings through a relief cut along its arc.
+
+The narrow horn lines up with the sliding pinion in both installed photographs. The model seats it in the groove opposite the yoke, which provides a route for force in either direction. This is a **functional inference**. The pinion partly hides the contact in the photographs. The rocker angle follows the groove position. A prescribed hold at full pull stops the oscillator with a small graphical clearance. The video does not verify the actual contact sequence, lever deflection, friction, or the reaction at the other horn. No measured clearance is available for the watch.
+
+## Parts and their limits
+
+| Group                           | Recorded 3861 evidence                                                                                                            | Representation and open questions                                                                                                                                                                  |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 069 setting bridge              | Installed plate in DTK 39, loose forked plate and two screws in 41, exposed works in 42                                           | Plate, posts, screws and two-seat finger. The split between a rigid cover and a rocking finger approximates local flexure. The lower screw position remains uncertain.                             |
+| 070 crown                       | The archived Monochrome 03 end view supports 24 flutes.                                                                           | Scalloped rim, signature, collar and socket. The previous audit found deeper flutes in projection. The thread and seal stack remain unverified.                                                    |
+| 071 stem                        | DTK 31, 34, 36 and loose 44 show steps, flats and a pilot.                                                                        | The model has a journal, groove, square and pilot. The page 10 caption identifies the loose cylinder as the stem release. A fixed insert on 002 is a candidate. The model lacks a working release. |
+| 072 winding pinion              | The [loose outer rim](REVISION-8.md) supports 14 teeth.                                                                           | Round bore, sleeve, flanges and opposing face coupling. The 12 dogs and symmetrical flanks are inferred.                                                                                           |
+| 073 sliding pinion              | Groove, toothed end and coupling in DTK 36 and 44                                                                                 | The square sleeve retains the shaft while sliding between two meshes. Both 12-tooth profiles and the unseen groove section are model fits.                                                         |
+| 074 winding wheel               | Pierced wheel in DTK 30 and [loose rim analysis](REVISION-69.md)                                                                  | 43-tooth ring about a fixed four-port centre. The offset sleeve is inferred. Port position and attachment remain uncertain.                                                                        |
+| 075 ratchet                     | Dark wheel in DTK 31 and 33                                                                                                       | A 56-tooth ring with square arbor drive. The retention and axial play are unresolved.                                                                                                              |
+| 076 click and 077 spring        | The underside on page 10 shows a slotted pivot, short pawl and narrow strip.                                                      | Rocking pawl, round nose and rigid return leaf. The exact tooth contact, leaf attachment, flexure and preload are unresolved.                                                                      |
+| 078 setting wheel and 079 idler | Two mounted wheels in DTK 42 and two loose candidates in 43                                                                       | Two 14-tooth wheels, one on the recorder pipe and one on a post. The respective 0.605 and 0.140 web thicknesses and which loose face is up remain uncertain.                                       |
+| 080 setting lever               | Broad paddle and pivot in DTK 42–43                                                                                               | A stud engages the stem groove. The paddle bears on the yoke and indexes the cover. The unsupported long stop driver was removed.                                                                  |
+| 081 yoke                        | A narrow dark arm crosses the selector in DTK 42. A detached part in 43 has a round eye, scalloped flank and slender rounded tip. | The blade rocks around a post. Its groove end is a fitted contact envelope. The hidden section could be a folded toe, stud or prongs.                                                              |
+| 082 return spring               | A loop surrounds the next post in 42. Two diverging, differently bent legs are visible in 43.                                     | The model uses a 0.053 flat section rocking as one rigid piece. One end follows the yoke stud. The reaction at the other leg is missing. Stock shape and loaded curvature are unresolved.          |
+| 083 seconds stop                | Installed 31 and 34, detached 35, open channel 36                                                                                 | A forked blade, shoulder, journal and flat folded terminal. Horn contact, length of the lower journal, depth of the plate seat, height and bend radius remain inferred.                            |
+
+## Registration
+
+The fixed screws of 069 use the local frame of the spring root. Applying its exported translation of (−7.42, 2.716) corrects the lower screw miss in DTK 0 from 199.931 to 14.275 px. The repeat crop gives 14.078 px and the upper screw misses by 22.061 px. These are changes to the measurement alone.
+
+The [underside fit](evidence/underside.mjs) accepts the actual JPEGs from PDF pages 10 and 13. The setting lever and yoke pivots miss by 14.98 and 14.49 px on the 800-pixel image. The yoke miss varies from 6.84 to 30.00 px with pairs of controls. In a separate 1080-pixel coordinate replay using the centre, motion wheel and both setting wheels, the archived pointers to the blade and lever fall within their footprints. The return spring pointer misses by 14.20 px, or 9.85–18.41 px omitting one control at a time. A pointer beside a thin wire is insufficient evidence for moving the post.
+
+For the stop, the [registration script](evidence/keyless_registration.py) uses seven staff locations and six fixing centres, transferred from DTK 46 to 31, and a separate fit to 34. The selectors and stop do not set the cameras. The RMS fit errors are 5.85 and 5.40 px on the 800-pixel PDF images. The old origin is the centre of the proposed setting-lever driver. The revised origin is the blade pivot. Only DTK 34 exposes the terminal. The comparison uses the winding position and assumes a common projection plane. The actual crown position and parallax are uncertain.
+
+| Feature in PDF pixels        | Before | After |
+| ---------------------------- | -----: | ----: |
+| DTK 31 origin to post        |  95.33 | 10.88 |
+| DTK 34 origin to post        |  96.22 |  9.90 |
+| DTK 34 terminal centre       |  52.91 |  8.60 |
+| DTK 31 mean upper-edge error |  14.32 |  7.82 |
+| DTK 34 mean upper-edge error |  12.39 |  6.40 |
+
+Each upper-edge score averages absolute vertical errors at four columns along the long arm, using a grayscale crossing of 150/255. Varying the threshold to 130 and 170 gives 14.00–14.70 before and 7.50–8.20 after for DTK 31, and 12.03–12.79 before and 6.13–6.80 after for DTK 34. At the fork the horn and the long arm can cross the same image column. Measure the connected section on the arm side. Leaving one registration control out gives 8.91–10.70 px for the revised post in DTK 34. Its archived blade pointer is now 0.77 px outside the projected material at original 1080-pixel scale, previously inside. DTK 34 informed the construction, so the scores are fit diagnostics only.
+
+The largest unresolved shape discrepancy is the short horn. On the loose lever from page 12 its apparent reach relative to the long arm is about 0.20 (74/367 px). The model needs about 0.36 to reach the groove. The post and bent end sit at different heights in the photograph. A side view or both crown detents on a second 3861 could distinguish foreshortening from a different actuation path.
+
+## Restoring thrust at 081
+
+The original whole-pair check reported a small gap between the yoke and sliding pinion. Its witness was the **floor** of the groove, 0.00700–0.01370 away. This does not test axial drive. In `bedce62` the pinion moved 0.540 in lockstep with a 0.100-wide toe inside a groove 0.36388 wide. Direct distances to the two thrust shoulders were 0.06000–0.06019 and 0.20388–0.20407. Every one of ten forced 0.012 axial displacements missed.
+
+The revised toe is centred between the existing shoulders at −0.329 and +0.03488 relative to the pinion axis. Its depth, the yoke pivot, the original angular travel and both crown positions are unchanged. The fit targets 0.008 play at each side, comparable to the stem-to-lever play. The 0.348 width is derived from the **model** groove. The round envelope is still a proxy. The photos cannot distinguish a pin from a folded tongue or prongs. The animation prescribes the motion and does not simulate backlash or torque.
+
+| Exported gap          |        Original |         Revised |
+| --------------------- | --------------: | --------------: |
+| Winding shoulder      | 0.06000–0.06019 | 0.00800–0.00839 |
+| Setting shoulder      | 0.20388–0.20407 | 0.00788–0.00883 |
+| Groove floor          | 0.00700–0.01370 | 0.00700–0.01000 |
+| Stem minimum          |         0.14744 |         0.14729 |
+| Setting wheel minimum |         0.38660 |         0.19283 |
+
+The mandatory thrust test imposes 0.012 displacement in each direction on the toe in five selector positions. All ten revised probes reach the intended shoulder and clear both the opposite side and the floor. The displacement is slightly larger than the target play to allow for the small arc of the yoke and the faceted round end. It is a regression bound only.
+
+## Mechanical checks
+
+The stem moves outward 0.666 and the sliding pinion moves inward 0.540. Their square engagement remains 0.76388 long with 0.006 across each flat. In the 33 samples each way, forcing the sliding pinion through 6% of a pitch in each direction reaches neither mate at positions 9–22 when counted from the winding end. At both endpoints it reaches only the intended mate. The ordinary sweep remains clear. During the 15-minute setting demonstration the cannon turns a quarter turn while the balance, fourth, centre and winding wheel stay still. The fourth resumes during insertion. These are animation states. They do not establish physical engagement timing.
+
+The follower clears the lever by 0.00536–0.00782 and the return toe by 0.00901–0.01228. The rocker pivot is at (−9.12, 3.13). Its journal ends at Z −1.093 in a blind bore, clearing the plate by 0.007. The flat lies at −0.920 to −0.810. The folded end rises to 1.700. Across 360 poses the horn clears the two shoulders by 0.00714–0.01638 and 0.00685–0.00931. The rocker rotates 11.90°. The terminal clears the balance by 0.00497–1.10312. The minimum need not occur at full pull because the rim is faceted. The rest of the lever remains more than 2.24 away from the balance.
+
+The tests force the horn 0.020 toward each shoulder, displace the journal 0.022 sideways in four directions and push it 0.012 into the bore floor. Every probe must hit the intended face. Forcing the stop 0.012 toward the balance at full pull must hit only the terminal. The assembly test projects the full width of the exported terminal against the 5.56 nominal rim radius. It includes the leading corner during the pull. A circular pad cannot substitute for the new flat end.
+
+The existing `gears.py` found no intersections or missed flank probes over 17 pairs, 142,016 sampled configurations and 284,032 imposed displacements. It tests the sliding pinion against each engaged gear, independently of the axial selector. Pitch flank checks cannot determine who moved the pinion. The continuity replay found no jumps in 81,000 push-back and 81,000 re-pull samples.
+
+Run from the repository root with the [assembly dependencies](evidence/assembly.py) and SciPy and Pillow for the photographic registration helpers.
+
+```sh
+node scripts/moonwatch/evidence/registration.mjs
+node scripts/moonwatch/evidence/underside.mjs
+node scripts/moonwatch/evidence/continuity.mjs
+python scripts/moonwatch/evidence/keyless_registration.py
+python scripts/moonwatch/evidence/keyless_contact.py
+python scripts/moonwatch/evidence/selector.py
+python scripts/moonwatch/evidence/gears.py
+# Negative control, expected to fail all ten thrust probes
+python scripts/moonwatch/evidence/keyless_contact.py --old-toe
+```
+
+For the paired image scores, extract the supplied teardown with `pdfimages -j` into an empty directory using the prefix `img`. Pass that directory as `--photos` to the registration script. Without the PDF, the stored landmark checks still run. To repeat the original projection, save the output of `git show bedce62:public/assets/moonwatch/movement.glb` to a separate file and pass its path as the positional argument.

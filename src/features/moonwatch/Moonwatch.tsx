@@ -306,7 +306,7 @@ const tabs: [Mode, typeof FiBox][] = [
 ];
 const callouts: Record<string, string> = {
   crown: "Crown",
-  balanceStop: "Stop spring",
+  balanceStop: "Stop lever",
   heart: "Seconds",
   minuteHeart: "Minutes",
   hammer: "Hammer",
@@ -3225,15 +3225,15 @@ export function Moonwatch() {
                         : "The pin is in the winding notch. The sliding pinion drives the winding pinion, which turns the crown wheel and ratchet."
                       : hacking
                         ? display.setting
-                          ? "The stop spring presses against the gold rim. The balance cannot swing, so the escapement holds the gear train still. Push the crown in to see the gap reopen."
-                          : "Pull the crown and watch the end of the spring rise against the lower edge of the balance. Stopping the chronograph alone leaves the balance running."
+                          ? "At full pull the bent end of the stop lever reaches the balance rim. The model holds the train still with a small display gap. Push the crown in to release the balance."
+                          : "Pull the crown and watch the stop lever pivot toward the balance rim. In the model, the sliding pinion moves its short horn. Stopping the chronograph alone leaves the balance running."
                         : handSetting
                           ? display.setting
                             ? "The setting wheels turn the minute wheel. Its teeth turn the cannon pinion and minute hand. Its smaller pinion turns the hour wheel. The hour hand moves one twelfth as far."
                             : "The center arbor drives the cannon pinion and minute hand. The minute wheel reduces that motion for the hour hand. Pull the crown to see the setting wheels take over."
                           : crownMode
                             ? display.setting
-                              ? "The setting lever moves the yoke, which slides the pinion from winding to setting. The stop spring holds the balance. Turn the crown to move both hands through the minute wheel while the small seconds hand stays still."
+                              ? "The setting lever moves the yoke, which slides the pinion from winding to setting. The stop lever holds the balance. Turn the crown to move both hands through the minute wheel while the small seconds hand stays still."
                               : `The stem drives the crown wheel and the ratchet on the barrel arbor. Each full turn adds ${minutesPerWind} simulated minutes. On release, the click holds the last complete tooth. The reserve can settle just below 50 hours.`
                             : dial && mode === "Explore"
                               ? "Tilt the dial to see the raised metal Ω above the printed lettering. The black plate has three openings. The white plate below carries the scales for small seconds, elapsed minutes and elapsed hours."

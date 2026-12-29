@@ -1056,15 +1056,17 @@ function upperLink(
     angle: strokeContact(start, 1).angle * ease(stroke, 0.02, 0.255),
   };
 }
-// The stop blade follows the pin at the end of the setting lever.
-// Its terminal pad meets the lower edge of the balance in the setting position.
+// DTK 31 and 34–36 show an independent pivot and a horn beside the
+// sliding pinion. The groove engagement, pivot depth and bend are inferred.
 export const balanceRadius = 5.56;
-export const stopPad = 0.17;
-// Dial-side setting lever and yoke are above the stem line at 4:52.
-// The stud travels with the stem. The opposite arm drives the stop blade.
+export const stopPivot: Point = [-9.12, 3.13];
+export const stopHorn: Point = [
+  keyless.slidingAxis - 0.147 - stopPivot[0],
+  0.494 - stopPivot[1],
+];
+export const stopHalfThickness = 0.055;
+export const stopFace = Math.acos(0.72);
 export const settingPivot: Point = [-12.43, 2.12];
-// From the dial-side setting lever to the post of the stop blade.
-export const stopArm: Point = [-1.27, 0.555];
 // Register the exposed yoke and its spring to the two setting wheels.
 // The stem release plunger in the detached rear bridge is separate.
 export const yokePivot: Point = [-9.73, 6.19];
@@ -1146,18 +1148,28 @@ function yokeReturnAngle(angle: number) {
   const reach = (d * d + r * r - (stud + radius + gap) ** 2) / (2 * d * r);
   return Math.atan2(dy, dx) + Math.acos(reach) - Math.atan2(toe[1], toe[0]);
 }
-export function stopPin(lift: number): Point {
-  const a = settingAngle(lift);
+// Keep the narrow horn centred between the pinion shoulders as it
+// traverses the groove. The opposite end swings toward the balance.
+export function stopAngle(lift: number) {
+  const [x, y] = stopHorn;
+  return (
+    Math.asin((x + keyless.selectorTravel * lift) / Math.hypot(x, y)) -
+    Math.atan2(x, -y)
+  );
+}
+const stopReach = balanceRadius + stopHalfThickness + 0.002;
+export const stopTip: Point = [
+  pivots.balance[0] - Math.cos(stopFace) * stopReach,
+  pivots.balance[1] - Math.sin(stopFace) * stopReach,
+];
+export function stopTipAt(lift: number): Point {
+  const a = stopAngle(lift) - stopAngle(1);
+  const [x, y] = [stopTip[0] - stopPivot[0], stopTip[1] - stopPivot[1]];
   return [
-    settingPivot[0] + stopArm[0] * Math.cos(a) - stopArm[1] * Math.sin(a),
-    settingPivot[1] + stopArm[0] * Math.sin(a) + stopArm[1] * Math.cos(a),
+    stopPivot[0] + x * Math.cos(a) - y * Math.sin(a),
+    stopPivot[1] + x * Math.sin(a) + y * Math.cos(a),
   ];
 }
-export const stopTip: Point = [
-  pivots.balance[0] - 0.824 * (balanceRadius + stopPad + 0.002),
-  pivots.balance[1] -
-    Math.sqrt(1 - 0.824 ** 2) * (balanceRadius + stopPad + 0.002),
-];
 
 // Nominal distance from a hand staff to its seated hammer face.
 export const seat = 0.8;
@@ -3169,7 +3181,6 @@ export function pose(clock: Clock, replay?: number) {
       upperLever: [pivots.operating[0] + shiftX, pivots.operating[1] + shiftY],
       pawl: [dogX, dogY],
       hammerBolt: bolt,
-      balanceStop: stopPin(lift),
       stem: [-21.42 - lift * keyless.stemTravel, 0],
       crown: [-21.42 - lift * keyless.stemTravel, 0],
       slidingPinion: [keyless.slidingAxis + keyless.selectorTravel * lift, 0],
@@ -3209,6 +3220,7 @@ export function pose(clock: Clock, replay?: number) {
       settingGear,
       click,
       clickSpring: clickSpringAngle(click),
+      balanceStop: stopAngle(lift),
       settingLever: settingAngle(lift),
       settingBridge: settingSpringAngle(lift),
       yoke: yokeAngle(lift),
