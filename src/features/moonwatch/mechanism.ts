@@ -55,9 +55,16 @@ export function onBack(x: number, y: number): Point {
 }
 // Register the two jewel bearings separately on the loose and installed
 // pallet bridge. Keep the balance-to-roller working distances (REVISION-51).
-const forkRegistration = -0.042;
+// Fit the fourth-to-escape bearing triangle together with the two
+// same-staff pinion ratios. Rotate the complete pallet assembly about
+// the fixed balance. See TRAIN-BEARINGS.md for the held-out plate views.
+export const regulatorTurn = (-5 * tau) / 360;
 const balanceAxis: Point = [2.2156954, 7.5314602];
-function registerRegulator(x: number, y: number, angle: number): Point {
+export function registerRegulator(
+  x: number,
+  y: number,
+  angle = regulatorTurn
+): Point {
   const c = Math.cos(angle),
     s = Math.sin(angle);
   const [bx, by] = balanceAxis;
@@ -69,13 +76,13 @@ export const pivots = {
   // proxy for the barrel axis. See REVISION-9.md.
   barrel: [-2.94, -6.24],
   center: [0, 0],
-  // Third from the four plate seats. Intermediate from the five mounted
-  // jewel positions. The plate and upper fits disagree in this region.
+  // Third from the four plate seats. DTK 34 gives the intermediate
+  // seat relative to the fourth and escape bearings.
   third: [3.926, -1.807],
   fourth: onBack(751, 500),
-  intermediate: [6.866, 3.61],
-  escape: registerRegulator(4.8527471, 6.540376, 0.033),
-  fork: registerRegulator(4.7281236, 8.8576557, forkRegistration),
+  intermediate: [7.063, 3.595],
+  escape: registerRegulator(4.8527471, 6.540376, 0.033 + regulatorTurn),
+  fork: registerRegulator(4.7281236, 8.8576557, -0.042 + regulatorTurn),
   // Midpoint of two local bearing fits. See evidence/recorder.py.
   transfer: [-3.468, 1.882],
   motion: [-2.18, 3.2],

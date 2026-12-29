@@ -13,9 +13,11 @@ All DTK numbers use zero-based article order in [dtK's 3861 service](https://ame
 
 ## Spacer, jewel openings and dial controls
 
+The table records the spacer and blade revision. See [the subsequent train fit](TRAIN-BEARINGS.md) for the relocated first fixing, its pilot wall and updated window and port measurements.
+
 Fit the three fixing centers and central opening, then measure the remaining contours on each image. Intersection over union (IoU) compares projected enclosed areas, with 1 meaning exact coincidence. The picks in [dial_blade.py](evidence/dial_blade.py) are independent of generator coordinates. The fitted outlines are evaluated on the same service that informed the edits.
 
-| Held-out feature                                       |        Earlier export |       Current export |
+| Held-out feature                                       |        Earlier export |       Blade revision |
 | ------------------------------------------------------ | --------------------: | -------------------: |
 | DTK 0 window area / traced opening                     |                 1.563 |                1.223 |
 | DTK 1 window area / traced opening                     |                 1.758 |                1.376 |

@@ -1148,7 +1148,10 @@ report(
 // Keep source C visible above because its oblique fit disagrees with DTK.
 for (const [name, target, max] of [
   ["third", [3.92585, -1.807225], 0.03],
-  ["intermediate", [6.866, 3.61], 0.03],
+  // DTK 34 bend with the DTK 27 escape ratio. Retain both earlier
+  // observations as residual bounds. See TRAIN-BEARINGS.md.
+  ["intermediate", [7.063, 3.595], 0.003],
+  ["intermediate", [6.866, 3.61], 0.2],
   ["intermediate", [7.003255, 3.347415], 0.31],
 ]) {
   const [x, y] = pivot(name);
@@ -1570,7 +1573,8 @@ const surfaceChecks = [
   // The revised support uncovers the intermediate wheel at the old
   // lip sample. Keep both rays and the adjacent land (REVISION-71).
   ["Wheel beside the balance well", 560, 226, "intermediate", "brass"],
-  ["Floor beside the balance well", 564, 226, "plate", "silver"],
+  ["Spoke over the former floor sample", 564, 226, "intermediate", "brass"],
+  ["Floor beside the balance well", 556, 226, "plate", "silver"],
   ["Balance well lip", 570, 226, "intermediateBridge", "chrome"],
   ["Balance well land", 581, 226, "intermediateBridge", "stripes"],
   ["Former slot now on pivot flat", 606, 289, "bridge", "polish"],
@@ -3634,8 +3638,8 @@ const bridgeBase = scene.getObjectByName("plate"),
     ["bridge", 12.46, -0.47, 0.821, 1.765, 0.12],
     ["levers", -4.16, -2.17, 0.54, 0.383, 0.12],
     ["intermediateBridge", 10.17, 6.53, 0.789, 2.501, 0.12],
-    ["escapeBridge", 2.1738222, 4.9845372, 0.726, 1.18, 0.135],
-    ["escapeBridge", 3.9773993, 11.4895232, 0.726, 1.283, 0.135],
+    ["escapeBridge", 1.9520026, 4.9978785, 0.726, 1.18, 0.135],
+    ["escapeBridge", 4.3156634, 11.320919, 0.726, 1.283, 0.135],
   ];
   const probe = new Raycaster();
   for (const [name, x, y, r, angle, half] of cuts) {
@@ -3978,8 +3982,8 @@ const seatProbe = new Raycaster();
   }
 }
 const receiver = [
-  [pallet, 2.1738222, 4.9845372, 0.301, 1.125],
-  [pallet, 3.9773993, 11.4895232, 0.301, 1.125],
+  [pallet, 1.9520026, 4.9978785, 0.301, 1.125],
+  [pallet, 4.3156634, 11.320919, 0.301, 1.125],
   [support, 10.17, 6.53, 0.321, 1.415],
 ];
 for (const [carrier, x, y, radius, landing] of receiver) {
@@ -4082,8 +4086,8 @@ for (const [x, y, r] of [
   [12.46, -0.47, 0.396],
   [-8.45, 4.695, 0.396],
   ...receiver.map(([, x, y]) => [x, y, 0.366]),
-  [6.16, 7.57, 0.155],
-  [4.12, 7.73, 0.115],
+  [6.14835, 7.22608, 0.155],
+  [4.13006, 7.56327, 0.115],
   [11.55, 5.52, 0.435],
   [8.72, 9.29, 0.454],
   [7.08, 10.04, 0.35],
@@ -4428,9 +4432,9 @@ console.log(
 // The exposed loose part has three circular apertures and a slot.
 // Sample both sides of the fitted edge and the entire slot centerline.
 for (const [x, y, radius] of [
-  [5.751101, 8.055648, 0.43],
-  [4.710022, 7.574785, 0.312],
-  [0.58271, 3.759671, 0.425],
+  [5.7833337, 7.7455224, 0.43],
+  [4.7043063, 7.3572252, 0.312],
+  [0.2601909, 3.9163479, 0.425],
 ]) {
   for (let i = 0; i < 120; i++) {
     const a = (Math.PI * i) / 60;
@@ -4455,8 +4459,8 @@ for (let i = 0; i <= 60; i++) {
   for (const side of [-0.345, -0.26, 0, 0.26, 0.345]) {
     seatProbe.set(
       new Vector3(
-        4.977383 + (0.513721 * i) / 60 + 0.275222 * side,
-        10.028282 - (0.1470696 * i) / 60 + 0.96138 * side,
+        5.1844863 + (0.4989481 * i) / 60 + 0.357965 * side,
+        9.7780839 - (0.1912841 * i) / 60 + 0.933735 * side,
         2
       ),
       new Vector3(0, 0, -1)
