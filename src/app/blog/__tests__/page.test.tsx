@@ -2,8 +2,6 @@ import { render, screen } from "@testing-library/react";
 
 import BlogIndex from "../page";
 
-jest.mock("next/link", () => "a");
-
 jest.mock("@/lib/blogApi", () => ({
   getAllPosts: jest.fn(() =>
     Array.from({ length: 6 }, (_, index) => ({
@@ -40,7 +38,8 @@ describe("BlogIndex", () => {
   it("preserves topic, series, and email discovery alongside the text archive", () => {
     const { container } = render(<BlogIndex />);
 
-    expect(container.querySelector("details")).toBeNull();
+    expect(container.querySelector("details")).not.toHaveAttribute("open");
+    screen.getByText("Topics and series").click();
     expect(screen.getByRole("link", { name: "AI" })).toHaveAttribute(
       "href",
       "/blog/tags/ai/"
@@ -49,10 +48,13 @@ describe("BlogIndex", () => {
       "href",
       "#series-book-notes"
     );
-    expect(container.querySelectorAll("#blog-topic-list")).toHaveLength(1);
-    expect(screen.getByLabelText("Email address")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Subscribe" })
-    ).toBeInTheDocument();
+      screen.getByRole("link", { name: "Get new posts by email" })
+    ).toHaveAttribute("href", "/contact/#subscribe");
+    expect(screen.getByRole("link", { name: "RSS feed" })).toHaveAttribute(
+      "href",
+      "/feed.xml"
+    );
+    expect(screen.queryByLabelText("Email address")).not.toBeInTheDocument();
   });
 });

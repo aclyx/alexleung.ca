@@ -32,8 +32,8 @@ export const desktopTest = baseTest.extend({
   },
 });
 
-// The original navigation, reading, and tool suites exercise the standard
-// document layout. Desktop flows use desktopTest with a fresh visitor profile.
+// Navigation, reading and tool tests use the saved Simple View preference.
+// Desktop and one-off ?view=page visits use desktopTest with a fresh profile.
 export const test = desktopTest.extend({
   page: async ({ page }, use) => {
     await page.addInitScript(() => {

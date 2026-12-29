@@ -5,8 +5,6 @@ import TagArchivePage, {
   generateStaticParams,
 } from "../page";
 
-jest.mock("next/link", () => "a");
-
 jest.mock("@/lib/blogApi", () => ({
   getAllPosts: jest.fn(
     (fields?: string[], options?: { includeUnlisted?: boolean }) => {
@@ -75,34 +73,27 @@ describe("TagArchivePage", () => {
       "/blog/agent-notes/"
     );
     expect(screen.queryByText("Deep Learning Review")).not.toBeInTheDocument();
+    for (const back of screen.getAllByRole("link", { name: "All writing" })) {
+      expect(back).toHaveAttribute("href", "/blog/");
+    }
     expect(
-      screen.getByText(
-        "Notes on coding agents, AI-assisted projects, and questions about AI’s future."
-      )
+      screen.getByRole("heading", { level: 2, name: "2026" })
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "All writing" })).toHaveAttribute(
-      "href",
-      "/blog/"
-    );
 
     const article = screen.getByRole("article");
     const row = within(article).getByRole("link", { name: "Agent Notes" });
     expect(within(article).getAllByRole("link")).toHaveLength(1);
     expect(
-      within(row).getByRole("heading", { level: 2, name: "Agent Notes" })
+      within(row).getByRole("heading", { level: 3, name: "Agent Notes" })
     ).toBeInTheDocument();
-    expect(row.querySelector("img")).toHaveAttribute(
-      "src",
-      "/assets/blog/cover.webp"
-    );
-    expect(row.querySelector("img")).toHaveAttribute("alt", "");
+    expect(row.querySelector("img")).toBeNull();
     expect(row.querySelector("time")).toHaveAttribute(
       "datetime",
       "2026-04-10T00:00:00.000Z"
     );
     expect(
-      within(row).getByText("Thinking through AI workflows.")
-    ).toBeVisible();
+      within(row).queryByText("Thinking through AI workflows.")
+    ).not.toBeInTheDocument();
   });
 
   it("keeps posts without a cover readable without an empty image placeholder", async () => {
@@ -114,21 +105,16 @@ describe("TagArchivePage", () => {
 
     const row = screen.getByRole("link", { name: "Deep Learning Review" });
     expect(within(row).queryByRole("img")).not.toBeInTheDocument();
-    expect(
-      within(row).getByText("Notes on representation learning.")
-    ).toBeVisible();
+    expect(within(row).getByText("Mar 1")).toBeInTheDocument();
   });
 
   it("describes developer workflow beyond coding-agent work", async () => {
-    const view = await TagArchivePage({
+    const metadata = await generateMetadata({
       params: Promise.resolve({ tag: "developer-workflow" }),
     });
-
-    render(view);
-
-    expect(
-      screen.getByText(/coding agents, code review, and build tooling/i)
-    ).toBeInTheDocument();
+    expect(metadata.description).toMatch(
+      /coding agents, code review, and build tooling/i
+    );
   });
 
   it("generates one static param per unique tag slug", () => {

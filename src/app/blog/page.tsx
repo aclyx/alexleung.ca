@@ -1,19 +1,14 @@
+import { FiArrowDown } from "react-icons/fi";
 import { JsonLd } from "react-schemaorg";
 
 import { Metadata } from "next";
 
 import { CollectionPage, ItemList } from "schema-dts";
 
-import {
-  TopicRevealList,
-  type TopicLink,
-} from "@/app/blog/_components/TopicRevealList";
-import { FollowItSubscribeForm } from "@/components/FollowItSubscribeForm";
+import { FragmentDetails } from "@/components/FragmentDetails";
 import { JsonLdBreadcrumbs } from "@/components/JsonLdBreadcrumbs";
-import { LinkText } from "@/components/LinkText";
-import { PageShell } from "@/components/PageShell";
-import { ResponsiveContainer } from "@/components/ResponsiveContainer";
-import { Tag } from "@/components/Tag";
+import { PageLink } from "@/components/PageLink";
+import { RssLink, SimplePage, SubscribeLink } from "@/components/SimplePage";
 import { WritingList } from "@/components/WritingList";
 import { selectedPostSlugs } from "@/constants/profile";
 import { getAllPosts, getSeriesSummaries } from "@/lib/blogApi";
@@ -36,31 +31,6 @@ const description =
   "Alex Leung's posts: workflow notes on coding agents, write-ups of software projects, book notes, and trip logs.";
 const path = "/blog";
 
-function SeriesLinks({
-  seriesSummaries,
-}: {
-  seriesSummaries: ReturnType<typeof getSeriesSummaries>;
-}) {
-  if (seriesSummaries.length === 0) {
-    return null;
-  }
-
-  return (
-    <div>
-      <h2 id="series" className="text-editorial-label mb-2">
-        Series
-      </h2>
-      <div className="flex flex-wrap gap-2">
-        {seriesSummaries.map((series) => (
-          <Tag key={series.name} href={`#${seriesId(series.name)}`}>
-            {series.name}
-          </Tag>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export function generateMetadata(): Metadata {
   const firstCoverPost = getAllPosts(["coverImage", "coverAlt", "title"]).find(
     (post) => post.coverImage
@@ -78,17 +48,10 @@ export default function BlogIndex() {
     "title",
     "date",
     "slug",
-    "excerpt",
     "series",
     "seriesOrder",
-    "coverImage",
   ]);
-  const topics: TopicLink[] = sortTagsByPopularity(
-    getAllTags().filter(isIndexableTag)
-  ).map((topic) => ({
-    name: topic.name,
-    href: getTagPath(topic.name),
-  }));
+  const topics = sortTagsByPopularity(getAllTags().filter(isIndexableTag));
   const seriesSummaries = getSeriesSummaries();
 
   const collections = [
@@ -110,48 +73,75 @@ export default function BlogIndex() {
 
   return (
     <>
-      <PageShell
+      <SimplePage
         title="Writing"
-        titleId="writing"
-        description="Notes on software, AI tools, books, and the occasional trip."
-        metadata={
-          <div className="space-y-4 pt-2">
-            <TopicRevealList topics={topics} />
-            <div>
-              <SeriesLinks seriesSummaries={seriesSummaries} />
-              {collections.map(({ id, name, posts }) => (
-                <section
-                  key={id}
-                  id={id}
-                  className="mt-4 hidden scroll-mt-6 target:block"
+        id="writing"
+        action={<RssLink />}
+        footer={<SubscribeLink />}
+      >
+        <div className="-mt-5 mb-6 md:-mt-7">
+          <FragmentDetails>
+            <summary className="simple-link list-none [&::-webkit-details-marker]:hidden">
+              Topics and series{" "}
+              <FiArrowDown aria-hidden className="group-open:rotate-180" />
+            </summary>
+            <div id="topics" className="flex flex-wrap items-baseline gap-x-4">
+              <h2 className="min-w-14 text-sm font-semibold">Topics</h2>
+              {topics.map(({ name }) => (
+                <PageLink
+                  key={name}
+                  className="simple-link underline decoration-accent-link/40 underline-offset-4"
+                  href={getTagPath(name)}
                 >
-                  <h2 className="text-editorial-label">{name}</h2>
-                  <ol>
-                    {posts.map((post) => (
-                      <li key={post.slug}>
-                        <LinkText standalone href={`/blog/${post.slug}/`}>
-                          {post.title}
-                        </LinkText>
-                      </li>
-                    ))}
-                  </ol>
-                  <LinkText standalone href="#writing">
-                    All writing ↑
-                  </LinkText>
-                </section>
+                  {name}
+                </PageLink>
               ))}
             </div>
-          </div>
-        }
-      >
-        <ResponsiveContainer className="space-y-8 md:space-y-10">
-          <WritingList posts={allPosts} />
-          <FollowItSubscribeForm
-            analyticsPlacement="blog_index"
-            className="my-6"
-          />
-        </ResponsiveContainer>
-      </PageShell>
+            {!!seriesSummaries.length && (
+              <div
+                id="series"
+                className="flex flex-wrap items-baseline gap-x-4"
+              >
+                <h2 className="min-w-14 text-sm font-semibold">Series</h2>
+                {seriesSummaries.map(({ name }) => (
+                  <a
+                    key={name}
+                    className="simple-link underline decoration-accent-link/40 underline-offset-4"
+                    href={`#${seriesId(name)}`}
+                  >
+                    {name}
+                  </a>
+                ))}
+              </div>
+            )}
+          </FragmentDetails>
+          {collections.map(({ id, name, posts }) => (
+            <section
+              key={id}
+              id={id}
+              className="mt-4 hidden scroll-mt-6 target:block"
+            >
+              <h2 className="text-editorial-heading">{name}</h2>
+              <ol>
+                {posts.map((post) => (
+                  <li key={post.slug}>
+                    <PageLink
+                      className="simple-link"
+                      href={`/blog/${post.slug}/`}
+                    >
+                      {post.title}
+                    </PageLink>
+                  </li>
+                ))}
+              </ol>
+              <a className="simple-link" href="#writing">
+                All writing ↑
+              </a>
+            </section>
+          ))}
+        </div>
+        <WritingList posts={allPosts} />
+      </SimplePage>
       <JsonLdBreadcrumbs
         items={[
           { name: "Home", item: "/" },

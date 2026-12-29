@@ -1,18 +1,14 @@
 import { JsonLd } from "react-schemaorg";
 
 import { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BlogPosting } from "schema-dts";
 
 import { CoverImage } from "@/components/CoverImage";
-import { FollowItSubscribeForm } from "@/components/FollowItSubscribeForm";
 import { JsonLdBreadcrumbs } from "@/components/JsonLdBreadcrumbs";
-import { PageShell } from "@/components/PageShell";
-import { ResponsiveContainer } from "@/components/ResponsiveContainer";
-import { Tag } from "@/components/Tag";
-import { WritingList } from "@/components/WritingList";
+import { PageLink } from "@/components/PageLink";
+import { SimplePage } from "@/components/SimplePage";
 import {
   getAllPosts,
   getPostBySlug,
@@ -34,11 +30,6 @@ import { BlogPostAnalytics } from "./_components/BlogPostAnalytics";
 import { ReadingProgress } from "./_components/ReadingProgress";
 
 export const dynamicParams = false;
-
-const seriesLinkClassName =
-  "group block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-link focus-visible:ring-offset-4 focus-visible:ring-offset-paper";
-const seriesTitleClassName =
-  "text-editorial-heading mt-1 block group-hover:underline group-hover:decoration-line group-hover:underline-offset-4";
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { slug } = await props.params;
@@ -142,113 +133,78 @@ export default async function Post({ params }: Props) {
       />
       <BlogPostAnalytics slug={post.slug} title={post.title} />
       <ReadingProgress startId="post-title" endSelector="main article .prose" />
-      <PageShell
+      <SimplePage
         title={post.title}
-        titleId="post-title"
-        headerRail="prose"
+        id="post-title"
+        backToWriting
         metadata={
-          <div className="space-y-1">
-            <p>
-              <time dateTime={post.date}>
-                Published {formatIsoDateForDisplay(post.date)}
-              </time>
-            </p>
-            {seriesNavigation ? (
-              <p>
-                Part {seriesNavigation.currentPart} of{" "}
-                {seriesNavigation.totalParts} in {seriesNavigation.name}
-              </p>
-            ) : null}
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <time dateTime={post.date}>
+              {formatIsoDateForDisplay(post.date)}
+            </time>
+            {post.tags.map((tag) => (
+              <span className="inline-flex items-baseline gap-2.5" key={tag}>
+                <span aria-hidden>·</span>
+                <PageLink
+                  className="text-accent-link underline decoration-accent-link/40 underline-offset-4 hover:decoration-current"
+                  href={getTagPath(tag)}
+                >
+                  {tag}
+                </PageLink>
+              </span>
+            ))}
           </div>
         }
       >
-        <ResponsiveContainer
-          element="article"
-          variant="prose"
-          className="mb-12"
-        >
-          <div className="mx-auto">
-            {cover ? (
-              <CoverImage
-                {...cover}
-                className="mb-6 sm:mx-0 md:mb-10"
-                priority
-              />
-            ) : null}
-            <ArticleBody
-              slug={post.slug}
-              article={{
-                html: content,
-                related: relatedPosts.map(({ slug }) => slug),
-                previous: seriesNavigation?.previousPost?.slug,
-                next: seriesNavigation?.nextPost?.slug,
-              }}
-            />
-            {seriesNavigation &&
-            (seriesNavigation.previousPost || seriesNavigation.nextPost) ? (
-              <nav
-                aria-label={`${seriesNavigation.name} series navigation`}
-                className="mt-10 grid gap-6 border-t border-line pt-6 md:grid-cols-2 md:gap-8"
-              >
-                {seriesNavigation.previousPost ? (
-                  <Link
-                    href={`/blog/${seriesNavigation.previousPost.slug}/`}
-                    className={seriesLinkClassName}
-                  >
-                    <span className="block text-sm text-muted">
-                      Previous part
-                    </span>
-                    <span className={seriesTitleClassName}>
-                      {seriesNavigation.previousPost.title}
-                    </span>
-                  </Link>
-                ) : null}
-                {seriesNavigation.nextPost ? (
-                  <Link
-                    href={`/blog/${seriesNavigation.nextPost.slug}/`}
-                    className={`${seriesLinkClassName} md:col-start-2 md:text-right`}
-                  >
-                    <span className="block text-sm text-muted">Next part</span>
-                    <span className={seriesTitleClassName}>
-                      {seriesNavigation.nextPost.title}
-                    </span>
-                  </Link>
-                ) : null}
-              </nav>
-            ) : null}
-            {post.tags.length > 0 && (
-              <section aria-label="Post tags" className="mt-8 pt-2">
-                <div className="flex flex-wrap gap-2">
-                  {post.tags.map((tag) => (
-                    <Tag key={`${post.slug}-${tag}`} href={getTagPath(tag)}>
-                      {tag}
-                    </Tag>
-                  ))}
-                </div>
-              </section>
-            )}
-            <FollowItSubscribeForm
-              analyticsPlacement="blog_post"
+        <article className="[overflow-wrap:anywhere]">
+          {cover ? (
+            <CoverImage {...cover} className="mb-6 sm:mx-0 md:mb-8" priority />
+          ) : null}
+          <ArticleBody
+            slug={post.slug}
+            article={{
+              html: content,
+              related: relatedPosts.map(({ slug }) => slug),
+              previous: seriesNavigation?.previousPost?.slug,
+              next: seriesNavigation?.nextPost?.slug,
+            }}
+          />
+          {seriesNavigation && (
+            <nav
+              aria-label={`${seriesNavigation.name} series navigation`}
               className="mt-10"
-            />
-
-            {relatedPosts.length > 0 && (
-              <section
-                aria-labelledby="related-posts-heading"
-                className="mt-12 border-t border-line pt-8"
-              >
-                <h2
-                  id="related-posts-heading"
-                  className="text-editorial-heading mb-3 text-ink"
-                >
-                  Related posts
-                </h2>
-                <WritingList posts={relatedPosts} headingLevel="h3" />
-              </section>
-            )}
-          </div>
-        </ResponsiveContainer>
-      </PageShell>
+            >
+              <h2 className="text-editorial-heading mb-3">
+                {seriesNavigation.name}
+              </h2>
+              <ol>
+                {seriesNavigation.parts.map((part, index) => (
+                  <li
+                    key={part.slug}
+                    className="grid min-h-11 grid-cols-[66px_minmax(0,1fr)] items-baseline gap-3"
+                  >
+                    <span className="font-mono text-sm text-muted">
+                      Part {index + 1}
+                    </span>
+                    {part.slug === post.slug ? (
+                      <span aria-current="page" className="py-2.5">
+                        {part.title}
+                      </span>
+                    ) : (
+                      <PageLink
+                        href={`/blog/${part.slug}/`}
+                        className="py-2.5 text-accent-link underline decoration-accent-link/40 underline-offset-4 hover:decoration-current"
+                      >
+                        {part.title}
+                      </PageLink>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
+        </article>
+      </SimplePage>
     </>
   );
 }

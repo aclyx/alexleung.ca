@@ -10,18 +10,14 @@ describe("SocialMediaList", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders the selected profile links", () => {
+  it("renders the same profiles as the desktop", () => {
     render(<SocialMediaList />);
     expect(screen.getByLabelText("LinkedIn Profile")).toBeInTheDocument();
     expect(screen.getByLabelText("GitHub Profile")).toBeInTheDocument();
-    expect(
-      screen.queryByLabelText("Work GitHub Profile")
-    ).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Work GitHub Profile")).toBeInTheDocument();
     expect(screen.getByLabelText("X (Twitter) Profile")).toBeInTheDocument();
-    expect(screen.queryByLabelText("Bluesky Profile")).not.toBeInTheDocument();
-    expect(
-      screen.queryByLabelText("Instagram Profile")
-    ).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Bluesky Profile")).toBeInTheDocument();
+    expect(screen.getByLabelText("Instagram Profile")).toBeInTheDocument();
   });
 
   it("renders links with correct hrefs", () => {
@@ -51,9 +47,9 @@ describe("SocialMediaList", () => {
     render(<SocialMediaList />);
     expect(screen.getByText("LinkedIn")).toBeInTheDocument();
     expect(screen.getByText("GitHub")).toBeInTheDocument();
-    expect(screen.queryByText("Work GitHub")).not.toBeInTheDocument();
+    expect(screen.getByText("Work GitHub")).toBeInTheDocument();
     expect(screen.getByText("X", { exact: true })).toBeInTheDocument();
-    expect(screen.queryByText("Bluesky")).not.toBeInTheDocument();
-    expect(screen.queryByText("Instagram")).not.toBeInTheDocument();
+    expect(screen.getByText("Bluesky")).toBeInTheDocument();
+    expect(screen.getByText("Instagram")).toBeInTheDocument();
   });
 });

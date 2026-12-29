@@ -6,6 +6,7 @@ import { WebPage } from "schema-dts";
 
 import { JsonLdBreadcrumbs } from "@/components/JsonLdBreadcrumbs";
 import { PageShell } from "@/components/PageShell";
+import { ResponsiveContainer } from "@/components/ResponsiveContainer";
 import { getBrowserToolShareImages } from "@/constants/browserTools";
 import {
   MANDELBROT_DESCRIPTION,
@@ -15,6 +16,7 @@ import {
 } from "@/constants/mandelbrot";
 import { buildPageMetadata, buildWebPageSchema } from "@/lib/seo";
 
+import { PlaygroundLinks } from "../_components/PlaygroundLinks";
 import { MandelbrotExplorer } from "./_components/MandelbrotExplorer";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -43,6 +45,9 @@ export default function MandelbrotPage() {
 
       <PageShell title={MANDELBROT_TITLE} titleId="mandelbrot-explorer">
         <MandelbrotExplorer />
+        <ResponsiveContainer>
+          <PlaygroundLinks />
+        </ResponsiveContainer>
       </PageShell>
     </>
   );

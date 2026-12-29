@@ -15,6 +15,13 @@ describe("ContactPage", () => {
         name: "Get new posts by email",
       })
     ).toBeInTheDocument();
-    expect(screen.getAllByRole("heading")).toHaveLength(2);
+    expect(screen.getByRole("heading", { name: "Email" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Profiles" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "RSS feed" })).toHaveAttribute(
+      "href",
+      "/feed.xml"
+    );
   });
 });

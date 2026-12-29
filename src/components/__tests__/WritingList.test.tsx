@@ -2,8 +2,6 @@ import { render, screen, within } from "@testing-library/react";
 
 import { WritingList } from "../WritingList";
 
-jest.mock("next/link", () => "a");
-
 describe("WritingList", () => {
   const posts = [
     {
@@ -15,7 +13,7 @@ describe("WritingList", () => {
     {
       slug: "trip-notes",
       title: "Trip Notes",
-      date: "2026-09-12",
+      date: "2025-09-12",
     },
   ];
 
@@ -34,41 +32,11 @@ describe("WritingList", () => {
         posts[index].date
       );
     });
-    expect(screen.getByText("October 3, 2026")).toBeInTheDocument();
-  });
-
-  it("renders optional excerpts safely and preserves inline code", () => {
-    render(<WritingList posts={posts} />);
-
+    expect(screen.getByText("Oct 3")).toBeInTheDocument();
     expect(
-      screen.getByText("srcSet", { selector: "code" })
-    ).toBeInTheDocument();
-    expect(screen.getAllByRole("article")[1].querySelector("p")).toBeNull();
-  });
-
-  it("adds a decorative cover thumbnail only when a post has a cover", () => {
-    render(
-      <WritingList
-        posts={[
-          { ...posts[0], coverImage: "/assets/blog/using-srcset/cover.webp" },
-          posts[1],
-        ]}
-      />
-    );
-
-    const [withCover, withoutCover] = screen.getAllByRole("article");
-    expect(withCover.querySelector("img")).toHaveAttribute(
-      "src",
-      "/assets/blog/using-srcset/cover.webp"
-    );
-    expect(withCover.querySelector("img")).toHaveAttribute("alt", "");
-    expect(withoutCover.querySelector("img")).toBeNull();
-  });
-
-  it("uses a lower heading level when embedded in a homepage section", () => {
-    render(<WritingList posts={posts} headingLevel="h3" />);
-
-    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(2);
-    expect(screen.queryByRole("heading", { level: 2 })).not.toBeInTheDocument();
+      screen.getAllByRole("heading", { level: 2 }).map((el) => el.textContent)
+    ).toEqual(["2026", "2025"]);
+    expect(screen.queryByText(/serve smaller images/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 });

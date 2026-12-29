@@ -237,6 +237,7 @@ type SeriesNavigation = {
   name: string;
   currentPart: number;
   totalParts: number;
+  parts: SeriesPost[];
   previousPost?: SeriesPost;
   nextPost?: SeriesPost;
 };
@@ -381,6 +382,7 @@ export function getSeriesNavigation(
     name: post.series,
     currentPart: currentIndex + 1,
     totalParts: seriesPosts.length,
+    parts: seriesPosts,
     previousPost: seriesPosts[currentIndex - 1],
     nextPost: seriesPosts[currentIndex + 1],
   };

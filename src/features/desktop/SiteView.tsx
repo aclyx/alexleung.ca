@@ -207,7 +207,7 @@ export function SiteView({
       {view === "embedded" && (
         <style>
           {
-            "body > a[href='#main-content']{display:none!important}body{background:white}.page-shell{padding-block:1rem}"
+            "body > a[href='#main-content'],.standalone-only{display:none!important}body{background:white}.page-shell{padding-block:1rem}"
           }
         </style>
       )}

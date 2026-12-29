@@ -538,6 +538,14 @@ test("the desktop opens real links and restores the article and tool on history 
     .frameLocator('iframe[title="Load flow analysis"]')
     .getByRole("slider");
   await expect(slider).toHaveValue("100");
+  const frame = page.frameLocator('iframe[title="Load flow analysis"]');
+  await expect(frame.getByRole("banner")).toHaveCount(0);
+  await expect(
+    frame.getByRole("link", { name: "Tools and games" })
+  ).toBeHidden();
+  await expect(
+    frame.getByRole("link", { name: "Read the article" })
+  ).toBeHidden();
   await slider.press("ArrowRight");
   await expect(slider).toHaveValue("105");
   await page.goBack();

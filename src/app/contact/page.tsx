@@ -6,8 +6,7 @@ import * as schemadts from "schema-dts";
 
 import { FollowItSubscribeForm } from "@/components/FollowItSubscribeForm";
 import { JsonLdBreadcrumbs } from "@/components/JsonLdBreadcrumbs";
-import { PageShell } from "@/components/PageShell";
-import { ResponsiveContainer } from "@/components/ResponsiveContainer";
+import { RssLink, SimplePage } from "@/components/SimplePage";
 import { buildContactPageSchema, buildPageMetadata } from "@/lib/seo";
 
 import { EmailMe } from "./_components/EmailMe";
@@ -40,18 +39,18 @@ export default function ContactPage() {
         })}
       />
 
-      <PageShell title="Contact" titleId="contact">
-        <ResponsiveContainer>
-          <div className="max-w-[650px]">
-            <EmailMe />
-            <SocialMediaList />
-            <FollowItSubscribeForm
-              analyticsPlacement="contact_page"
-              className="mt-6"
-            />
+      <SimplePage title="Contact" id="contact" footer={<RssLink />}>
+        <div className="max-w-[665px] space-y-6">
+          <div>
+            <h2 className="text-editorial-heading">Email</h2>
+            <EmailMe copyLabel="Copy email" />
           </div>
-        </ResponsiveContainer>
-      </PageShell>
+          <SocialMediaList />
+          <div id="subscribe">
+            <FollowItSubscribeForm analyticsPlacement="contact_page" compact />
+          </div>
+        </div>
+      </SimplePage>
     </>
   );
 }

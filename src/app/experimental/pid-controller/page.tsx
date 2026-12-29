@@ -16,6 +16,7 @@ import {
 } from "@/constants/pidController";
 import { buildPageMetadata, buildWebPageSchema } from "@/lib/seo";
 
+import { PlaygroundLinks } from "../_components/PlaygroundLinks";
 import { PidSimulator } from "./_components/PidSimulator";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -48,6 +49,7 @@ export default function PidControllerPage() {
       >
         <ResponsiveContainer>
           <PidSimulator />
+          <PlaygroundLinks />
         </ResponsiveContainer>
       </PageShell>
     </>

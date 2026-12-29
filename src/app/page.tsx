@@ -1,4 +1,4 @@
-import { FiArrowDown, FiArrowRight, FiArrowUpRight } from "react-icons/fi";
+import { FiArrowDown, FiArrowRight } from "react-icons/fi";
 import { JsonLd } from "react-schemaorg";
 
 import type { Metadata } from "next";
@@ -9,6 +9,7 @@ import { FragmentDetails } from "@/components/FragmentDetails";
 import { Hero } from "@/components/Hero";
 import { HomeSectionAnalytics } from "@/components/HomeSectionAnalytics";
 import { PageLink } from "@/components/PageLink";
+import { RssLink } from "@/components/SimplePage";
 import { BROWSER_TOOLS } from "@/constants/browserTools";
 import { BROWSER_GAMES } from "@/constants/games";
 import { NOW_CONTENT } from "@/constants/now";
@@ -120,9 +121,7 @@ export default function Page() {
           />
         </nav>
         <div className="mt-2 flex justify-end">
-          <a className="simple-link" href="/feed.xml">
-            RSS feed <FiArrowUpRight aria-hidden />
-          </a>
+          <RssLink />
         </div>
         <section
           id="photos"

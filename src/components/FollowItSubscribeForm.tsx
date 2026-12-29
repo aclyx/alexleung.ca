@@ -10,6 +10,7 @@ const DEFAULT_FOLLOW_IT_ACTION =
 
 type FollowItSubscribeFormProps = {
   className?: string;
+  compact?: boolean;
   title?: string;
   idPrefix?: string;
   description?: string;
@@ -23,6 +24,7 @@ type FollowItSubscribeFormProps = {
 
 export function FollowItSubscribeForm({
   className = "",
+  compact = false,
   idPrefix = "",
   title = "Get new posts by email",
   description,
@@ -36,13 +38,13 @@ export function FollowItSubscribeForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const Heading = headingLevel;
   const buttonClassName = actionClassNames({
-    className: `w-full sm:min-w-40 sm:w-auto ${isSubmitting ? "cursor-progress opacity-90" : "cursor-pointer"}`,
+    className: `w-full ${compact ? "" : "sm:min-w-40"} sm:w-auto ${isSubmitting ? "cursor-progress opacity-90" : "cursor-pointer"}`,
   });
 
   return (
     <section
       aria-labelledby={idPrefix + "follow-it-subscribe-title"}
-      className={`border-t border-line pt-6 ${className}`.trim()}
+      className={`${compact ? "" : "border-t border-line pt-6"} ${className}`.trim()}
     >
       <div className="max-w-[650px]">
         <header>
@@ -60,7 +62,7 @@ export function FollowItSubscribeForm({
         <form
           action={action}
           method="post"
-          className="mt-4 flex flex-col gap-3 sm:flex-row"
+          className={`mt-4 flex flex-col sm:flex-row ${compact ? "max-w-[500px] gap-2" : "gap-3"}`}
           aria-busy={isSubmitting}
           onSubmit={() => {
             trackNewsletterSubscribe(analyticsPlacement);
@@ -88,7 +90,11 @@ export function FollowItSubscribeForm({
             {isSubmitting ? "Subscribing..." : buttonLabel}
           </button>
         </form>
-        {note ? <p className="mt-3 text-xs text-muted">{note}</p> : null}
+        {note ? (
+          <p className={`mt-3 text-muted ${compact ? "text-sm" : "text-xs"}`}>
+            {note}
+          </p>
+        ) : null}
       </div>
     </section>
   );
