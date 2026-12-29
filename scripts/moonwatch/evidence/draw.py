@@ -62,7 +62,14 @@ for side, tag in enumerate(["entry", "exit"]):
     last = 0.010 if not side else 0.009
     held = (t >= 0) & (t <= last)
     first = np.flatnonzero(t == 0)[0]
-    assert np.max(np.abs(f[t <= 0] - start)) < 1e-8
+    # Rigidly turning the escapement by five degrees before Float32
+    # export moves the equal-phase root by 1.38e-8 rad. Allow one
+    # Float32 angular step for that estimate. Check dwell and actual
+    # tooth seating independently at full precision.
+    dwell = f[t <= 0]
+    assert np.ptp(dwell) < 1e-12
+    assert abs(dwell[0] - start) < np.spacing(np.float32(bank))
+    assert abs(mismatch(abs(dwell[0]))) < 1e-8
     assert np.all(np.diff(w[held]) < 0)
     assert np.all(np.diff(w[(t >= last + 0.002) & (t <= 1)]) > 0)
     assert abs(w[-1] - w[0] - np.pi / 8) < 1e-10
