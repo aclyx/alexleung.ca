@@ -408,9 +408,12 @@ export function dialWorks() {
   ring(0, 0, -2.825, 0.586, 0.46, 0.541, "steel", 0.012, 96);
   ring(0, 0, -4.173, 0.535, 0.348, 0.277, "polish", 0.01, 96);
   part("motion", -2.2, p.motion);
-  gear(a.wheel, a.teeth, -2.29, 0.107, "brass", 0);
-  gear(b.pinion, b.leaves, -2.51, 0.16, "steel", 0, pinionPhase(b));
-  disc(0, 0, -2.59, 0.25, 0.45, "silver");
+  // DTK 43 shows daylight through the pinion (about 14 px radius
+  // against 122 px to the wheel tips). The sleeve section is inferred.
+  const bearing = { bore: 0.33 };
+  gear(a.wheel, a.teeth, -2.29, 0.107, "brass", 0, 0, bearing);
+  gear(b.pinion, b.leaves, -2.51, 0.16, "steel", 0, pinionPhase(b), bearing);
+  ring(0, 0, -2.495, 0.445, bearing.bore, 0.355, "silver", 0, 96);
   part("hourWheel", -2.27, p.center, 0, "motion");
   // The dial-side pair in the teardown has full webs and a stepped boss.
   // The hour pipe turns outside the two raised bands of the cannon.
@@ -746,6 +749,9 @@ export function dialWorks() {
   dialBridges();
   part("dialPlate", -2, p.center, 0, "plate");
   bed(13.21, -2.09, 0.038, "silver", 0, dialBores);
+  // The post remains in the circular seat after the minute wheel
+  // comes away (DTK 42–45). Projection and running fit are estimates.
+  disc(...p.motion, -2.581, 0.312, 0.51, "polish", 0.008);
   // Fixed idler stud with a shoulder under the wheel and a polished
   // end visible through the setting spring.
   disc(...keyless.settingIdlerAxis, -3.102, 0.496, 1.023, "polish", 0.014);
@@ -808,7 +814,9 @@ export function dialWorks() {
     const bore = xy === p.fourth ? 0.17 : 0.125;
     ring(...xy, -2.117, r + 0.15, r, 0.035, "steel");
     ring(...xy, -2.139, r, bore, 0.058, "ruby", 0.015);
-    if (xy !== p.fourth) disc(...xy, -2.153, 0.116, 0.064, "polish");
+    // DTK 45 shows the reverse faces of the settings. Only the
+    // fourth staff continues through to a hand. Leave the other
+    // centres recessed, without separate imitation pivot ends.
   }
   // An annular land follows the dial opening over the loose pinion.
   ring(...recorderMarks.aperture, -2.122, 3.244, 3.17, 0.043, "brushed");

@@ -322,7 +322,7 @@ export const driveNotes: Record<string, string> = {
   cannon:
     "The tube grips the center shaft by friction. It carries the minute hand and drives the hour reduction.",
   motion:
-    "The cannon pinion drives the large gear. Its smaller pinion turns the hour wheel.",
+    "The cannon pinion drives the large gear around a fixed post on the plate. The smaller pinion turns the hour wheel.",
   hourWheel:
     "The large wheel turns once in twelve hours and carries the short center hand.",
   third:
