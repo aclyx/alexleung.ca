@@ -2833,6 +2833,83 @@ it("uses the incoming flank before the last beat, then lets the jumper seat", ()
   expect(recordedSeconds(c)).toBe(60);
 });
 
+it("advances one tooth per lap after stopping on every loaded pickup pose", () => {
+  const beat = 1000 / 6;
+  // Nine start beats cover the fine rim's 160/360 phase cycle. Change
+  // the phase again on resume without changing the held staff angle.
+  for (let phase = 0; phase < 9; phase++) {
+    for (let n = 353; n <= 359; n++) {
+      const c = initialClock(36);
+      const stop = (phase + n) * beat;
+      const resume = stop + (4 + phase) * beat;
+      push(c, "toggle", phase * beat);
+      push(c, "toggle", stop);
+      const loaded = pose(c).rotation;
+      expect(loaded.minutes).toBeGreaterThan(0);
+      expect(loaded.minutes).toBeLessThanOrEqual(tau / 60 + 1e-10);
+      push(c, "toggle", resume);
+      const held = pose(c).rotation;
+      expect(held.minutes).toBeCloseTo(loaded.minutes, 10);
+      expect(held.finger).toBeCloseTo(loaded.finger, 10);
+      const first = resume + (360 - n) * beat;
+      const check = (turns: number) => {
+        const r = pose(c).rotation;
+        expect(r.finger).toBeCloseTo(turns * tau, 8);
+        expect(r.minutes).toBeCloseTo((turns * tau) / 30, 8);
+        expect(r.transfer - c.transferHome).toBeCloseTo((-turns * tau) / 20, 8);
+        expect(r.minutes).toBe(r.counter);
+        expect(r.minutes).toBe(r.minuteHeart);
+        expect(pose(c).translation.finger).toEqual([0, 0]);
+      };
+      advance(c, first);
+      check(1);
+      advance(c, first + 60000);
+      check(2);
+      // Cross a complete minute-register turn. On reset its meshed
+      // transfer retains half a turn, including through the next start.
+      const final = first + 29 * 60000;
+      push(c, "toggle", final);
+      check(30);
+      push(c, "reset", final + 350);
+      push(c, "toggle", final + 1000);
+      check(0);
+      expect(Math.abs(c.transferHome)).toBeCloseTo(Math.PI, 8);
+      advance(c, final + 61000);
+      check(1);
+    }
+  }
+});
+
+it("counts complete runner laps from engagement partway through a release", () => {
+  const beat = 1000 / 6;
+  for (let phase = 0; phase < 9; phase++) {
+    for (const fraction of [0.01, 0.25, 0.5, 0.75, 0.99]) {
+      const c = initialClock(36);
+      const entry = (phase + 1 - impulseWindow * (1 - fraction)) * beat;
+      push(c, "toggle", entry - 1000 * clutchDuration * toothEntry);
+      advance(c, (phase + 352) * beat);
+      expect(pose(c).rotation.minutes).toBe(0);
+      let previous = 0;
+      for (let n = 353; n <= 360; n++) {
+        advance(c, (phase + n) * beat);
+        const step = (pose(c).rotation.minutes * 30) / tau;
+        expect(step).toBeGreaterThanOrEqual(previous - 1e-9);
+        expect(step).toBeLessThanOrEqual(1 + 1e-9);
+        previous = step;
+      }
+      // The same point of the same impulse type recurs 360 beats
+      // later. Measure a lap on the staff rather than at button press.
+      for (const lap of [1, 2, 30]) {
+        advance(c, entry + 60000 * lap);
+        const r = pose(c).rotation;
+        expect(r.finger).toBeCloseTo(lap * tau, 8);
+        expect((r.minutes * 30) / tau).toBeCloseTo(lap, 8);
+        expect((-r.transfer * 20) / tau).toBeCloseTo(lap, 8);
+      }
+    }
+  }
+});
+
 it("holds each partly indexed reading through stop and the start of reset", () => {
   for (const minute of [0, 1, 14, 15, 28, 29, 30, 719]) {
     for (let beat = 352; beat <= 359; beat++) {
