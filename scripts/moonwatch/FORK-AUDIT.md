@@ -39,7 +39,7 @@ For the [second service](https://www.bilibili.com/video/BV1dUZ4B2EYr/?t=344), th
 
 These areas describe the **model alone** on the 1080 × 747 reference grid. The offline DTK 27 JPEG (044, SHA-256 `2985136a3364ed38aec0b7a23b4b38be27f67094202516ce101a2e97374efcea`) is 800 × 553. Scale only the pixel-centre controls and crops to that native grid. The four-point residual is 2.091 px. With a planar fit and grey threshold 195, whole-outline intersection over union is **0.6466**, distal tail overlap **0.2106**. The predicted end (573.77, 439) misses the observed (567.50, 429) by **11.80 px**. Across thresholds 175, 195 and 215 and all three depth settings, the ranges are 0.5869–0.6739 for the whole fork, 0.1554–0.3504 for the distal tail and 10.90–15.16 px for the end error. The tail is a genuine discrepancy in this projection. A second loose orientation would help separate outline and depth before changing the bank contacts.
 
-The archived [pinion and long-tooth picks](evidence/pinion_profile.py) give apparent major radii of 42.91 and 142.27 px, a ratio of 0.302 against 0.314 in the mesh. Leave-one-out RMS errors are 1.61 and 6.39 px. Different heights, obliquity and the choice of visible tips limit this comparison. Thirteen picks do not prove a factory leaf count.
+The archived [pinion and long-tooth picks](evidence/pinion_profile.py) give apparent major radii of 42.91 and 142.27 px, a ratio of 0.302 against 0.314 before the [paired train fit](TRAIN-MESH.md) and 0.302 after. Leave-one-out RMS errors are 1.61 and 6.39 px. Different heights, obliquity and the choice of visible tips limit this comparison. Thirteen picks do not prove a factory leaf count.
 
 ## Exported stack and motion
 
@@ -49,7 +49,7 @@ From the plate toward the back, the measured working ranges are as follows.
 | ------------- | ---: | --------------------: | ---------------: |
 | Long star     |    8 |               1.85720 | −0.449 to −0.366 |
 | Short star    |    8 |               1.17917 | −0.348 to −0.271 |
-| Driven pinion |   13 |               0.58404 | −0.249 to −0.160 |
+| Driven pinion |   13 |               0.56142 | −0.249 to −0.160 |
 
 Pairing the flat tip corners excludes the asymmetric bevel. All eight short points lead by 6.18°. The [earlier mounted estimates](REVISION-66.md) span 5.69–6.53° while the loose estimate is 7.25°. Each outer jewel overlaps the long star axially by 0.074. The middle jewel overlaps the short star by 0.077. These overlaps make engagement possible. The polished journals on both staffs overlap the mainplate jewel sleeves by 0.169 and the escape bridge sleeves by 0.032. In the exported rest pose their closest sleeve surfaces are 0.01695–0.01789 away. This checks that both pivots reach their bearings. It does not establish the real seating depth, backing or axial play.
 

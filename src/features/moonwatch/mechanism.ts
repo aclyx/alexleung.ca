@@ -605,9 +605,13 @@ export const addendum = 1.72,
   dedendum = 2.08;
 const pressureAngle = (27 * tau) / 360;
 const involute = (a: number) => Math.tan(a) - a;
-export function halfTooth(teeth: number, radiusRatio: number) {
-  const a = Math.acos(Math.min(1, Math.cos(pressureAngle) / radiusRatio));
-  return (Math.PI / 2 - 0.024) / teeth + involute(pressureAngle) - involute(a);
+export function halfTooth(
+  teeth: number,
+  radiusRatio: number,
+  angle = pressureAngle
+) {
+  const a = Math.acos(Math.min(1, Math.cos(angle) / radiusRatio));
+  return (Math.PI / 2 - 0.024) / teeth + involute(angle) - involute(a);
 }
 // The finer runner has an extra point between successive engagements.
 // Specify heights and half-widths in units of runner pitch radius / 160.
@@ -652,16 +656,21 @@ export function chronoTooth(wheel: ChronographWheel): Point[] {
   }
   return [...side.map(([a, r]): Point => [-a, r]), ...side.reverse()];
 }
-export function toothFlanks(teeth: number, segments = 7): Point[] {
+export function toothFlanks(
+  teeth: number,
+  segments = 7,
+  height = addendum,
+  angle = pressureAngle
+): Point[] {
   const root = 1 - dedendum / teeth,
-    tip = 1 + addendum / teeth;
-  const start = Math.max(Math.cos(pressureAngle), root);
+    tip = 1 + height / teeth;
+  const start = Math.max(Math.cos(angle), root);
   const side: Point[] = [];
-  if (root < start) side.push([halfTooth(teeth, start), root]);
+  if (root < start) side.push([halfTooth(teeth, start, angle), root]);
   for (let i = 0; i <= segments; i++) {
     const u = i / segments;
     const r = start + (tip - start) * u * (0.45 + 0.55 * u);
-    side.push([halfTooth(teeth, r), r]);
+    side.push([halfTooth(teeth, r, angle), r]);
   }
   return [...side.map(([a, r]): Point => [-a, r]), ...side.reverse()];
 }

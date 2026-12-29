@@ -70,6 +70,7 @@ import {
   ring,
   slab,
   slabGeometry,
+  trainFlanks,
   trainWheel,
   wingPost,
 } from "./geometry.mjs";
@@ -88,7 +89,8 @@ export function regulator(blindSeats) {
     end - start,
     "steel",
     0,
-    pinionPhase(train[3])
+    pinionPhase(train[3]),
+    { flanks: trainFlanks(train[3].leaves, 1.3) }
   );
   trainWheel("intermediate", train[4], pinion, 0.097, "brass");
   disc(0, 0, -0.58, 0.21, 2.952, "steel");
@@ -108,7 +110,8 @@ export function regulator(blindSeats) {
       0.089,
       "steel",
       0,
-      pinionPhase(train[4])
+      pinionPhase(train[4]),
+      { flanks: trainFlanks(train[4].leaves, 1.15) }
     )
   );
   // A driven pinion and two working levels. The lower star has radial

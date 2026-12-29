@@ -270,7 +270,7 @@ function machineDeck(
   // Stepped staff ends pass into the two seats beneath the balance.
   for (const pivot of [p.fork, p.escape]) clear(pivot, 0.074, 1.408, 1.434);
   clear(p.escape, 1.9, 0.9, 1.405);
-  // Follow the addendum of the intermediate wheel as the ratio changes.
+  // Retain the original, slightly larger intermediate wheel clearance.
   const stage = train[4];
   clear(
     p.intermediate,

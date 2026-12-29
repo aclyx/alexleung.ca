@@ -24,10 +24,10 @@ In the model, winding loads 010 through the square in 075. The hooked 011 ribbon
 | 009 → 013       | 86 / 12         |    0.200 |                0.003015–0.003378 |
 | 013 → 014       | 80 / 10         |    0.120 |                0.002054–0.002247 |
 | 014 → 015       | 75 / 10         |    0.150 |                0.001699–0.001787 |
-| 015 → 016       | 60 / 16         |    0.150 |                0.002037–0.002483 |
-| 016 → 017       | 78 / 13         |    0.089 |                0.001553–0.001923 |
+| 015 → 016       | 60 / 16         |    0.150 |                0.002150–0.002373 |
+| 016 → 017       | 78 / 13         |    0.089 |                0.001636–0.001871 |
 
-[Power path](evidence/power_path.py) separates the actual extrusions by paired tip corners and tooth spacing. With shafts and bosses excluded, it brackets both flanks at 65 positions per mesh. The gap closes within 0.0070–0.0101 of a driven pitch. On each final mesh, shifting the pinion up 0.200 loses overlap, slipping phase by 0.12 pitch interferes, and reducing only the rim loses the flanks. [Whole-gear cycles](evidence/gears.py) complement this with a full recurrence of the modeled tooth combinations and checks on the animation.
+[Power path](evidence/power_path.py) separates the actual extrusions by paired tip corners and tooth spacing. With shafts and bosses excluded, it brackets both flanks at 65 positions per mesh. The gap closes within 0.0070–0.0094 of a driven pitch. On each final mesh, shifting the pinion up 0.200 loses overlap, slipping phase by 0.12 pitch interferes, and reducing only the rim loses the flanks. [Whole-gear cycles](evidence/gears.py) complement this with a full recurrence of the modeled tooth combinations and checks on the animation.
 
 ### Relative scale of the hidden train
 
@@ -37,13 +37,13 @@ In the model, winding loads 010 through the square in 075. The hooked 011 ribbon
 | --------------------- | ------------------ | ---------------- | -------------------------: | ---------: |
 | 31 center             | .800 / .061 / .322 | .80 / .060 / .32 |                3.910–4.050 |      3.924 |
 | 31 third              | .750 / .084 / .352 | .75 / .060 / .36 |                3.103–3.245 |      3.047 |
-| 31 fourth             | .772 / .065 / .264 | .77 / .065 / .27 |                2.646–2.749 |      2.933 |
-| 25 intermediate       | .816 / .051 / .364 | .79 / .060 / .36 |                2.797–2.947 |      3.163 |
-| 27 intermediate loose | .786 / .072 / .362 | .79 / .060 / .36 |                    unknown |      3.163 |
+| 31 fourth             | .772 / .065 / .264 | .77 / .065 / .27 |                2.646–2.749 |      2.917 |
+| 25 intermediate       | .816 / .051 / .364 | .79 / .060 / .36 |                2.797–2.947 |      3.150 |
+| 27 intermediate loose | .786 / .072 / .362 | .79 / .060 / .36 |                    unknown |      3.150 |
 
-Overlapping wheels contaminate some spokes. Perspective and different Z planes affect apparent radius. The two intermediate views even disagree on web width. On the earlier optical upper bounds of 2.73 and 2.92, the rim-to-pinion envelopes would be separated by at least 0.03914 and 0.10652. Scaling each matched pair while preserving its count ratio and relative tooth form gives a maximum joined reach of 6.69480. The current fourth-to-escape span is 6.89295. Moving the middle axis alone cannot close that difference.
+Overlapping wheels contaminate some spokes. Perspective and different Z planes affect apparent radius. The two intermediate views even disagree on web width. On the earlier optical upper bounds of 2.73 and 2.92, the rim-to-pinion envelopes would be separated by at least 0.05910 and 0.12914. Scaling each matched pair while preserving its count ratio and relative tooth form gives a maximum joined reach of 6.72575. The current fourth-to-escape span is 6.89295. Moving the middle axis alone cannot close that difference.
 
-Fit DTK 34, 36, 45 and 46 using center, third, fork and balance axes plus six seats. Hold out fourth, intermediate and escape simultaneously. With affine and projective cameras and each control removed in turn, none of 88 fits puts both rims inside the earlier bands. The middle 80% of fitted radii spans 2.794–2.888 and 2.975–3.070. These are correlated sensitivity trials. The original axes, profiles and ratios stay unchanged pending independent evidence on scale, parallax and pinion diameters.
+Fit DTK 34, 36, 45 and 46 using center, third, fork and balance axes plus six seats. Hold out fourth, intermediate and escape simultaneously. With affine and projective cameras and each control removed in turn, none of 88 fits puts both rims inside the earlier bands. The middle 80% of fitted radii spans 2.780–2.873 and 2.963–3.058. These are correlated sensitivity trials. The [paired profile change](TRAIN-MESH.md) improves the two loose pinion ratios while preserving the original axes, counts and rates. Both wheel envelopes still exceed the mounted estimates.
 
 ## Structure and journals
 

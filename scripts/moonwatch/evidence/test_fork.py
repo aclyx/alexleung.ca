@@ -38,7 +38,7 @@ def tip_centres(v, count):
     if np.any(ends == np.roll(ends, 1)):
         raise ValueError("Unpaired tip corners")
     centres = (angles[ends] + gaps[ends] / 2) % 360
-    # Allow the float32 export error of an angular difference at r >= .58.
+    # Allow the float32 export error of an angular difference at r >= .56.
     np.testing.assert_allclose(
         np.diff(np.r_[centres, centres[0] + 360]) % 360, 360 / count, atol=0.001
     )

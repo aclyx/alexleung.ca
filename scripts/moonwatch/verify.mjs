@@ -2002,6 +2002,13 @@ function wheel(name, material, base, count) {
   const measured = radii.filter((r) => max - r < 1e-5).length / 2;
   assert.equal(measured, count, name + " at z=" + base);
   // Independent of the profile generator. These are model dimensions.
+  const height =
+    {
+      "fourth/gold": 1.4,
+      "intermediate/steel": 1.3,
+      "intermediate/brass": 1.4,
+      "escape/steel": 1.15,
+    }[name + "/" + material] ?? addendum;
   const expected = {
     drive: 2.9376 + 5.56 * 0.01836,
     coupling: 2.2032 + 2.7 * 0.01836,
@@ -2018,7 +2025,7 @@ function wheel(name, material, base, count) {
       ? name === "coupling"
         ? 2.2032
         : 2.9376
-      : max / (1 + addendum / measured),
+      : max / (1 + height / measured),
   };
 }
 // Verify both ends of the longer pinions, including the material
