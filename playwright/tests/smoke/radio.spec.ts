@@ -46,11 +46,10 @@ desktopTest(
   }
 );
 
-test("the standard page links to aclyx FM and all four presets", async ({
-  page,
-}) => {
+test("Simple View links to aclyx FM and all four presets", async ({ page }) => {
   await page.clock.setFixedTime(new Date(10000));
   await page.goto("/");
+  await page.locator("main summary").click();
   await page.getByRole("link", { name: "aclyx FM" }).click();
   await expect(page).toHaveURL(path);
   const button = (name: string) =>
