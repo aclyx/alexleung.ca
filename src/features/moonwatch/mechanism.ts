@@ -1087,15 +1087,17 @@ function upperLink(
 // DTK 31 and 34–36 show an independent pivot and a horn beside the
 // sliding pinion. The groove engagement, pivot depth and bend are inferred.
 export const balanceRadius = 5.56;
-export const stopPivot: Point = [-9.12, 3.13];
+// DTK 31 and 34. Fit the post to the local stem scale, independently
+// of the terminal. Solve the post height and face normal together for
+// the retained rim clearances. See KEYLESS-REVIEW.md for the fit.
+export const stopPivot: Point = [-9.49, 3.157116];
 export const stopHorn: Point = [
   keyless.slidingAxis + keyless.grooveOffset - stopPivot[0],
-  // Retain the terminal sweep. A 0.600 lateral change needs a rise
-  // of 0.600 tan(0.20776 / 2) to keep the same axial excursion.
-  0.55655 - stopPivot[1],
+  // At full pull the centre reaches 0.564, inside the 0.565 land.
+  0.52 - stopPivot[1],
 ];
 export const stopHalfThickness = 0.055;
-export const stopFace = Math.acos(0.72);
+export const stopFace = Math.acos(0.738119);
 export const settingPivot: Point = [-12.43, 2.12];
 // Register the exposed yoke and its spring to the two setting wheels.
 // The stem release plunger in the detached rear bridge is separate.
