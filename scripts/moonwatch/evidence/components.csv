@@ -80,7 +80,7 @@ number,group,part,counterpart,shape,status,reference,comments
 079,settingIdler,settingGear,Setting idler,Small toothed wheel on post by sleeve,physical,DTK 42/43,Connects 073 to 078. Which loose wheel matches the modeled thin web remains uncertain.
 080,settingLever,slidingPinion,Setting lever,"Broad paddle, pivot and stem follower",physical,DTK 34/42/43,Follows stem groove and indexes 069. The old direct driver to 083 was removed. The model now drives 083 from 073.
 081,yoke,slidingPinion,Sliding pinion yoke,Narrow pivoting arm with follower and groove toe,physical,DTK 42/43/44,"Toe fits between both groove shoulders. Actual fold, stud or fork at the end unresolved."
-082,yokeSpring,slidingPinion,Yoke spring,Hairpin with unequal legs,physical,DTK 42/43,Flat section rocking about a hub approximates bent wire. Far-end reaction and loaded curvature missing.
+082,yokeSpring,slidingPinion,Yoke spring,Hairpin with unequal legs,physical,DTK 42/43/45,Short leg bears on a fitted plate wall. Loop bends around a stationary post. Section and loaded curvature are approximate.
 083,balanceStop,balanceStop,Seconds-stop lever,"Forked rocker with post, side tab, long blade and upturned end",physical,DTK 31/34/35/36,"Post remains on loose blade. Horn contact, post depth and fold up to the balance rim are estimated."
 084,subplate,dial,White register floors,Light backing beneath three apertures,split,DIAL-FIT.md,Shares the dial assembly with 085. Continuous backing and fastening inferred.
 085,dial,dial,Main dial and applied markers,"Stepped black face with polished apertures, applied markers and twin plots",composite,DIAL-FIT.md,Viewer supplies printed scales. Feet and attachment unresolved. Finish thickness estimated.

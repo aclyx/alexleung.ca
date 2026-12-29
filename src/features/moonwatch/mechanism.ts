@@ -1157,6 +1157,26 @@ function yokeReturnAngle(angle: number) {
   const reach = (d * d + r * r - (stud + radius + gap) ** 2) / (2 * d * r);
   return Math.atan2(dy, dx) + Math.acos(reach) - Math.atan2(toe[1], toe[0]);
 }
+// The group turns with the yoke follower. Undo that turn along the
+// short leg and distribute the bend around the semicircle between
+// the legs. This keeps the loop concentric without modelling stiffness.
+export function flexSelectorSpring(
+  rest: Float32Array,
+  angle: number,
+  xyz: Float32Array
+) {
+  for (let i = 0; i < rest.length; i += 3) {
+    const x = rest[i],
+      y = rest[i + 1];
+    const arc = Math.atan2(Math.max(0, y), x);
+    const turn = angle * (arc / Math.PI - 1);
+    const c = Math.cos(turn),
+      s = Math.sin(turn);
+    xyz[i] = x * c - y * s;
+    xyz[i + 1] = x * s + y * c;
+    xyz[i + 2] = rest[i + 2];
+  }
+}
 // Keep the narrow horn centred between the pinion shoulders as it
 // traverses the groove. The opposite end swings toward the balance.
 export function stopAngle(lift: number) {

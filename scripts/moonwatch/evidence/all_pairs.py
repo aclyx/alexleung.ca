@@ -166,8 +166,15 @@ leaf = trimesh.util.concatenate(pieces["tripSpring", False])
 bends = leaf_shapes(leaf, origins["tripSpring"], (
     p for table in ("frames", "controls") for p in samples[table].values()
 ))
+wire, = pieces["yokeSpring", False]
+returns = leaf_shapes(wire, origins["yokeSpring"], (
+    p for table in ("frames", "controls") for p in samples[table].values()
+), selector=True)
 for source in ["frames", "controls"]:
     for label, pose in samples[source].items():
+        objects["yokeSpring"][False] = fcl.CollisionObject(
+            shape(returns[pose["rotation"]["yokeSpring"]], wire.faces)
+        )
         objects["tripSpring"][False] = fcl.CollisionObject(
             shape(bends[pose["rotation"]["resetTrip"]], leaf.faces)
         )

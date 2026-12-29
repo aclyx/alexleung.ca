@@ -25,7 +25,7 @@ The narrow horn lines up with the sliding pinion in both installed photographs. 
 | 078 setting wheel and 079 idler | Two mounted wheels in DTK 42 and two loose candidates in 43                                                                       | Two 14-tooth wheels, one on the recorder pipe and one on a post. The respective 0.605 and 0.140 web thicknesses and which loose face is up remain uncertain.                                                                                     |
 | 080 setting lever               | Broad paddle and pivot in DTK 42–43                                                                                               | A stud engages the stem groove. The paddle bears on the yoke and indexes the cover. The unsupported long stop driver was removed.                                                                                                                |
 | 081 yoke                        | A narrow dark arm crosses the selector in DTK 42. A detached part in 43 has a round eye, scalloped flank and slender rounded tip. | The blade rocks around a post. Its groove end is a fitted contact envelope. The hidden section could be a folded toe, stud or prongs.                                                                                                            |
-| 082 return spring               | A loop surrounds the next post in 42. Two diverging, differently bent legs are visible in 43.                                     | The model uses a 0.053 flat section rocking as one rigid piece. One end follows the yoke stud. The reaction at the other leg is missing. Stock shape and loaded curvature are unresolved.                                                        |
+| 082 return spring               | A loop surrounds the next post in 42. Two diverging, differently bent legs are visible in 43.                                     | The 0.053 flat section bends around the post. One end follows the yoke stud and the other reacts against the plate. Its section, loaded curvature and the depth of the wall remain estimates.                                                    |
 | 083 seconds stop                | Installed 31 and 34, detached 35, open channel 36                                                                                 | A forked blade, shoulder, journal and flat folded terminal. Horn contact, length of the lower journal, depth of the plate seat, height and bend radius remain inferred.                                                                          |
 
 ## Registration
@@ -64,6 +64,14 @@ The revised toe is centred between the existing shoulders at −0.329 and +0.034
 
 The mandatory thrust test imposes 0.012 displacement in each direction on the toe in five selector positions. All ten revised probes reach the intended shoulder and clear both the opposite side and the floor. The displacement is slightly larger than the target play to allow for the small arc of the yoke and the faceted round end. It is a regression bound only.
 
+## The return spring and its seat · 082
+
+In DTK 42 the short leg runs along the edge of the recess beside the setting idler. The loose hairpin in 43 has two unequal legs. A wall remains in the bare plate in 45, to the right of the idler post in the image. Registering the centre, motion wheel and both setting wheels in 42 puts the visible edge near X −7.6. The exact line of contact is inferred. The new wall is part of the dial plate. Its depth and the spring stock are model choices.
+
+Previously both legs turned about the post as a rigid unit. The revised strip wraps around the existing post with its short leg stationary. The animation distributes the change of angle around the semicircle while the long leg follows the stud. This is a geometric approximation. The released shape, preload and stresses are unknown.
+
+Over 33 distinct return angles the toe travels 0.28755 in X. The strip clears the post by 0.00973–0.00976 and the short leg clears the wall by 0.00817. Each forced 0.012 displacement toward the wall reaches it. The same displacement away clears it. The negative control restores rigid rotation on the new strip and fails the short-leg check. These probes isolate the wire from the fixed hub, whose 0.004 plate gap would mask a missing reaction. The assembled and exploded sweeps use the same vertex deformation as the viewer.
+
 ## Mechanical checks
 
 The stem moves outward 0.666 and the sliding pinion moves inward 0.540. Their square engagement remains 0.76388 long with 0.006 across each flat. In the 33 samples each way, forcing the sliding pinion through 6% of a pitch in each direction reaches neither mate at positions 9–22 when counted from the winding end. At both endpoints it reaches only the intended mate. The ordinary sweep remains clear. During the 15-minute setting demonstration the cannon turns a quarter turn while the balance, fourth, centre and winding wheel stay still. The fourth resumes during insertion. These are animation states. They do not establish physical engagement timing.
@@ -86,6 +94,8 @@ python scripts/moonwatch/evidence/selector.py
 python scripts/moonwatch/evidence/gears.py
 # Negative control, expected to fail all ten thrust probes
 python scripts/moonwatch/evidence/keyless_contact.py --old-toe
+# Negative control, expected to fail at the short leg
+python scripts/moonwatch/evidence/keyless_contact.py --rigid-return
 ```
 
 For the paired image scores, extract the supplied teardown with `pdfimages -j` into an empty directory using the prefix `img`. Pass that directory as `--photos` to the registration script. Without the PDF, the stored landmark checks still run. To repeat the original projection, save the output of `git show bedce62:public/assets/moonwatch/movement.glb` to a separate file and pass its path as the positional argument.

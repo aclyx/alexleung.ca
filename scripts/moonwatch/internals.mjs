@@ -761,6 +761,22 @@ export function dialWorks() {
   // end visible through the setting spring.
   disc(...keyless.settingIdlerAxis, -3.102, 0.496, 1.023, "polish", 0.014);
   disc(...keyless.settingIdlerAxis, -2.146, 0.575, 0.074, "steel", 0.008);
+  // The plate wall next to the spring in DTK 42 remains visible
+  // after removal in 45. Fit just the exposed edge of the relief.
+  // The depth and the contact against this wall are inferred.
+  slab(
+    [
+      [-7.555, 2.59],
+      [-7.555, 4.91],
+      [-7.217, 4.58],
+      [-7.217, 3.18],
+      [-7.42, 2.59],
+    ],
+    -2.807,
+    0.737,
+    "silver",
+    0.008
+  );
   // The underside of each recessed seat lifts with the plate. Leave
   // a running fit between its screw and the bored receiver for removal.
   for (const { feet, seat, bore } of dialSeats) {

@@ -47,6 +47,10 @@ leaf, = pieces["tripSpring", "tripSpring"]
 bends = leaf_shapes(leaf[1], scene.graph["tripSpring"][0][:3, 3], samples["states"].values())
 
 
+wire, = [m for meta, m in pieces["yokeSpring", "yokeSpring"] if not meta.get("fixed")]
+returns = leaf_shapes(wire, scene.graph["yokeSpring"][0][:3, 3], samples["states"].values(), selector=True)
+
+
 # The viewer replaces the entire rigid steel proxy. Its seat is the bridge,
 # while hammerBolt translates on the slot and lifts with the cam.
 leg = ("boltSpring", "bridge")
@@ -82,6 +86,8 @@ def assembled(p, catch_only=False):
             if name == "boltSpring":
                 local = np.reshape(p["catchLeg"], (-1, 3))
                 faces = catch_faces
+            elif name == "yokeSpring" and not meta.get("fixed"):
+                local = returns[angle]
             elif name == "tripSpring":
                 local = bends[p["rotation"]["resetTrip"]]
             else:

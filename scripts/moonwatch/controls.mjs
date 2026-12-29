@@ -631,22 +631,32 @@ function winding() {
     2.143 + keyless.stemZ,
     "gold"
   );
-  // The return wire bears on the yoke stud. Its stiffness is unknown.
+  // DTK 42–43. A single hairpin wraps around a post. The shorter
+  // leg sits against the relieved dial plate, the longer one follows
+  // the yoke. Bend the loop between those legs in the viewer.
   section("keyless", "yokeSpring", yokeReturn.anchor, 0, "slidingPinion");
   const wire = new Shape();
-  wire.moveTo(1.07, -3.52);
-  wire.lineTo(0.46, -0.03);
-  wire.bezierCurveTo(0.21, 0.77, -0.64, 0.67, -0.49, -0.26);
+  wire.moveTo(0.742, -3.21);
+  wire.lineTo(0.742, -2.98);
+  wire.lineTo(0.635, -1.56);
+  wire.lineTo(0.396, 0);
+  wire.absarc(0, 0, 0.396, 0, Math.PI);
+  wire.lineTo(-0.607, -1.539);
   wire.lineTo(-0.83, -3.22);
   wire.lineTo(-0.7, -3.22);
-  wire.lineTo(-0.34, -0.23);
-  wire.bezierCurveTo(-0.46, 0.46, 0.19, 0.47, 0.33, -0.1);
-  wire.lineTo(0.94, -3.58);
+  wire.lineTo(-0.48, -1.56);
+  wire.lineTo(-0.266, 0);
+  wire.absarc(0, 0, 0.266, Math.PI, 0, true);
+  wire.lineTo(0.506, -1.58);
+  wire.lineTo(0.612, -2.98);
+  wire.lineTo(0.612, -3.21);
   wire.closePath();
-  slab(wire, -2.785, 0.053, "brushed", 0.007);
+  slab(wire, -2.785, 0.053, "brushed", 0.007, 0, 0, 0, 18);
   disc(...yokeReturn.toe, -2.788, yokeReturn.radius, 0.059, "brushed");
-  disc(0, 0, -2.794, 0.249, 0.09, "silver");
-  disc(0, 0, -2.712, 0.14, 0.618, "steel");
+  fixedHead(() => {
+    disc(0, 0, -2.794, 0.249, 0.09, "silver");
+    disc(0, 0, -2.712, 0.14, 0.618, "steel");
+  });
   // DTK 34–36. The two horns, pivot, long arm and rectangular side tab
   // belong to one bent blank. Only the edge of its narrow horn is seen
   // by the sliding pinion, so its working width is a model fit.
