@@ -3169,6 +3169,7 @@ const seats = [
   ["escape", "escapeBridge", 1.427, 0.076, 0.094],
   ["fork", "escapeBridge", 1.427, 0.076, 0.094],
   ["balance", "balanceCock", 2.476, 0.235, 0.254],
+  ["balance", "balanceCock", 2.815, 0.235, 0.254],
   ["fourth", "drive", 2.442, 0.173, 0.19],
   ["fourth", "drive", 2.865, 0.173, 0.19],
   ["arbor", "bridge", 1.21, 0.218, 0.243],
@@ -4038,7 +4039,7 @@ for (const [x, y, r] of [
   [-4.13, 10.11, 0.396],
   [-4.35, 11.58, 0.41],
   [-2.84, 12.59, 0.405],
-  [-7.37, 10.24, 0.39],
+  [-7.55, 10.24, 0.39],
 ]) {
   for (let i = 0; i < 24; i++) {
     const a = (i * Math.PI) / 12;
@@ -4073,7 +4074,7 @@ console.log("Mainplate, 816 rays across seventeen openings");
   for (const [x, y, r, z] of [
     [-4.35, 11.58, 0.302, 0.402],
     [-2.84, 12.59, 0.365, 0.334],
-    [-7.37, 10.24, 0.35, 0.334],
+    [-7.55, 10.24, 0.35, 0.334],
   ]) {
     for (let i = 0; i < 24; i++) {
       const a = (i * Math.PI) / 12;
@@ -4183,6 +4184,19 @@ console.log("Mainplate, 816 rays across seventeen openings");
     assert(
       Math.abs(tip.point.z - cap.point.z - 0.019) < 0.0001,
       "Endstone clearance"
+    );
+    // A radial fit alone accepted two solid steel floors between the
+    // top of the staff and its cap. Start below the upper jewel so that
+    // any blocked housing is the first hit instead of the endstone.
+    const upperCap = cast(cock, u, v, 2.1, 1);
+    const upperTip = cast(scene.getObjectByName("balance"), u, v, 4, -1);
+    assert.equal(upperCap?.object.material.name, "ruby");
+    assert.equal(upperTip?.object.material.name, "steel");
+    nearSurface(upperCap.point.z, 2.888, "Upper cap underside");
+    nearSurface(
+      upperCap.point.z - upperTip.point.z,
+      0.019,
+      "Upper end clearance"
     );
     assert.equal(cast(base, u, v, -3, 1)?.object.material.name, "ruby");
     for (const piece of [base, dial]) {

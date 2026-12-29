@@ -13,7 +13,7 @@ from itertools import permutations
 from pathlib import Path
 
 import numpy as np
-from bank_registration import affine, control, pts
+from bank_registration import affine, bridge_controls, pts
 from PIL import Image
 from scipy.ndimage import map_coordinates
 from scipy.signal import find_peaks
@@ -57,6 +57,7 @@ def distances(arr):
 
 
 def foot():
+    control = bridge_controls()
     # Preserve aspect under the estimated tilt of the loose wheel in 22.
     detached = np.array([[566, 52], [643, 74], [801, 95]]) * [1, 275 / 251]
     for i, points in CANDIDATES.items():
@@ -106,6 +107,7 @@ def screw():
 
 
 def bearing(stills, film):
+    control = bridge_controls()
     for i, (u, v, edges) in SPOTS.items():
         if i in DIAL:
             c, r = DIAL[i]
