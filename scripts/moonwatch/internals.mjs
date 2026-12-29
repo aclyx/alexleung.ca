@@ -293,8 +293,10 @@ export function regulator(blindSeats) {
   tail.moveTo(0, -0.225);
   tail.quadraticCurveTo(0.55, -0.18, 0.898, -0.15);
   tail.lineTo(0.995, -width);
-  tail.lineTo(1.36, -width);
-  tail.absarc(1.36, 0, width, -Math.PI / 2, Math.PI / 2);
+  // DTK 27 shows a shorter rounded end beyond the banking faces.
+  // Keep the straight flanks past both contact points at u ≈ 1.338.
+  tail.lineTo(1.344, -width);
+  tail.absellipse(1.344, 0, 0.04, width, -Math.PI / 2, Math.PI / 2, false);
   tail.lineTo(0.995, width);
   tail.lineTo(0.898, 0.15);
   tail.quadraticCurveTo(0.55, 0.185, 0, 0.226);

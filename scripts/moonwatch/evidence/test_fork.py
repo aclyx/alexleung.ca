@@ -13,11 +13,13 @@ from assembly import MODEL
 from fork_projection import (
     FEATURES,
     OBSERVED,
+    OFFLINE,
     STONES,
     camera,
     geometry,
     metrics,
     project,
+    regions,
 )
 from supports import links, pieces
 
@@ -83,6 +85,34 @@ class ForkTest(unittest.TestCase):
             print(
                 "sign, area, tail end and area", sign, mask.sum(), point, area, counts
             )
+
+    def test_free_end(self):
+        # Native PDF image 044. Fit only the staff and three stones.
+        # The planar distal mask has 411–481 pixels across thresholds
+        # 175/195/215, ending near (567.5, 429). Test excess metal and
+        # vertical overrun separately from the remaining lateral miss.
+        observed, _, _ = regions(OFFLINE)
+        cam, shift = camera(self.xy, observed)
+
+        def check(parts):
+            mask, _ = project(parts, cam, shift, 0, OFFLINE)
+            point, area = metrics(mask)
+            self.assertTrue(411 <= area <= 481, f"tail area {area}")
+            self.assertLessEqual(abs(point[1] - 429), 7)
+            self.assertLess(np.linalg.norm(point - [567.5, 429]), 12)
+
+        check(self.parts)
+        # Extend just the distal metal. The fit, staff and working
+        # stones stay fixed, so a refit cannot hide the extra length.
+        stretched = []
+        for tag, xy, z, faces in self.parts:
+            if tag == "forkTail":
+                radii = np.linalg.norm(xy, axis=1)
+                extra = np.clip((radii - 1.30) / 0.08, 0, 1)
+                xy = xy * (1 + 0.07 * extra[:, None])
+            stretched.append((tag, xy, z, faces))
+        with self.assertRaisesRegex(AssertionError, "tail area"):
+            check(stretched)
 
     def test_wrong_tags(self):
         bad = self.scene.copy()

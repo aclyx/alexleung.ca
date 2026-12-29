@@ -71,7 +71,7 @@ The bearing check requires a circumferential wall, an axial overlap and a positi
 
 ## Further checks and missing geometry
 
-- [Fork and escapement](FORK-AUDIT.md) covers 017–018. The former detached selection rejected every fork triangle. All 3,952 now project. The tail miss of 10.90–15.16 px on DTK 27 warrants another view before adjusting banking.
+- [Fork and escapement](FORK-AUDIT.md) covers 017–018. The former detached selection rejected every fork triangle. All 3,952 now project. The tail miss of 10.08–15.00 px on DTK 27 warrants another view before adjusting banking.
 - [Dial and exterior](EXTERIOR-AUDIT.md) covers 007–008, 058–060 and 084–096. DTK 42, 43 and 45 resolve a missing minute-wheel bearing. The new fixed post, pierced web, pinion and sleeve leave at least 0.01166 radial margin through a turn. Axial restraint remains approximate.
 - [Setting and winding](KEYLESS-AUDIT.md) covers 069–083. The yoke now approaches both groove shoulders. The old translating driver is gone. A forked stop lever pivots beside the stem. The short horn reaches farther than the loose photograph suggests. Its actuation is inferred. The opposite reaction and loaded bend of the yoke spring are missing.
 - [Chronograph and recorders](CHRONOGRAPH-AUDIT.md) covers 022–057, 061–068 and 097–102. Two stepped lands now carry projections into the round hole and slot. Both post caps seat against the wider deck without a connecting strip. The post fastenings, minute pickup, operating socket, bolt guides and pusher links need further evidence. The loose levers on DTK 3 and 13 cannot all be assigned individually from removal order.
