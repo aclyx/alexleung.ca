@@ -65,7 +65,7 @@ export const parts = {
   ],
   counter: [
     "Minute counter",
-    "Each minute, a tooth lifts the pointed jumper. The long leaf presses it into the next gap, holding the hand at three o’clock on its mark. The hand makes a full turn in 30 minutes.",
+    "Each minute, a tooth lifts the hooked jumper. The long leaf presses it into the next gap, holding the hand at three o’clock on its mark. The hand makes a full turn in 30 minutes.",
   ],
   supports: [
     "Chronograph hardware",
@@ -281,7 +281,7 @@ export const handPaths = {
       "counter",
       "minutes",
     ],
-    note: "As the long hand nears twelve, the transfer wheel advances the minute counter. A tooth lifts the pointed jumper. The long spring pushes it into the next gap.",
+    note: "As the long hand nears twelve, the transfer wheel advances the minute counter. A tooth lifts the hooked jumper. The long spring pushes it into the next gap.",
   },
   hours: {
     title: "Elapsed hours",
@@ -338,7 +338,7 @@ export const driveNotes: Record<string, string> = {
   finger:
     "The rounded tip pushes one tooth as the long hand approaches twelve. Its shape and timing are estimates.",
   transfer:
-    "This wheel turns the minute counter in the opposite direction. The pointed jumper settles into the next gap under pressure from its long spring.",
+    "This wheel turns the minute counter in the opposite direction. The hooked jumper settles into the next gap under pressure from its long spring.",
   counter:
     "The hand at three advances one division per minute. It circles in 30 minutes.",
   hourClutch:
@@ -548,13 +548,13 @@ export const cutaways = {
   chronograph: {
     label: "Under the bridge",
     title: "Minute counter",
-    text: "Lift the engraved bridge to see the runner and the counter. Their pivots are visible in the photographs. The next photograph shows the loose transfer wheel. The shape of its working teeth is estimated.",
+    text: "Lift the engraved bridge to see the runner and the counter. The two large jewels support their pivots. The smaller jewel supports the transfer wheel shown loose in the next photograph. Its tooth shape is an estimate.",
     tags: ["runner", "drive", "counter", "coupling"],
   },
   index: {
     label: "Minute transfer",
     title: "One step per minute",
-    text: "Start the chronograph and pause on the next minute step. Watch a tooth lift the pointed jumper. A separate spring pushes the jumper into the next gap. The photo shows the transfer pivot. The shape of the finger that drives the wheel is an estimate.",
+    text: "Start the chronograph and pause on the next minute step. Watch a tooth lift the hooked jumper. A separate spring pushes the jumper into the next gap. The photo shows the transfer pivot. The shape of the finger that drives the wheel is an estimate.",
     tags: ["transfer", "counter", "finger"],
   },
   train: {

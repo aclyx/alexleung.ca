@@ -356,7 +356,7 @@ Select a screw in Explore to see its job. A head can clamp two pieces together, 
 
 The GLB stores 47 local picking regions across 24 groups. These include the four timing masses, two low escapement bridge heads, two barrel spring screws, seven dial-side cover screws and the lock, switch and spring fixings. Geometry and roles belong to the same generated groups in the assembled and separated views. Use the layers to reach a buried head. A seat reconstructed from a partly visible head is labeled as such. The count describes the illustration. Threads, movements inside the jewels and the complete factory bill of materials are outside the available evidence.
 
-The chronograph bridge screw and the two round features beside it show only the visible tops. The model leaves the bridge solid beneath all three. The two round features suggest locating pins, but the photographs do not show where the pins seat or how far they extend. The minute jumper moves under one of them.
+The slotted screw seats in the engraved bridge and reaches into the train bridge. Turn the movement over to see the [hooked minute jumper and its long spring](JUMPER-FIT.md). The model lines up the two small fittings on the engraved face with the jumper pivot and split spring clamp underneath. Two wider projections on separate raised surfaces fit the round and elongated openings below. The photographs show the projections and openings after disassembly. Their depth and locating function are estimates.
 
 ### What moves around the split head
 

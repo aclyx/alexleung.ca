@@ -87,7 +87,7 @@ const holes = [
   ),
   slot([3.13, -9.74], [2.49, -10.25], 0.4),
   slot([2.49, -10.25], [1.73, -10.53], 0.4),
-  slot([-8.07, 7.19], [-8.42, 7.54], 0.44),
+  slot([-7.965, 7.2], [-8.315, 7.55], 0.51),
   ...[
     // DTK 23, 28, 29 and the reverse in 30. The side port also
     // contains the full travel of the hour recorder stud.
@@ -96,8 +96,10 @@ const holes = [
     [11.759, -4.355, 0.405],
     [10.925, -3.705, 0.269],
     [-10.561, 0.723, 0.74],
-    [-2.27, 4.7, 0.52],
-    [-4.914, 5.103, 0.42],
+    [-2.16, 4.74, 0.52],
+    // The chronograph screw passes through here on DTK 18.
+    // Represent the tapped wall by its envelope so axial lift is possible.
+    [-4.914, 5.103, 0.5],
     [-12.07, 1.7, 0.61],
     [7.155, -4.32, 0.355],
     [9.61, -5.42, 0.43],

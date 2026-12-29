@@ -210,11 +210,14 @@ export const counterPhase = matePhase(
   transferPhase
 );
 export const jumper = {
-  axis: [-8.973, 3.296] satisfies Point,
-  bearing: counterPhase + (13.5 * tau) / minuteIndex.teeth,
+  // DTK 16 and 17 show both ends of the pivot and spring anchor.
+  // Use the next valley to place the rounded shoe under the hook without
+  // rephasing the counter or changing the pickup and reset motions.
+  axis: [-9.17, 2.84] satisfies Point,
+  bearing: counterPhase + (14.5 * tau) / minuteIndex.teeth,
   radius: 0.082,
-  root: [-5.175, 7.106] satisfies Point,
-  heel: [0.59, -1.1] satisfies Point,
+  root: [-5.346, 7.263] satisfies Point,
+  heel: [0.31, -0.51] satisfies Point,
   heelRadius: 0.117,
   halfWidth: 0.039,
 };

@@ -1,6 +1,6 @@
 # Chronograph, pushers and recorders · calibre 3861
 
-The two large jewels on the detached chronograph bridge had **reversed identities on both faces** in [the photo index](PHOTO-INDEX-31.csv). The minute jumper and its leaf spring are separate pieces. The lower pivot also presents a more serious support question. The center of its modeled post falls outside the bridge’s flat underside.
+The two large jewels on the detached chronograph bridge had **reversed identities on both faces** in [the photo index](PHOTO-INDEX-31.csv). The minute jumper and its leaf spring are separate pieces. The first model put the lower pivot outside the flat underside. The [refit](#detached-bridge-refit) checks the whole assembly on both sides, including the rocker and spring mountings.
 
 This comparison starts from `bedce62`. The group numbers follow the earlier movement audit. They identify model assemblies, features and teaching graphics. One manufactured part can occupy several groups. A group can depict many components. Published counts and this mapping cannot establish a complete bill of materials.
 
@@ -33,7 +33,7 @@ The rear clamp and short yoke screw deserve closer comparison. The different hei
 
 ### Detached bridge and supports
 
-[The bridge check](evidence/chrono_bridge.py) uses the two large jewels to set scale, orientation and translation. Reflect the underside relative to the upper view. Predict the **small transfer bearing** without using it for registration. The model’s runner, counter and transfer shafts overlap their respective jewel surfaces axially by 0.178 each, with nearest gaps 0.017948, 0.017948 and 0.017962 model mm. The test resolves the actual tips and rings separately.
+[The bridge check](evidence/chrono_bridge.py) uses the two large jewels to set scale, orientation and translation. Reflect the underside relative to the upper view. Predict the **small transfer bearing** without using it for registration. The narrow journals now overlap their pivots axially by 0.187 each. The nearest shaft-to-ruby gap is 0.017986 model mm at all three. The test separates each journal from its broad lower recess.
 
 | Source, native width 1080 px                                                                          | Runner, minute counter | Transfer error before |    After |
 | ----------------------------------------------------------------------------------------------------- | ---------------------- | --------------------: | -------: |
@@ -42,34 +42,72 @@ The rear clamp and short yoke screw deserve closer comparison. The different hei
 
 The [800 px measurements](evidence/recorder.py) agree on the ordering. The modeled screw projects about 6 px from DTK 16 mark 1. Installed, that location holds the slotted head. Detached, the opening is stepped and shows light through it. Mark 5 is on a loose threaded screw. DTK 17 shows **two round projections on separate raised lands**. Neither is coincident with the jumper pivot or the leaf attachment. Their locating function is inferred.
 
-**Cross-check on removal.** I registered the DTK underside (17), exposed recorder (18) and train bridge after recorder removal (21) to the runner, counter and transfer axes. I repeated the affine fit with the main screw opening added, and with the inspection port when present. The two marks below were held out. For the detached underside I used the projection centers. For the receiving face I used the centers of a round opening and an elongated opening, measured afresh on both images. All picks are in the [script](evidence/chrono_bridge.py). Its model points come from the actual train bridge holes, before any new upper geometry. Forced reflection is unnecessary for the affine fit.
+## Detached bridge refit
 
-| DTK, 800 px wide     | Held-out pixels      | Three controls, error in px | Expanded fit, error in px |
-| -------------------- | -------------------- | --------------------------- | ------------------------- |
-| 17, underside        | (231,132), (499,59)  | 17.83 / 22.93               | 5.41 / 8.24               |
-| 18, recorder exposed | (516,331), (662,291) | 4.10 / 12.03                | 6.04 / 4.23               |
-| 21, recorder removed | (506,343), (654,309) | 1.83 / 6.00                 | 2.70 / 4.38               |
+The [previous bridge](https://github.com/aclyx/alexleung.ca/commit/2aa1c8c33879e1dfc50b97be3082ddb7712ae503) had the right number of underside lands. Its small opening almost hid the transfer jewel. The upper fitting and the pivot carrying the jumper were on different axes. A smooth shank represented the loose screw.
 
-**Model change.** Previously the head covered a solid plate with 2.2825 model mm to the nearest flat-face edge. A new through bore and smooth shank at (−4.914, 5.103) continue through a raised underside land and enter the existing receiver. The shank spans Z 1.660–3.800. Its clearances to the deck, land, train face and train bridge body are 0.142576, 0.136867, 0.039677 and 0.030677 respectively. Its smooth surface stands in for threads. There is no simulated thread engagement, counterbore profile or preload.
+![Before and after views of the underside and engraved face](evidence/chrono-bridge.webp)
 
-The new land approximates the step around the screw. In DTK 17 its broad end follows roughly (165,180), (183,120), (315,46). The concave edge below the projection passes near (190,195), (247,169), (304,185), (342,239). Its other end stops short of the moving leaf. The projection at (−2.27, 4.70) enters the round socket by 0.161, with 0.1396 nearest gap and 0.100 clearance above the balance rim. The land projects 92.4% onto the train face and sits 0.004 above the train bridge, a modeled display clearance. It does not transmit clamping force.
+The left column uses the DTK 17 camera and the right column uses DTK 16. The crop stays fixed, so the previous bridge extends out of the top frame. These are renders of the exported solids in the ready pose with the fixing laid alongside. The top views include the corresponding viewer lettering. Compare with the two photographs linked above.
 
-**Second land and jumper seats.** DTK 16 shows the rounded end and the shoulder above the jumper. The five controls are runner (605,109), counter (416,331), transfer (449,164), port (518,134), fixing (298,130). The slot midpoint projects to (130.7,175.4). Ten edge picks on this face give a mean nearest-outline error of 15.95 px before and 2.77 px after the refit. The six picks on the new end land in DTK 17 give 7.12 px. These edges informed the fit. They are sensitive to tilt and relief.
+**Observations.** Page 7 of the [DTK 3861 service](https://ameblo.jp/t-watch-blog/entry-12959707282.html) shows the engraved face (16), underside (17) and exposed train (18). Both faces show three pierced rubies, a port and a loose screw. On 17 the projections sit on different lands. The broad land has two deep arcs. The narrow spring ends at a split oblong. The hooked arm has a gold-colored collar. The screw has a tall head, short plain neck and helical profile. The screw opening is wider on the engraved face. The [hook and split clamp](JUMPER-FIT.md) are distinct from the two locating projections.
 
-DTK 17 puts the second projection around (−8.07, 7.30) in the fitted frame. Its position in the slot remains uncertain. The model places it at the slot midpoint (−8.245, 7.365). The deck margin there changes from −0.0493 to +0.5954. The new land has full backing and 69.2% of its flat projects onto the train face around the opening. It keeps the 0.004 display gap. The pilot enters the opening by 0.161 with 0.06022 clearance. These depths and the locating function are inferred.
+**Registration.** These are two faces of one part from one service. The [orthographic fits](evidence/bridge_views.py) use the three jewel centers, port and main screw opening in the original 800 × 450 frames. On 16 the far exit of the screw bore also constrains tilt. The RMS residual across the five shared controls is 3.19 px on 16 and 1.73 px on 17. The model heights set parallax. Keep both cameras fixed between exports. The edges and spring do not set the cameras, but informed the shapes. All errors below are in native pixels.
 
-Both posts on `jumperSeat` previously stopped 0.004 short of the bridge. The jumper pivot had 11.0% flat coverage and its center missed by 0.0667. Its center is now 0.3426 inside the edge. Both ends are fully backed and touch the underside at Z 3.370. Their axes are unchanged. DTK 17 shows a narrow spring crossing between them. The oblong split clamp remains approximated by a round post and collar.
+| Surface              | Before | Refit | Measurement                                    |
+| -------------------- | -----: | ----: | ---------------------------------------------- |
+| 17 upper edge        |  22.90 |  2.83 | Mean absolute vertical miss across 229 columns |
+| 16 upper edge        |  22.67 |  6.09 | Same over 536 columns                          |
+| 17 broad land        |   7.15 |  1.76 | Mean nearest projected edge at 14 points       |
+| 17 transfer arc      |   8.31 |  1.35 | 11 points                                      |
+| 17 counter arc       |  16.36 |  0.68 | 14 points                                      |
+| 17 end land          |   6.22 |  3.05 | 16 points                                      |
+| 17 edge by clamp     |  38.35 |  8.28 | 6 points                                       |
+| 16 end               |   4.04 |  4.90 | 10 points                                      |
+| 17 rocker            |  12.63 |  1.52 | 20 points                                      |
+| 17 spring centerline |  15.11 |  0.95 | 5 points                                       |
+| 17 clamp             |  19.07 |  1.42 | 7 points                                       |
 
-As a separate test, fit three jewels, then repeat with two openings from [the service measurements](evidence/wire_crosscheck.py). Hold out the jumper and leaf attachment. The table compares the possible jumper mark to the lower pivot and the round fitting above it.
+The [contour test](evidence/chrono_contour.py) covers 135 manual edge picks plus the two sets of columns. Moving the grayscale cutoff from 220 to 205 or 235 gives mean vertical errors of 2.69–2.98 px and 5.93–6.17 px. The end on 16 gets slightly worse. The extra metal backs the narrow land and clamp. Only 0.057 mm of flat remains beyond the clamp’s upper rim. The inspection port, diagonal between the large jewels, wheel axes and deck planes at Z 3.37 and 3.80 are unchanged.
 
-| View             | Lower pivot miss, 3 / 5 controls | Upper fitting miss, 3 / 5 controls |
-| ---------------- | -------------------------------: | ---------------------------------: |
-| B442             |                 17.47 / 25.17 px |                     5.72 / 6.43 px |
-| B451             |                 27.32 / 20.48 px |                     9.27 / 3.92 px |
-| DTK 14           |                 21.66 / 18.52 px |                     5.51 / 1.10 px |
-| DTK 17 underside |              19.85 / unavailable |                33.45 / unavailable |
+**Bearings.** [Depth testing](evidence/bridge_bearings.py) projects every triangle of the exported bridge. Measure half the visible width and height of each ruby and average them. For the photograph, require both red and blue to exceed green by 8, 15 or 25 levels. The ranges reflect edge sensitivity. Light through a hole is a separate test.
 
-The rankings reverse on the underside. The upper and lower marks may represent different features. Extending the visible west fitting down to Z 2.60 in memory intersects the moving jumper at **144 of 144** sampled angles. Before and after the changes the jumper clears the deck by 0.530. The leaf’s minimum clearance to the bridge changes from 0.532 to 0.165485 over 1,052 poses. Preserve the working pivot until the detached faces and receiving sockets can be matched. Refit the pivot, heel, leaf, tooth contact and deck together.
+| DTK 17 apparent radius | Photo range | Before | Refit |
+| ---------------------- | ----------: | -----: | ----: |
+| Runner                 | 24.75–26.50 |  14.50 | 26.00 |
+| Minute counter         | 25.75–28.25 |  13.00 | 26.25 |
+| Transfer               | 18.25–20.25 |   3.00 | 20.00 |
+
+The three apertures now pass light from both camera angles. On 16 the projected radii remain 26.75, 26.75 and 20.75 px. Each station has one turned, pierced stone, an exposed upper surround and clearance for the arbor shoulder below. The narrow journals and oil recesses are reconstructions. The three broad shoulders clear the rubies by 0.04065, 0.08427 and 0.09768 model mm. Across a whole turn the runner, counter and transfer clear the broad land by at least 0.358, 0.508 and 0.190 model mm respectively, using the maximum radius of every overlapping wheel solid.
+
+**Screw.** The [screw test](evidence/bridge_screw.py) compares silhouette widths along the shaft after normalizing by head diameter. At grayscale thresholds 125, 165 and 205 and inclinations of 3°, 6° and 9°, the width-profile intersection over union rises from 0.465–0.548 to 0.912–0.958. The visible repeat intervals of 11.17 and 10.69 px give pitch/head diameter of 0.148–0.153. The model uses 0.248/1.620, or 0.153. Its 7½ turns, runout and seat depth are estimates. The head bears at Z 3.398 and clears the glass by 0.270. Including the crests, the shank clears the deck, underside land, train face and train bridge body by 0.13603, 0.11272, 0.02961 and 0.01761 model mm. A smooth receiving bore allows axial separation. This test cannot establish thread engagement or preload.
+
+**Location and support.** The round and elongated openings remain after the bridge comes off in DTK 18 and 21. The [mounting check](evidence/chrono_bridge.py) also fits an affine camera first with the three jewels and then with the screw and available port. The following errors use the expanded fit. The columns refer to the round and elongated openings in that order. The oblique faces lie at different heights, so a single plane cannot register all of them exactly.
+
+| Frame               | Picks                |      Before |       Refit |
+| ------------------- | -------------------- | ----------: | ----------: |
+| 17 projections      | (231,132), (499,59)  | 5.41 / 8.24 | 0.94 / 4.72 |
+| 18 recorder exposed | (516,331), (662,291) | 6.04 / 4.23 | 3.55 / 6.29 |
+| 21 recorder removed | (506,343), (654,309) | 2.70 / 4.38 | 1.77 / 2.90 |
+
+The corresponding flat ends in 17, excluding shaded sides, miss (231,128) and (499,56) by 2.65 and 3.89 px with the 3D camera. The second opening in 18 fits less closely. Both pilots have model radius 0.475. At (−2.16, 4.74) the first enters by 0.221 with 0.04461 side clearance and a 0.040 margin over the full balance sweep. At (−8.14, 7.375) the second enters by 0.311 with 0.03523 clearance. The land footprints have 100% and 98.5% backing on the deck and overlap 93.3% and 66.4% of their own areas on the receiver. The display gap is 0.004. Exact locating function, pin heights and contact pressure are unknown.
+
+The jumper and spring post caps touch the underside at Z 3.370 with full coverage. A deliberately oversized extension of the west fitting hits the jumper at all 144 sampled angles. The stepped journal leaves the rocker free. Minimum clearances against the bridge over 1,052 operating poses are 0.36530 for the jumper and 0.38058 for the leaf. The [mechanism comparison](JUMPER-FIT.md) details the shift to the adjacent tooth valley and the unchanged wheel and hand motion.
+
+**Surface markings.** The engraved lettering is a viewer texture. A local trace follows the face in DTK 16 and the [installed views](BRIDGE-LETTERING.md). Across the same twelve registrations the mean normalized correlation of the curved line rose from 0.491 to 0.560. Two of four principal registrations show a small increase in radial error. The strokes are estimates. The export contains no separate lettering parts.
+
+### Reproduce the comparison
+
+The photo arguments are optional. For the supplied print, extract the original JPEGs with `pdfimages -j "$PDF" "$DTK/img"` into an existing directory. Use the raw export for the solid ranges. The following checks run locally.
+
+```sh
+git show 2aa1c8c33879e1dfc50b97be3082ddb7712ae503:public/assets/moonwatch/movement.glb > /tmp/before-bridge.glb
+python3 scripts/moonwatch/evidence/chrono_bridge.py
+python3 scripts/moonwatch/evidence/chrono_contour.py --before /tmp/before-bridge.glb --photos "$DTK"
+python3 scripts/moonwatch/evidence/bridge_bearings.py --before /tmp/before-bridge.glb --photos "$DTK"
+python3 scripts/moonwatch/evidence/bridge_screw.py --before /tmp/before-bridge.glb --photos "$DTK"
+python3 scripts/moonwatch/evidence/minute_jumper.py --before /tmp/before-bridge.glb --photos "$DTK"
+```
 
 ## Real features and model representations
 
@@ -85,12 +123,12 @@ The shape descriptions refer to visible or previously recorded features. The two
 | 025 `clutchSpring` | Curved leaf with a pierced foot and broad angled tip, DTK 7–9.                                                 | Model simplifies the real two-dot root and broad tip to a ring and round toe. Hidden bends and load inferred.                                            |
 | 026 `runner`       | Fine central rim, open crescent, round port, rib and long staff, DTK 18–19.                                    | 160 points and engagement in alternate gaps are a reconstruction. Rim indexing relative to the staff is prescribed.                                      |
 | 027 `counter`      | Coarser rim, two sector windows, smaller hole and tall hand post, DTK 18–19.                                   | 30 positions. The oblique loose view shows the long stepped shaft. Window depth and attachment to the gray cam remain uncertain.                         |
-| 028 `minuteJumper` | [Hooked rocker](REVISION-11.md) with pointed end.                                                              | Nose and heel contacts approximated with round features. Support conflict above.                                                                         |
+| 028 `minuteJumper` | [Hooked rocker](JUMPER-FIT.md) with a broad return.                                                            | Tapered shoe and rounded heel approximate the contacts. Exact tooth phase and retention are uncertain.                                                   |
 | 029 `minuteLeaf`   | Separate long thin strip pressing on the rocker.                                                               | Modeled with a straight span and a moving angle. Loaded bend unresolved.                                                                                 |
 | 030 `jumperSeat`   | Separate pivot and oblong spring clamp, DTK 17.                                                                | Both ends seat separately against the underside. See registration above.                                                                                 |
 | 031 `heart`        | Rounder cam on seconds staff, second round mark.                                                               | Working flat reconstructed. Dark line and white dot are teaching marks.                                                                                  |
 | 032 `minuteHeart`  | Minute cam with long flat and a second round mark.                                                             | Model cuts a second port through each rear cam. Same marker convention. Flat heights unresolved.                                                         |
-| 033 `works`        | Engraved lobed bridge, three stone seats, inspection port, slotted head and two round fittings.                | Through fixing and two raised lands with projections. See registration above.                                                                            |
+| 033 `works`        | Engraved lobed bridge, three stone seats, inspection port, slotted head and two round fittings.                | Threaded fixing, three pierced rubies and two locating projections. The hidden fits are estimates.                                                       |
 | 034 `transfer`     | Small solid wheel with central stepped arbor, DTK 19.                                                          | 20 teeth in model. Jewel establishes in-plane position more clearly than thrust support.                                                                 |
 | 035 `finger`       | DTK 18 records only a candidate edge below the runner.                                                         | Rounded bar and collar illustrate minute pickup. Actual shape, fastening and recoil unresolved.                                                          |
 
@@ -166,7 +204,7 @@ DTK 2–4 exposes the hook, long spring and short rocker before and after remova
 | Transfer to minute counter |            0.180 |                   0.2619 |   0.003476 | 0.003476 |
 | Hour clutch to recorder    |            0.107 |                   0.0894 |   0.001144 | 0.001144 |
 
-Over 391 samples covering Start, Stop, restart, minute pickup and two resets, the brake shoe gap ranges from 0.001131 to 0.226669, the hour lock from 0.011980 to 0.267943 and the minute jumper from 0.006011 to 0.007012. The test requires brake and hammer release before possible mesh, continuous drive to the coupling, a withdrawn coupling during reset, the rear faces staying down at zero, and the hour lock returning after its hammer rises. These are sampled clearances in model mm. Neither the motion nor the static photographs establish actual load transfer, timing or freedom from interference between samples.
+Over 391 samples covering Start, Stop, restart, minute pickup and two resets, the brake shoe gap ranges from 0.001131 to 0.226669, the hour lock from 0.011980 to 0.267943 and the minute jumper from 0.006001 to 0.006064. The test requires brake and hammer release before possible mesh, continuous drive to the coupling, a withdrawn coupling during reset, the rear faces staying down at zero, and the hour lock returning after its hammer rises. These are sampled clearances in model mm. Neither the motion nor the static photographs establish actual load transfer, timing or freedom from interference between samples.
 
 Run at the repository root with Python, NumPy, trimesh, python-fcl, Shapely and the project’s Node version.
 

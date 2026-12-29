@@ -99,6 +99,8 @@ The same images informed the fit. The visible far edge spans only a short strip 
 
 ## West fitting position
 
+The following comparison records the previous upper fitting. The [joint fit](JUMPER-FIT.md) now uses both detached faces, the installed views and the working jumper to place the head and pivot together.
+
 ![The dark rim and steel center move together toward the middle of the rounded bridge tip.](evidence/west-position.jpg)
 
 The dark rim and steel center sit on the same flat. The model shifts both 0.162 mm west and 0.135 mm south to (−9.099, 2.673). These two model solids have no pivot or motion of their own. The bridge outline, diameters, heights and bearing centers stay fixed.

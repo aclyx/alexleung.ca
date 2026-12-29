@@ -355,11 +355,11 @@ function checkBridgeBevel() {
     .getObjectByName("works")
     .children.filter((mesh) => mesh.material.name === "stripes");
   for (const [y, face, bevel, wall] of [
-    [2.8, -0.813595, -0.7855, -0.7855],
-    [3.75, -0.884711, -0.824785, -0.796968],
-    [4.5, -0.890345, -0.830452, -0.746509],
-    [5.25, -0.950912, -0.886615, -0.857062],
-    [6.1, -1.528263, -1.492399, -1.492399],
+    [2.8, -0.853558, -0.825556, -0.825556],
+    [3.75, -0.925584, -0.865616, -0.837587],
+    [4.5, -1.120625, -1.060237, -0.972109],
+    [5.25, -1.621642, -1.556451, -1.551203],
+    [6.1, -2.427493, -2.389499, -2.389499],
   ]) {
     for (const [z, x] of [
       [3.7999, face],
@@ -433,7 +433,11 @@ function checkChronographFixing() {
   const deck = works.children.filter(
     (mesh) => mesh.material.name === "stripes"
   );
-  const steel = works.children.filter((mesh) => mesh.material.name === "steel");
+  const steel = works.children.filter(
+    (mesh) =>
+      mesh.userData.contact === "chronographScrew" &&
+      mesh.material.name === "steel"
+  );
   const land = works.children.filter(
     (mesh) => mesh.material.name === "brushed"
   );
@@ -442,13 +446,13 @@ function checkChronographFixing() {
   assert.equal(ray.intersectObjects(deck, false).length, 0, "Blocked fixing");
   assert.equal(ray.intersectObjects(land, false).length, 0, "Blocked land");
   nearSurface(
-    axialHit(land, [-2.27, 4.7], true).point.z,
-    1.96,
+    axialHit(land, [-2.16, 4.74], true).point.z,
+    1.9,
     "Round projection"
   );
   nearSurface(
-    axialHit(land, [-8.245, 7.365], true).point.z,
-    1.96,
+    axialHit(land, [-8.14, 7.375], true).point.z,
+    1.81,
     "Projection into elongated socket"
   );
   nearSurface(axialHit(land, [-7.5, 7.365], true).point.z, 2.125, "End land");
@@ -469,16 +473,18 @@ function checkChronographFixing() {
     const at = (r) => [center[0] + sign * r, center[1]];
     const low = axialHit(steel, at(0.33), true).point.z;
     const top = new Raycaster(
-      new Vector3(...at(0.33), 3.81),
+      new Vector3(...at(0.33), 3.41),
       new Vector3(0, 0, -1)
     );
-    nearSurface(low, 1.66, "Shank inside train bridge");
+    nearSurface(low, 1.14, "Shank inside train bridge");
     nearSurface(
       top.intersectObjects(steel, false)[0].point.z,
-      3.8,
+      3.398,
       "Shank below head"
     );
     nearSurface(axialHit(deck, at(0.65), true).point.z, 3.37, "Fixing deck");
+    nearSurface(axialHit(deck, at(0.65)).point.z, 3.398, "Screw recess");
+    nearSurface(axialHit(steel, at(0.65), true).point.z, 3.398, "Head contact");
     nearSurface(axialHit(land, at(0.65), true).point.z, 2.125, "Fixing land");
     nearSurface(axialHit(land, at(0.65)).point.z, 3.37, "Land meets deck");
   }
@@ -538,30 +544,33 @@ function checkCouplingCap() {
 }
 checkCouplingCap();
 
-// The west fitting sits on the fixed bridge. Measure both rims about
-// the same center. An odd-sided rim has an asymmetric bounding box.
-function checkWestFitting() {
+// Use the exported lower post axes to locate each pair of upper rims.
+// Their centers must agree even if the two parts are batched by finish.
+function checkJumperFitting(name, center, metal) {
+  const pivot = scene.getObjectByName(name).position;
+  nearSurface(pivot.x, center[0], name + " X");
+  nearSurface(pivot.y, center[1], name + " Y");
   const works = scene.getObjectByName("works");
   const point = new Vector3();
   for (const [finish, sides, levels] of [
     [
       "dark",
-      21,
+      22,
       [
-        [3.8, 0.298],
-        [3.826, 0.324],
-        [3.839, 0.324],
-        [3.865, 0.298],
+        [3.8, 0.324],
+        [3.826, 0.35],
+        [3.839, 0.35],
+        [3.865, 0.324],
       ],
     ],
     [
-      "steel",
+      metal,
       20,
       [
-        [3.862, 0.1694],
-        [3.8924, 0.1998],
-        [3.9076, 0.1998],
-        [3.938, 0.1694],
+        [3.862, 0.2266],
+        [3.8924, 0.257],
+        [3.9076, 0.257],
+        [3.938, 0.2266],
       ],
     ],
   ]) {
@@ -573,28 +582,33 @@ function checkWestFitting() {
         for (let i = 0; i < position.count; i++) {
           point.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
           if (Math.abs(point.z - z) > 1e-5) continue;
-          const x = point.x + 9.099,
-            y = point.y - 2.673;
+          const x = point.x - pivot.x,
+            y = point.y - pivot.y;
           const radius = Math.hypot(x, y);
           if (radius < 1e-5 || radius > 0.5) continue;
-          nearSurface(radius, expected, "West fitting " + finish + " at " + z);
+          nearSurface(
+            radius,
+            expected,
+            name + " fitting " + finish + " at " + z
+          );
           angles.add(Math.atan2(y, x));
         }
       }
       // Seams repeat vertices. Check distinct directions all the way around.
       const rim = [...angles].sort((a, b) => a - b);
-      assert.equal(rim.length, sides, "Missing west fitting rim at " + z);
+      assert.equal(rim.length, sides, name + " missing rim at " + z);
       rim.push(rim[0] + 2 * Math.PI);
       for (let i = 0; i < sides; i++)
         nearSurface(
           rim[i + 1] - rim[i],
           (2 * Math.PI) / sides,
-          "West rim pitch at " + z
+          name + " rim pitch at " + z
         );
     }
   }
 }
-checkWestFitting();
+checkJumperFitting("minuteJumper", [-9.17, 2.84], "steel");
+checkJumperFitting("minuteLeaf", [-5.346, 7.263], "brass");
 
 // Fixed cross-sections of the rib spanning the runner's crescent.
 // Stay inside both openings and just below the top to avoid edge hits.

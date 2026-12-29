@@ -1,5 +1,7 @@
 # MASTER CO-AXIAL on the chronograph bridge
 
+The comparison below records the earlier arc adjustment. The [detached bridge refit](CHRONOGRAPH-AUDIT.md#detached-bridge-refit) uses individually traced strokes on the revised deck.
+
 ![Same hardware and lighting before and after moving the curved inscription](evidence/bridge-lettering.jpg)
 
 Look at the gap between MASTER and the slotted screw, then at the L above the round opening. The arc center moves 12 units right and 10 down on the 1,000-unit artwork. In the upright model this is 0.324 mm right and 0.270 mm down. The arc radius, tracking, font, logo, caliber number and metalwork stay in place.
