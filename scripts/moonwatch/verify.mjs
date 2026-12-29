@@ -1711,10 +1711,13 @@ const support = scene.getObjectByName("intermediateBridge");
     [6.55, -7.66, null],
     [4.69, -6.71, null],
     [1.78, -5.54, 1.37],
-    [-9.5, -4.19, null, 0.094],
-    [-9.677, -3.843, null, 0.094],
-    [-9.857, -3.4895, null, 0.094],
-    [-9.49, -3.81, 1.3, 0.05],
+    // Follow the full width of the guide land down the slot.
+    // Move the floor sample 0.058 along the outward normal so it
+    // still tests the flat 1.300 ledge clear of the widened bevel.
+    [-9.5, -4.19, null, 0.152],
+    [-9.677, -3.843, null, 0.152],
+    [-9.857, -3.4895, null, 0.152],
+    [-9.4383, -3.7837, 1.3, 0.05],
     [-6.47, -2.61, 1.37],
     [3.13, -9.74, null],
     [1.73, -10.53, null],
