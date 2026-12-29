@@ -1,8 +1,8 @@
 # Original clutch and movement audit
 
-This page records the earlier 43-group model. Its inventory, interference list and recording timings are historical. See [the current audit](CONTROLS.md) for the 92-group build, including the revised escapement, hands, cam profiles, reset and housing.
+This page records the earlier 43-group model. Its inventory, interference list and recording timings are historical. See the [mechanical review](MECHANICAL-AUDIT.md) for the current parts register, 3861 teardown comparisons and remaining omissions.
 
-This report records the original clutch study. See [the dial and controls study](CONTROLS.md) for the new sections, current group counts and their checks.
+The [dial and controls study](CONTROLS.md) describes the operating sections and their checks.
 
 This is an independent teaching reconstruction of the [sapphire Moonwatch](https://www.omegawatches.com/media/pdf/watches/product-sheet/world/en-gb/31030425001002-en-gb.pdf). It is suitable for explaining the mechanism. It cannot establish a service dimension.
 

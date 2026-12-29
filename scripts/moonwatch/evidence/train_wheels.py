@@ -18,11 +18,11 @@ from scipy.ndimage import map_coordinates
 from scipy.optimize import least_squares
 
 
-def rectify(photo, center, threshold):
+def rectify(photo, center, threshold, scale=1):
     # As in barrel_edge.rectify, without the upper sector and with the
     # scale and roll deferred until after the measured landmark is removed.
     theta = np.arange(360)
-    r = np.arange(290, 485, 0.5)
+    r = np.arange(290, 485, 0.5) * scale
     xy = center + unit(theta)[:, None, :] * r[None, :, None]
     pixels = map_coordinates(
         photo, xy.transpose(2, 0, 1)[::-1], order=1, mode="constant", cval=255
@@ -36,12 +36,12 @@ def rectify(photo, center, threshold):
         u, v = (xy - [a, b]).T
         return np.hypot(u * ry / rx + s * v, v) - ry
 
-    fit = [*center, 433, 416, 0]
+    fit = [*center, 433 * scale, 416 * scale, 0]
     for cut in (50, 19, 7):
         fit = least_squares(
-            lambda x, mask=keep: radial(x)[mask], fit, loss="soft_l1", f_scale=3
+            lambda x, mask=keep: radial(x)[mask], fit, loss="soft_l1", f_scale=3 * scale
         ).x
-        keep &= abs(radial(fit)) < cut
+        keep &= abs(radial(fit)) < cut * scale
     a, b, rx, ry, s = fit
     basis = np.array([[1 / rx, s / ry], [0, 1 / ry]])
     d = (center - [a, b]) @ basis.T

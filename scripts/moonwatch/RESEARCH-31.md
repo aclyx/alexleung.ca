@@ -1,8 +1,8 @@
 # Calibre 3861 component research · v31
 
-The photo index records the related group and the X and Y position in each original. The first coordinate runs right from the left edge. The second runs down from the top. The 40 candidate identities need corroboration. The remaining locations identify visible features and review areas. Material colors describe their appearance unless a specification confirms a finish. The measurement script takes a directory of original numbered photographs and the path for a band report. It writes the rim counts to standard output.
+The photo index records the related group and the X and Y position in each original. The first coordinate runs right from the left edge. The second runs down from the top. The entries marked “candidate” need corroboration. See the [chronograph audit](CHRONOGRAPH-AUDIT.md) for the corrected bearing identities and underside projections in DTK 16 and 17. The remaining locations identify visible features and review areas. Material colors describe their appearance unless a specification confirms a finish. The measurement script takes a directory of original numbered photographs and the path for a band report. It writes the rim counts to standard output.
 
-The register covers 99 groups of modeled geometry, one teaching overlay, 47 fittings and 17 gear interfaces. The photo index locates 329 features in 47 service images. Several marks can describe the same piece. A mark can also identify the absence of a piece after removal.
+The original register covered 99 groups of modeled geometry, one teaching overlay, 47 fittings and 17 gear interfaces. See the [current parts register](MECHANICAL-AUDIT.md) for the 102-group export. The photo index locates 329 features in 47 service images. Several marks can describe the same piece. A mark can also identify the absence of a piece after removal.
 
 The published totals disagree. The launch account reports 240 movement components. The later photographic feature reports 261. Neither supplies the factory list needed to reconcile those totals. Group names, teeth, marks and meshes cannot serve as an inventory of individual manufactured parts.
 
@@ -162,7 +162,7 @@ The engraved chronograph bridge has three visible jewels. A jumper and fine spri
 
 ### Balance stop lever · `balanceStop`
 
-The long thin stop blade has an elbow and flattened tip. It disappears before the keyless parts leave. Pulling the stem brings the tip to the balance rim.
+The loose stop lever has a post, a forked end, a side tab and a bent tip. It disappears while the two stem pinions remain. The [revised stop](KEYLESS-AUDIT.md) rocks around the post, with one horn in the sliding pinion groove. The exact engagement and height of the working face are inferred.
 
 **Open** The amount of flex and pressure at the rim are unknown.
 
@@ -276,7 +276,7 @@ The small free wheel has 14 visible outer teeth and a separate face coupling. Th
 
 The dark crown wheel on the reverse of the bridge has a pierced bearing disc. It turns between the winding pinion and ratchet.
 
-**Open** Annular contrast gives competing 43 and 44 peaks. Keep the modeled 44 provisional.
+**Open** Annular contrast gives competing 43 and 44 peaks. The v31 tables below record the earlier 44-tooth model. The [later loose-wheel analysis](REVISION-69.md) supports the current 43-tooth fit.
 
 [DTK 29](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/86/27/j/o1080060715760513821.jpg) · [DTK 30](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/19/5f/j/o1080060715760513824.jpg) · [DTK 31](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/cc/48/j/o1080086415760513431.jpg)
 
@@ -284,7 +284,7 @@ The dark crown wheel on the reverse of the bridge has a pierced bearing disc. It
 
 The slender pivoted gray arm ends in the groove of the sliding pinion. It shifts the sleeve when the setting lever moves.
 
-**Open** Contact depth in the groove is concealed in the installed view.
+**Open** Contact depth in the groove is concealed in the installed view. The [current model](KEYLESS-AUDIT.md) fits the toe to both axial shoulders. The hidden end shape remains uncertain.
 
 [DTK 42](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/14/16/j/o1080086415760513646.jpg) · [DTK 43](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/cf/fd/j/o1080060715760513647.jpg) · [DTK 44](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/25/ac/j/o1080060715760513648.jpg)
 
@@ -1184,7 +1184,7 @@ Model center (9.584999999999999, -4.941, 3.096), radius 1.04652, height 0.185.
 
 The slotted bridge screw aligns to the through hole near the engraved edge. It clamps the bridge independently of the underside spring mounting.
 
-**Open** Compare the loose shank with both faces of the bridge.
+**Open** DTK 16–17 show a loose threaded shank and a stepped opening. The model uses a smooth shank. Thread engagement, preload and the height of the underside land remain uncertain.
 
 Model center (-4.914, 5.103, 3.8), radius 0.9541799999999999, height 0.185.
 
@@ -1464,11 +1464,11 @@ Model teeth 78:13 · turns 1:6 · 1248 poses · clearance 0.0017070–0.0018554 
 
 ### Coupling wheel → Chronograph runner · `coupling/runner`
 
-The carrier moves a small wheel beside the fine center runner. The modeled 120 to 160 mesh cancels the previous speed increase when engaged.
+The carrier moves a small wheel beside the fine center runner. [Revision 37](REVISION-37.md) superseded the 120-tooth rim described here. The current model uses a single 60-tooth coupling wheel that advances the 160-tooth runner by two spaces per tooth. The runner and drive turn at the same speed when engaged.
 
 **Open** Both fine counts and the engagement depth are reconstructed. A unity net ratio cannot determine them.
 
-Model teeth 120:160 · turns 4:3 · 7680 poses · clearance 0.0007866–0.0008016 model mm.
+Historical result only · teeth 120:160 · turns 4:3 · 7680 poses · clearance 0.0007866–0.0008016 model mm.
 
 [DTK 18](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/36/bd/j/o1080086415760513397.jpg) · [DTK 19](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/76/02/j/o1080060715760513400.jpg) · [DTK 20](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/57/1f/j/o1080060715760513403.jpg) · [Start · 4:01](https://www.youtube.com/watch?v=j0BzS9nggaw&t=241s) · [Stop · 4:04](https://www.youtube.com/watch?v=j0BzS9nggaw&t=244s)
 
