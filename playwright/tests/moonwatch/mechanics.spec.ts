@@ -409,6 +409,7 @@ test("operates the Moonwatch chronograph and traces its reset", async ({
   await expect(
     page.getByRole("heading", { name: "Stopping the balance" })
   ).toBeVisible();
+  await expect(page.getByText(/watch the stop lever pivot/)).toBeVisible();
   await button("Crown").click();
   await expect(page).toHaveURL(/detail=crown$/);
   expect(errors).toEqual([]);

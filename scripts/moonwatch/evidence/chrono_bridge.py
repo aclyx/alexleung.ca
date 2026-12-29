@@ -8,13 +8,12 @@ Model distances are in mm. No photographic height calibration is assumed.
 import csv
 import json
 import subprocess
-import sys
 from pathlib import Path
 
 import fcl
 import numpy as np
 import trimesh
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 from assembly import MODEL, POSES, shape
@@ -215,7 +214,43 @@ def check_fixing(scene, controls, plate):
     assert tip.centroid.distance(Point(holes[2])) < 0.001, "Off-axis shank"
     low, high = shank.bounds[:, 2]
     assert low < receiver.bounds[0, 2] and abs(high - plate.bounds[1, 2]) < 1e-6
-    land, pilot = sorted(solids(scene, "works", "brushed"), key=lambda m: -m.extents[0])
+    # Resolve the two steps independently by their sockets. An axial
+    # match alone would accept a second projection beside the first.
+    steps = list(solids(scene, "works", "brushed"))
+    assert len(steps) == 4, "Expected two lands and two projections"
+    supports = []
+    for xy in holes[:2]:
+        pair = [m for m in steps if flat_face(m, True).contains(Point(xy))]
+        assert len(pair) == 2, ("Missing land or projection", xy)
+        supports.append(sorted(pair, key=lambda m: -m.extents[2]))
+    land = supports[0][0]
+    # Trace witnesses in the two 800 px photographs. Use the five
+    # landmarks to fit each camera, with the edge picks kept out of the
+    # registration. These contour checks reuse the modeling views.
+    for view, marks_px, surface, picks, limit in (
+        (
+            16,
+            [[605, 109], [416, 331], [449, 164], [518, 134], [298, 130]],
+            flat_face(plate, True),
+            [(84, 158), (82, 173), (97, 190), (117, 196), (164, 198),
+             (211, 201), (245, 213), (248, 262), (222, 330), (242, 352)],
+            5,
+        ),
+        (
+            17,
+            views["17"][:5],
+            flat_face(supports[1][0], False),
+            [(436, 27), (511, 26), (539, 59), (537, 82), (475, 132), (435, 70)],
+            10,
+        ),
+    ):
+        fit = np.linalg.lstsq(np.c_[controls, np.ones(5)], marks_px, rcond=None)[0]
+        xy = np.asarray(surface.exterior.coords)
+        edge = LineString(np.c_[xy, np.ones(len(xy))] @ fit)
+        errors = [edge.distance(Point(p)) for p in picks]
+        print(f"DTK {view}, mean edge miss {np.mean(errors):.2f} px, max {max(errors):.2f}")
+        assert np.mean(errors) < limit and max(errors) < 2 * limit, (view, errors)
+
     lower = trimesh.util.concatenate(list(solids(scene, "bridge")))
     gaps = [
         distance(body(shank), body(piece)) for piece in (plate, land, receiver, lower)
@@ -230,39 +265,42 @@ def check_fixing(scene, controls, plate):
     # perched on the train face. The tiny axial display gap between the
     # land and receiver is intentional. No clamp force is simulated.
     underside = flat_face(plate, False)
-    foot = flat_face(land, False)
-    cap = flat_face(pilot, True)
-    assert abs(land.bounds[1, 2] - plate.bounds[0, 2]) < 1e-6
-    assert abs(pilot.bounds[1, 2] - land.bounds[0, 2]) < 1e-6
-    assert foot.contains(cap) and cap.centroid.distance(Point(holes[0])) < 0.001
-    assert foot.area > 9 and underside.intersection(foot).area / foot.area > 0.98
-    seat = foot.intersection(face).area / foot.area
-    gap = land.bounds[0, 2] - receiver.bounds[1, 2]
-    insertion = receiver.bounds[1, 2] - pilot.bounds[0, 2]
-    clearance = min(distance(body(pilot), body(m)) for m in (receiver, lower))
     # Bound the balance in Z independently of its angular position.
     balance_top = max(
         m.bounds[1, 2]
         for m in solids(scene, "balance")
         if np.linalg.norm(m.extents[:2]) > 4
     )
-    print(
-        f"Land over receiver {seat:.1%}, axial gap {gap:.5f}, projection insertion {insertion:.4f}, "
-        f"clearance {clearance:.5f}, rim Z margin {pilot.bounds[0, 2] - balance_top:.5f}"
-    )
-    assert seat > 0.8 and 0 < gap < 0.005 and 0.15 < insertion < 0.17
-    assert 0.12 < clearance < 0.15 and pilot.bounds[0, 2] > balance_top + 0.09
-    for label, xy in zip(("round", "slot"), holes[:2]):
+    for label, xy, (land, pilot), area, ratio, limits in zip(
+        ("round", "slot"), holes[:2], supports, (9, 3), (0.8, 0.65),
+        ((0.12, 0.15), (0.05, 0.07)),
+    ):
+        foot = flat_face(land, False)
+        cap = flat_face(pilot, True)
         point = Point(xy)
-        margin = point.distance(underside.boundary) * (
-            1 if underside.contains(point) else -1
+        assert abs(land.bounds[1, 2] - plate.bounds[0, 2]) < 1e-6
+        assert abs(pilot.bounds[1, 2] - land.bounds[0, 2]) < 1e-6
+        assert foot.contains(cap) and cap.centroid.distance(point) < 0.001
+        assert foot.area > area and 0.42 < cap.area < 0.44
+        backing = underside.intersection(foot).area / foot.area
+        seat = foot.intersection(face).area / foot.area
+        gap = land.bounds[0, 2] - receiver.bounds[1, 2]
+        insertion = receiver.bounds[1, 2] - pilot.bounds[0, 2]
+        clearance = min(distance(body(pilot), body(m)) for m in (receiver, lower))
+        margin = point.distance(underside.boundary)
+        print(
+            f"{label} land, deck margin {margin:.4f}, backing {backing:.1%}, "
+            f"over receiver {seat:.1%}, axial gap {gap:.5f}, insertion {insertion:.4f}, "
+            f"clearance {clearance:.5f}, rim Z margin {pilot.bounds[0, 2] - balance_top:.5f}"
         )
-        print(f"{label} receiver center margin on upper deck {margin:.4f}")
+        assert underside.contains(cap) and backing > 0.98
+        assert seat > ratio and 0 < gap < 0.005 and 0.15 < insertion < 0.17
+        assert limits[0] < clearance < limits[1] and pilot.bounds[0, 2] > balance_top + 0.09
 
 
 def report_support(scene):
-    # Keep a known lack of support visible, without making it a required
-    # property. A small nearest gap between *groups* can hide a missed pin.
+    # Require each cap independently. One seated post could hide a
+    # completely unsupported second post in a group distance check.
     (plate,) = solids(scene, "works", "stripes")
     deck = flat_face(plate, False)
     unseated = []
@@ -277,17 +315,15 @@ def report_support(scene):
         coverage = deck.intersection(cap).area / cap.area
         gap = plate.bounds[0, 2] - post.bounds[1, 2]
         margin = center.distance(deck.boundary) * (1 if deck.contains(center) else -1)
-        unresolved = coverage < 0.999 or gap > 1e-6
+        unresolved = not deck.contains(cap) or coverage < 0.999 or gap != 0
         if unresolved:
             unseated.append(name)
         print(
             f"{name} support, cap coverage {coverage:.1%}, signed center margin {margin:.4f}, "
             f"axial gap {gap:.6f}" + (" UNRESOLVED" if unresolved else "")
         )
-        # This only bounds further regression while the rocker mount is
-        # unresolved. Neither contact fraction certifies a bearing seat.
-        minimum = 0.10 if name == "minuteJumper" else 0.999
-        assert coverage >= minimum and 0 <= gap <= 0.005, (name, coverage, gap)
+        assert cap.area > (0.03 if metal == "steel" else 0.05), name
+        assert abs(post.bounds[1, 2] - 3.37) < 1e-6
 
     # Aperture and post picks from wire_crosscheck.py. The two B frames
     # belong to one 3861 service. Hold out both possible attachment points.
@@ -400,7 +436,7 @@ if __name__ == "__main__":
     check_bearings(model)
     unseated = report_support(model)
     check_clearance(model)
-    if "--require-post-seats" in sys.argv and unseated:
+    if unseated:
         raise SystemExit(
             "Missing full flat post seats under deck: " + ", ".join(unseated)
         )

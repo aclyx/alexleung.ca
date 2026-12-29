@@ -77,7 +77,7 @@ export const parts = {
   ],
   balanceStop: [
     "Balance stop",
-    "Pulling the crown moves a thin spring against the balance rim. This holds the oscillator and stops the running seconds. Pushing the crown in clears the rim.",
+    "Pulling the crown rocks the bent seconds-stop lever toward the balance rim. The model puts its short horn in the sliding pinion groove and holds the balance at full pull. The contact and fold height are inferred.",
   ],
   cam: [
     "Switching cam",
@@ -322,7 +322,7 @@ export const driveNotes: Record<string, string> = {
   cannon:
     "The tube grips the center shaft by friction. It carries the minute hand and drives the hour reduction.",
   motion:
-    "The cannon pinion drives the large gear. Its smaller pinion turns the hour wheel.",
+    "The cannon pinion drives the large gear around a fixed post on the plate. The smaller pinion turns the hour wheel.",
   hourWheel:
     "The large wheel turns once in twelve hours and carries the short center hand.",
   third:
@@ -542,7 +542,7 @@ export const cutaways = {
   hack: {
     label: "Balance stop",
     title: "Stopping the balance",
-    text: "The spring tip touches the edge of the balance wheel when the crown is out.",
+    text: "The bent end of the stop lever swings toward the rim. At full pull the model holds the balance still.",
     tags: ["balance", "balanceStop"],
   },
   chronograph: {

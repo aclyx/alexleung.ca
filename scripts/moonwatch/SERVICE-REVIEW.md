@@ -73,10 +73,10 @@ The first 24 bearings were a check on registration. This pass also compares visi
 - At 2:32 and 2:52 the escape bridge has two seats. The balance has its own cock. At 2:40 the loose spring spans about 79 pixels in radius inside a 207-pixel rim. The model uses 1.99 inside 5.18 and holds the outer stud fixed.
 - At 2:56 and 5:17 the pallet pivot appears across the escape wheel from the position first modeled. The revised fork sits at the other intersection of the roller and pallet reach circles. Its two center discrepancies fell from 55 and 49 pixels to 11 and 13 pixels in the 475-pixel-high crop. The pallet profiles and the angle of the horns follow this change.
 - At 3:32 a disc with eccentric holes fills the center of the crown wheel. At 3:39 the train shows broader spokes. Two larger holes oppose each other, with two smaller openings on the other diameter. The square bore and roughly 16-pixel tooth pitch on a radius near 148 pixels at 3:51 suggest about 60 teeth. The [loose parts review](REVISION-5.md) separates the disc from the ring and updates the estimated input ratio.
-- At 3:56 and 4:52 the stop blade and selector work on opposite levels. The pin tracks in the lower lever and setting lever are reconstructions from the control stroke.
-- At 5:17 the exposed plate locates openings around the barrel and train. The shaft bores also pass through the dial side. Pocket depths and hidden reliefs are inferred.
+- At 3:56 and 4:52 the stop blade and selector are visible on opposite levels. DTK 35 shows the post and bent terminal of the loose lever. The [revised model](KEYLESS-AUDIT.md) gives the stop its own pivot. Contact between its horn and the sliding pinion is inferred.
+- At 5:17 the exposed plate locates openings around the barrel and train. The [current bearing check](MECHANICAL-AUDIT.md#structure-and-journals) distinguishes the through fourth-wheel staff from blind seats and reverse setting faces. Pocket depths and hidden reliefs are inferred.
 
-The 91 physical groups combine some fasteners, jewels and fixed subassemblies. They are a model inventory. Neither the stills nor the surface checks establish a complete factory parts list, force transmission, spring stiffness or lock timing.
+The earlier inventory grouped some fasteners, jewels and fixed subassemblies. See the [current crosswalk](evidence/components.csv). Neither the stills nor the surface checks establish a complete factory parts list, force transmission, spring stiffness or lock timing.
 
 ## Further 3861 checks
 

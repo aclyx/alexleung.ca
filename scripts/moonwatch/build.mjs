@@ -18,6 +18,7 @@ import {
   ribbonIndices,
   springDatum,
   springSpec,
+  stopPivot,
   tau,
   thirdSeatDrop,
   toothFlanks,
@@ -92,7 +93,7 @@ const crescent = outline([
   [7.37, -0.11],
   [5.77, -3.08],
 ]);
-const mouths = [...throughBores, ...seats, ...recesses];
+const mouths = [...throughBores, ...seats, ...recesses, [...stopPivot, 0.227]];
 const pocket = trainPocket();
 bed(13.2, -1.12, 0.07, "brushed", 0, mouths, [pocket]);
 bed(13.2, -1.064, 0.064, "pearls", 0, mouths, [
@@ -440,7 +441,9 @@ for (let i = 0; i < 4; i++) {
       d === 4.3 ? "steel" : "polish"
     );
 }
-disc(0, 0, -0.696, 0.235, 3.246, "steel");
+// Run the staff through the pierced upper setting. Mirror the estimated
+// 0.019 end clearance at the lower pivot, retaining both pivot axes.
+disc(0, 0, -0.696, 0.235, 3.565, "steel");
 // The lower pivot passes through the pierced jewel to the cap stone.
 // The end clearance and length inside the setting are reconstructed.
 disc(0, 0, -1.815, 0.095, 1.332, "polish", 0.008);

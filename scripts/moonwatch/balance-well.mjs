@@ -5,8 +5,7 @@ import {
   bank,
   escapeLevels,
   pivots as p,
-  stopPin,
-  stopTip,
+  stopTipAt,
   tau,
 } from "../../src/features/moonwatch/mechanism.ts";
 import {
@@ -130,15 +129,8 @@ export function balanceWell() {
     circle(p.third, 3.31),
     circle(p.center, 1.15)
   );
-  // The setting lever runs low across this recess. Mill the vertical
-  // slot for the end that reaches the balance rim.
-  const end = stopPin(1);
-  for (let i = 0; i <= 8; i++) {
-    const pin = stopPin(i / 8);
-    cuts.push(
-      circle([pin[0] + stopTip[0] - end[0], pin[1] + stopTip[1] - end[1]], 0.3)
-    );
-  }
+  // The bent end of the seconds-stop lever sweeps through this recess.
+  for (let i = 0; i <= 12; i++) cuts.push(circle(stopTipAt(i / 12), 0.3));
   // Leave the bearing field low, following the scallop in 25 and
   // 28. The pillar follows the upper landing, clear of the window.
   const recess = new Shape();

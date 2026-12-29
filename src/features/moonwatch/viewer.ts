@@ -10,6 +10,7 @@ import {
   escapeLevels,
   escapementPhase,
   fingerTip,
+  flexSelectorSpring,
   hairspring,
   hookRegistration,
   hourLink,
@@ -25,8 +26,9 @@ import {
   resetStroke,
   ribbonIndices,
   springSpec,
-  stopPin,
+  stopPivot,
   stopTip,
+  stopTipAt,
   takeUp,
   trainLevels,
   type Clock,
@@ -251,6 +253,28 @@ function mountSpring(node: T.Object3D) {
   };
 }
 
+function mountSelectorSpring(node: T.Object3D) {
+  const wire = node.children.find((m) => !m.userData.fixed);
+  if (!(wire instanceof T.Mesh)) throw Error("Missing selector spring");
+  const geo: T.BufferGeometry = wire.geometry;
+  const positions = geo.getAttribute("position");
+  const xyz = positions.array;
+  if (!(positions instanceof T.BufferAttribute && xyz instanceof Float32Array))
+    throw Error("Expected a float position buffer on the selector spring");
+  positions.setUsage(T.DynamicDrawUsage);
+  const rest = xyz.slice();
+  let previous = NaN;
+  return (angle: number) => {
+    if (angle === previous) return;
+    previous = angle;
+    flexSelectorSpring(rest, angle, xyz);
+    positions.needsUpdate = true;
+    geo.computeVertexNormals();
+    geo.computeBoundingBox();
+    geo.computeBoundingSphere();
+  };
+}
+
 function mountYokeSpring(node: T.Object3D) {
   const strip = node.children[0];
   if (!(strip instanceof T.Mesh) || node.children.length !== 1)
@@ -418,6 +442,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
   const meshes: T.Mesh<T.BufferGeometry, T.ShaderMaterial>[] = [];
   let anchor: T.Mesh;
   let updateYokeSpring: (angle: number, lift: number) => void;
+  let updateSelectorSpring: (angle: number) => void;
   let updateCatch: (angle: number) => void;
   let updateHair: (angle: number) => void;
   let updateSpring: (level: number, release: number) => void;
@@ -633,6 +658,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       updateSpring = mountSpring(nodes.coil);
       updateHair = mountRibbon(nodes.spring, balanceRibbon);
       updateYokeSpring = mountYokeSpring(nodes.tripSpring);
+      updateSelectorSpring = mountSelectorSpring(nodes.yokeSpring);
       updateCatch = mountRibbon(nodes.boltSpring, catchRibbon);
       anchor = new T.Mesh(
         new T.CylinderGeometry(0.116, 0.116, 0.056, 24),
@@ -1836,8 +1862,10 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
             .add(node.position);
       }
       if (id === "balanceStop") {
-        const [px, py] = stopPin(1);
-        p.set(stopTip[0] - px, stopTip[1] - py, 1.58).add(node.position);
+        const [x, y] = stopTipAt(0);
+        p.set(x - stopPivot[0], y - stopPivot[1], 1.58)
+          .applyQuaternion(node.quaternion)
+          .add(node.position);
       }
       if (winding(v) && id === "slidingPinion") p.z = node.position.z + 0.68;
       if (settingView(v)) {
@@ -2089,6 +2117,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
         rotation.resetTrip,
         nodes.resetTrip.position.z - nodes.tripSpring.position.z
       );
+    if (nodes.yokeSpring.visible) updateSelectorSpring(rotation.yokeSpring);
     if (nodes.boltSpring.visible) updateCatch(rotation.boltSpring);
     if (nodes.coil.visible) updateSpring(compaction, springRelease);
     const activeStroke = c.stroke > 0 && !v.spread;

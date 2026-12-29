@@ -70,6 +70,7 @@ import {
   ring,
   slab,
   slabGeometry,
+  trainFlanks,
   trainWheel,
   wingPost,
 } from "./geometry.mjs";
@@ -88,7 +89,8 @@ export function regulator(blindSeats) {
     end - start,
     "steel",
     0,
-    pinionPhase(train[3])
+    pinionPhase(train[3]),
+    { flanks: trainFlanks(train[3].leaves, 1.3) }
   );
   trainWheel("intermediate", train[4], pinion, 0.097, "brass");
   disc(0, 0, -0.58, 0.21, 2.952, "steel");
@@ -108,7 +110,8 @@ export function regulator(blindSeats) {
       0.089,
       "steel",
       0,
-      pinionPhase(train[4])
+      pinionPhase(train[4]),
+      { flanks: trainFlanks(train[4].leaves, 1.15) }
     )
   );
   // A driven pinion and two working levels. The lower star has radial
@@ -290,8 +293,10 @@ export function regulator(blindSeats) {
   tail.moveTo(0, -0.225);
   tail.quadraticCurveTo(0.55, -0.18, 0.898, -0.15);
   tail.lineTo(0.995, -width);
-  tail.lineTo(1.36, -width);
-  tail.absarc(1.36, 0, width, -Math.PI / 2, Math.PI / 2);
+  // DTK 27 shows a shorter rounded end beyond the banking faces.
+  // Keep the straight flanks past both contact points at u ≈ 1.338.
+  tail.lineTo(1.344, -width);
+  tail.absellipse(1.344, 0, 0.04, width, -Math.PI / 2, Math.PI / 2, false);
   tail.lineTo(0.995, width);
   tail.lineTo(0.898, 0.15);
   tail.quadraticCurveTo(0.55, 0.185, 0, 0.226);
@@ -379,8 +384,10 @@ export function indexWheel() {
   disc(0, 0, 3.345, 0.056, 0.658, "polish", 0.006);
   part("finger", 2, p.center, 0, "transfer");
   // The open collar accommodates the inferred spring travel on reset.
+  // Between the fork (2.257) and the runner backing (2.474), retain
+  // the same 0.003 numerical guard at each face. The seat is inferred.
+  ring(0, 0, 2.26, 0.61, 0.345, 0.211, "silver");
   // The capsule includes the slab bevel on each side of its outline.
-  ring(0, 0, 2.26, 0.61, 0.345, 0.2, "silver");
   const [x, y] = fingerTip;
   bar(
     x * 0.24,
@@ -408,9 +415,12 @@ export function dialWorks() {
   ring(0, 0, -2.825, 0.586, 0.46, 0.541, "steel", 0.012, 96);
   ring(0, 0, -4.173, 0.535, 0.348, 0.277, "polish", 0.01, 96);
   part("motion", -2.2, p.motion);
-  gear(a.wheel, a.teeth, -2.29, 0.107, "brass", 0);
-  gear(b.pinion, b.leaves, -2.51, 0.16, "steel", 0, pinionPhase(b));
-  disc(0, 0, -2.59, 0.25, 0.45, "silver");
+  // DTK 43 shows daylight through the pinion (about 14 px radius
+  // against 122 px to the wheel tips). The sleeve section is inferred.
+  const bearing = { bore: 0.33 };
+  gear(a.wheel, a.teeth, -2.29, 0.107, "brass", 0, 0, bearing);
+  gear(b.pinion, b.leaves, -2.51, 0.16, "steel", 0, pinionPhase(b), bearing);
+  ring(0, 0, -2.495, 0.445, bearing.bore, 0.355, "silver", 0, 96);
   part("hourWheel", -2.27, p.center, 0, "motion");
   // The dial-side pair in the teardown has full webs and a stepped boss.
   // The hour pipe turns outside the two raised bands of the cannon.
@@ -746,10 +756,29 @@ export function dialWorks() {
   dialBridges();
   part("dialPlate", -2, p.center, 0, "plate");
   bed(13.21, -2.09, 0.038, "silver", 0, dialBores);
+  // The post remains in the circular seat after the minute wheel
+  // comes away (DTK 42–45). Projection and running fit are estimates.
+  disc(...p.motion, -2.581, 0.312, 0.51, "polish", 0.008);
   // Fixed idler stud with a shoulder under the wheel and a polished
   // end visible through the setting spring.
   disc(...keyless.settingIdlerAxis, -3.102, 0.496, 1.023, "polish", 0.014);
   disc(...keyless.settingIdlerAxis, -2.146, 0.575, 0.074, "steel", 0.008);
+  // The plate wall next to the spring in DTK 42 remains visible
+  // after removal in 45. Fit just the exposed edge of the relief.
+  // The depth and the contact against this wall are inferred.
+  slab(
+    [
+      [-7.555, 2.59],
+      [-7.555, 4.91],
+      [-7.217, 4.58],
+      [-7.217, 3.18],
+      [-7.42, 2.59],
+    ],
+    -2.807,
+    0.737,
+    "silver",
+    0.008
+  );
   // The underside of each recessed seat lifts with the plate. Leave
   // a running fit between its screw and the bored receiver for removal.
   for (const { feet, seat, bore } of dialSeats) {
@@ -808,7 +837,9 @@ export function dialWorks() {
     const bore = xy === p.fourth ? 0.17 : 0.125;
     ring(...xy, -2.117, r + 0.15, r, 0.035, "steel");
     ring(...xy, -2.139, r, bore, 0.058, "ruby", 0.015);
-    if (xy !== p.fourth) disc(...xy, -2.153, 0.116, 0.064, "polish");
+    // DTK 45 shows the reverse faces of the settings. Only the
+    // fourth staff continues through to a hand. Leave the other
+    // centres recessed, without separate imitation pivot ends.
   }
   // An annular land follows the dial opening over the loose pinion.
   ring(...recorderMarks.aperture, -2.122, 3.244, 3.17, 0.043, "brushed");
