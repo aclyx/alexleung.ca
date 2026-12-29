@@ -87,9 +87,14 @@ def check(path, photo=None):
     scene = trimesh.load_scene(path, process=False)
     (blade,) = [m for m in solids(scene, "yoke") if m.extents[1] > 6]
     pivot = axis(scene, "yoke")
+    # Return the installed blade to the loose DTK 43 fixture about its eye.
+    # Keep the shoulder, flanks and tongue out of this fixed rotation.
+    blade.apply_transform(trimesh.transformations.rotation_matrix(
+        0.060, [0, 0, 1], [*pivot, 0]
+    ))
     if photo:
         image_fit(blade, pivot, photo)
-    # Tangential sections in model coordinates, independent of all
+    # Tangential sections in loose-part coordinates, independent of all
     # generator controls. Catch a reflected notch or a shortened toe.
     for y, lo, hi in [
         (-1.6, -0.08, 0.85),

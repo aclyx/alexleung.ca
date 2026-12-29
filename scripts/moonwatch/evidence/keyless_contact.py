@@ -35,6 +35,47 @@ def pieces(scene, group):
         assert start == len(mesh.faces)
 
 
+def groove_surfaces(slider):
+    """Find the one axial break in the broad rims, including their backings."""
+    slider = tuple(slider)
+    rims = sorted(
+        (m for m in slider if min(m.extents[1:]) > 1.8),
+        key=lambda m: m.bounds[0, 0],
+    )
+    ((wind, setting),) = [
+        (a, b) for a, b in zip(rims, rims[1:]) if a.bounds[1, 0] < b.bounds[0, 0]
+    ]
+    (floor,) = [
+        m for m in slider
+        if 0.8 < m.extents[1] < 1
+        and m.bounds[0, 0] < wind.bounds[1, 0]
+        and m.bounds[1, 0] > setting.bounds[0, 0]
+    ]
+    return wind, setting, floor
+
+
+def check_root(label, pin, blade):
+    """Require the full pin footprint within a real section of its own blank."""
+    lo = max(pin.bounds[0, 2], blade.bounds[0, 2])
+    hi = min(pin.bounds[1, 2], blade.bounds[1, 2])
+    assert hi - lo > 0.04, (label, hi - lo)
+    center = pin.bounds.mean(axis=0)[:2]
+    radius = np.linalg.norm(pin.vertices[:, :2] - center, axis=1).max()
+    section = trimesh.intersections.mesh_plane(
+        blade, [0, 0, 1], [0, 0, (lo + hi) / 2]
+    )
+    a, b = (section[:, :, :2] - center).transpose(1, 0, 2)
+    d = b - a
+    # Count ray crossings to exclude a pin outside the blank or in a hole.
+    crosses = (a[:, 1] > 0) != (b[:, 1] > 0)
+    u, v = a[crosses], d[crosses]
+    assert np.count_nonzero(u[:, 0] - u[:, 1] * v[:, 0] / v[:, 1] > 0) % 2, label
+    t = np.clip(-(a * d).sum(axis=1) / (d * d).sum(axis=1), 0, 1)
+    margin = np.linalg.norm(a + t[:, None] * d, axis=1).min() - radius
+    print(label, "root overlap / edge margin", hi - lo, margin)
+    assert margin > 0.04, label
+
+
 def gap(a, b):
     return fcl.distance(a, b, fcl.DistanceRequest(), fcl.DistanceResult())
 
@@ -153,23 +194,21 @@ def check(path, old_toe, rigid_return=False):
     # Two annular flanges straddle the toe. Measure each separately.
     # The smaller radius between them only restrains radial motion.
     slider = list(pieces(scene, "slidingPinion"))
-    wind, setting = sorted(
-        [m for m in slider if m.extents[1] > 1 and m.extents[0] < 0.3],
-        key=lambda m: m.bounds[0, 0],
-    )
-    (floor,) = [m for m in slider if 0.8 < m.extents[1] < 1 and m.extents[0] > 0.5]
+    wind, setting, floor = groove_surfaces(slider)
     add("winding shoulder", "slidingPinion", wind)
     add("setting shoulder", "slidingPinion", setting)
     add("floor", "slidingPinion", floor)
     left, right = wind.bounds[1, 0], setting.bounds[0, 0]
     if old_toe:
-        # Replay only the old toe on the present assembly, so the new
-        # stop linkage and poses are identical in both tests.
+        # Replay its 0.072 offset from the groove centre as well as
+        # its width, so a relocated groove does not mask lost thrust.
         center = toe.bounds.mean(axis=0)[:2]
-        old_x = origin["slidingPinion"][0] - 0.219
+        old_x = (left + right) / 2 - 0.072
         toe.vertices[:, :2] = (toe.vertices[:, :2] - center) * (
             0.100 / toe.extents[0]
         ) + [old_x, 0]
+    check_root("toe", toe, blade)
+    check_root("return follower", follower, blade)
     add("toe", "yoke", toe)
     print("groove width / toe width", right - left, toe.extents[0])
 
@@ -185,6 +224,7 @@ def check(path, old_toe, rigid_return=False):
     blank.merge_vertices()
     assert blank.is_volume and len(blank.split()) == 1
     assert np.allclose(tip.bounds[:, 2], [-0.908, 1.700], atol=1e-5)
+    check_root("stop journal", journal, blank)
     add("blank", "balanceStop", blank)
     add("journal", "balanceStop", journal)
     add("tip", "balanceStop", tip)
@@ -304,6 +344,8 @@ def check(path, old_toe, rigid_return=False):
         assert (np.diff(angles) * sign > 0).all()
         assert (np.diff([rim[k] for k in labels]) * sign < 0.004).all()
     move(controls["pull0"])
+    for face in ("winding shoulder", "setting shoulder"):
+        assert gap(obj[face], obj["floor"]) <= 0, face
     assert gap(obj["blank"], obj["tip"]) <= 0
     assert gap(obj["blank"], obj["journal"]) <= 0
     # Catch a missing receiver, floating shaft or absent floor. Each

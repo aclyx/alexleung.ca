@@ -13,7 +13,7 @@ import numpy as np
 import trimesh
 
 from assembly import MODEL
-from keyless_contact import pieces
+from keyless_contact import groove_surfaces, pieces
 
 
 def photographic_ratios(path):
@@ -48,12 +48,7 @@ def check(path):
     pivot = scene.graph["balanceStop"][0][:2, 3]
     reach = np.linalg.norm(terminal.bounds.mean(axis=0)[:2] - pivot)
     stem = scene.graph["slidingPinion"][0][:2, 3]
-    shoulders = [
-        m for m in pieces(scene, "slidingPinion")
-        if m.extents[1] > 1 and m.extents[0] < 0.3
-    ]
-    assert len(shoulders) == 2
-    wind = min(shoulders, key=lambda m: m.bounds[0, 0])
+    wind, _, _ = groove_surfaces(pieces(scene, "slidingPinion"))
     minimum = pivot[1] - wind.bounds[1, 1]
     # Even an ideal, zero-width tip must reach as far as the winding
     # flange in projection. The loose-view ratio is a negative control.
