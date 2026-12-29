@@ -152,7 +152,7 @@ function buttons() {
       -contact * y,
       -2.713,
       hourLink.pinRadius,
-      6.25,
+      2.85,
       "chrome"
     );
   }
@@ -198,24 +198,28 @@ function linkage() {
   // Resolve the working circumference more finely than a decorative pin.
   ring(...pawlPost, 2.219, pawlPostRadius, 0, 0.693, "polish", 0.009, 64);
 
-  // DTK 11–13 separate the operating yoke, its loop spring and
-  // the connecting piece. The lower input has no observed second
-  // arm on that screw. Only illustrate the stem-to-bolt contact here.
+  // DTK 14 leaves the screw exposed. DTK 15 shows a long stepped
+  // pin, and the slot opens under the bridge in DTK 30. Reconstruct
+  // the hidden drive as a flat on the lower plunger below that slot.
+  // The section ID denotes its inner end, not another lever.
   section("switching", "lowerLever", [0, 0], 0, "lowerPusher");
   const [ux, uy] = pusherDirection(-1);
-  const pinX = ux * hourLink.pin,
-    pinY = uy * hourLink.pin;
-  const shoe = new Shape();
-  shoe.moveTo(...resetFace[0]);
-  for (const edge of resetFace.slice(1)) shoe.lineTo(...edge);
-  // The pin is at 15.46 and the case aperture radius is 15.76.
-  // Keep the eye inside the opening for the entire axial lift.
-  shoe.absarc(pinX, pinY, 0.24, -0.82, -0.82 - Math.PI, true);
-  shoe.closePath();
-  const socket = new Path();
-  socket.absarc(pinX, pinY, hourLink.pinRadius + 0.008, 0, tau, false);
-  shoe.holes.push(socket);
-  slab(shoe, 2.945, 0.153, "steel", 0);
+  const at = (u, v) => [ux * u + uy * v, uy * u - ux * v];
+  const end = new Shape();
+  end.moveTo(...resetFace[0]);
+  for (const edge of resetFace.slice(1)) end.lineTo(...edge);
+  end.bezierCurveTo(
+    ...at(11.91, 0.32),
+    ...at(12.06, -0.21),
+    ...at(12.45, -0.21)
+  );
+  // The rear of the flat seats against the broad end at radius 15.21.
+  end.lineTo(...at(15.205, -0.21));
+  end.lineTo(...at(15.205, 0.21));
+  end.lineTo(...at(12.52, 0.21));
+  end.bezierCurveTo(...at(12.22, 0.21), ...at(11.99, 0.76), ...resetFace[0]);
+  end.closePath();
+  slab(end, 0.263, 0.18, "steel", 0, 0, 0, 0, 20);
   section("reset", "resetScale", [0, 0], 0, "hammer");
   for (const [x, ticks] of [
     [0, 60],

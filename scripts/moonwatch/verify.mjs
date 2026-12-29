@@ -1609,7 +1609,7 @@ assert.equal(
   "catch shoulder"
 );
 assert.equal(
-  sight(119, 450, [scene.getObjectByName("boltGuide")])[0]?.object.material
+  sight(119, 448.3, [scene.getObjectByName("boltGuide")])[0]?.object.material
     .name,
   "steel",
   "stationary wire"
@@ -1707,7 +1707,10 @@ const support = scene.getObjectByName("intermediateBridge");
     [6.55, -7.66, null],
     [4.69, -6.71, null],
     [1.78, -5.54, 1.37],
-    [-9.61, -3.81, null],
+    [-9.5, -4.19, null, 0.094],
+    [-9.677, -3.843, null, 0.094],
+    [-9.857, -3.4895, null, 0.094],
+    [-9.49, -3.81, 1.3, 0.05],
     [-6.47, -2.61, 1.37],
     [3.13, -9.74, null],
     [1.73, -10.53, null],
@@ -1722,10 +1725,10 @@ const support = scene.getObjectByName("intermediateBridge");
     [-7.78, 1.196, null],
     [-3.596, -3.145, null],
   ];
-  for (const [x, y, level] of levels) {
+  for (const [x, y, level, radius = 0.12] of levels) {
     for (let i = 0; i < 24; i++) {
       const a = (i * Math.PI) / 12;
-      ray.ray.origin.set(x + 0.12 * Math.cos(a), y + 0.12 * Math.sin(a), 4);
+      ray.ray.origin.set(x + radius * Math.cos(a), y + radius * Math.sin(a), 4);
       const hit = ray.intersectObjects(faces, true)[0];
       assert(
         level === null ? !hit : hit && Math.abs(hit.point.z - level) < 1e-5,

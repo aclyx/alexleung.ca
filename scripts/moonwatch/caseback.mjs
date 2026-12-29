@@ -101,6 +101,7 @@ import {
   wheelWindows,
 } from "./geometry.mjs";
 import {
+  boltMouth,
   bridgeBlank,
   slot as bridgeSlot,
   roundHole as circle,
@@ -424,7 +425,13 @@ function underside(deck, z, h, metal, edge) {
   const jewelSeat = 0.252;
   const socket = 0.143;
   const rim = difference(deck, ...recess, ...ledges);
-  plateSolids(deck, z + jewelSeat, h - jewelSeat, metal, edge);
+  plateSolids(
+    difference(deck, boltMouth),
+    z + jewelSeat,
+    h - jewelSeat,
+    metal,
+    edge
+  );
   plateSolids(
     difference(deck, ...seats),
     z + wheelFloor,
@@ -2373,30 +2380,17 @@ function controls() {
   part("tripSpring", 2, tripAnchor, 0, "upperLever");
   buildReturnLeaf();
   // DTK 14, 15 and 23. The narrow shaft runs through the exposed slot.
-  // Its shoulder sits above the moving leg. Both spring legs stay with
-  // the channel as the pin lifts. The lining depth is inferred.
+  // Its shoulder sits above the moving leg. The lower end passes through the
+  // bridge to the plunger. Both spring legs stay with the bridge.
   part("hammerBolt", 2, latch.bolt, 0, "lowerPusher");
-  disc(0, 0, 1.29, latch.radius, 1.907, "steel", 0.004);
-  disc(0, 0, 2.307, 0.181, 0.122, "chrome", 0.009);
+  disc(0, 0, 0.19, latch.radius, 3.007, "steel", 0.004);
+  disc(0, 0, 2.044, 0.225, 0.578, "chrome", 0.009);
   disc(0, 0, 3.194, 0.083, 0.014, "polish");
   part("boltSpring", 2, latch.bend, 0, "lowerPusher");
   // Rigid contact proxy. The viewer bends its root into the fixed arc.
   flatLeaf(latch.legLength, latch.wire, latch.floor, latch.thickness);
   seatWith("bridge");
   part("boltGuide", 2, [0, 0], 0, "supports");
-  const [bx, by] = latch.bolt;
-  const guide = new Shape();
-  const end = latch.slotLength;
-  guide.absarc(0, 0, 0.312, Math.PI, tau);
-  guide.absarc(0, end, 0.312, 0, Math.PI);
-  guide.closePath();
-  const slot = new Path();
-  const clearance = latch.radius + 0.007;
-  slot.absarc(0, 0, clearance, 0, -Math.PI, true);
-  slot.absarc(0, end, clearance, Math.PI, 0, true);
-  slot.closePath();
-  guide.holes.push(slot);
-  slab(guide, 1.306, 0.052, "steel", 0, bx, by, latch.axis, 24);
   const [bendX, bendY] = latch.bend;
   // Bend of the U-wire. The long leg turns about the tangent end.
   const arc = new Shape();
@@ -2411,7 +2405,7 @@ function controls() {
   slab(arc, latch.floor, latch.thickness, "steel", 0, ux, uy, 0, 24);
   // Last visible point at the lip in the second service. The short
   // vertical return ends 0.005 above the floor. Its depth is unknown.
-  const root = [-9.74, -3.13];
+  const root = [-9.74, -3.055];
   bar(
     ux + bendRadius * Math.cos(b),
     uy + bendRadius * Math.sin(b),

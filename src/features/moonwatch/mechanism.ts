@@ -3214,7 +3214,7 @@ export function pose(clock: Clock, replay?: number) {
       lowerPusher: along(-1, lower),
       upperPusherRod: along(1, upper),
       lowerPusherRod: along(-1, lower),
-      // Keep the historical mesh ID for the illustrated end of the stem.
+      // The inner flat travels with the lower plunger, including on return.
       lowerLever: [
         buttonTravel * lower * Math.cos(pusherSlope),
         buttonTravel * lower * Math.sin(pusherSlope),

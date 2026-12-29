@@ -137,7 +137,7 @@ export const parts = {
   ],
   lowerPusher: [
     "Reset pusher",
-    "A shallow press moves the retaining pin and releases the rear hammer. A deeper press resets the hour recorder under the dial. The cutaway estimates the shape of the stem where it meets the pin.",
+    "A shallow press moves the retaining pin and releases the rear hammer. A deeper press resets the hour recorder under the dial. The model puts the contact below the bridge. The screw above it stays clear. The hidden end is an estimate. The exploded view separates it from the rod to clear the barrel.",
   ],
   dial: [
     "Dial and hands",
@@ -872,6 +872,9 @@ const assemblies = [
   layer("Mainspring", 3.5, "coil", { crown: 2.5 }),
   layer("Drum and toothed rim", 5, "lid"),
   layer("Crown wheel", 6.5, "windingWheel", { crown: 4 }),
+  // Section the lower rod at its broad end. Its inner flat runs over
+  // the drum when pressed and cannot leave axially with the cap.
+  layer("Reset input section", 7.25, "lowerLever"),
   layer("Ratchet and click", 8, "arbor ratchet click clickSpring", {
     crown: 5.5,
   }),
@@ -904,7 +907,7 @@ const assemblies = [
   layer("Yoke return spring", 32.3, "tripSpring"),
   layer("Operating yoke", 32.6, "resetTrip"),
   layer("Minute jumper", 32.8, "minuteLeaf minuteJumper jumperSeat"),
-  layer("Pusher and guide screws", 33.7, "lowerLever startPivot buttonScrews"),
+  layer("Pusher and guide screws", 33.7, "startPivot buttonScrews"),
   layer("Chronograph brake", 35, "brake brakePivot"),
   layer("Reset hammer", 36, "hammer hammerFeet"),
   layer("Hammer spring", 36.7, "hammerSpring"),

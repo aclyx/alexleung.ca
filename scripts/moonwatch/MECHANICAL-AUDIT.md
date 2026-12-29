@@ -4,7 +4,7 @@ Start with the [103-group register](evidence/components.csv) and the [DTK photo 
 
 The audit covers the export. It cannot establish a complete 3861 parts list. The reverse index from [component_coverage.py](evidence/component_coverage.py) maps 329 photo marks to 81 groups. Forty marks are candidates. Some locations mark an opening or the absence of a removed part. Multiple marks can describe a single item. Material batches, solid ranges, jewel-colored surfaces and selection IDs are also unsuitable for counting manufactured parts.
 
-The other 22 groups have no dedicated mark in that index. The intermediate support 003 is visible in 23 and absent in 25. Its identity follows from the sequence. The drum hides 011. The separate slider 056 is a proposed interface and 057 is an overlay. For 070, 084–099 and 101 the [exterior review](EXTERIOR-AUDIT.md) and [chronograph review](CHRONOGRAPH-AUDIT.md) distinguish features seen in assembled photographs from hidden retaining details.
+The other 22 groups have no dedicated mark in that index. The intermediate support 003 is visible in 23 and absent in 25. Its identity follows from the sequence. The drum hides 011. Group 056 is the inferred end of rod 100 and 057 is an overlay. For 070, 084–099 and 101 the [exterior review](EXTERIOR-AUDIT.md) and [chronograph review](CHRONOGRAPH-AUDIT.md) distinguish features seen in assembled photographs from hidden retaining details.
 
 ## Sources and scope
 

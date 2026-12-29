@@ -76,15 +76,6 @@ const holes = [
   roundHole(ledgeSeat, 0.46),
   roundHole(outerSeat, 0.416),
   slot(long, [4.69, -6.71], 0.71),
-  // Keep the aperture coaxial with the sliding pin throughout the stroke.
-  slot(
-    latch.bolt,
-    [
-      latch.bolt[0] - Math.sin(latch.axis) * latch.slotLength,
-      latch.bolt[1] + Math.cos(latch.axis) * latch.slotLength,
-    ],
-    0.329
-  ),
   slot([3.13, -9.74], [2.49, -10.25], 0.4),
   slot([2.49, -10.25], [1.73, -10.53], 0.4),
   slot([-7.965, 7.2], [-8.315, 7.55], 0.51),
@@ -119,8 +110,28 @@ const pockets = [
 ];
 // The depth of the milled floors and the clearances on the underside
 // cannot be measured from these photographs.
-const floor = difference(blank, ...holes);
-const face = difference(floor, ...pockets, roundHole(rimInsert, 0.424));
+// The long opening is visible from both faces in DTK 29–30.
+// Keep a bearing land in the lower step of the bridge. No separate
+// liner appears on the tray with the bolt and U-shaped spring.
+function boltChannel(radius) {
+  return slot(
+    latch.bolt,
+    [
+      latch.bolt[0] - Math.sin(latch.axis) * latch.slotLength,
+      latch.bolt[1] + Math.cos(latch.axis) * latch.slotLength,
+    ],
+    radius
+  );
+}
+export const boltMouth = boltChannel(0.451);
+// The .012 bevel rolls into the slot. Leave .007 to the round pin.
+const floor = difference(blank, ...holes, boltChannel(latch.radius + 0.019));
+const face = difference(
+  floor,
+  boltMouth,
+  ...pockets,
+  roundHole(rimInsert, 0.424)
+);
 export function bridgeBlank(z) {
   return z > 1.37 ? face : floor;
 }

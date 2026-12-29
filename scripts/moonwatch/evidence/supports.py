@@ -124,13 +124,10 @@ if __name__ == "__main__":
     # directions. Require the air gap here only for this single solid.
     (insert,) = [p for p in groups["bridge"] if is_bridge_insert(p[3:5])]
     assert scene.geometry[insert[0]].visual.material.name == "steel"
-    # The slot lining sits in the hole and the fixed leg ends on the
-    # floor beside it. They share a selection but have different seats.
-    guide = groups.pop("boltGuide")
-    lining = [p for p in guide if p[4][2] < 1.37]
-    wire = [p for p in guide if p[3][2] > 1.37]
-    assert len(lining) == 1 and len(wire) == 3 and len(guide) == 4
-    groups["boltGuide.lining"] = lining
+    # Only the return, bend and anchoring end belong to this half
+    # of the wire. The sliding bearing is cut in the bridge itself.
+    wire = groups.pop("boltGuide")
+    assert len(wire) == 3 and all(p[3][2] > 1.37 for p in wire)
     groups["boltGuide.wire"] = wire
     # DTK 17 shows two independent fixings on the underside of works.
     # A path between them would require the fictitious diagonal strip.
