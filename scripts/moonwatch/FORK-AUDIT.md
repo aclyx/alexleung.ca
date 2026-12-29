@@ -1,6 +1,6 @@
 # Escape wheel and pallet fork · 017 and 018
 
-See [the subsequent shoulder and waist changes](TRAIN-SECTIONS.md) for the latest detached fit. The measurements here describe the earlier fork.
+The first measurements describe an earlier fork. See [the web and waist study](TRAIN-SECTIONS.md), [the seats and horn roots](#seats-and-horn-roots) and [the open fork and roller pin](#the-open-fork-and-roller-pin) for subsequent changes.
 
 Baseline GLB `82725851`. All distances below are model millimetres unless marked as image pixels. The detached fork test previously admitted **0 of 3,952 triangles**. Its old silhouette scores cannot establish the shape of this export.
 
@@ -13,7 +13,7 @@ The offline copy of [DTK’s 3861 teardown](https://ameblo.jp/t-watch-blog/entry
 | 017 · Co-axial wheel | [DTK 25](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/ff/39/j/o1080086415760513421.jpg) places a dark pinion over the gold teeth. [DTK 27](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/80/56/j/o1080074715760513427.jpg) resolves the loose assembly, long swept teeth and a smaller star. | The intermediate rim drives the pinion. The two stars turn together. The model assigns locking and direct impulse to the long teeth and indirect impulse to the shorter teeth. The hub and two pivot ends complete the modeled shaft. Exact tooth flanks, spacing between the stars and the method of fixing them to the staff remain open. |
 | 018 · Pallet fork    | DTK 27 locates three jewels across an asymmetric web, paired horns, a pivot and a long tail. [DTK 28](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/69/80/j/o1080086415760513429.jpg) locates lower seats after removal.                                                                                   | The two outer jewels lock in turn. The middle jewel receives the indirect impulse. The horns flank the roller pin, the guard works with the safety roller and the tail travels between banking pins. The guard support, heel step and jewel backing depths are reconstructed. The exact underside and working facets remain unresolved.     |
 
-The model already has both stars and all three pallet jewels. Its seven wheel ranges and seventeen fork ranges form two internally connected groups. Those ranges include construction solids such as the ends of one staff. Counting them as separate service parts would overstate the inventory. Neither group adds an explanatory marker. No specific omitted physical part was identified here. The evidence cannot certify a complete parts list.
+The model already has both stars and all three pallet jewels. The earlier seven wheel ranges and seventeen fork ranges formed two internally connected groups. Those ranges include construction solids such as the ends of one staff. Counting them as separate service parts would overstate the inventory. Neither group adds an explanatory marker. No specific omitted physical part was identified here. The evidence cannot certify a complete parts list.
 
 At the earlier baseline, [the whole-movement check](evidence/well_supports.py) stopped on two components in `centerBridge` before testing the fork. After [#401](https://github.com/aclyx/alexleung.ca/pull/401) it reaches the fork and confirms all seventeen pieces are connected. [The focused test](evidence/test_fork.py) checks both the wheel and fork directly, independently of the bridge.
 
@@ -95,3 +95,92 @@ python scripts/moonwatch/evidence/draw.py
 ```
 
 With the native extracted JPEG, run `python scripts/moonwatch/evidence/fork_projection.py img-044.jpg fork.svg` to compare silhouettes at three grey thresholds and three depth signs.
+
+## Horns and guard in DTK 27 · first fit
+
+The earlier tail study kept the original horns. Here the control is the metal web. On the 800 × 553 image, fit an affine projection to six edge sections around the two stone seats and central waist. Exclude all three jewels, staff, tail, horns and guard. Repeat at gray levels 175, 195 and 215, leaving one section out at a time. The full fit at 195 has section median errors of 0.52–2.57 px. [The exported profile check](evidence/fork_profile.py) freezes its linear part in the fork-to-escape frame. Translation cancels when taking differences.
+
+Use the midline of the guard at columns 747–756 to orient the image. Find the farthest dark pixels in the two outer bands 9–26 px from this axis. Take their centers over the last pixel and repeat at five thresholds from 160 to 220. On the mesh, intersect each tip half a pixel behind its extremity. Measure the outside width five pixels behind their mean.
+
+| Native pixels      |    Teardown | Previous | Revised |
+| ------------------ | ----------: | -------: | ------: |
+| Tip separation     | 36.35–37.58 |    19.69 |   37.85 |
+| Outside width      | 40.85–44.10 |    27.44 |   41.47 |
+| Guard beyond horns | 19.13–19.45 |    29.16 |   20.04 |
+
+The flared cheeks keep the inner impulse faces. The guard is broader and shorter. The photograph still puts the tips farther along the fork and the exit jewel center about eight pixels from the projected center. Reflectance, tilt and unknown stone depths limit this fit. Neither the visible color boundary nor a tip pick fixes the working face.
+
+[The extension check](evidence/horn_reach.py) keeps the throat fixed. Each horn clears the pin by 0.00620 model mm at closest approach over 721 poses. An extra 0.025 on either end strikes the pin in eight poses. [The regulator check](evidence/regulator.py) also forces the fork away from a bank when the roller notch is turned away. The guard still blocks the crossover. The simulation does not establish the timing of an actual shock.
+
+## Seats and horn roots
+
+The first horn fit at `357bfee` left three intersecting bars between the heel and the cheeks. DTK 27 shows a continuous, asymmetric shoulder. Its span 35 pixels behind the guard tip is about 43.8 px. To measure that section, use gray 195 and the guard midline above. For each outline measure back from its own tip along the midline. This isolates the local shape from the absolute placement of the guard. Retain the earlier web projection throughout.
+
+| Native pixels       |      DTK 27 | First fit | Revised |
+| ------------------- | ----------: | --------: | ------: |
+| Shoulder span       |        43.8 |      33.5 |    42.6 |
+| Horn tip separation | 36.35–37.58 |     37.85 |   36.84 |
+| Outside width       | 40.85–44.10 |     41.47 |   43.37 |
+| Guard beyond horns  | 19.13–19.45 |     20.04 |   19.41 |
+
+The revised web curves farther around the exit setting. The staff passes through a bore with a smaller rim above the web. The photograph gives a rough diameter of 21 px, with an uncertain boundary in shadow. The tail widens before stepping down to the same straight banking lands. At 0.95 from the staff the width changes from 0.286 to 0.354. Three registrations of the same image at gray 195 suggest 0.374–0.392 in model units. Their centerlines disagree. The flare is constrained by the inactive pin at each bank. Aligning the end independently puts the positive edge at 0.166 at station 0.75, close to the revised 0.169.
+
+The earlier solid web occupied 91%, 63% and 86% of the projected entry, middle and exit jewel footprints where their heights overlapped. These are planar area fractions. The revised web and stepped heel have channels around the actual exported jewel walls, including their bevels. The 15 remaining fork ranges include the same three jewels. No service part has been added or removed. The seat depths, stepped joint, far side of the pivot and guard attachment remain inferred.
+
+[The seat and shoulder check](evidence/fork_seats.py) screens every pair of fork ranges with common thickness. The largest projected intersection is below 0.000000011 mm². Each stone shares at least 0.77 mm of boundary with its slot, and the exit also shares 0.64 mm with the lower heel. Moving any jewel sideways by 0.020 fouls its seat. Seven sections check both sides of the lower shoulder, including the bend away from the roller.
+
+In the fixed web projection the guard end still misses by about 10 px and the center of the exit jewel color by about 8 px. The roller pin limits horn reach. At `31f2820` the cheeks cleared it by 0.006198. An extra 0.025 on either end strikes it in 13 of 721 samples. The locking facets and motion are unchanged. In the [clearance sweep](evidence/fork_clearance.py), translating only the exit jewel by (0.12899836, 0.02015871) in the fork-to-escape frame would center the projected color. Applying that offset before each fork rotation fouls the long star in 626 of 2,031 poses. A quarter of that shift still fouls it in 190.
+
+At gray 195 the whole-outline intersection over union in the frozen web fit rises from 0.7887 to 0.7937 for a flat projection and from 0.8242 to 0.8661 for depth sign −1. Registering on the staff and three jewels instead lowers the flat score from 0.6755 to 0.6629. The distal mask covers 476 px in that registration, with 411–481 px observed across thresholds. A second loose orientation is still needed to resolve tilt, backing heights and the absolute positions of the extremities.
+
+```sh
+python scripts/moonwatch/evidence/fork_profile.py
+python scripts/moonwatch/evidence/fork_seats.py
+python scripts/moonwatch/evidence/horn_reach.py
+python scripts/moonwatch/evidence/train_sections.py
+```
+
+### Draw and the rotated export
+
+The [draw check](evidence/draw.py) failed at `357bfee` and on the revised fork. The calculated equal-phase bank was 0.129972792034 rad against a live dwell of 0.12997278. Before the rigid −5° rotation in `8884339`, the same calculation on the exported contacts gave 0.129972778242 rad. Rotating those earlier vertices about the balance and comparing nearest vertices both ways gives a maximum difference of 0.000000106 mm across both stars and three jewels. Float32 positions and separate triangulations explain the scale of the difference. All five sets of vertices match exactly between `357bfee` and this revision.
+
+The shift in the recovered bank, 0.00000001379 rad, exceeds the former 0.000000010 rad fit limit. Allow one Float32 angular step at this bank, 0.00000001490 rad, for the recovered value. The viewer still uses double precision. Test its motion directly for drift below 0.000000000001 rad through each dwell and a difference below 0.000000010 rad in the two seated wheel phases. The measured difference is 0.00000000124 rad. The gap, recoil, draw and forced advance checks still use the exported solids, the live poses and their original limits on all eight teeth.
+
+## The open fork and roller pin
+
+The steel horns form the U. The gold guard runs on another level between them. At `31f2820` the tips had plausible spacing but the steel curved into the opening. The projected guard hid the throat. The revision carries two straight inside edges back to a rounded root and gives the ends short slopes. The working passage is wider, the gold bar is slightly slimmer and its tip still reaches 2.36027 from the fork axis. The pivots, motion, bank faces and pallet jewels are unchanged.
+
+### What the images constrain
+
+Use DTK 27 (img-044.jpg, 800 × 553) and the same web projection as above. Rotate the image into the guard frame and line up the end of the gold bar for this local comparison. That adjustment of approximately 8.9 px horizontally and 5.2 px vertically removes the absolute guard error from the comparison. It cannot validate the position of the whole part.
+
+| Native px                      |      DTK 27 | At 31f2820 | Revised |
+| ------------------------------ | ----------: | ---------: | ------: |
+| Tip separation                 | 36.35–37.58 |      36.84 |   37.55 |
+| Outside span 5 px behind tips  | 40.85–44.10 |      43.37 |   42.36 |
+| Guard lead over mean tip       | 19.13–19.45 |      19.41 |   19.45 |
+| Inside span 29 px back         |    about 18 |      11.92 |   17.00 |
+| Guard width there              |    about 12 |      13.32 |   11.84 |
+| Clear length on the upper side |   34.0–35.7 |      24.67 |   35.36 |
+| Stagger of the ends            |   0.25–0.55 |       4.51 |    4.22 |
+
+For the upper gap, fit a line through the midpoints of the dark strip at x = 747–755 and find the tip along that line. At gray 195 the tip is near (761.75, 338.39) and the outward direction is (0.9941, −0.1088). Repeat at 160 and 175. Bilinearly sample a parallel line 7 px above the axis every 0.05 px. Take the last bright sample going back from the end. At 215 the line merges with the guard. On the lower side even gray 195 merges the walls at some stations. A line 6.2 px below the axis stays bright to 34–35 px at 160–175 but only 23 px at 195. The model gives 37.07 px at 7 px below. These are sensitivity checks on one blurred photo. The affine fit itself staggers the tips. Absolute placement and the lower edge are still uncertain.
+
+Using the archived [installed picks](evidence/fork_service.py) from the second service at 344 and 346 seconds with four and five controls, the −0.13 rad pose gives a right horn error of 4.31–6.25 px, previously 3.73–5.62. The left changes from 3.92–5.24 to 3.84–5.24 and the guard stays within 3.74–4.80. These are projections against existing annotations. The source frames were unavailable for new pixel measurements. The installed right endpoint is a slightly worse fit.
+
+### Why the pin changed with the U
+
+DTK 22 (img-038.jpg, 800 × 450) shows an elongated red feature and a separate round red feature on the loose balance. The [pin measurement](evidence/pin_reference.py) uses nine sections of the elongated feature. Across five axis angles the two dark lines are 6.15–6.20 px apart, while the outer gradients span 8.55–8.60 px. Gray thresholds 80–125 give 7.6–9.5 px. Moving the origin by half a pixel expands the range to 7.6–10.2. Under the balance rim fit the old 0.18172 width projects to 6.24–6.39 px and the revised 0.25016 to 8.59–8.80. Tilt across the modeled height can add about one pixel before beveling. The outer silhouette supports the broader trial. These data cannot identify the working face.
+
+Keeping the narrow pin in the wider fork leaves 0.04534–0.04560 gaps at samples 353 and 713, outside the 0.016 impulse limit. Putting the wider pin in the earlier throat intersects both horns. An elliptical end keeps the pin reach at 1.02089 (previously 1.02093). The fitted pair gives 0.01150–0.01191 at these two samples and a minimum of 0.00658 through the stroke. The long star clears the pin by 0.03126 and the guard clears the safety roller by 0.07740. A forced crossover away from the notch is blocked. Extending either horn by 0.025 causes interference in 13 left and 11 right samples out of 721. These are model checks, with no inference about real forces or timing.
+
+Run these offline from the repo root. The profile check also rejects an obstruction in either side of the slot that leaves all four outer measurements intact. Supplying the earlier GLB with `--model` should fail.
+
+```sh
+python scripts/moonwatch/evidence/pin_reference.py /path/to/img-038.jpg
+python scripts/moonwatch/evidence/fork_profile.py
+python scripts/moonwatch/evidence/fork_seats.py
+python scripts/moonwatch/evidence/regulator.py
+python scripts/moonwatch/evidence/horn_reach.py
+python scripts/moonwatch/evidence/impulse.py
+```
