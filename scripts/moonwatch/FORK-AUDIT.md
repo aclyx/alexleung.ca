@@ -139,3 +139,9 @@ python scripts/moonwatch/evidence/fork_seats.py
 python scripts/moonwatch/evidence/horn_reach.py
 python scripts/moonwatch/evidence/train_sections.py
 ```
+
+### Draw and the rotated export
+
+The [draw check](evidence/draw.py) failed at `357bfee` and on the revised fork. The calculated equal-phase bank was 0.129972792034 rad against a live dwell of 0.12997278. Before the rigid −5° rotation in `8884339`, the same calculation on the exported contacts gave 0.129972778242 rad. Rotating those earlier vertices about the balance and comparing nearest vertices both ways gives a maximum difference of 0.000000106 mm across both stars and three jewels. Float32 positions and separate triangulations explain the scale of the difference. All five sets of vertices match exactly between `357bfee` and this revision.
+
+The shift in the recovered bank, 0.00000001379 rad, exceeds the former 0.000000010 rad fit limit. Allow one Float32 angular step at this bank, 0.00000001490 rad, for the recovered value. The viewer still uses double precision. Test its motion directly for drift below 0.000000000001 rad through each dwell and a difference below 0.000000010 rad in the two seated wheel phases. The measured difference is 0.00000000124 rad. The gap, recoil, draw and forced advance checks still use the exported solids, the live poses and their original limits on all eight teeth.
