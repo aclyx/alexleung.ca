@@ -977,10 +977,19 @@ function CatchSection({ state }: { state: ReturnType<typeof pose> }) {
             <path
               d={`M0 0 V${latch.slotLength}`}
               stroke="#96a4b8"
-              strokeWidth={2 * (latch.radius + 0.012)}
+              strokeWidth={2 * (latch.guideRadius + 0.007)}
               strokeLinecap="round"
             />
           </g>
+          {/* The spring runs along the wide land. Draw it behind the
+              two faces that bear on the narrower pilot ends. */}
+          <circle
+            data-motion="guide-land"
+            cx={x}
+            cy={y}
+            r={latch.guideRadius}
+            fill="#d98470"
+          />
           <path
             transform={`translate(${shoeX} ${shoeLift})`}
             data-motion="shoe"
