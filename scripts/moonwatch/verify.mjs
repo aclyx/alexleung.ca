@@ -917,16 +917,30 @@ const cannonRatio = cannonTip / radialSpan("cannon", -2.23).outer;
 const collarRatio = hourLip / radialSpan("hourWheel", -2.44).outer;
 assert(cannonRatio > 0.438 && cannonRatio < 0.538, "Cannon end width");
 assert(collarRatio > 0.326 && collarRatio < 0.359, "Hour collar width");
+// Bracket each of the three DTK 5 shoulders on the exported body.
+// A passing lip ratio alone cannot distinguish the two short bands.
+for (const [z, radius] of [
+  [-4.07, 0.535],
+  [-4.03, 0.65],
+  [-3.28, 0.65],
+  [-3.24, 0.578],
+  [-2.78, 0.578],
+  [-2.74, 0.658],
+]) {
+  nearSurface(radialSpan("cannon", z).outer, radius, "Cannon band at " + z);
+}
 
 // A static clearance at the neck can hide an assembly that cannot pass
 // over its own flared lip. Test the approach along the axis as well.
 const pass = new Raycaster(new Vector3(), new Vector3(0, 0, 1));
 for (const [name, radius] of [
   ["hourWheel", 0.602],
+  ["hourWheel", 0.663],
   ["dialSupport", hourLip + 0.02],
   ["subplate", hourLip + 0.02],
   ["dial", hourLip + 0.02],
   ["hour", cannonTip + 0.02],
+  ["hour", 0.66],
   ["minute", 0.105],
 ]) {
   const body = scene.getObjectByName(name);
@@ -937,7 +951,7 @@ for (const [name, radius] of [
   }
 }
 console.log(
-  "Hand stack, 1080 insertion rays, pipe ratios",
+  "Hand stack, 1440 insertion rays, pipe ratios",
   cannonRatio,
   collarRatio
 );

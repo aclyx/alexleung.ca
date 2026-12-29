@@ -71,8 +71,11 @@ def check(scene):
     # The complete new shoulder fits inside this larger annulus at every
     # wheel angle in the installed pose. Circumscribe the exterior
     # and inscribe the opening, including the flats of the bore.
+    # Preserve the 0.005 radial allowance around the revised 0.680
+    # opening and independently bound the narrowest cut of the shoulder.
+    assert radii(wheel, -2.55)[0] > 0.679
     envelope = body(trimesh.creation.annulus(
-        r_min=0.638, r_max=2.33, height=0.34, sections=96
+        r_min=0.675, r_max=2.33, height=0.34, sections=96
     ).apply_translation([0, 0, -2.67]))
     for name in ("motion", "cannon", "dialBlade", "dialSupport", "hour"):
         neighbour = trimesh.util.concatenate(list(solids(scene, name)))

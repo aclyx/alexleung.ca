@@ -57,6 +57,7 @@ import {
   add,
   bar,
   bed,
+  cannonProfile,
   contact,
   disc,
   fitting,
@@ -600,8 +601,7 @@ export function dialWorks() {
   // Dial-side teeth face -Z. A compound wheel gives 3:1 then 4:1.
   const [a, b] = motionWorks;
   part("cannon", -2.19, p.center, 0, "motion");
-  // Keep the inner friction land on the centre arbor. The broader
-  // stepped tube outside it follows the loose 3861 pinion at 0:42.
+  // Keep the inner friction land on the centre arbor.
   // DTK 5 shows axial tooth walls at the broad end. Keep the full
   // overlap with the minute wheel and sink the remainder into the
   // shallow centre recess. The bearing and upper deck stay closed.
@@ -610,10 +610,14 @@ export function dialWorks() {
     // End the counterbore at the existing inner sleeve.
     windows: [roundOpening([0, 0], 0.476)],
   });
-  ring(0, 0, -3.905, 0.495, 0.384, 1.765, "chrome", 0.008, 96);
-  ring(0, 0, -3.938, 0.618, 0.452, 0.617, "steel", 0.012, 96);
-  ring(0, 0, -2.825, 0.622, 0.46, 0.541, "steel", 0.012, 96);
-  ring(0, 0, -4.28, 0.535, 0.348, 0.384, "polish", 0.01, 96);
+  // DTK 5. Fit the shoulders within the span available between the
+  // minute socket and working tooth face. The whole part still looks
+  // short in profile (CENTER-REVIEW). Neither fit moves the mesh.
+  const { forward, waist, rear } = cannonProfile;
+  ring(0, 0, -4.026, waist, 0.384, 1.886, "chrome", 0.008, 96);
+  ring(0, 0, -4.05, forward, 0.452, 0.79, "steel", 0.012, 96);
+  ring(0, 0, -2.76, rear, 0.46, 0.476, "steel", 0.012, 96);
+  ring(0, 0, -4.28, 0.535, 0.348, 0.263, "polish", 0.01, 96);
   part("motion", -2.2, p.motion);
   // DTK 43 shows daylight through the pinion (about 14 px radius
   // against 122 px to the wheel tips). The sleeve section is inferred.
@@ -625,7 +629,10 @@ export function dialWorks() {
   // The dial-side pair in the teardown has full webs and a stepped boss.
   // The hour pipe turns outside the two raised bands of the cannon.
   // Its polished lip is wider than the barrel of the pipe.
-  const boreRadius = 0.643;
+  // Keep a common passage through all the plates of the wheel. The
+  // 16-sided gear opening needs another 0.013 for chord error in
+  // addition to the existing ~0.009 running clearance.
+  const boreRadius = rear + 0.022;
   gear(b.wheel, b.teeth, -2.51, 0.16, "gold", 0, 0, { bore: boreRadius });
   // DTK 2 and 5 show a broad table stepping down to a narrow
   // shelf. Continue the face to the pipe without an annular trench.
@@ -633,8 +640,8 @@ export function dialWorks() {
   ring(0, 0, -2.59, 2.32, boreRadius, 0.085, "brass", 0.003, 96);
   ring(0, 0, -2.79, 2.13, 1.02, 0.215, "polish", 0.018, 96);
   ring(0, 0, -2.837, 1.205, 1.02, 0.061, "gold", 0.012, 96);
-  ring(0, 0, -3.05, 1.11, boreRadius, 0.532, "brass");
-  ring(0, 0, -3.054, 1.065, 0.65, 0.054, "gold");
+  ring(0, 0, -3.05, 1.11, boreRadius, 0.532, "brass", 0.045, 96);
+  ring(0, 0, -3.054, 1.065, boreRadius, 0.054, "gold", 0.02, 96);
   ring(0, 0, -3.905, 0.978, boreRadius, 0.867, "brass", 0.016, 96);
   ring(0, 0, -3.938, 1.097, 0.72, 0.101, "gold", 0.012, 96);
   // A separate slipping drive lets the hour recorder stop while the

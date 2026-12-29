@@ -16,6 +16,7 @@ import {
 } from "../../src/features/moonwatch/mechanism.ts";
 import {
   add,
+  cannonProfile,
   disc,
   omegaMark,
   part,
@@ -133,8 +134,12 @@ export function dial() {
     ["minute", 204, 5.35, -4.298],
   ]) {
     part(id, -3.45, [0, 0], 0, "dial");
+    // The forward band of the cannon projects inside the hour hub.
+    // Keep even the bevel of the blade root outside its through hole.
+    const hourEye = cannonProfile.forward + 0.02;
+    const root = id === "hour" ? (hourEye + 0.01) / u : 8;
     hand(
-      handProfile(id).map(([x, y]) => [x, Math.max(y, 8)]),
+      handProfile(id).map(([x, y]) => [x, Math.max(y, root)]),
       z,
       0.1,
       "rhodium",
@@ -157,7 +162,7 @@ export function dial() {
       id
     );
     if (id === "hour") {
-      ring(0, 0, z - 0.04, 1.44, 0.601, 0.157, "rhodium");
+      ring(0, 0, z - 0.04, 1.44, hourEye, 0.157, "rhodium", 0.045, 96);
       ring(0, 0, -3.97, 1.19, 1.0975, 0.11, "steel", 0.005, 192);
     } else {
       // Seat the longer cannon inside the minute hub. Preserve the
