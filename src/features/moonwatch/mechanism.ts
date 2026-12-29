@@ -247,7 +247,8 @@ export const recorderMarks = {
   // Leave a land for the rear end of the recorder staff on the near side.
   aperture: [barrel[0] - 0.7, barrel[1] - 0.25] satisfies Point,
   // Loose cover at 2:34–35 and the two-hole leaf at 2:37–38.
-  backing: 5.18,
+  // DTK 32 smooth edge against tooth tips, checked against DTK 4.
+  backing: 5.53,
   screw: 1.9,
   head: 0.409,
   bore: 0.535,

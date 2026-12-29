@@ -357,7 +357,7 @@ function winding() {
   // DTK 42 locates the clutch seam between the winding leaves and
   // the yoke. Carry the winding end of the slider onto the round
   // shank, with the square socket confined to the original flats.
-  const joint = slidingAxis - 1.54;
+  const joint = slidingAxis - 1.69;
   // The pinion meets the far side of the wheel. A half turn puts a
   // gap there for odd counts and a tooth for even counts.
   const phase =
@@ -421,15 +421,16 @@ function winding() {
       a.wheel,
       a.teeth,
       stemZ + keyless.settingFace,
-      stemZ + keyless.settingFace + 0.14,
+      stemZ + keyless.settingFace + 0.087,
       ((Math.PI - settingPhase) * a.teeth + Math.PI) / slidingLeaves,
       "chrome"
     );
-    // Relocate both shoulders together. Change the stock beneath the
-    // teeth and behind the dogs without shifting either end or socket.
+    // DTK 44 shows comparable end diameters on the long slider.
+    // Retain the working groove planes and the square socket while
+    // narrowing the two backings and extending the dog end together.
     const wind = keyless.grooveOffset - 0.182;
     const setting = keyless.grooveOffset + 0.182;
-    ring(0, 0, setting, 0.986, 0.35, root + 0.001 - setting, "chrome");
+    ring(0, 0, setting, 0.925, 0.35, root + 0.001 - setting, "chrome");
     ring(0, 0, wind - 0.256, 0.45, 0.35, root + 0.161 - wind, "steel");
     // The stop horn swings across the groove as the slider moves.
     // Leave its original thrust land, then chamfer the outer shoulder
@@ -437,10 +438,10 @@ function winding() {
     const flange = new LatheGeometry(
       [
         [0.35, -0.256],
-        [0.953, -0.256],
-        [0.972, -0.237],
-        [0.972, -0.139],
-        [0.955, -0.118],
+        [0.897, -0.256],
+        [0.916, -0.237],
+        [0.916, -0.139],
+        [0.899, -0.118],
         [0.565, 0],
         [0.369, 0],
         [0.35, -0.019],
@@ -467,13 +468,13 @@ function winding() {
       0,
       0,
       shoulder,
-      0.972,
+      0.916,
       0.35,
       wind - 0.231 - shoulder,
       "brushed",
       0.018
     );
-    dogs(shoulder - 0.112, 0.5, 0.953);
+    dogs(shoulder - 0.112, 0.5, 0.897);
   });
   section("keyless", "windingWheel", keyless.crownAxis, 0, "windingWheel");
   // The large opposed ports lie roughly along the diameter through
