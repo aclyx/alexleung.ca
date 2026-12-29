@@ -621,9 +621,12 @@ export function dialWorks() {
   // Its polished lip is wider than the barrel of the pipe.
   const boreRadius = 0.643;
   gear(b.wheel, b.teeth, -2.51, 0.16, "gold", 0, 0, { bore: boreRadius });
-  ring(0, 0, -2.59, 2.32, 1.91, 0.082, "brass");
-  ring(0, 0, -2.72, 1.32, boreRadius, 0.214, "gold");
-  ring(0, 0, -2.79, 1.57, 0.66, 0.16, "polish");
+  // DTK 2 and 5 show a broad table stepping down to a narrow
+  // shelf. Continue the face to the pipe without an annular trench.
+  // The two radii follow the loose wheel. Step depths are estimated.
+  ring(0, 0, -2.59, 2.32, boreRadius, 0.085, "brass", 0.003, 96);
+  ring(0, 0, -2.79, 2.13, 1.02, 0.215, "polish", 0.018, 96);
+  ring(0, 0, -2.837, 1.205, 1.02, 0.061, "gold", 0.012, 96);
   ring(0, 0, -3.05, 1.11, boreRadius, 0.532, "brass");
   ring(0, 0, -3.054, 1.065, 0.65, 0.054, "gold");
   ring(0, 0, -3.905, 0.978, boreRadius, 0.867, "brass", 0.016, 96);
