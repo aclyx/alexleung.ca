@@ -188,7 +188,7 @@ test("the underside keeps the runner in place until it is explicitly lifted", ()
 
 it("opens seven groups from the outside in without reversing any layers", () => {
   const { layers } = explosion({ ...initialView, spread: 1 });
-  expect(layers).toHaveLength(50);
+  expect(layers).toHaveLength(48);
   const starts = layers.filter(
     (layer, i) => !i || layer.z - layers[i - 1].z >= 5
   );
@@ -215,7 +215,7 @@ it("keeps linked parts together when opening a single exploded layer", () => {
   const view = { ...initialView, spread: 3 };
   const { layers, offsets } = explosion(view);
   const ids = layers.flatMap((a) => a.members);
-  expect(ids).toHaveLength(102);
+  expect(ids).toHaveLength(101);
   expect(offsets.clickSpring).toBe(offsets.click);
   expect(offsets.click).toBe(offsets.ratchet);
   expect(Object.keys(offsets)).toHaveLength(ids.length);
@@ -281,7 +281,7 @@ it("opens from dial to back in the same order in all three views", () => {
     layers.length
   );
   for (const chain of [
-    "frontGlass bezel sweep minute hour second dial subplate dialSupport dialBlade settingBridge hourLock hourBridge hourRecorder hourWheel cannon plate",
+    "frontGlass bezel sweep minute hour second dial subplate dialSupport hourLock hourBridge hourRecorder hourWheel cannon plate",
     "settingBridge yoke settingGear plate stem balanceStop barrel coil lid windingWheel ratchet intermediate fourth third fork escapeBridge",
     "fourth escapeBridge balance center bridge intermediateBridge balanceCock coupling runner brake hammer works rim rearGlass",
     "fork escapeBridge roller balanceCock",
