@@ -1,8 +1,8 @@
 :HL["/_next/static/chunks/3b34jlr6ytuli.css","style"]
 :HL["/_next/static/chunks/1v8t_re6jigrx.css","style"]
-:HL["/_next/static/chunks/0cocbflj81c4d.css","style"]
+:HL["/_next/static/chunks/0_v58bsas_mnn.css","style"]
 :HC["/",""]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"deep-learning-part-1-review","s":["tags"]},"h":65632,"c":"$Q3"}]]
 1:[["children",{"s":"blog","h":131136,"c":"$Q2"}]]
-0:{"b":"Y_dBrjdaiIUmSXcLduh0H","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
+0:{"b":"U78m53YwvgdIMCvXtH6ic","t":{"t":{"s":"","h":131088,"c":"$Q1"}}}
