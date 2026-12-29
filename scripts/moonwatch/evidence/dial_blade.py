@@ -191,8 +191,20 @@ def check(scene):
     assert len(flats) == 2
     (floor,) = solids(scene, "dialBlade", "dark")
     assert all(0.081 < floor.bounds[0, 2] - m.bounds[0, 2] < 0.083 for m in flats)
-    (shaft,) = (m for m in solids(scene, "dialBlade", "steel") if m.extents[2] > 0.99)
-    assert np.linalg.norm(shaft.bounds.mean(0)[:2] - pivot) < 2e-6
+    steel = list(solids(scene, "dialBlade", "steel"))
+    (shaft,) = (m for m in steel if m.bounds[0, 2] < -3.06 and m.bounds[1, 2] > -2.5)
+    pilots = [m for m in steel if m.bounds[1, 2] > -2.05]
+    assert len(pilots) == 1, "expected one stepped screw tip in the mainplate"
+    (pilot,) = pilots
+    (thread,) = (m for m in steel if -3 < m.bounds[0, 2] < -2.8)
+    for piece, radius in [(shaft, 0.277), (pilot, 0.218), (thread, 0.347)]:
+        outer = np.linalg.norm(piece.vertices[:, :2] - pivot, axis=1).max()
+        assert abs(outer - radius) < 2e-6
+        assert np.linalg.norm(piece.bounds.mean(0)[:2] - pivot) < 2e-6
+    assert distance(body(pilot), body(shaft)) <= 0
+    assert distance(body(thread), body(shaft)) <= 0
+    assert shaft.bounds[1, 2] - pilot.bounds[0, 2] > 0.02
+    assert pilot.bounds[1, 2] - shaft.bounds[1, 2] > 0.41
     (seat,) = (
         m
         for m in solids(scene, "dialPlate", "steel")
@@ -200,7 +212,21 @@ def check(scene):
     )
     (opening,) = through(outline(seat))
     assert eye.contains(opening) and opening.contains(outline(shaft))
-    assert np.ptp([shaft.bounds[1, 2], seat.bounds[0, 2]]) > 0.92
+    assert pilot.bounds[1, 2] - seat.bounds[0, 2] > 1.12
+    # 007 carries the exposed receiver. Only the narrower end reaches a
+    # blind pocket in 001. A full-size extension fails at its mouth.
+    plates = [m for m in solids(scene, "plate") if m.extents[0] > 22]
+    (skin,) = (m for m in plates if m.bounds[0, 2] < -2.0)
+    (deck,) = (m for m in plates if -1.88 < m.bounds[0, 2] < -1.85)
+    side = distance(body(pilot), body(skin))
+    end = distance(body(pilot), body(deck))
+    print("Pilot to socket wall and floor", side, end)
+    assert 0.018 < side < 0.023 and 0.0129 < end < 0.0131
+    for x, y in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+        offset = pilot.copy().apply_translation([x * 0.03, y * 0.03, 0])
+        assert distance(body(offset), body(skin)) <= 0, "open socket wall"
+    offset = pilot.copy().apply_translation([0, 0, 0.016])
+    assert distance(body(offset), body(deck)) <= 0, "through socket"
     part = body(trimesh.util.concatenate(list(solids(scene, "dialBlade"))))
     for name, lo, hi in [
         ("dialPlate", 0.0029, 0.0031),
@@ -209,7 +235,7 @@ def check(scene):
         ("subplate", 0.0339, 0.0341),
     ]:
         # Only local surfaces can attain these small distances.
-        pieces = [m for m in solids(scene, name) if m.bounds[0, 2] < -1.90]
+        pieces = [m for m in solids(scene, name) if m.bounds[0, 2] < -1.85]
         gap = distance(part, body(trimesh.util.concatenate(pieces)))
         print("Blade assembly to", name, round(gap, 6))
         assert lo < gap < hi, (name, gap)

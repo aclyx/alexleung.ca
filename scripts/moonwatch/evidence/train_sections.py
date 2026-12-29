@@ -14,7 +14,7 @@ from chrono_bridge import axis, body, distance, solids
 from fork_service import section
 from gears import rotation
 from power_path import angular_step, overlap, radii, teeth
-from supports import links, pieces
+from supports import links, pieces, runner_links
 from test_fork import tip_centres
 
 
@@ -288,11 +288,13 @@ def escapement(scene):
         axis(scene, "fork"),
         [1.136734],  # 1.224 rad in the bridge frame, turned by -5 degrees
         [
-            (0.52, -0.212, 0.173),
-            (0.75, -0.230, 0.169),
-            (0.95, -0.184, 0.171),
-            (1.05, -0.122, 0.121),
-            (1.15, -0.115, 0.115),
+            (0.52, -0.257, 0.126),
+            (0.75, -0.277, 0.100),
+            (0.95, -0.183, 0.101),
+            (1.05, -0.150, 0.099),
+            (1.15, -0.120, 0.107),
+            (1.28, -0.115, 0.115),
+            (1.34, -0.115, 0.115),
         ],
     )
     (star,) = solids(scene, "escape", contact="long")
@@ -309,7 +311,7 @@ def escapement(scene):
             (1.69, -0.149, 0.041),
         ],
     )
-    print("five fork neck sections and four sections on each of eight star arms")
+    print("seven fork neck sections and four sections on each of eight star arms")
 
 
 def train(scene):
@@ -337,7 +339,10 @@ def train(scene):
             print("rejected raised center pinion and lowered center web")
     for name in ("center", "cannon", "runner", "counter", "fourth", "escape", "fork"):
         joints = pieces(scene.subscene(name))[name]
-        assert max(row[5] for row in links(joints)) < 1e-5, name
+        if name == "runner":
+            runner_links(scene, joints)
+        else:
+            assert max(row[5] for row in links(joints)) < 1e-5, name
 
 
 if __name__ == "__main__":
