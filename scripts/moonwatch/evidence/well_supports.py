@@ -13,6 +13,7 @@ import trimesh
 from assembly import shape
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
+from supports import is_bridge_insert
 
 s = trimesh.load_scene("public/assets/moonwatch/movement.glb", process=False)
 for part in (
@@ -69,4 +70,17 @@ for part in (
             len(ix), pieces[ix[0]][0], a[:, 0].min(0).round(2), a[:, 1].max(0).round(2)
         )
 
-    assert ct == 1, (part, ct)
+    if part == "bridge":
+        # The insert sits clear of its shoulder. It must be the sole
+        # isolated island, with everything else still connected at 50 nm.
+        assert ct == 2, (part, ct)
+        (pin,) = [
+            i for i, (material, bounds, _) in enumerate(pieces)
+            if material == "steel" and is_bridge_insert(bounds)
+        ]
+        assert np.count_nonzero(ids == ids[pin]) == 1
+        gap = min(fcl.distance(pieces[pin][2], body)
+                  for j, (_, _, body) in enumerate(pieces) if j != pin)
+        assert 0.00599 <= gap <= 0.00601, (part, gap)
+    else:
+        assert ct == 1, (part, ct)
