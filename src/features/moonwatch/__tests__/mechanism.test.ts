@@ -1476,7 +1476,7 @@ it("resets across both rear cam tips without jumping between contact roots", () 
     [146, 0.26003634, "seconds", 1],
     [5756, 0.30458963, "minutes", -1],
     [5757, 0.30459264, "minutes", 1],
-  ] as const) {
+  ] satisfies [number, number, "seconds" | "minutes", number][]) {
     const c = initialClock(36);
     const stop = (beat * 1000) / 6;
     push(c, "toggle", 0);
