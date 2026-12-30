@@ -20,7 +20,7 @@ from shapely.affinity import affine_transform
 from shapely.geometry.polygon import orient
 
 
-def reset_strokes(direction):
+def reset_samples():
     # With the minute heart returning from beyond half an hour the
     # transfer crosses the nose repeatedly before the seconds heart moves.
     code = """
@@ -37,7 +37,11 @@ def reset_strokes(direction):
     console.log(JSON.stringify(data));
     """
     samples = subprocess.check_output(["node", "--input-type=module", "-e", code])
-    data = np.asarray(json.loads(samples))
+    return np.asarray(json.loads(samples))
+
+
+def reset_strokes(direction):
+    data = reset_samples()
     held = np.radians(-5)
     radial = rotation(held, False)[:2, :2] @ direction
     stroke = -data[:, 4:] @ radial

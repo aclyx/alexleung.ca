@@ -151,3 +151,19 @@ Section the center pipe and upper ruby at Z −2.30 and +3.90. Their opening rad
 python scripts/moonwatch/evidence/pickup_fork.py
 python scripts/moonwatch/evidence/pickup_tilt.py
 ```
+
+## Can the collar rock independently on the staff?
+
+[Allow tilt and translation together](evidence/pickup_rock.py). Keep the displayed axes, a straight staff, and the fork and backing at their installed heights. Begin with the collar level. Before it can tilt 0.02 radians, move its center 0.03 model mm sideways or 0.01 vertically, its upper face still covers a circle of radius 0.57 on the backing. The lower face still covers two opposed points on the fork. Some point on the circle rises by 0.57 times the slope of the face. At least one lower point drops or stays level relative to the center of that plane. Even ignoring the increase in vertical thickness, the excess height of 0.006 limits tilt to **0.60310°**. The center can rise or fall at most 0.00332.
+
+An oblique cut through the straight staff enlarges its footprint in one direction by the secant of the tilt. Even allowing that much error in either direction, the staff is too wide to turn ±0.11° in the slot. The two side walls and rounded ends limit displacement in the inclined plane to 0.000666 across and 0.025019 along the slot. These tighter bounds preclude a first exit through any of the initial limits.
+
+- **Loaded lift.** Enclose the entire bar over the allowed slide. Expand this projection for transverse play, yaw, foreshortening and shear through the actual bar thickness. Even with a different pose at each sample, all **63 of 63** loaded positions in the displayed space miss by at least **0.01818 model mm**. One further space still excludes 21 samples across four starts. The distance test alone excludes none two spaces ahead. That choice forces all nine hands past a full turn.
+- **Different timing.** Repeat the [crest test](evidence/pickup_crest.py) with the enlarged bar. Include the same 0.0006 proximity allowance. At the zero seat the transfer cannot be reached through 351°. Switching collar flats cannot take the finger back below 350° under forward staff motion. At half pitch there is no contact from 350° through 358.27690°. Even granting a 0.11° finger lead, the window before the hand passes zero is at most 1.83310°. Any common web clocking still misses at least one start by the coverage test. This assumes a continuously loaded train and a counter driven to its crest by the pickup.
+- **Held reset.** A disk of radius 0.054995 remains inside the projected nose at a height within the transfer teeth. With the staff at −5° the transfer turns 239.79°. A corresponding outer vertex from each of 13 teeth crosses the fixed slot centerline. Even moving the disk center laterally as far as allowed, avoiding each vertex requires at least **0.01830 model mm of inward slide**. This establishes 13 clearance requirements. A single sustained withdrawal might satisfy all of them. The animation returns the pickup each time.
+
+These bounds are conditional on the modeled bearings, rigid parts and installed supports. They do not cover a moving staff during reset, deformation or a different pickup profile.
+
+```sh
+python scripts/moonwatch/evidence/pickup_rock.py
+```
