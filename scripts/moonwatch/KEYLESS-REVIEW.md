@@ -9,8 +9,14 @@ All lengths below are model mm. The baseline is `74bd398`. The observations come
 - **073 and 081.** The groove centre stays at X −9.547 in winding and −9.007 when setting. The two thrust planes are 0.364 apart. The 0.348 yoke toe has 0.048 axial purchase and 0.183 edge margin under the blade. The 0.666 stem stroke acts in the opposite direction to the 0.540 pinion stroke.
 - **083 post and horn.** Divide each measured post-to-neck distance by the local scale between the 078 bearing and the 072 tooth band. The two axial offsets are 0.029 and 0.079. Adding their mean to groove X and rounding to hundredths gives −9.49. The vertical coordinate depends on the horn. A winding horn centre at Y 0.520 brings it to 0.564 at full pull, just inside the 0.565 end of the straight thrust land before the chamfer. The audit trial at 0.535 ends at about 0.579. These are centre positions. The swept flare and bevel determine the actual closest approach.
 - **Rim and lever.** With the face tangent at full pull and gap 0.002, solve for post Y and face angle by preserving the former winding and halfway clearances to the nominal 5.56 circle. In the frame of the face, project the balance centre onto its normal and tangent. Subtract the half thickness 0.055 from the normal distance and clip the absolute tangential distance by the half width 0.227. The norm of the two remainders minus 5.56 must be 1.09932 and 0.50358. This gives Y 3.157116 and face cosine 0.738119. The digits preserve calculated motion. The photos cannot locate a post to this precision.
-- **Fold.** The visible edge in DTK 34 runs near (625,388) to (643,396) on the 1080 px image. Registering its middle near (635,391) against the current plate places it about 0.67 behind the solved upright along its normal and 0.25 across the strip. The generator forms a quarter bend of constant section with that lateral change distributed along the arc. These are inferred dimensions. A different fold radius, angle or perspective could explain the observed edge. The return overlaps the flat at its root, rises to Z 1.700 and preserves a 0.110 × 0.454 upper face. The plate and bridge cuts already follow the moving tip. The seat follows the pivot.
+- **Fold.** The visible edge in DTK 34 runs near (625,388) to (643,396) on the 1080 px image. Registering its middle near (635,391) against the current plate places it about 0.67 behind the solved upright along its normal and 0.25 across the strip. The generator forms a quarter bend of constant section with that lateral change distributed along the arc. These are inferred dimensions. A different fold radius, angle or perspective could explain the observed edge. The return meets the blank on a common section, rises to Z 1.700 and preserves a 0.110 × 0.454 upper face. The plate and bridge cuts already follow the moving tip. The seat follows the pivot.
 - **082 and 080.** The return follower and yoke arc are unchanged. The short leg stays against the plate wall with a 0.00966 gap. The return wire clears the post by 0.00973–0.00976. The setting lever and return toe approach the follower to 0.00536–0.00782 and 0.00901–0.01228 respectively. Flexure and preload remain inferred.
+
+## Continuity of the bent blade
+
+The loose DTK 35 part appears to be one strip. In the export through #454 the 0.110 blank ran from Z −0.920 to −0.810, but the return began at −0.908 and −0.798. The [centre section through the fold](evidence/3861-review/stop-fold.png) shows the 0.012 step and 0.033 overlap along the bend normal. Both disappear when the two extrusions share one bevelled section. The horn and upright retain their working positions. Neither photo resolves the thickness or proves the radius.
+
+The [contact check](evidence/keyless_contact.py) now requires eight shared corners and a 0.049842 mm² joint after the four bevels. Removing both internal end caps must leave one closed, consistently wound skin. The old export fails with zero shared corners. Taking up the driving shoulder still leaves a 0.02257 rim gap at full pull.
 
 ## Two registrations of the same installed lever
 
@@ -23,12 +29,12 @@ The stem scale uses the winding tooth band outside radius 1 and the inferred set
 | 31 / 34 post, frozen similarity                      | 10.88 / 9.90 | 2.50 / 1.72 |
 | 31 / 34 post, current similarity                     |  8.92 / 7.97 | 1.87 / 2.18 |
 | 31 / 34 post, current affine                         |  7.57 / 8.71 | 3.96 / 3.15 |
-| 34 terminal bounds centre, frozen similarity         |         8.60 |        6.48 |
-| 34 terminal bounds centre, current similarity        |         8.79 |        7.44 |
-| 34 terminal bounds centre, current affine            |        11.07 |        8.42 |
-| 34 terminal hull overlap / union, current similarity |        0.013 |       0.369 |
+| 34 terminal bounds centre, frozen similarity         |         8.60 |        6.37 |
+| 34 terminal bounds centre, current similarity        |         8.79 |        7.32 |
+| 34 terminal bounds centre, current affine            |        11.07 |        8.37 |
+| 34 terminal hull overlap / union, current similarity |        0.013 |       0.378 |
 
-The old bounds centre represented a vertical wall. It now lies between the root and the wall. The same projected test improves, and the visible bend is within a pixel, but the **high working face alone** moves farther from the same imprecise mark (about 10.4 px against 8.8 on the current similarity). A camera fitted to the plate cannot tell which height the mark represents. The six-vertex silhouette includes the shadow and is a coarse comparison. The bend informed the fit, so neither its residual nor the higher overlap independently validates its depth.
+The old bounds centre represented a vertical wall. It now lies between the root and the wall. The same projected test improves, and the visible bend is about 1.1 pixels from its mark, but the **high working face alone** moves farther from the same imprecise mark (about 10.4 px against 8.8 on the current similarity). A camera fitted to the plate cannot tell which height the mark represents. The six-vertex silhouette includes the shadow and is a coarse comparison. The bend informed the fit, so neither its residual nor the higher overlap independently validates its depth.
 
 [The regression](evidence/stop_joint.py) screens both stem spacings to 1 px. In both similarities it also checks the post within 3 px, the bounds centre within 8 px, the bend within 2 px and overlap above 0.30. Those are regression bands on these same picks. Reprojection of the unmodified asset fails both spacings, both post fits, the terminal checks and the transferred neck checks.
 

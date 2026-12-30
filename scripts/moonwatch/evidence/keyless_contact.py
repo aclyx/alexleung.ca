@@ -55,6 +55,27 @@ def groove_surfaces(slider):
     return wind, setting, floor
 
 
+def check_fold(blank, tip):
+    """One stock thickness through the bend, with a continuous outer skin."""
+    common = set(map(tuple, blank.vertices)) & set(map(tuple, tip.vertices))
+    assert len(common) == 8, f"Broken stop fold: {len(common)} shared corners"
+    assert np.allclose(np.ptp(list(common), axis=0)[2], 0.110, atol=1e-6, rtol=0)
+    skin = []
+    for m in (blank, tip):
+        m.merge_vertices()
+        assert m.is_volume
+        on_joint = np.array([tuple(v) in common for v in m.vertices])
+        cap = on_joint[m.faces].all(axis=1)
+        area = m.area_faces[cap].sum()
+        # Nominal rectangle less the four 45° bevels.
+        assert abs(area - (0.110 * 0.454 - 2 * 0.007**2)) < 1e-6
+        skin.append(m.submesh([~cap], append=True, repair=False))
+    sheet = trimesh.util.concatenate(skin)
+    sheet.merge_vertices()
+    assert sheet.is_volume and sheet.euler_number == 2 and sheet.body_count == 1
+    print("stop fold shared section", area)
+
+
 def check_root(label, pin, blade):
     """Require the full pin footprint within a real section of its own blank."""
     lo = max(pin.bounds[0, 2], blade.bounds[0, 2])
@@ -295,7 +316,9 @@ def check(path, old_toe, rigid_return=False):
     (tip,) = [m for m in stop if m.bounds[1, 2] > 1]
     blank.merge_vertices()
     assert blank.is_volume and len(blank.split()) == 1
-    assert np.allclose(tip.bounds[:, 2], [-0.908, 1.700], atol=1e-5)
+    check_fold(blank, tip)
+    assert np.allclose(tip.bounds[:, 2], [-0.920, 1.700], atol=1e-5)
+    assert np.allclose(blank.bounds[:, 2], [-0.920, -0.810], atol=1e-5)
     check_root("stop journal", journal, blank)
     add("blank", "balanceStop", blank)
     add("journal", "balanceStop", journal)
@@ -338,6 +361,7 @@ def check(path, old_toe, rigid_return=False):
             ("follower", "flank"),
             ("follower", "return"),
             ("tip", "balance"),
+            ("tip", "plate"),
             ("blank", "winding shoulder"),
             ("blank", "setting shoulder"),
             ("blank", "floor"),
@@ -401,6 +425,7 @@ def check(path, old_toe, rigid_return=False):
         assert 0.005 < min(values)[0] <= max(values)[0] < 0.020, name
     for name in ("floor", "stem"):
         assert min(ranges["blank", name])[0] > 0.005
+    assert min(ranges["tip", "plate"])[0] > 0.005
     assert min(ranges["tip", "balance"])[0] > 0
     rim = {key: value for value, key in ranges["tip", "balance"]}
     assert all(rim[key] < 0.01 for key in rim if key.startswith("set"))
