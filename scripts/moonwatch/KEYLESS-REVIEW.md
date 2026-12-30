@@ -86,6 +86,16 @@ The deformed yoke return clears its follower by 0.00325. The upper setting stud 
 
 Friction at the lever flank could resist backdrive. For a unit normal force the moment arm is 0.86447, with 3.15486 in the opposing tangential direction. At a tangential force ratio of 0.27401 the reaction passes through the lever pivot in plan and the yoke still has 3.59921 of effective arm. A static coefficient at least this large could sustain an existing load with no axial stem tension under these assumptions. During a pull the relative motion gives friction the opposite sign. The test cannot establish preload, actual friction, bearing capacity or the timing of release.
 
+### Can the stop reach the lifted seat through a reversal?
+
+[Replay the exported meshes](evidence/stop_path.py) at two starting phases, zero and 145 seconds. For each phase solve the stem, lever, follower and yoke toe first. Use the resulting slider position, actual pinion roll and live balance angle in all 812 samples. The original upright solution and its clearance checks still run.
+
+At the first full pull, solve five contacts as above. Off the rim only four contacts remain during driven motion. For a trial path keep the azimuths of the bearing displacement and lean from the first full pull. Solve the magnitude of each, height and stop angle from the two bore walls, deck and active shoulder. On reversal retain the last position until a shoulder or moving rim pushes it. Repeat the five-contact solve while the slider is fully out. A gap of 0.0000002 at a seated pair is numerical clearance for its normal. Holding the two directions fixed away from full pull is a choice of trial path. It is not a new attachment, a measured constraint or the motion used for playback.
+
+Each replay includes four partial reversals and 280 hand-setting samples. After the initial bank, 224 samples move with the winding shoulder and 222 with the setting shoulder. Check at every driven increment that the moment of the actual shoulder normal agrees with the change in yaw. The complete stop clears the groove floor by at least 0.0473 and the bridge by at least 0.1397. The first full pull reaches the rim. On the return stroke the pinion first moves back at 47.5 ms. Holding the lever motionless in the widening gap would intersect the faceted rim. Its normal can push the tip clear at 50 and 57.5 ms. At 60 ms the setting shoulder takes over. The two brief rim pushes are specific to the mesh, live balance phase and assumed continuation. They do not establish two impacts in a real watch.
+
+**Could it pause anywhere along this path under sustained pressure?** For each of the 446 shoulder-driven samples per phase, before rim contact, give all four contacts independent circular friction cones with coefficient up to 0.50. Search for a virtual translation and rotation whose work on each cone is strictly positive. Verify analytically on the full cones. This excludes a nonzero static force balance on just those four faces in every tested sample. It does not exclude acceleration. Even a valid held configuration does not explain its selection during motion. The real watch could redistribute pressure, change contacts, use other supports or flex. No tilt is prescribed in the viewer.
+
 ### Reproduction against #458
 
 Use the raw export for the contact checks. Run the photo measurement above against the audit extracts. Keep the original centred stock comparisons separate from the working mechanism.
@@ -102,6 +112,7 @@ python "$e/stop_support.py"
 python "$e/stop_support.py" --scan
 python "$e/stop_lifted.py"
 python "$e/stop_feed.py"
+python "$e/stop_path.py" --offset --csv /tmp/stop-path.csv
 ```
 
 ## Earlier measurements through #458

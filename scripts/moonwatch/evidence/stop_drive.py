@@ -497,7 +497,7 @@ def check(scene, poses, replay=None, tilt=False, reference=False):
         assert 0 < onset[0] <= onset[1] <= onset[2]
 
     if not tilt:
-        return
+        return rows
     if not reference:
         from stop_bearing import check as check_bearing
         check_bearing(MODEL)
