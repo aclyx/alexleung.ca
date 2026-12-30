@@ -306,3 +306,19 @@ Raising flat friction to 0.10 makes the required nose force tensile at beat 354 
 python scripts/moonwatch/evidence/pickup_rolling.py
 python scripts/moonwatch/evidence/pickup_stick.py
 ```
+
+### Can a yielding carrier escape the tooth tips?
+
+[Follow the first beat with the carrier free to retreat](evidence/pickup_pause.py). Keep the web initially at zero and the coupling on the fourth's loaded flank. Use the recorded fourth rotation, including the small recoil during unlocking. By the pulse, the nominal carrier has passed 90% of the approach arc. Here its nominal path is only a limit on inward motion.
+
+Stopping the carrier at first contact still gives interference. Instead, coupling corner 1364 can slide along the web tooth from 1507 toward 1508 if the carrier **retreats 0.001497 model mm**. At 0.64358° of fourth travel, web corner 1508 starts sliding along the coupling tooth toward 1365. It clears at 0.76724°. The predicted rebound on this second face is just 0.00000235 model mm, well below photographic resolution.
+
+This escape requires more than clearance. Without friction the second face initially applies a −0.00324 mm moment arm to the coupling. Both contacts would turn it clockwise. In the samples, tangential traction above 0.00144 times normal force keeps the coupling loaded during forward slip. Above 0.03130 the web torque also stays forward during that slip. Unlocking briefly reverses the slip and the web torque. The coupling remains loaded in the recoil samples below 0.05305.
+
+Try 0.032 as a conditional sliding coefficient, with an ideal fourth contact and carrier pivot. Divide web torque by the equivalent tangential force closing the carrier at its wheel center. Across the tips this ranges from −0.09972 to +0.11506 model mm. After escape, one available path uses half the remaining carrier travel by the end of the impulse, then finishes at fixed fourth angle. On the next driving flank the same ratio is +2.358 to +2.555 for either slip direction in nine samples. At constant carrier force a holding torque between the two ranges could keep the web still across the tips yet permit ordinary flank drive. Full mesh leaves the web at +0.95676°, still within the staff's play.
+
+These are sampled rigid contacts and force thresholds. No web holding torque, friction coefficient, carrier spring force, pulse energy or speed of free entry has been established. The original pocket counterexample still applies to a prescribed closing trajectory. Distinguishing delayed entry requires tracking carrier and web against the fourth through the first impulse, plus measuring carrier force and the breakaway torque on the web while the brake is clear.
+
+```sh
+python scripts/moonwatch/evidence/pickup_pause.py
+```
