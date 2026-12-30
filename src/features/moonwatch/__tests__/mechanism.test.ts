@@ -1577,6 +1577,31 @@ it("keeps the third heart clear until contact, including on release", () => {
   }
 });
 
+it("keeps the hour heart under its hammer across both high flanks", () => {
+  // The complete high arc passes between adjacent 1% stroke samples.
+  // The two stopped readings straddle the branch at first contact.
+  for (const elapsed of [22_369, 22_371]) {
+    let previous = heartReset(elapsed, 0).hours;
+    let moving = 0;
+    for (let i = 0; i <= 256; ++i) {
+      const { hours, hourOpening } = heartReset(
+        elapsed,
+        0.7271 + (0.0014 * i) / 256
+      );
+      if (hours === previous) continue;
+      expect(Math.abs(hours)).toBeLessThan(Math.abs(previous));
+      const gap =
+        faceDistance(pivots.hourRecorder, hourOpening, pivots.hourHammer) -
+        heartReach(hours - hourOpening);
+      expect(gap).toBeGreaterThanOrEqual(-1e-7);
+      expect(gap).toBeLessThan(0.000002);
+      previous = hours;
+      moving++;
+    }
+    expect(moving).toBeGreaterThan(250);
+  }
+});
+
 it("replays a reset without changing the live stopwatch", () => {
   const c = initialClock();
   push(c, "toggle", 120);

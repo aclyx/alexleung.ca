@@ -1246,14 +1246,25 @@ const hourExponent = 4.3;
 function hourRadius(a: number) {
   return 0.405 + hourRise * (1 - (1 - a / Math.PI) ** hourExponent);
 }
-export const heartOutline: Point[] = Array.from(
-  { length: 144 },
-  (_, i): Point => {
-    const a = tau * (i / 144 - 0.5);
-    const r = hourRadius(Math.abs(a));
-    return [Math.max(-seat, -r * Math.cos(a)), r * Math.sin(a)];
+// Preserve the 2.5° vertices on the lower profile. Over the two high
+// flanks the reset solver follows the continuous tangent. Subdivide
+// those chords so that the exported heart stays against the hammer.
+const hourHalfSegments = 72;
+const hourArcSegment = 48;
+const hourArcStart = (Math.PI * hourArcSegment) / hourHalfSegments;
+function hourCam(): Point[] {
+  const outline: Point[] = [];
+  for (let i = -hourHalfSegments; i < hourHalfSegments; i++) {
+    const slices = i < -hourArcSegment || i >= hourArcSegment ? 16 : 1;
+    for (let j = 0; j < slices; j++) {
+      const a = (Math.PI * (i + j / slices)) / hourHalfSegments;
+      const r = hourRadius(Math.abs(a));
+      outline.push([Math.max(-seat, -r * Math.cos(a)), r * Math.sin(a)]);
+    }
   }
-);
+  return outline;
+}
+export const heartOutline = hourCam();
 // DTK 18 shows a short flat on the central cam and a longer one
 // on the minute cam. Fit a convex outline to each within the travel
 // of its arm. These radii are model dimensions. Keep the dial-side
@@ -1455,7 +1466,6 @@ function hourTangent(a: number) {
 }
 // Join on the 120° vertex, before the first local peak at 122.5°.
 // Here the tangent supports the polygon and analytic curve together.
-const hourArcStart = tau / 3;
 const hourArcDistance = hourTangent(hourArcStart).distance;
 function hourArc(initial: number, opening: number, distance: number) {
   if (distance >= hourRadius(Math.PI)) return initial;
