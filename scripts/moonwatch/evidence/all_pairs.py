@@ -174,8 +174,15 @@ wire, = pieces["yokeSpring", False]
 returns = leaf_shapes(wire, origins["yokeSpring"], (
     p for table in ("frames", "controls") for p in samples[table].values()
 ), driver="yokeSpring")
+blade, = pieces["minuteLeaf", False]
+minute_shapes = leaf_shapes(blade, origins["minuteLeaf"], (
+    p for table in ("frames", "controls") for p in samples[table].values()
+), driver="minuteJumper")
 for source in ["frames", "controls"]:
     for label, pose in samples[source].items():
+        objects["minuteLeaf"][False] = fcl.CollisionObject(
+            shape(minute_shapes[pose["rotation"]["minuteJumper"]], blade.faces)
+        )
         objects["settingBridge"][False] = fcl.CollisionObject(
             shape(fingers[pose["rotation"]["settingLever"]], finger.faces)
         )

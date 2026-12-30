@@ -16,6 +16,7 @@ from shapely.geometry import LineString, MultiPoint, Point, Polygon
 from shapely.ops import unary_union
 
 from bridge_views import project
+from yoke_leaf import leaf_shapes
 from chrono_bridge import MODEL, POSES, axis, body, distance, flat_face, solids
 
 
@@ -190,7 +191,6 @@ def motion(scene, samples):
 
     stem, bush, pad, cam = map(moving, (web, collar, shoe, heel))
     rim, hub = moving(gear, "counter"), moving(wheel, "counter")
-    blade = moving(leaf, "minuteLeaf")
     pin, stop, seat, left, right = map(body, (post, lip, base, *jaws))
 
     def check(label, readings, low, high):
@@ -270,8 +270,32 @@ def motion(scene, samples):
     root = axis(scene, "minuteLeaf")
     pivot = axis(scene, "minuteJumper")
     lever = heel.bounds.mean(0)[:2] - pivot
-    for q, a in angles:
+    seated = samples["frames"]["ready"]["rotation"]["minuteLeaf"]
+    assert all(a == seated for _, a in angles), "The blade slides in the clamp"
+    angles.update((q, seated) for _, q in pitch)
+    shapes = leaf_shapes(leaf, np.r_[root, 0], (
+        {"rotation": {"minuteJumper": q}} for q, _ in sorted(angles)
+    ), driver="minuteJumper")
+    # Use material stations on the exported faces, including both sides of the jaw.
+    local = leaf.vertices - np.r_[root, 0]
+    stations, ids = np.unique(local[:, 0], return_inverse=True)
+    assert len(stations) >= 30 and abs(stations[1] - 0.93) < 1e-6
+    def midpoints(points):
+        return np.array([points[ids == i].mean(axis=0) for i in range(len(stations))])
+
+    seated_shape = shapes[pitch[0][1]]
+    lengths = np.linalg.norm(np.diff(midpoints(seated_shape), axis=0), axis=1)
+    strain, slide, travel = [], [], []
+    for q, a in sorted(angles):
         swing(q)
+        flexed = shapes[q]
+        centers = midpoints(flexed)
+        strain.append(np.max(abs(np.linalg.norm(np.diff(centers, axis=0), axis=1) / lengths - 1)))
+        motion = np.linalg.norm(flexed - seated_shape, axis=1)
+        slide.append(motion[ids <= 1].max())
+        travel.append(motion.max())
+        blade = body(trimesh.Trimesh(flexed, leaf.faces, process=False))
+        blade.setTranslation(np.r_[root, 0])
         blade.setRotation(rotation(a))
         # Both lips flank the spring instead of sitting on one side.
         normal = rotation(a)[:2, 1]
@@ -279,6 +303,8 @@ def motion(scene, samples):
         assert min(max(v) for v in side) < -0.045 and max(min(v) for v in side) > 0.045
         # The heel must be on the loaded side. The leaf normal there
         # must urge the shoe toward the valley on every pose.
+        tangent = rotation(a) @ (centers[-1] - centers[-2])
+        normal = np.array([-tangent[1], tangent[0]]) / np.linalg.norm(tangent[:2])
         offset = rotation(q)[:2, :2] @ lever
         assert (pivot + offset - root) @ normal > 0
         moments.append(offset[0] * normal[1] - offset[1] * normal[0])
@@ -286,6 +312,8 @@ def motion(scene, samples):
             (blade, cam), (blade, stem), (blade, seat), (blade, left), (blade, right),
             (stem, pin), (bush, pin), (bush, stop),
         )])
+    print(f"Clamp drift {max(slide):.8f}, tip travel {max(travel):.8f}, peak strain {max(strain):.8f}")
+    assert max(slide) < 1e-6 and 0.010 < max(travel) < 0.011 and max(strain) < 1e-5
     print(f"Leaf moment arm {min(moments):.4f}–{max(moments):.4f}")
     assert min(moments) > 0.18
     limits = [
@@ -297,7 +325,7 @@ def motion(scene, samples):
     for values, (label, low, high) in zip(np.array(gaps).T, limits, strict=True):
         check(label, values, low, high)
     # Moving either lip inwards should trap the leaf.
-    seated = samples["frames"]["ready"]["rotation"]["minuteLeaf"]
+    blade = moving(leaf, "minuteLeaf")
     blade.setRotation(rotation(seated))
     normal = rotation(seated)[:2, 1]
     for lip, mesh in zip((left, right), jaws, strict=True):

@@ -90,6 +90,8 @@ out.writerow(
 states = ["ready", "enter12", "run155", "held", "reset"]
 leaf, = by_mesh["tripSpring", False]
 bends = leaf_shapes(leaf, np.zeros(3), (data["frames"][s] for s in states))
+blade, = by_mesh["minuteLeaf", False]
+minute_shapes = leaf_shapes(blade, np.zeros(3), (data["frames"][s] for s in states), driver="minuteJumper")
 for name in sorted(fixtures):
     islands = defaultdict(list)
     keys = {}
@@ -103,6 +105,9 @@ for name in sorted(fixtures):
         pose = data["frames"][state]
         body["tripSpring", False] = fcl.CollisionObject(
             shape(bends[pose["rotation"]["resetTrip"]], leaf.faces)
+        )
+        body["minuteLeaf", False] = fcl.CollisionObject(
+            shape(minute_shapes[pose["rotation"]["minuteJumper"]], blade.faces)
         )
         for (n, fixed), obj in body.items():
             move(obj, n, pose, fixed)

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import {
+  flexMinuteLeaf,
   flexSelectorSpring,
   flexSettingFinger,
   freeNotch,
@@ -14,6 +15,7 @@ const bend = driver === "resetTrip" ? mountReturnLeaf(rest) : null;
 for (const angle of angles) {
   const xyz = new Float32Array(vertices.length);
   if (bend) bend(angle === null ? freeNotch : yokePin(angle), xyz);
+  else if (driver === "minuteJumper") flexMinuteLeaf(rest, angle, xyz);
   else if (driver === "yokeSpring") flexSelectorSpring(rest, angle, xyz);
   else if (driver === "settingLever") flexSettingFinger(rest, angle, xyz);
   else throw Error("Unknown spring driver");

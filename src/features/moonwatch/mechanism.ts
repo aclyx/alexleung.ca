@@ -240,6 +240,7 @@ const jumperLayout = {
   heel: [0.31, -0.51] satisfies Point,
   heelRadius: 0.117,
   halfWidth: 0.039,
+  clampEnd: 0.93,
 };
 export const motionWorks = [
   pair(center, motion, 36, 12),
@@ -2212,13 +2213,50 @@ export function mountReturnLeaf(rest: Float32Array) {
 function leafAngle(x: number, y: number, gap: number) {
   return Math.atan2(y, x) - Math.asin(gap / Math.hypot(x, y));
 }
-function minuteLeafAngle(a: number) {
+const heelClearance = jumper.halfWidth + jumper.heelRadius + followerClearance;
+function minuteHeel(a: number): Point {
   const [x, y] = jumper.heel;
-  const dx =
-    jumper.axis[0] + x * Math.cos(a) - y * Math.sin(a) - jumper.root[0];
-  const dy =
-    jumper.axis[1] + x * Math.sin(a) + y * Math.cos(a) - jumper.root[1];
-  return leafAngle(dx, dy, jumper.halfWidth + jumper.heelRadius + 0.006);
+  return [
+    jumper.axis[0] + x * Math.cos(a) - y * Math.sin(a) - jumper.root[0],
+    jumper.axis[1] + x * Math.sin(a) + y * Math.cos(a) - jumper.root[1],
+  ];
+}
+// Retain the seated registration inside the split clamp. The straight
+// reference is the assembled spring, not a measurement of its free shape.
+const leafSeat = leafAngle(...minuteHeel(jumperAngle(0)), heelClearance);
+const leafCos = Math.cos(leafSeat),
+  leafSin = Math.sin(leafSeat);
+export function flexMinuteLeaf(
+  rest: Float32Array,
+  rocker: number,
+  xyz: Float32Array
+) {
+  const [x, y] = minuteHeel(rocker);
+  const u = x * leafCos + y * leafSin - jumper.clampEnd;
+  const v = y * leafCos - x * leafSin;
+  // Small-deflection cantilever under a point load. The tangent at
+  // the load has slope 3d/(2L). Locate the contact along the heel's
+  // normal, allowing its station to slide as the rocker turns.
+  let span = u,
+    rise = v - heelClearance;
+  for (let i = 0; i < 3; i++) {
+    const slope = (1.5 * rise) / span;
+    const normal = heelClearance / Math.hypot(1, slope);
+    span = u + normal * slope;
+    rise = v - normal;
+  }
+  for (let i = 0; i < rest.length; i += 3) {
+    const x = rest[i],
+      y = rest[i + 1];
+    const t = Math.max(0, (x - jumper.clampEnd) / span);
+    // Beyond the heel the unloaded overhang follows the end tangent.
+    const w = rise * (t < 1 ? (t * t * (3 - t)) / 2 : 1 + 1.5 * (t - 1));
+    const slope = ((1.5 * rise) / span) * (t < 1 ? t * (2 - t) : 1);
+    const offset = y / Math.hypot(1, slope);
+    xyz[i] = x - offset * slope;
+    xyz[i + 1] = w + offset;
+    xyz[i + 2] = rest[i + 2];
+  }
 }
 // The slot direction comes from the two ends of the opening in DTK 23.
 // The running clearance, stroke, hook and shoe remain estimates. The pin
@@ -3668,7 +3706,7 @@ export function pose(clock: Clock, replay?: number) {
       runner: runnerRim + secondReturn,
       counter: a.counter + minuteReturn,
       minuteJumper,
-      minuteLeaf: minuteLeafAngle(minuteJumper),
+      minuteLeaf: leafSeat,
       transfer: a.transfer - minuteReturn * minuteIndex.ratio,
       // Reset back-drives the slipping pinion without reversing the barrel.
       hourClutch: a.hourClutch - hourReturn / recorder.ratio,

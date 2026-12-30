@@ -10,6 +10,7 @@ import {
   escapeLevels,
   escapementPhase,
   fingerTip,
+  flexMinuteLeaf,
   flexSelectorSpring,
   flexSettingFinger,
   hairspring,
@@ -254,14 +255,14 @@ function mountSpring(node: T.Object3D) {
   };
 }
 
-function mountKeylessSpring(node: T.Object3D, flex: typeof flexSelectorSpring) {
+function mountFlexingSpring(node: T.Object3D, flex: typeof flexSelectorSpring) {
   const wire = node.children.find((m) => !m.userData.fixed);
-  if (!(wire instanceof T.Mesh)) throw Error("Missing selector spring");
+  if (!(wire instanceof T.Mesh)) throw Error("Missing spring strip");
   const geo: T.BufferGeometry = wire.geometry;
   const positions = geo.getAttribute("position");
   const xyz = positions.array;
   if (!(positions instanceof T.BufferAttribute && xyz instanceof Float32Array))
-    throw Error("Expected a float position buffer on the selector spring");
+    throw Error("Expected a float position buffer on the spring strip");
   positions.setUsage(T.DynamicDrawUsage);
   const rest = xyz.slice();
   let previous = NaN;
@@ -443,6 +444,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
   const meshes: T.Mesh<T.BufferGeometry, T.ShaderMaterial>[] = [];
   let anchor: T.Mesh;
   let updateYokeSpring: (angle: number, lift: number) => void;
+  let updateMinuteLeaf: (angle: number) => void;
   let updateSelectorSpring: (angle: number) => void;
   let updateSettingFinger: (angle: number) => void;
   let updateCatch: (angle: number) => void;
@@ -660,11 +662,12 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       updateSpring = mountSpring(nodes.coil);
       updateHair = mountRibbon(nodes.spring, balanceRibbon);
       updateYokeSpring = mountYokeSpring(nodes.tripSpring);
-      updateSelectorSpring = mountKeylessSpring(
+      updateMinuteLeaf = mountFlexingSpring(nodes.minuteLeaf, flexMinuteLeaf);
+      updateSelectorSpring = mountFlexingSpring(
         nodes.yokeSpring,
         flexSelectorSpring
       );
-      updateSettingFinger = mountKeylessSpring(
+      updateSettingFinger = mountFlexingSpring(
         nodes.settingBridge,
         flexSettingFinger
       );
@@ -2138,6 +2141,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
         rotation.resetTrip,
         nodes.resetTrip.position.z - nodes.tripSpring.position.z
       );
+    if (nodes.minuteLeaf.visible) updateMinuteLeaf(rotation.minuteJumper);
     if (nodes.yokeSpring.visible) updateSelectorSpring(rotation.yokeSpring);
     if (nodes.settingBridge.visible) updateSettingFinger(rotation.settingLever);
     if (nodes.boltSpring.visible) updateCatch(rotation.boltSpring);

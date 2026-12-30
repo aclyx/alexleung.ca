@@ -4,11 +4,11 @@ The numbers follow pages 20–24 of the geometry audit and the [source inventory
 
 | Disposition           | Groups | Meaning                                                                      |
 | --------------------- | -----: | ---------------------------------------------------------------------------- |
-| Fixed                 |     18 | A specific measured defect was corrected since the #451 baseline.            |
+| Fixed                 |     19 | A specific measured defect was corrected since the #451 baseline.            |
 | Already resolved      |     21 | The baseline already contains the named feature or correction.               |
 | Verified accurate     |      6 | A named observation, count or relationship agrees within the cited evidence. |
 | Unresolved            |     27 | A discrepancy, incompatible fit or missing force path remains.               |
-| Insufficient evidence |     31 | The available views do not identify the stated detail.                       |
+| Insufficient evidence |     30 | The available views do not identify the stated detail.                       |
 
 ## Reading the measurements
 
@@ -67,7 +67,7 @@ The numbers follow pages 20–24 of the geometry audit and the [source inventory
 | 026 | `runner` · Chronograph seconds runner        | Z         | Unresolved            | Web and staff take up 2.420°. Seating the drive teeth leaves all 63 pickup gaps open. The sweep requires a 9.823 staff against 8.26–8.41 in DTK 19. Need a calibrated section.                        |
 | 027 | `counter` · Chronograph minute counter       | Z         | Fixed                 | Rounded the tooth crowns. In the 07:01 frame all 27 registrations of seven crests favour curvature. Exact radius is inferred. Verify the 0.671 recess ratio with the heart removed.                   |
 | 028 | `minuteJumper` · Minute jumper               | Z         | Fixed                 | One crest per pitch. After release, the jumper settles during a running lock as it does during hacking at all 124 sampled starts. Duration and preload are inferred.                                  |
-| 029 | `minuteLeaf` · Minute jumper spring          | Z         | Insufficient evidence | Thin leaf pivots through a small angle in playback. Its mounting permits a reaction. Need the deflected span beside 028 to recover preload.                                                           |
+| 029 | `minuteLeaf` · Minute jumper spring          | flex      | Fixed                 | Fixed the blade inside 030. The free end moves 0.01059 at the crest. The hidden fixing and preload need a loaded and unloaded side view.                                                              |
 | 030 | `jumperSeat` · Jumper pivot and spring clamp | fixed     | Already resolved      | Stepped rocker and clamp sit on two separate lands at 033. Preserve the flat joint at Z 3.370. Hidden post fastening remains unknown.                                                                 |
 | 031 | `heart` · Chronograph seconds heart          | Z         | Fixed                 | Seconds heart now follows its continuous high arc through first contact. The flat and branch limit are retained. The lower contour still needs another loose view.                                    |
 | 032 | `minuteHeart` · Minute counter heart         | Z         | Fixed                 | Minute heart now returns smoothly on either side of the peak. Keep its distinct wider flat. The grey spot could be a plug or recess.                                                                  |

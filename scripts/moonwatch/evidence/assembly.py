@@ -172,6 +172,10 @@ def audit():
     returns = leaf_shapes(wire, centers["yokeSpring"], (
         p for table in (frames, samples["controls"], samples["clutch"]) for p in table.values()
     ), driver="yokeSpring")
+    blade, = groups["minuteLeaf"]
+    minute_shapes = leaf_shapes(blade, centers["minuteLeaf"], (
+        p for table in (frames, samples["controls"], samples["clutch"]) for p in table.values()
+    ), driver="minuteJumper")
     mounts_at = {}
     def transform(pose):
         # Reassemble the bending wire and stationary post into one
@@ -187,6 +191,9 @@ def audit():
             vertices = np.vstack([returns[angle], pin.vertices - centers["yokeSpring"]])
             objects["yokeSpring"] = fcl.CollisionObject(shape(vertices, part.faces))
             objects["yokeSpring"].setTranslation(centers["yokeSpring"])
+        vertices = minute_shapes[pose["rotation"]["minuteJumper"]]
+        objects["minuteLeaf"] = fcl.CollisionObject(shape(vertices, blade.faces))
+        objects["minuteLeaf"].setTranslation(centers["minuteLeaf"])
         vertices = fingers[pose["rotation"]["settingLever"]]
         objects["settingBridge"] = fcl.CollisionObject(shape(vertices, finger.faces))
         objects["settingBridge"].setTranslation(centers["settingBridge"])

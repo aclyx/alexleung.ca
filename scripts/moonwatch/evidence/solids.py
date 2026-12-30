@@ -62,6 +62,8 @@ def screen():
         extra = scene.graph.transforms.edge_data[parent, node]["metadata"]
         if parent == "tripSpring":
             leaf = mesh
+        if parent == "minuteLeaf":
+            blade = mesh
         if parent == "settingBridge" and not extra.get("fixed"):
             finger = mesh
         if parent == "yokeSpring" and not extra.get("fixed"):
@@ -107,6 +109,7 @@ def screen():
     bends = leaf_shapes(leaf, scene.graph["tripSpring"][0][:3, 3], frames)
     fingers = leaf_shapes(finger, scene.graph["settingBridge"][0][:3, 3], frames, driver="settingLever")
     returns = leaf_shapes(wire, scene.graph["yokeSpring"][0][:3, 3], frames, driver="yokeSpring")
+    minute_shapes = leaf_shapes(blade, scene.graph["minuteLeaf"][0][:3, 3], frames, driver="minuteJumper")
     strips, faces, _ = ribbons([p["compaction"] for p in frames])
     candidates = 0
     for state, frame, strip in zip(states, frames, strips, strict=True):
@@ -118,6 +121,8 @@ def screen():
                 if meta.get("fixed")
                 else frame["axial" if axial else "rotation"].get(parent, 0)
             )
+            if parent == "minuteLeaf":
+                pts = minute_shapes[frame["rotation"]["minuteJumper"]][blade.faces]
             if parent == "tripSpring":
                 assert start == 0 and len(pts) == len(leaf.faces)
                 pts = bends[frame["rotation"]["resetTrip"]][leaf.faces]

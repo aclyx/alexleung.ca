@@ -111,6 +111,7 @@ export function compareScenes(source, candidate, exact) {
     "boltSpring",
     "tripSpring",
     "yokeSpring",
+    "minuteLeaf",
   ]);
   const geometries = new Set();
   function visit(left, right) {

@@ -17,6 +17,7 @@ const dynamic = new Set([
   "boltSpring",
   "tripSpring",
   "yokeSpring",
+  "minuteLeaf",
 ]);
 const align = (n) => Math.ceil(n / 4) * 4;
 
