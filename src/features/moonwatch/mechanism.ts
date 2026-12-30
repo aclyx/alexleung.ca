@@ -782,9 +782,11 @@ export function minutePosition(runner: number) {
   return whole + driven + (1 - driven) * travel;
 }
 
-// During reset the two hearts can move independently. Allow the spring
-// finger to give radially at a crossing. The bore leaves room for that
-// small movement. No draw-back is applied in forward drive.
+// The two hearts can move independently on reset. Prescribe just enough
+// radial withdrawal to clear each flat tooth tip and its two corners.
+// The sleeve can slide on the staff. Its return force remains unknown.
+const transferTipX = tipCircle * Math.cos(tipHalfWidth);
+const transferTipY = tipCircle * Math.sin(tipHalfWidth);
 function resetFinger(sweep: number, wheel: number): Point {
   const theta = sweep + lead;
   const c = Math.cos(theta),
@@ -794,17 +796,15 @@ function resetFinger(sweep: number, wheel: number): Point {
     const x = transferDistance - (lengthToNose - yieldBy) * c;
     const y = (lengthToNose - yieldBy) * s;
     const phase = Math.atan2(y, x) + wheel + transferOffset;
-    const side = Math.max(
-      0,
-      Math.abs(phase - Math.round(phase / transferPitch) * transferPitch) -
-        tipHalfWidth
+    const angle = Math.abs(
+      phase - Math.round(phase / transferPitch) * transferPitch
     );
     const d = Math.hypot(x, y);
-    return (
-      (d - tipCircle * Math.cos(side)) ** 2 +
-        (tipCircle * Math.sin(side)) ** 2 >=
-      contact ** 2
-    );
+    // In the nearest tooth's frame, project the rounded nose onto
+    // the tip chord. Beyond either endpoint it bears on the corner.
+    const normal = d * Math.cos(angle) - transferTipX;
+    const side = Math.max(0, d * Math.sin(angle) - transferTipY);
+    return normal * normal + side * side >= contact * contact;
   };
   if (clears(0)) return [0, 0];
   let lo = 0,

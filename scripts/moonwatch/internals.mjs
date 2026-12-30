@@ -516,7 +516,7 @@ export function indexWheel() {
   disc(0, 0, 2.068, 0.056, 0.112, "polish", 0.006);
   disc(0, 0, 3.345, 0.056, 0.658, "polish", 0.006);
   part("finger", 2, p.center, 0, "transfer");
-  // The open collar accommodates the inferred spring travel on reset.
+  // The open collar permits the prescribed radial travel on reset.
   // Between the fork (2.257) and the runner backing (2.474), retain
   // the same 0.003 numerical guard at each face. The seat is inferred.
   const collar = new Shape();
