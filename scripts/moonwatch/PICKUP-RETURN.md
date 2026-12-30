@@ -101,3 +101,35 @@ Release the second corner in both trials with flat friction 0.04, keeping the sw
 ```sh
 python scripts/moonwatch/evidence/pickup_yaw.py
 ```
+
+## Where does the upper jewel carry the load?
+
+A pressure distribution that balances the collar can still tip the runner. [Test the complete rotating stack](evidence/runner_load.py) at unit axial load with no tooth load, a pure drive torque about the staff and a single balancing lateral force. This last simplification is intentionally restrictive. Actual reactions at separated bearings or the drive teeth could provide another tipping couple. The test grants the external torque. It does not solve the force at a coupling tooth.
+
+With fork pressure centred at c and in-plane friction force F on the rotor, apply −F at a height h above the fork face. Balance of the two transverse moments requires the jewel pressure to be centred at c + hF. The upper jewel covers the outer vertices of the actual flattened shoulder. Their convex hull gives the allowable centres of pressure. A projection normal to F is independent of h. If c is already outside the shoulder on this projection, no single balancing height works. Conversely, if the required centre lies inside the hull at both the fork and the jewel, all intermediate heights work.
+
+With zero backing shear the collar loads the backing at c + half the collar thickness times F. This same centre can transmit normal pressure through the web to the heart. Both faces of the web, its backing and the pierced boss cover a common radial band from 0.33 to 0.35 at every relative rotation. Two opposite 90° sectors on this band can transfer the load at any offset through 0.297. This construction leaves open the shaft fit, web torque and side loads in the bearings.
+
+Use two independent integration methods. Triangulate the actual contact patches, integrate the local force and moment over each triangle and compare the result for uniform pressure with the boundary integral. Then grade the pressure linearly on the stationary fork. Along the direction from the axis to the centroid of both prongs, take pressure proportional to 1 − k x / 0.634986, where x is the projection of position along that direction. The denominator covers the farthest collar radius including full travel. Normalize each pressure field to the same compression.
+
+| Gradient k | Result at the extended stop, 201 samples from 310° to 360°                                          |
+| ---------: | --------------------------------------------------------------------------------------------------- |
+|          0 | Every sample needs an extra tipping couple. Even the smallest projected excess is 0.00229 model mm. |
+|       0.50 | Mixed results. Some samples still exceed the support.                                               |
+|       0.75 | Both end heights clear the hull boundary by at least 0.01304 model mm.                              |
+|          1 | Both end heights clear the boundary by at least 0.04840 model mm.                                   |
+
+The two flats and the end of the slot stay in compression in all four unloaded trials. For k = 1 and fork friction 0.20, the same pressure distribution changes the earlier return result.
+
+| Flat coefficient | Backing coefficient | Result from full withdrawal    |
+| ---------------: | ------------------: | ------------------------------ |
+|             0.10 |                   0 | Only +0.00317 at 350°          |
+|             0.10 |                0.02 | Remains withdrawn              |
+|             0.04 |                   0 | Reaches the stop by 330.25706° |
+|             0.04 |                0.02 | Reaches the stop by 344.69405° |
+
+In the 0.04 trial with zero backing shear, the required jewel centre stays inside the boundary by at least 0.04115 across 586 integration evaluations, including refinement from six to ten quadrature nodes per direction. The backing centre stays within 0.17861 of the axis. With backing shear the simple axial construction no longer applies. These are sampled feasibility results under trial loads. The loaded drive, stationary reset and yaw trials above used uniform pressure. Combining their preferred outcomes into one cycle would change the mechanical assumptions mid-turn. Measure the two prong loads and the bearing reactions before choosing a pressure field for playback.
+
+```sh
+python scripts/moonwatch/evidence/runner_load.py
+```

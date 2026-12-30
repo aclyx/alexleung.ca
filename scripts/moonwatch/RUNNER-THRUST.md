@@ -94,3 +94,7 @@ This is a broad consistency check on one image. The exact reflecting edges and d
 pdfimages -j "$AUDIT" /tmp/ref
 python scripts/moonwatch/evidence/coupling_parallax.py /tmp/ref-036.jpg
 ```
+
+## How sensitive is the thrust path to uneven fork pressure?
+
+The [pressure calculation](PICKUP-RETURN.md#where-does-the-upper-jewel-carry-the-load) compares the normal force through the reconstructed hub with the contact footprint under the upper jewel. The assumed pressure field also changes how quickly the collar can slide outward.
