@@ -57,6 +57,7 @@ import {
   add,
   bar,
   bed,
+  cannonProfile,
   contact,
   disc,
   fitting,
@@ -600,8 +601,7 @@ export function dialWorks() {
   // Dial-side teeth face -Z. A compound wheel gives 3:1 then 4:1.
   const [a, b] = motionWorks;
   part("cannon", -2.19, p.center, 0, "motion");
-  // Keep the inner friction land on the centre arbor. The broader
-  // stepped tube outside it follows the loose 3861 pinion at 0:42.
+  // Keep the inner friction land on the centre arbor.
   // DTK 5 shows axial tooth walls at the broad end. Keep the full
   // overlap with the minute wheel and sink the remainder into the
   // shallow centre recess. The bearing and upper deck stay closed.
@@ -610,10 +610,14 @@ export function dialWorks() {
     // End the counterbore at the existing inner sleeve.
     windows: [roundOpening([0, 0], 0.476)],
   });
-  ring(0, 0, -3.905, 0.495, 0.384, 1.765, "chrome", 0.008, 96);
-  ring(0, 0, -3.938, 0.618, 0.452, 0.617, "steel", 0.012, 96);
-  ring(0, 0, -2.825, 0.622, 0.46, 0.541, "steel", 0.012, 96);
-  ring(0, 0, -4.28, 0.535, 0.348, 0.384, "polish", 0.01, 96);
+  // DTK 5. Fit the shoulders within the span available between the
+  // minute socket and working tooth face. The whole part still looks
+  // short in profile (CENTER-REVIEW). Neither fit moves the mesh.
+  const { forward, waist, rear } = cannonProfile;
+  ring(0, 0, -4.026, waist, 0.384, 1.886, "chrome", 0.008, 96);
+  ring(0, 0, -4.05, forward, 0.452, 0.79, "steel", 0.012, 96);
+  ring(0, 0, -2.76, rear, 0.46, 0.476, "steel", 0.012, 96);
+  ring(0, 0, -4.28, 0.535, 0.348, 0.263, "polish", 0.01, 96);
   part("motion", -2.2, p.motion);
   // DTK 43 shows daylight through the pinion (about 14 px radius
   // against 122 px to the wheel tips). The sleeve section is inferred.
@@ -625,7 +629,10 @@ export function dialWorks() {
   // The dial-side pair in the teardown has full webs and a stepped boss.
   // The hour pipe turns outside the two raised bands of the cannon.
   // Its polished lip is wider than the barrel of the pipe.
-  const boreRadius = 0.643;
+  // Keep a common passage through all the plates of the wheel. The
+  // 16-sided gear opening needs another 0.013 for chord error in
+  // addition to the existing ~0.009 running clearance.
+  const boreRadius = rear + 0.022;
   gear(b.wheel, b.teeth, -2.51, 0.16, "gold", 0, 0, { bore: boreRadius });
   // DTK 2 and 5 show a broad table stepping down to a narrow
   // shelf. Continue the face to the pipe without an annular trench.
@@ -633,8 +640,8 @@ export function dialWorks() {
   ring(0, 0, -2.59, 2.32, boreRadius, 0.085, "brass", 0.003, 96);
   ring(0, 0, -2.79, 2.13, 1.02, 0.215, "polish", 0.018, 96);
   ring(0, 0, -2.837, 1.205, 1.02, 0.061, "gold", 0.012, 96);
-  ring(0, 0, -3.05, 1.11, boreRadius, 0.532, "brass");
-  ring(0, 0, -3.054, 1.065, 0.65, 0.054, "gold");
+  ring(0, 0, -3.05, 1.11, boreRadius, 0.532, "brass", 0.045, 96);
+  ring(0, 0, -3.054, 1.065, boreRadius, 0.054, "gold", 0.02, 96);
   ring(0, 0, -3.905, 0.978, boreRadius, 0.867, "brass", 0.016, 96);
   ring(0, 0, -3.938, 1.097, 0.72, 0.101, "gold", 0.012, 96);
   // A separate slipping drive lets the hour recorder stop while the
@@ -1504,23 +1511,37 @@ function dialBridges() {
   bore(top, [p.fourth[0] - 0.095, p.fourth[1] - 0.038], 0.768);
   bore(top, [p.third[0] - 0.093, p.third[1] - 0.032], 0.757);
   bore(top, [p.intermediate[0] - 0.131, p.intermediate[1] - 0.26], 0.766);
-  // Keep the three installed jewel sight lines and full fixing land.
-  // The model fork sits above the rim traced from both spacer views.
+  // DTK 0/1 constrain the lower edge and screw-side turn. The two
+  // upper reliefs follow the installed settings. Clear the full balance
+  // sleeve (0.919) and both retaining tongues through the bevel, and
+  // the 0.600 fork surround, including between tessellated vertices.
   const slot = new Path();
-  slot.moveTo(0.61, 6.157);
-  slot.bezierCurveTo(0.64, 5.45, 0.946, 5.155, 1.87, 4.88);
-  slot.bezierCurveTo(3.42, 4.422, 5.417, 4.26, 6.41, 4.79);
-  slot.bezierCurveTo(7.12, 5.11, 6.944, 6.334, 6.51, 6.792);
-  slot.bezierCurveTo(6.27, 7.11, 5.883, 7.126, 5.591, 7.387);
-  slot.bezierCurveTo(5.414, 7.565, 5.612, 8.245, 5.493, 8.683);
-  slot.bezierCurveTo(5.34, 9.375, 4.345, 9.35, 4.255, 8.657);
-  slot.bezierCurveTo(4.199, 8.158, 4.414, 7.578, 3.099, 7.511);
-  slot.bezierCurveTo(2.925, 8.826, 1.644, 8.681, 1.344, 7.65);
-  slot.bezierCurveTo(1.171, 7.382, 0.535, 7.349, 0.61, 6.157);
+  const [fx, fy] = p.fork;
+  const [bx, by] = p.balance;
+  const bevel = 0.016;
+  const forkLip = 0.61 + bevel;
+  const balanceLip = 0.926 + bevel;
+  slot.moveTo(0.683, 6.157);
+  slot.bezierCurveTo(0.67, 5.52, 0.928, 5.158, 1.93, 4.93);
+  slot.bezierCurveTo(3.85, 4.51, 4.42, 4.263, 6.49, 4.66);
+  slot.bezierCurveTo(7.25, 4.79, 6.946, 6.334, 6.51, 6.792);
+  slot.bezierCurveTo(6.27, 7.11, 5.796, 7.2, 5.591, 7.387);
+  slot.bezierCurveTo(5.314, 7.63, fx + forkLip, 8.19, fx + forkLip, fy);
+  slot.absarc(fx, fy, forkLip, 0, Math.PI);
+  slot.bezierCurveTo(
+    fx - forkLip,
+    7.42,
+    bx + balanceLip,
+    7.38,
+    bx + balanceLip,
+    by
+  );
+  slot.absarc(bx, by, balanceLip, 0, Math.PI);
+  slot.bezierCurveTo(bx - balanceLip, 7.02, 0.684, 7.098, 0.683, 6.157);
   slot.closePath();
   top.holes.push(slot);
   sockets(top, spacerSeats);
-  slab(top, -3.163, 0.088, "silver", 0.016);
+  slab(top, -3.163, 0.088, "silver", bevel);
   fastener(
     spacerSeats,
     0,

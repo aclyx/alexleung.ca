@@ -230,7 +230,7 @@ def friction(scene):
     guide = cylinder(scene, "center", -3.3, 0.372)
     assert abs(guide.bounds[0, 2] + 3.39) < 2e-6
     assert abs(overlap(guide, shaft) - 0.6) < 2e-6
-    pipe = cylinder(scene, "cannon", -3, 0.495)
+    pipe = cylinder(scene, "cannon", -3, 0.578)
     bore = radii(pipe, np.zeros(2)).min()
     # Inscribed cylinder of the bore minus the widest vertex. This
     # holds at arbitrary relative phases, including between samples.

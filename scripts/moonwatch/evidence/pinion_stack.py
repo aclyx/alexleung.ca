@@ -123,7 +123,7 @@ def check(scene):
 
     hour = group("hourWheel")
     minute = group("minute")
-    for z, expected in [(-2.61, 0.622), (-3.10, 0.495), (-3.55, 0.618), (-4.23, 0.535)]:
+    for z, expected in [(-2.61, 0.658), (-3.10, 0.578), (-3.55, 0.650), (-4.23, 0.535)]:
         radius = radii(cannon, z)[1]
         assert abs(radius - expected) < 2e-6, (z, radius)
         sleeve = minute if z < -4 else hour

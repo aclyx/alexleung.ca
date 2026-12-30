@@ -214,6 +214,22 @@ def motion(scene, samples):
     check("Shoe to counter teeth", tip, 0.0058, 0.0062)
     print(f"Web to counter body, minimum {min(arm):.7f}")
     assert min(arm) > 0.11
+    # Freeze the returned shoe and move the wheel either side of every
+    # mark. A shoe resting on just one flank opens a larger gap to one
+    # side. Use the exported solids independently of the pitch table.
+    swing(pitch[0][1])
+    seats = []
+    for mark in np.arange(30) * (2 * np.pi / 30):
+        row = []
+        for offset in (-0.001, 0, 0.001):
+            rim.setRotation(rotation(mark + offset))
+            row.append(distance(pad, rim))
+        seats.append(row)
+    back, at, forward = np.array(seats).T
+    print("Seated shoe at -0.001, 0, +0.001 rad across 30 marks",
+          np.min(seats, axis=0), np.max(seats, axis=0))
+    assert np.all(at > np.maximum(back, forward) + 0.001)
+    assert np.max(abs(back - forward)) < 0.0001
     # A jammed jumper must conflict with the next tooth at half pitch.
     swing(pitch[0][1])
     rim.setRotation(rotation(pitch[256][0]))

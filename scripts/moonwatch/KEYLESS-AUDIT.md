@@ -1,5 +1,7 @@
 # Winding, setting and seconds stop · 069–083
 
+The [stop joint review](KEYLESS-REVIEW.md) supersedes the post, horn and terminal fit below. It compares the relocated seat with both installed views and measures lost motion at the loaded shoulder.
+
 ## Registering the groove and both riders
 
 The [3861 service](https://ameblo.jp/t-watch-blog/entry-12959707282.html)

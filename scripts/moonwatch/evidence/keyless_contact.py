@@ -6,14 +6,15 @@ narrow 081 toe from bedce62 in memory as a negative control.
 """
 
 import argparse
-from collections import defaultdict
 import json
 import subprocess
+from collections import defaultdict
+from itertools import pairwise
+from pathlib import Path
 
 import fcl
 import numpy as np
 import trimesh
-
 from assembly import MODEL, POSES, shape
 from yoke_leaf import leaf_shapes
 
@@ -43,7 +44,7 @@ def groove_surfaces(slider):
         key=lambda m: m.bounds[0, 0],
     )
     ((wind, setting),) = [
-        (a, b) for a, b in zip(rims, rims[1:]) if a.bounds[1, 0] < b.bounds[0, 0]
+        (a, b) for a, b in pairwise(rims) if a.bounds[1, 0] < b.bounds[0, 0]
     ]
     (floor,) = [
         m for m in slider
@@ -146,6 +147,77 @@ def check_return(scene, controls, rigid):
     for label, values in (("plate wall", wall_gap), ("post", post_gap)):
         print("Return wire /", label, len(values), min(values), max(values))
         assert 0.005 < min(values) <= max(values) < 0.013, label
+
+
+def check_reversals(move, obj, toe, blank, origin):
+    """Perturb both riders on their own pivots, never through the posts."""
+    script = Path(__file__).with_name("selector_reversals.mjs")
+    poses = json.loads(subprocess.check_output(["node", script]))
+    assert len(poses) == 532
+    toe_radius = np.linalg.norm(toe.bounds.mean(axis=0)[:2] - origin["yoke"][:2])
+    flare = blank.vertices[blank.vertices[:, 1] < blank.bounds[0, 1] + 0.01, :2]
+    horn_radius = np.linalg.norm(flare.mean(axis=0) - origin["balanceStop"][:2])
+
+    def rock(name, angle):
+        c, s = np.cos(angle), np.sin(angle)
+        obj[name].setRotation(np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]]))
+
+    def distance(name, surface):
+        return gap(obj[name], obj[surface])
+
+    left, right = "winding shoulder", "setting shoulder"
+    extrema = defaultdict(list)
+    thrusts = 0
+    for i, pose in enumerate(poses):
+        move(pose)
+        for name, other in (
+            ("tip", "balance"), ("tip", "plate"), ("journal", "plate"),
+            ("slider", "settingGear"), ("slider", "windingPinion"),
+        ):
+            assert distance(name, other) > 0, (i, name, other)
+        for name, group, radius, limit in (
+            ("toe", "yoke", toe_radius, 0.012),
+            ("blank", "balanceStop", horn_radius, 0.020),
+        ):
+            angle = pose["rotation"][group]
+            assert distance(name, "floor") > 0.005
+            for side in (left, right):
+                play = distance(name, side)
+                assert 0.005 < play < limit, (i, name, side, play)
+                extrema[name].append(play)
+            # A chord of the stated length bounds the displacement
+            # along the stem, even where the rider has radial motion.
+            delta = 2 * np.arcsin(0.5 * limit / radius)
+            for sign, side, other in ((-1, left, right), (1, right, left)):
+                rock(name, angle + sign * delta)
+                assert distance(name, side) <= 0, (i, name, side)
+                assert distance(name, other) > 0 and distance(name, "floor") > 0
+                thrusts += 1
+
+    print("Reversal samples and angular thrust probes", len(poses), thrusts)
+    for name, values in extrema.items():
+        print(name, "shoulder gaps at reversals", min(values), max(values))
+
+    # At full pull, a stop driven only by the left shoulder would lag
+    # the prescribed centre. Find first contact, then test the rim gap
+    # with the entire stop at that angle. No spring or preload assumed.
+    seated = max(poses, key=lambda p: p["translation"]["slidingPinion"][0])
+    move(seated)
+    target = seated["rotation"]["balanceStop"]
+    low, high = 0, 2 * np.arcsin(0.010 / horn_radius)
+    rock("blank", target - high)
+    assert distance("blank", left) <= 0
+    for _ in range(24):
+        middle = (low + high) / 2
+        rock("blank", target - middle)
+        if distance("blank", left) > 0:
+            low = middle
+        else:
+            high = middle
+    rock("blank", target - low)
+    assert 0 < distance("blank", left) < 1e-7
+    rock("tip", target - low)
+    print("Unpreloaded stop lag (degrees) and rim gap", np.degrees(low), distance("tip", "balance"))
 
 
 def check(path, old_toe, rigid_return=False):
@@ -395,6 +467,8 @@ def check(path, old_toe, rigid_return=False):
         raise ValueError(
             f"Yoke cannot reach both axial shoulders within 0.012 model mm: {missing}, {misses}"
         )
+
+    check_reversals(move, obj, toe, blank, origin)
 
 
 if __name__ == "__main__":

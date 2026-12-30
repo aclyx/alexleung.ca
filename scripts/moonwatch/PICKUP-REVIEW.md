@@ -1,0 +1,65 @@
+# Can the minute pickup stay in drive?
+
+Group 035 remains an inferred joint. In the viewer the runner staff carries the seconds heart, hand and finger. The finger pushes a 20-tooth transfer (034), meshed with the 30-tooth counter (027). The jumper follows the counter and the model lets it finish the step after release. During reset the two rear hearts can turn independently and the finger withdraws along the staff flats. The model **prescribes** that return. The [rear heart fix](REAR-CAM-RETURN.md) removes a separate discontinuity during reset.
+
+## Which alternatives survive?
+
+1. **Seat the existing flats.** The [original test](evidence/pickup_drive.py) and a [separate triangle-distance calculation](evidence/pickup_limits.py) agree on 2.420° between the web and staff and 0.095° between the staff and collar. Hold the displayed web and transfer, turn both drive faces into contact and leave the finger centered. At all 63 configurations the finger lags by 1.515–3.515°. Its gap grows to 0.038526–0.122019 model mm. A step computed from the displayed finger angle alone cannot establish that the runner drove it.
+2. **Let the finger slide outward.** Enclose the entire slot in its outer circle, ignore the flats and project the staff onto the slide axis. Even this generous allowance is only 0.025001 model mm either way. Translation can close a gap by at most the length of that translation. The smallest gap remaining in the seated trial is therefore at least 0.013525 model mm. This excludes radial repositioning alone at the measured drive registration.
+3. **Fit a single angular adjustment.** With the finger centered, find the local range of angles between the 0.0006 model mm loaded clearance and first contact on the incoming flank. The largest lower limit is 3.5121°, the smallest upper limit 1.5246°. There is no common adjustment. A different attachment or rephasing the transfer would need a new joint test.
+4. **Remove the radial restraint.** At incipient contact the transfer moment arm has the correct sign (−1.339 to −0.747 model mm per unit normal force), but 63–96% of the normal points inward along the free slide. A 0.018987 displacement from reset lets the finger miss every tooth at every angle, leaving at least 0.000246 model mm between bounding circles. The fork and backing each clear the collar by 0.003 axially. Neither surface explains an outward restoring force.
+
+These are tests of the frictionless reconstruction. They do not rule out elastic loading, friction, a different profile or a different registration on a real movement. No spring, stop or fastening has been added.
+
+## Photographic cross-check
+
+At [07:01](https://www.bilibili.com/video/BV1dUZ4B2EYr/?t=421), the transfer wheel and two reset faces are exposed. The runner masks its underside. The audit embeds another encoding of [DTK 19](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/76/02/j/o1080060715760513400.jpg), an oblique view of the loose wheels. It is the same service as the [prior measurement](PICKUP-SEAT.md). Its different sampling does not supply a second camera.
+
+Sample the 1080 × 607 audit JPEG at the prior 800 × 450 coordinate scale. Fit the rim away from the shaft. Register the port, wall and rib while withholding the gray shoulder. Across 96 roll, contrast and thickness choices the 90th percentile rim residual is 0.32–1.02 px. The modeled tip projects 56–66 px above the reference while the shoulder lies 20–48 px below. Fit the height on odd rows of the shoulder and evaluate the interleaved rows. The median held-out errors across registrations are 0.197 px for a 2.075 radius and 0.241 px for a 2.311 radius. Nearby rows share edge and compression errors. Those scores cannot select the radius. The small rigid arc misses the transfer by at least 0.217 model mm. The large rigid arc hits the held wheel around 23.5–27.8 s. This is a local projection. Unknown depth, lens distortion and uncertainty in landmark identity limit the interpretation.
+
+To resolve the joint, record the underside with marks on the port, staff, finger, transfer and fixed plate during engagement, a full change and resets in both directions. A second, inclined view should separate a radial guide from axial support. Track which surfaces stop relative rotation, what reacts the inward load and what makes the pickup re-engage on the next lap.
+
+## Where does the counter settle?
+
+The [jumper spring](JUMPER-FIT.md) bears on the heel of 028 with positive moment. Under that load a small disturbance either side of a stable index should lift the shoe. In the previous model the 30-tooth counter could turn **backwards** from each indicated minute and let the shoe descend further. Maximum rocker return in the 512-interval lookup occurred seven intervals early, at −0.1641° on the counter.
+
+The old construction aligned the shoe with the valley **before** swinging the rocker. The center then moved both radially and tangentially. Solve the radius on the valley bisector with both flanks present, using the same 0.006 model mm running clearance as the follower. Transform that seated center back into the rocker frame for the export. The parked center radius from the counter axis changes from 2.24785 to 2.23733 model mm. The return now peaks at the mark. Keep the registered pivot, web and spring pose, both wheel phases, hand angle and timing of the pickup.
+
+[Hold the returned shoe fixed](evidence/minute_jumper.py) and rotate the exported counter by ±0.001 rad about each of the 30 marks. At the zero mark the nearest surface gaps in model mm are as follows. Variation from tooth to tooth stays below 0.0000002.
+
+| Counter perturbation | Previous |  Revised |
+| -------------------- | -------: | -------: |
+| −0.001 rad           | 0.008085 | 0.003957 |
+| On the mark          | 0.006044 | 0.006004 |
+| +0.001 rad           | 0.004004 | 0.003958 |
+
+The gap differed by 0.004080 between directions before the correction. The difference is now below 0.000001. With the shoe free, 513 positions over a pitch give a gap of 0.0060005–0.0060689. The minimum web clearance improves from 0.11910 to 0.12617. The spring moment arm stays positive at 0.2134–0.2659 model mm over 144 poses. Mean parked rocker errors in DTK 16 and 17 stay at 3.15 and 1.52 px. Those views constrain the visible rocker and hide the working surfaces. The clearances model a contact allowance. This checks local stability under the assumed spring load. It leaves the exact crest release, spring force and restraint of 035 unresolved.
+
+## Interruption after release
+
+Start at 54 ms and pull the crown at 59,680 ms. At full pull (60,000 ms), the runner has travelled 359.573031 beats and the counter has covered 0.814436 pitch. The previous animation held the counter there indefinitely. Starting with just 60 s of reserve produced the same stall without touching the crown. The existing free-jumper curve had been timed from additional escape releases.
+
+Allow the jumper to use the remaining fraction of that illustrative beat after the train stops. The example reaches 0.928292 pitch at 30 ms after interruption and one pitch after about 71 ms. The runner, barrel and recorded time hold still. Half a pitch or less stays on the finger. An explicit pause freezes the spring as well. The tests compare a single frame through the stop with short advances, a pause, restart and a second minute. This uses the existing assumed release point and duration. The service photographs do not resolve either.
+
+[Check the exported nose and transfer](evidence/pickup_seat.py) with the staff held at 62 positions partway through the last release. In 4,030 samples through the remaining step, their separation spans 0.000457–0.152208 model mm without sliding the finger. Four starts still lie within 0.0006 of the loaded flank. Every later sample at those stops opens a larger gap. This verifies clearance along the prescribed path. The missing radial reaction at 035 is still required for the initial lift.
+
+## Playback and contact checks
+
+- In the [new phase tests](../../src/features/moonwatch/__tests__/mechanism.test.ts), stop at beats 353 through 359 for each of nine whole-beat starts. The 160-tooth rim repeats its relative phase every nine beats. Resume at a different phase, cross the first, second and thirtieth laps, reset and complete a fresh lap. At 30 minutes the transfer retains half a turn through reset.
+- A second set of 45 starts places engagement inside the release window. Compare one, two and 30 full runner turns from tooth entry. A full lap advances the transfer by −18° and the counter by +12°. The event is measured at the shaft, independently of the time taken to close the clutch.
+- The triangle check bounds continuous bar clearance over the first 352° with the transfer held at home. For an interval of width Δ, no vertex can move more than 2R sin(Δ/4) from its midpoint position. Subtract that distance from the gap and subdivide until the bound is positive. Seventeen intervals suffice, with minimum bound 0.000787 model mm. Holding the transfer through 353° causes interference. This verifies the approach of the prescribed bar, separately from the seated drive trial.
+- Across 1,028 samples bracketing the two high points in both return directions, the 978 moving poses keep the exported cam within 0.0000014 model mm of the hammer face. Rotating the hammer by 0.000001 rad clears every moving pose in one direction and obstructs it in the other. Replaying these revised angles against the 74bd398 GLB misses the inward probe, exposing the old facet gap.
+- The existing [seat test](evidence/pickup_seat.py) exercises seven recoil and return sequences and 1,005 reset poses. Suppressing the withdrawal jams all 31 poses where it exceeds 0.018 model mm. The contact checks do not calculate torque, restitution, preload or angular acceleration.
+
+Run from the repository root with the [assembly dependencies](README.md), SciPy and Pillow. The photograph is optional. The extraction below selects the exact audit JPEG without re-encoding it.
+
+```sh
+python scripts/moonwatch/evidence/minute_jumper.py
+python scripts/moonwatch/evidence/pickup_drive.py
+python scripts/moonwatch/evidence/pickup_seat.py
+python scripts/moonwatch/evidence/pickup_limits.py
+python scripts/moonwatch/evidence/pickup.py > /tmp/pickup.csv
+pdfimages -f 13 -l 13 -j "$AUDIT" /tmp/p13
+python scripts/moonwatch/evidence/pickup_limits.py --photo /tmp/p13-002.jpg
+yarn jest --runInBand --watchman=false src/features/moonwatch/__tests__/mechanism.test.ts
+```

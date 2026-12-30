@@ -1,8 +1,8 @@
 # Moonwatch movement study
 
-The [explorer](../../src/app/experimental/moonwatch/page.tsx) uses the revision 72 model. Open **Crown → Mainspring** to wind or run down the barrel. **Escapement → Gear train** shows how power reaches the escape wheel. **Hands** traces the drive and rate of each hand. See the [controls guide](CONTROLS.md) for direct links and the chronograph sequences. To check the geometry of the committed movement, run `yarn moonwatch:pack` and `yarn moonwatch:verify` from the repository root.
+The [explorer](../../src/app/experimental/moonwatch/page.tsx) includes the [post-#451 geometry review](GEOMETRY-REVIEW.md). See the [103-group disposition](GROUP-REVIEW.md) for measured changes and remaining questions. Open **Crown → Mainspring** to wind or run down the barrel. **Escapement → Gear train** shows how power reaches the escape wheel. **Hands** traces the drive and rate of each hand. See the [controls guide](CONTROLS.md) for direct links and the chronograph sequences. To check the geometry of the committed movement, run `yarn moonwatch:pack` and `yarn moonwatch:verify` from the repository root.
 
-The model reconstructs the 3861 from photographs and video. Of 288 reference points, 22 fall outside the 20-pixel tolerance. Multiple points can belong to the same part. A passing geometry test checks the reconstruction against its recorded targets. The references leave some depths, clearances and contact surfaces uncertain.
+The model reconstructs the 3861 from photographs and video. In the historical revision 72 comparison, 22 of 288 reference points fell outside the 20-pixel tolerance. Multiple points can belong to the same part. A passing geometry test checks the reconstruction against its recorded targets. The references leave some depths, clearances and contact surfaces uncertain.
 
 ## Revision notes
 

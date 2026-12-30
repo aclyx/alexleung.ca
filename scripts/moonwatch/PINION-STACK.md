@@ -1,5 +1,7 @@
 # Cannon and sliding pinion profiles
 
+The [centre-stack follow-up](CENTER-REVIEW.md) supersedes the two external band dimensions, waist and hour clearances below. It preserves the lip, opening, tooth engagement, grip length and hand levels.
+
 The [DTK 3861 teardown](https://ameblo.jp/t-watch-blog/entry-12959707282.html)
 shows a loose stepped pinion beside the hour wheel in DTK 5 and a
 two-ended pinion with a narrow groove beside the stem in DTK 44. Their

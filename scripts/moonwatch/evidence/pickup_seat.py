@@ -17,7 +17,7 @@ from chrono_bridge import axis, body, distance, solids
 from gears import rotation
 
 PROGRAM = """
-import {initialClock,push,pose,advance,resetTime} from "./src/features/moonwatch/mechanism.ts";
+import {initialClock,push,pose,advance,resetTime,selectCrown,impulseWindow,tau} from "./src/features/moonwatch/mechanism.ts";
 function read(c,t) {
   advance(c,t);
   const {rotation:r,translation:{finger}}=pose(c);
@@ -34,7 +34,19 @@ for (const minute of [0,14,15,16,29]) {
   push(w,"toggle",0);push(w,"toggle",stop);push(w,"reset",stop+350);
   for(let i=0;i<=200;i++) reset.push(read(w,stop+350+1000*resetTime(i/200)));
 }
-console.log(JSON.stringify({recoil,reset}));
+// Hack at different positions along the final release and keep the
+// runner there while the free jumper continues. Start at the crest
+// and follow the outgoing tooth. The same positions at exhaustion use the same path.
+const held=[];
+for(let i=0;i<=64;i++){
+  const w=initialClock(),stop=60000-(1-i/64)*1000*impulseWindow/6;
+  push(w,"toggle",0);
+  selectCrown(w,true,stop-320);
+  const path=[];
+  for(let j=0;j<=64;j++) path.push(read(w,stop+j*1000/(6*64)));
+  if(path[0][2]>tau/60+1e-8 && path[0][2]<tau/30-1e-8) held.push(path);
+}
+console.log(JSON.stringify({recoil,reset,held}));
 """
 
 
@@ -159,6 +171,26 @@ def engagement(scene):
         assert gap(held, slip=0.002) <= 0, "transfer cannot arrest loaded nose"
         retreats.append(b - a)
     print("recoil gap increase", len(retreats), min(retreats), max(retreats))
+    # Once free, the tooth must clear the fixed finger throughout the
+    # remaining step. It can pass its point of maximum separation.
+    assert len(data["held"]) > 50
+    gaps = []
+    loaded = 0
+    for path in data["held"]:
+        angles = np.array(path)
+        assert np.ptp(angles[:, 0]) < 1e-10 and not angles[:, 4:].any()
+        assert np.all(np.diff(angles[:, 2]) >= -1e-10)
+        assert abs(angles[-1, 2] - tau / 30) < 1e-10
+        clear = list(map(gap, path))
+        assert min(clear) > 0
+        if clear[0] < 0.0006:
+            # When still on the loaded flank, the transfer must move away.
+            assert min(clear[1:]) > clear[0]
+            loaded += 1
+        gaps.extend(clear)
+    assert loaded > 0
+    print("Hacked runner poses, loaded starts, min/max gap",
+          len(gaps), loaded, min(gaps), max(gaps))
     # On reset the two hearts may pass independently. Suppressing the
     # observed offset should jam the same geometry at large excursions.
     rejected = 0
