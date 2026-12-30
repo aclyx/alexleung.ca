@@ -1930,7 +1930,128 @@ export const returnLeaf: LockPath = [
   ],
   [-3.42, -9.12, 0.75, -4.66, 0.53, 0.03],
 ];
-// Approximate bending by turning the free span about the mounting screw.
+// Match the paired cubic edges used to cut the spring in internals.mjs.
+// The heel and first chord overlap one another. Clamp the blade through
+// the first complete station after that lap. Keep the formed hook rigid.
+export const lockLeafSteps = 8;
+function leafEdge(start: number, i: number): Point {
+  const p = returnLeaf[start - 1].slice(-2);
+  const q = returnLeaf[start];
+  const t = i / lockLeafSteps,
+    u = 1 - t;
+  function coord(j: number) {
+    return (
+      u ** 3 * p[j] +
+      3 * u * u * t * q[j] +
+      3 * u * t * t * q[j + 2] +
+      t ** 3 * q[j + 4]
+    );
+  }
+  return [coord(0), coord(1)];
+}
+const lockRows = Array.from({ length: lockLeafSteps + 1 }, (_, i) => [
+  leafEdge(1, i),
+  leafEdge(5, lockLeafSteps - i),
+]);
+
+function lockBeam() {
+  const points = lockRows
+    .slice(2)
+    .map(([[x, y], [u, v]]) => ({ x: (x + u) / 2, y: (y + v) / 2 }));
+  const lengths = [0];
+  for (const [i, p] of points.entries()) {
+    if (i)
+      lengths.push(
+        lengths[i - 1] +
+          Math.hypot(p.x - points[i - 1].x, p.y - points[i - 1].y)
+      );
+  }
+  const s = lengths.map((length) => length / lengths.at(-1)!);
+  // Interpolate the share of tip rotation with a cubic in arc length.
+  // Its endpoint values are 0 and 1. Integrate the tangent change on
+  // each chord. Two remaining coefficients make the final displacement
+  // equal the hook's exact motion about the mounting axis in X and Y.
+  function integrate(share: (u: number) => number) {
+    let dx = 0,
+      dy = 0;
+    return points.map(({ x, y }, i) => {
+      if (i) {
+        const a = s[i - 1],
+          b = s[i];
+        const mean = (share(a) + 4 * share((a + b) / 2) + share(b)) / 6;
+        dx += mean * (x - points[i - 1].x);
+        dy += mean * (y - points[i - 1].y);
+      }
+      return { dx, dy };
+    });
+  }
+  const line = integrate((u) => u).at(-1)!;
+  const a = integrate((u) => u * (1 - u)).at(-1)!;
+  const b = integrate((u) => u * u * (1 - u)).at(-1)!;
+  const tip = points.at(-1)!;
+  const x = tip.x - line.dx,
+    y = tip.y - line.dy;
+  const det = a.dx * b.dy - a.dy * b.dx;
+  if (!det) throw Error("The hour spring needs a curved centreline");
+  const p = (x * b.dy - y * b.dx) / det,
+    q = (a.dx * y - a.dy * x) / det;
+  const share = (u: number) => u + u * (1 - u) * (p + q * u);
+  const offsets = integrate(share);
+  return points.map((point, i) => ({
+    ...point,
+    ...offsets[i],
+    share: share(s[i]),
+  }));
+}
+const lockStations = lockBeam();
+export function flexLockSpring(
+  rest: Float32Array,
+  angle: number,
+  xyz: Float32Array
+) {
+  const c = Math.cos(angle),
+    s = Math.sin(angle);
+  // Let d = (dx, dy) be the integrated chord shares. A centre p
+  // travels to p + (R - I)d in the fixed frame. Undo the group turn
+  // to get d + inverse(R)(p - d). Cross sections keep their widths.
+  const frames = lockStations.map(({ x, y, dx, dy, share }) => ({
+    x,
+    y,
+    u: dx + (x - dx) * c + (y - dy) * s,
+    v: dy - (x - dx) * s + (y - dy) * c,
+    cos: Math.cos((share - 1) * angle),
+    sin: Math.sin((share - 1) * angle),
+  }));
+  for (let i = 0; i < rest.length; i += 3) {
+    const x = rest[i],
+      y = rest[i + 1];
+    let station = frames[0],
+      best = Infinity;
+    for (const row of frames) {
+      const d = (x - row.x) ** 2 + (y - row.y) ** 2;
+      if (d < best) {
+        best = d;
+        station = row;
+      }
+    }
+    const { u, v, cos, sin } = station;
+    xyz[i] = u + cos * (x - station.x) - sin * (y - station.y);
+    xyz[i + 1] = v + sin * (x - station.x) + cos * (y - station.y);
+    xyz[i + 2] = rest[i + 2];
+  }
+}
+// The dial-side diagram uses the same sections. The three curved and
+// straight segments of the formed hook stay in the moving local frame.
+export function lockLeafPath(angle: number): LockPath {
+  const rest = Float32Array.from(
+    lockRows.flatMap((pair) => pair.flatMap(([x, y]) => [x, y, 0]))
+  );
+  const xyz = rest.slice();
+  flexLockSpring(rest, angle, xyz);
+  const side = (offset: number) =>
+    lockRows.map((_, i) => [xyz[i * 6 + offset], xyz[i * 6 + offset + 1]]);
+  return [...side(0), ...returnLeaf.slice(2, 5), ...side(3).reverse().slice(1)];
+}
 // Follow the moving pin on both switch lift and hammer lift.
 function lockReturn(angle: number) {
   const [u, v] = returnPin;

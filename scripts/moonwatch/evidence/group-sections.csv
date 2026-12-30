@@ -63,7 +63,7 @@ id,group,motion,originX,originY,originZ,minX,minY,minZ,maxX,maxY,maxZ,travelX,tr
 062,hourRecorder,Z,0.00000,-6.77700,0.00000,-1.91579,-8.69279,-3.76100,1.91579,-4.86121,-2.14000,0.00000,0.00000,0.13080,brushed chrome polish silver steel,
 063,hourLock,Z,4.68000,-9.10000,0.00000,-3.21698,-12.32773,-3.20400,7.88209,-2.63379,-2.21000,0.00000,0.00000,0.04905,brushed dark polish silver steel,fixed inserts
 064,hourSwitch,Z,10.18000,-2.53500,0.00000,6.74800,-8.25903,-2.89100,11.77133,1.95243,-2.16000,0.00000,0.00000,0.07887,brushed dark polish silver steel,fixed inserts
-065,lockSpring,Z,12.48000,-2.05000,0.00000,3.91000,-12.59658,-3.22900,13.09210,0.08188,-2.26000,0.00000,0.00000,0.01303,brushed chrome dark silver steel,fixed inserts
+065,lockSpring,flex + Z,12.48000,-2.05000,0.00000,3.91000,-12.59658,-3.22900,13.09210,0.08188,-2.26000,0.00000,0.00000,0.01303,brushed chrome dark silver steel,fixed inserts
 066,hourHammer,Z,-8.45000,-5.97000,0.00000,-9.43139,-7.13764,-3.18300,0.56948,-2.78680,-2.16000,0.00000,0.00000,0.33000,chrome gold polish steel,
 067,hourSlide,slide,-13.89261,-6.38827,0.00000,-14.26565,-6.71544,-3.09700,-9.14813,-3.19167,-2.62000,0.56153,0.25821,0.00000,brushed steel,
 068,hourBridge,fixed,0.00000,0.00000,0.00000,-13.21026,-13.36786,-3.22100,7.02541,-2.47977,-1.18600,0.00000,0.00000,0.00000,brushed dark polish ruby silver steel,

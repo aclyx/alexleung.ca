@@ -52,6 +52,9 @@ fingers = leaf_shapes(finger, scene.graph["settingBridge"][0][:3, 3], samples["s
 (_, blade), = pieces["minuteLeaf", "minuteLeaf"]
 minute_shapes = leaf_shapes(blade, scene.graph["minuteLeaf"][0][:3, 3],
                             samples["states"].values(), driver="minuteJumper")
+hour_leaf, = [m for meta, m in pieces["lockSpring", "lockSpring"]
+              if not meta.get("fixed") and m.visual.material.name == "steel"]
+hour_bends = leaf_shapes(hour_leaf, scene.graph["lockSpring"][0][:3, 3], samples["states"].values(), driver="lockSpring")
 wire, = [m for meta, m in pieces["yokeSpring", "yokeSpring"] if not meta.get("fixed")]
 returns = leaf_shapes(wire, scene.graph["yokeSpring"][0][:3, 3], samples["states"].values(), driver="yokeSpring")
 
@@ -93,6 +96,8 @@ def assembled(p, catch_only=False):
                 faces = catch_faces
             elif name == "minuteLeaf":
                 local = minute_shapes[p["rotation"]["minuteJumper"]]
+            elif mesh is hour_leaf:
+                local = hour_bends[angle]
             elif name == "yokeSpring" and not meta.get("fixed"):
                 local = returns[angle]
             elif name == "settingBridge" and not meta.get("fixed"):

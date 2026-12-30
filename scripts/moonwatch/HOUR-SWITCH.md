@@ -189,3 +189,40 @@ This is a clearance experiment. The
 animation still prescribes the lock and spring angles. The preload,
 friction available to hold the recorder and driver of the last 0.09
 radians of hammer return need loaded release footage or force data.
+
+## Clamp the spring during both lifts
+
+The attached heel of 065 carries a screw and two locating studs. The
+earlier viewer turned the whole remaining strip about this screw.
+Although the strip overlapped the fixed heel by 0.14 model mm, its
+vertices moved through that shared material. The old intersection test
+passed even when the first complete section beyond the joint moved by
+0.04584 model mm.
+
+Keep the overlap and that first section fixed. Pair the two curved
+edges at the same Bézier samples as the exported blade. Use the
+centreline distance along the six remaining chords to interpolate a
+cubic share of the hook angle. Its two endpoint values hold the clamp
+and the hook orientation. Integrating the share across each chord gives
+two more constraints from the hook's X and Y travel. Each cross section
+then turns as one piece. The viewer, dial-side diagram and assembly
+checks apply this bend to the same stations. The formed hook keeps its
+original path on the pin.
+
+Across the 1,304 poses for Start, Stop, restart and reset, maximum
+motion through the first section falls below 0.00000013 model mm.
+Maximum centreline chord strain is 0.0436% and section width changes by
+less than 0.0000007 model mm. This is a kinematic interpolation. It
+cannot predict the stress, the unloaded shape or how much torque
+reaches the shoe. Measuring those would require unloaded and loaded
+views of the span, thickness and material data.
+
+From the repository root, rerun the moving mesh check and its
+rigid control. The latter reproduces the previous clamp drift and
+fails the new stationary-root assertion.
+
+```sh
+python scripts/moonwatch/evidence/lock_return.py > /tmp/hour-return.csv
+python scripts/moonwatch/evidence/lock_return.py --rigid
+yarn jest --runInBand --watchman=false src/features/moonwatch/__tests__/lock-spring.test.ts
+```

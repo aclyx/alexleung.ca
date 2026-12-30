@@ -170,6 +170,10 @@ finger, = pieces["settingBridge", False]
 fingers = leaf_shapes(finger, origins["settingBridge"], (
     p for table in ("frames", "controls") for p in samples[table].values()
 ), driver="settingLever")
+hour_leaf = trimesh.util.concatenate(pieces["lockSpring", False])
+hour_bends = leaf_shapes(hour_leaf, origins["lockSpring"], (
+    p for table in ("frames", "controls") for p in samples[table].values()
+), driver="lockSpring")
 wire, = pieces["yokeSpring", False]
 returns = leaf_shapes(wire, origins["yokeSpring"], (
     p for table in ("frames", "controls") for p in samples[table].values()
@@ -185,6 +189,9 @@ for source in ["frames", "controls"]:
         )
         objects["settingBridge"][False] = fcl.CollisionObject(
             shape(fingers[pose["rotation"]["settingLever"]], finger.faces)
+        )
+        objects["lockSpring"][False] = fcl.CollisionObject(
+            shape(hour_bends[pose["rotation"]["lockSpring"]], hour_leaf.faces)
         )
         objects["yokeSpring"][False] = fcl.CollisionObject(
             shape(returns[pose["rotation"]["yokeSpring"]], wire.faces)

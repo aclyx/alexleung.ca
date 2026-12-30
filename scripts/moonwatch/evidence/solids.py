@@ -68,6 +68,8 @@ def screen():
             finger = mesh
         if parent == "yokeSpring" and not extra.get("fixed"):
             wire = mesh
+        if parent == "lockSpring" and not extra.get("fixed") and mesh.visual.material.name == "steel":
+            hour_leaf, hour_key = mesh, key
         spans = extra["solidFaces"]
         assert sum(spans) == len(mesh.faces)
         center = scene.graph[parent][0][:3, 3]
@@ -110,6 +112,7 @@ def screen():
     fingers = leaf_shapes(finger, scene.graph["settingBridge"][0][:3, 3], frames, driver="settingLever")
     returns = leaf_shapes(wire, scene.graph["yokeSpring"][0][:3, 3], frames, driver="yokeSpring")
     minute_shapes = leaf_shapes(blade, scene.graph["minuteLeaf"][0][:3, 3], frames, driver="minuteJumper")
+    hour_bends = leaf_shapes(hour_leaf, scene.graph["lockSpring"][0][:3, 3], frames, driver="lockSpring")
     strips, faces, _ = ribbons([p["compaction"] for p in frames])
     candidates = 0
     for state, frame, strip in zip(states, frames, strips, strict=True):
@@ -126,6 +129,8 @@ def screen():
             if parent == "tripSpring":
                 assert start == 0 and len(pts) == len(leaf.faces)
                 pts = bends[frame["rotation"]["resetTrip"]][leaf.faces]
+            if parent == "lockSpring" and key == hour_key:
+                pts = hour_bends[angle][hour_leaf.faces[start : start + len(pts)]]
             if parent == "yokeSpring" and not meta.get("fixed"):
                 pts = returns[angle][wire.faces[start : start + len(pts)]]
             if parent == "settingBridge" and not meta.get("fixed"):

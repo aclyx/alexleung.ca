@@ -110,6 +110,7 @@ export function compareScenes(source, candidate, exact) {
     "spring",
     "boltSpring",
     "tripSpring",
+    "lockSpring",
     "yokeSpring",
     "minuteLeaf",
   ]);
@@ -124,6 +125,14 @@ export function compareScenes(source, candidate, exact) {
     if (right.name === "tripSpring") {
       assert.equal(right.children.length, 1);
       assert(right.children[0].isMesh);
+    }
+    if (right.name === "lockSpring") {
+      // The flexing strip precedes the rigid circular contact.
+      const free = right.children.filter((m) => !m.userData.fixed);
+      assert.deepEqual(
+        free.map((m) => m.material.name),
+        ["steel", "silver"]
+      );
     }
     if (right.name === "yokeSpring") {
       const wires = right.children.filter((m) => !m.userData.fixed);

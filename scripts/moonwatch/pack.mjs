@@ -16,6 +16,7 @@ const dynamic = new Set([
   "spring",
   "boltSpring",
   "tripSpring",
+  "lockSpring",
   "yokeSpring",
   "minuteLeaf",
 ]);

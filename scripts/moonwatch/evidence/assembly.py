@@ -176,6 +176,10 @@ def audit():
     minute_shapes = leaf_shapes(blade, centers["minuteLeaf"], (
         p for table in (frames, samples["controls"], samples["clutch"]) for p in table.values()
     ), driver="minuteJumper")
+    hour_leaf = trimesh.util.concatenate(groups["lockSpring"])
+    hour_bends = leaf_shapes(hour_leaf, centers["lockSpring"], (
+        p for table in (frames, samples["controls"], samples["clutch"]) for p in table.values()
+    ), driver="lockSpring")
     mounts_at = {}
     def transform(pose):
         # Reassemble the bending wire and stationary post into one
@@ -213,7 +217,10 @@ def audit():
             section = trimesh.util.concatenate(mounts[name])
             section.apply_transform(trimesh.transformations.rotation_matrix(angle, [0, 0, 1], centers[name]))
             part = trimesh.util.concatenate([*groups[name], section])
-            objects[name] = fcl.CollisionObject(shape(part.vertices - centers[name], part.faces))
+            vertices = part.vertices - centers[name]
+            if name == "lockSpring":
+                vertices[:len(hour_leaf.vertices)] = hour_bends[-angle]
+            objects[name] = fcl.CollisionObject(shape(vertices, part.faces))
             objects[name].setTranslation(centers[name])
         for name, angle in pose["rotation"].items():
             c, s = math.cos(angle), math.sin(angle)

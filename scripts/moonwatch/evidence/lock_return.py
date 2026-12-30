@@ -16,6 +16,7 @@ import trimesh
 
 from assembly import MODEL, shape
 from supports import pieces, links
+from yoke_leaf import leaf_shapes
 
 command = """
 import {pose,primerClock,initialClock,advance,push}
@@ -95,10 +96,62 @@ def between(a, b):
     return min(gap(x, y) for x in bodies[a].values() for y in bodies[b].values())
 
 
+# Replay the exported strip with the same bend as the viewer. The
+# circular hook is included here so its seat can be checked directly.
+origin = scene.graph["lockSpring"][0][:3, 3]
+span = trimesh.util.concatenate(mesh["lockSpring", False])
+rest = span.vertices - origin
+local_shapes = leaf_shapes(span, origin, ({"rotation": v} for _, _, v in series), driver="lockSpring")
+# The first two pairs on the steel face bracket the whole clamped lap.
+# Identify eight pairs of stations, excluding the bevel and rolled tip.
+steel, = [m for m in mesh["lockSpring", False] if m.visual.material.name == "steel"]
+end = steel.vertices[:, 2].min() - origin[2]
+edge = np.flatnonzero(np.isclose(rest[:, 2], end, atol=1e-7, rtol=0) & (rest[:, 0] > -7.6))
+_, idx = np.unique(rest[edge], axis=0, return_index=True)
+edge = edge[idx]
+rows = edge[np.argsort(-rest[edge, 1])].reshape(8, 2)
+clamp = rest[:, 1] > -3.41
+tip = (rest[:, 1] < -10) | (rest[:, 0] < -8)
+normals = span.triangles_cross
+
+def lengths(xyz):
+    center = xyz[rows].mean(axis=1)
+    return np.linalg.norm(np.diff(center, axis=0), axis=1)
+
+def widths(xyz):
+    return np.linalg.norm(xyz[rows[:, 0]] - xyz[rows[:, 1]], axis=1)
+
+def inspect(local, angle):
+    c, s = np.cos(angle), np.sin(angle)
+    xyz = local @ np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]])
+    a, b, z = xyz[span.faces].transpose(1, 0, 2)
+    # Retain all 252 steel triangles. The adjacent silver disc
+    # includes zero-area triangles at its axis. All disc vertices
+    # must remain unchanged in the moving frame, including the pole.
+    area = (np.cross(b-a, z-a) * normals).sum(1)
+    assert np.all(area > 0, where=np.any(normals != 0, axis=1))
+    assert np.all(area[np.all(normals == 0, axis=1)] == 0)
+    return [
+        np.linalg.norm(xyz[clamp] - rest[clamp], axis=1).max(),
+        np.abs(lengths(xyz) / lengths(rest) - 1).max(),
+        np.abs(widths(xyz) - widths(rest)).max(),
+        np.linalg.norm(local[tip] - rest[tip], axis=1).max(),
+    ]
+
+rigid = "--rigid" in sys.argv
+errors = np.array([inspect(rest if rigid else local, angle) for angle, local in local_shapes.items()])
+print("Hour lock spring, clamp motion, chord strain, width and hook error", errors.max(0), file=sys.stderr)
+assert errors[:, 0].max() < 1e-6 and errors[:, 1].max() < 0.0005
+assert errors[:, 2:].max() < 1e-6
+
 writer = csv.writer(sys.stdout)
 writer.writerow(["event", "fraction", "lock_rad", "leaf_rad", "hook", "bridge",
                  "rocker", "hammer", *bosses])
 for label, phase, rot in series:
+    local = local_shapes[rot["lockSpring"]]
+    spring = fcl.CollisionObject(shape(local, span.faces))
+    spring.setTranslation(origin)
+    bodies["lockSpring"][False] = spring
     for name in moving:
         t = rot[name]
         c, s = math.cos(t), math.sin(t)

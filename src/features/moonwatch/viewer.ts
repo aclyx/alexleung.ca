@@ -10,6 +10,7 @@ import {
   escapeLevels,
   escapementPhase,
   fingerTip,
+  flexLockSpring,
   flexMinuteLeaf,
   flexSelectorSpring,
   flexSettingFinger,
@@ -446,6 +447,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
   let updateYokeSpring: (angle: number, lift: number) => void;
   let updateMinuteLeaf: (angle: number) => void;
   let updateSelectorSpring: (angle: number) => void;
+  let updateLockSpring: (angle: number) => void;
   let updateSettingFinger: (angle: number) => void;
   let updateCatch: (angle: number) => void;
   let updateHair: (angle: number) => void;
@@ -671,6 +673,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
         nodes.settingBridge,
         flexSettingFinger
       );
+      updateLockSpring = mountFlexingSpring(nodes.lockSpring, flexLockSpring);
       updateCatch = mountRibbon(nodes.boltSpring, catchRibbon);
       anchor = new T.Mesh(
         new T.CylinderGeometry(0.116, 0.116, 0.056, 24),
@@ -2144,6 +2147,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
     if (nodes.minuteLeaf.visible) updateMinuteLeaf(rotation.minuteJumper);
     if (nodes.yokeSpring.visible) updateSelectorSpring(rotation.yokeSpring);
     if (nodes.settingBridge.visible) updateSettingFinger(rotation.settingLever);
+    if (nodes.lockSpring.visible) updateLockSpring(rotation.lockSpring);
     if (nodes.boltSpring.visible) updateCatch(rotation.boltSpring);
     if (nodes.coil.visible) updateSpring(compaction, springRelease);
     const activeStroke = c.stroke > 0 && !v.spread;
