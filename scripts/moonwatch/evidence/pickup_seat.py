@@ -159,10 +159,49 @@ def support(scene):
             assert distance(ring, stem) <= 0, "pickup spun past drive flat"
 
 
+def reset_faces(wheel, center):
+    # A closest point can be a vertex or a perpendicular projection on
+    # an edge. Offset each side by the circular nose and its guard. The
+    # farthest point on each parallel segment is one of its endpoints.
+    # Use the actual wall edges, excluding the inner bore and cap diagonals.
+    code = """
+    import {fingerRadius, fingerTip} from "./src/features/moonwatch/mechanism.ts";
+    console.log(JSON.stringify([fingerRadius, Math.hypot(...fingerTip)]));
+    """
+    radius, reach = json.loads(
+        subprocess.check_output(["node", "--input-type=module", "-e", code])
+    )
+    guard = radius + 0.0003
+    closest = np.linalg.norm(center) - reach  # withdrawal only increases this
+    tri = wheel.triangles
+    wall = tri[np.ptp(tri[:, :, 2], axis=1) > 0]
+    assert len(wall) and np.all(np.ptp(wall[:, :, 2], axis=1) > 0.1799)
+    lower = wall[:, :, 2] == wheel.bounds[0, 2]
+    row = lower.sum(axis=1) == 2
+    edges = wall[row][lower[row]].reshape(-1, 2, 3)[:, :, :2] - center[:2]
+    edges = edges[np.linalg.norm(edges, axis=2).min(axis=1) > 1]
+    a, b = edges.transpose(1, 0, 2)
+    dx, dy = (b - a).T
+    n = np.column_stack((dy, -dx)) / np.linalg.norm(b - a, axis=1)[:, None]
+    n *= np.where((n * a).sum(axis=1) < 0, -1, 1)[:, None]
+    radial = np.linalg.norm(edges, axis=2)
+    tip = radial > radial.max() - 1e-6
+    chord = tip.all(axis=1)
+    assert len(a) == 320 and chord.sum() == 20 and tip.sum() == 80
+    # Exclude every lower vertex even with a full disk. For each edge
+    # use the more generous of its two normals (larger radial distance).
+    corner = radial[~tip].max() + guard
+    flank = np.linalg.norm(edges + guard * n[:, None, :], axis=2)[~chord].max()
+    print("closest nose centre, lower corners and flank limits", closest, corner, flank)
+    assert closest - max(corner, flank) > 0.0058
+    assert radial.max() + guard > closest
+
+
 def engagement(scene):
     (bar,) = solids(scene, "finger", "chrome")
     (wheel,) = solids(scene, "transfer", "brass")
     center = np.r_[axis(scene, "transfer"), 0]
+    reset_faces(wheel, center)
     nose = body(bar)
     teeth = body(wheel.apply_translation(-center))
     teeth.setTranslation(center)

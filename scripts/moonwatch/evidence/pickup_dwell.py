@@ -55,9 +55,10 @@ def check():
     (wheel,) = solids(scene, "transfer", "brass")
     center = np.r_[axis(scene, "transfer"), 0]
     nose = body(bar)
+    radius = np.linalg.norm(wheel.vertices[:, :2] - center[:2], axis=1).max()
     teeth = body(wheel.apply_translation(-center))
     teeth.setTranslation(center)
-    gaps = []
+    gaps, bounds = [], []
     worst = 0
     completed = 0
     for path, held in runs:
@@ -73,6 +74,25 @@ def check():
             nose.setRotation(rotation(finger, False))
             teeth.setRotation(rotation(transfer, False))
             gaps.append(distance(nose, teeth))
+
+        # During lock the nose is fixed. Certify every intermediate
+        # transfer angle, including positions between sampled frames.
+        # Each vertex travels at most R times the angular displacement
+        # from the midpoint. Split any inconclusive interval in half.
+        nose.setRotation(rotation(dwell[0, 0], False))
+        pending = [(dwell[-1, 1], dwell[0, 1])]
+        while pending:
+            lo, hi = pending.pop()
+            assert lo <= hi
+            mid = (lo + hi) / 2
+            teeth.setRotation(rotation(mid, False))
+            margin = distance(nose, teeth) - radius * (hi - lo) / 2
+            if margin > 0:
+                bounds.append(margin)
+            else:
+                assert hi - lo > 1e-9, ("obstructed transfer", lo, hi)
+                pending.extend([(lo, mid), (mid, hi)])
+    print("certified intervals during lock / lower gap bound", len(bounds), min(bounds))
     print("running vs hacked, starts / seated before next impulse / worst pitch error",
           len(runs), completed, worst)
     print("pickup poses / min / max gap", len(gaps), min(gaps), max(gaps))

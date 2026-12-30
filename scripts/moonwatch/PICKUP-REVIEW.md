@@ -91,6 +91,8 @@ Once past the crest at lock, allow the jumper to use elapsed time on the existin
 
 [Replay the lock](evidence/pickup_dwell.py) at 124 starts across both impulse types, each paired with a full pull at the same instant. Compare 65 positions in the lock and follow another 128 through recoil and release. In #454 the worst difference was 0.498093 pitch. The revised paths agree to within 0.000000001 rad on the counter, transfer, jumper and finger. At 110 starts the counter finishes before unlocking. The other 14 have less free travel by the time the next impulse starts. All 124 reach a single pitch by the next lock. None of the 23,932 sampled running poses intersect the transfer. The smallest nose gap is 0.000457 model mm.
 
+For each locked runner, also check the entire interval of transfer angles between the first and last lock samples. Subtract the maximum travel of a transfer vertex from the midpoint gap and bisect inconclusive intervals. All 310 resulting intervals have a positive lower bound, at least 0.00000389 model mm. The next impulse is sampled.
+
 This establishes that the exported teeth have room to follow the assigned motion. The 71.2 ms finish for the illustrated start comes from the existing interpolation. An underside high-speed recording synchronized to escapement lock and the jumper crest would be needed to measure the actual duration.
 
 ## Playback and contact checks
@@ -120,6 +122,10 @@ yarn jest --runInBand --watchman=false src/features/moonwatch/__tests__/mechanis
 ## Reset clearance at the flat transfer tips
 
 The 20-leaf transfer has a straight chord between the outer corners of each tooth. Through #454 the reset path treated the space between those corners as a circular arc. Where a tooth passed the nose this withdrew the pickup by up to 0.000620 model mm too much. The revised solver projects the nose center onto the finite chord. Outside the chord it uses the nearest endpoint. The analytic nose radius of 0.055 includes the bevel. The numerical guard remains 0.0003. Forward drive, release timing and the prescribed maximum stroke of 0.019 are unchanged. A [separate trial with rounded transfer teeth](TRANSFER-CROWNS.md) loses drive before the jumper crest.
+
+[Check the reachable faces](evidence/pickup_seat.py) at any relative angle. The nose centre stays at least 1.689956 model mm from the transfer axis. Expand all 320 exported outer edges by the nominal 0.055 radius and 0.0003 guard. A closest point inside a segment lies on its perpendicular. The radial maximum of each parallel offset therefore occurs at an endpoint. Include both normals and grant each lower vertex the full guard disk. Below the 20 tip chords, the offsets reach at most 1.684076 and the vertex disks 1.648141. Only the tip chords and their corners can touch the guarded nose. This bound concerns the circular nose used in the control law.
+
+![Same section at mid-reset, plus the actual gaps at the 56 withdrawn poses](evidence/3861-review/pickup-reset.png)
 
 Measure the gap between the actual exported triangles during withdrawal, including the tessellated nose. The [seat test](evidence/pickup_seat.py) preserves all 1,005 original poses across five resets. The additional sequence at minute 16 contains all 201 original poses of that reset.
 
