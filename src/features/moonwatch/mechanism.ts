@@ -3283,15 +3283,22 @@ function stepClock(clock: Clock, delta: number) {
   if (distance > 0) {
     const until = (distance * clutchDuration) / rate;
     first = Math.min(until, delta);
-    // Bring the illustrated teeth into register gradually while clear.
-    // Recompute the destination if playback or the stem changes mid-throw.
-    // No index is applied to the hand, heart, finger or elapsed reading.
     const entry = first === until;
+    // The upper pusher takes up travel before the cam lifts the brake.
+    // Keep the rim still through that dwell. Spread its prescribed tooth
+    // registration over the carrier swing remaining before engagement.
+    // No index is applied to the hand, heart, finger or elapsed reading.
     if (closing && !entry) {
-      const projected = { ...clock };
-      advanceMovement(projected, until);
-      const target = toothOffset(projected);
-      clock.rimOffset += (target - clock.rimOffset) * (first / until);
+      const from = camProgress(clock.engaged);
+      const swing = camProgress(end) - from;
+      if (swing > 0) {
+        // Recompute the destination if speed or crown position changes.
+        const projected = { ...clock };
+        advanceMovement(projected, until);
+        const target = toothOffset(projected);
+        const share = swing / (camProgress(toothEntry) - from);
+        clock.rimOffset += (target - clock.rimOffset) * share;
+      }
     }
     advanceMovement(clock, first);
     if (entry) {
