@@ -3391,7 +3391,13 @@ function carryMinute(
 // minute to settle before auto-pausing. An explicit pause freezes both.
 function holdTrain(clock: Clock, elapsed: number) {
   const settling = carryMinute(clock, elapsed);
-  if (!settling && !reserveSeconds(clock)) {
+  // An awaiting wind can restart the train once the dogs engage. Keep
+  // the command live while the jumper settles independently of the stem.
+  if (
+    !settling &&
+    !reserveSeconds(clock) &&
+    clock.turns >= clock.turnsTarget - 1e-12
+  ) {
     clock.paused = true;
     clock.draining = false;
   }
@@ -3437,10 +3443,7 @@ function driveTrain(clock: Clock, duration: number, wind: number) {
     } else {
       carryMinute(clock, clock.releases - start);
     }
-    if (
-      clock.releases >= available &&
-      clock.turns >= clock.turnsTarget - 1e-12
-    ) {
+    if (clock.releases >= available) {
       const spentBeats = clock.releases - start;
       holdTrain(
         clock,

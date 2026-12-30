@@ -166,6 +166,18 @@ Allow the jumper to use the remaining fraction of that illustrative beat after t
 
 [Check the exported nose and transfer](evidence/pickup_seat.py) with the staff held at 62 positions partway through the last release. In 4,030 samples through the remaining step, their separation spans 0.000302–0.152203 model mm without sliding the finger. Five starts still lie within 0.0006 of the loaded flank. Every later sample at those stops opens a larger gap. This verifies clearance along the prescribed path. The missing radial reaction at 035 is still required for the initial lift.
 
+### Can a queued wind hold the jumper?
+
+Start 54 ms after zero with one minute of reserve. Pull at 59.680 s and push back at exactly 60 s as the reserve runs out. Compare the counter with and without a winding turn requested at insertion. The winding dogs still have to seat. Until then, the train has the same zero reserve and the finger has the same position in both runs.
+
+Previously the requested turn also suspended free settlement. At 100 ms the counter stayed at 0.814436 pitch instead of finishing the minute. A queued turn now prevents automatic pause while the stem returns. Only the time after the last available release goes to the free jumper. A counter held at the crest stays there. No extra work or release is assigned to the train.
+
+[Repeat the comparison](evidence/empty_wind.mjs) on both sides of release and at the crest, at five speeds with direct advance and three display rates. Include stops and two reversals that cancel the wind. The old clock disagrees with its unqueued control in 464 of 960 trials. The new one agrees throughout to within 0.000000000001 pitch. This checks event order in the prescribed settling curve. It supplies no force to retract the pickup.
+
+```sh
+node scripts/moonwatch/evidence/empty_wind.mjs
+```
+
 ### Does the rendered hand follow the released jumper?
 
 After #456 the model could complete the step during a crown pull while the viewer reused the last frame. The escape count, crown position, pusher stroke and clutch were all stationary. The [WebGL check](evidence/held_frame.mjs) holds the camera and view object fixed and reads the minute hand and counter from the scene after each screen render. With 360 releases throughout, both used to stay at 0.814436 pitch. Including the spring's remaining travel in the redraw decision gives 0.894198 at 20 ms, 0.957028 at 40 ms and 1 at 80 ms. At 120 ms the seated frame is reused. The independent visual test uses the same clock for both viewers.

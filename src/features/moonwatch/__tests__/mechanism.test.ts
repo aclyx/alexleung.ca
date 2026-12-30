@@ -3515,6 +3515,43 @@ it("finishes only released minutes when hacking or exhausting the train", () => 
   }
 });
 
+it("settles a released minute while a queued wind waits for the dogs", () => {
+  for (const released of [true, false]) {
+    const end = released ? 60000 : 59850;
+    const c = initialClock(end / 3600000);
+    push(c, "toggle", released ? 54 : 0);
+    selectCrown(c, true, end - 320);
+    selectCrown(c, false, end);
+    const reference = { ...c };
+    const staff = c.recorded;
+    turnCrown(c, 1, end);
+    for (const dt of [20, 50, 100, 300]) {
+      advance(reference, end + dt);
+      advance(c, end + dt);
+      expect(c.recorded).toBe(staff);
+      expect(c.turns).toBe(0);
+      expect(c.paused).toBe(false);
+      expect(reserveSeconds(c)).toBe(0);
+      const r = pose(c).rotation;
+      const expected = pose(reference).rotation;
+      for (const part of [
+        "counter",
+        "transfer",
+        "minuteJumper",
+        "finger",
+      ] satisfies (keyof typeof r)[])
+        expect(r[part]).toBeCloseTo(expected[part], 10);
+    }
+    expect(angles(c).counter).toBeCloseTo(released ? tau / 30 : tau / 60, 9);
+    advance(c, end + 750);
+    expect(c.turns).toBe(1);
+    expect(c.recorded).toBeGreaterThan(staff);
+    expect(angles(c).counter).toBeCloseTo(tau / 30, 9);
+    advance(c, end + 60750);
+    expect(angles(c).counter).toBeCloseTo(tau / 15, 9);
+  }
+});
+
 it("inspects the next reachable point even if the tooth is already moving", () => {
   const c = initialClock();
   push(c, "toggle", 0);
