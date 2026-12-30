@@ -1248,6 +1248,14 @@ export const selectorFit = {
 // Register the exposed yoke and its spring to the two setting wheels.
 // The stem release plunger in the detached rear bridge is separate.
 export const yokePivot: Point = [-9.73, 6.19];
+// The arc radii and first stationary bend also define the lengths of
+// strip available to flex between the banked leg and the round toe.
+export const yokeWire = {
+  inner: 0.266,
+  outer: 0.396,
+  bend: [0.591, -1.048],
+  bevel: 0.007,
+};
 export const yokeReturn: {
   anchor: Point;
   follower: Point;
@@ -1326,19 +1334,44 @@ function yokeReturnAngle(angle: number) {
   const reach = (d * d + r * r - (stud + radius + gap) ** 2) / (2 * d * r);
   return Math.atan2(dy, dx) + Math.acos(reach) - Math.atan2(toe[1], toe[0]);
 }
-// The group turns with the yoke follower. Undo that turn along the
-// short leg and distribute the bend around the semicircle between
-// the legs. This keeps the loop concentric without modelling stiffness.
+// With the short leg banked and the toe carried by the follower, a
+// concentric loop sweeps an extra radius * angle. Supply that length
+// from the free strip on both sides and the loop at the same nominal
+// strain. Use the projected leg lengths for this small-deflection fit.
+// The support radius, preload and stiffness are not solved from force.
 export function flexSelectorSpring(
   rest: Float32Array,
   angle: number,
   xyz: Float32Array
 ) {
+  const { inner, outer, bend, bevel } = yokeWire;
+  const { toe, radius } = yokeReturn;
+  const r = (inner + outer) / 2;
+  const short = -bend[1] - bevel,
+    long = -toe[1] - radius;
+  const strain = (r * angle) / (short + Math.PI * r + long);
   for (let i = 0; i < rest.length; i += 3) {
-    const x = rest[i],
+    let x = rest[i],
       y = rest[i + 1];
-    const arc = Math.atan2(Math.max(0, y), x);
-    const turn = angle * (arc / Math.PI - 1);
+    let turn;
+    if (y >= 0) {
+      // Material at the first tangent advances by short * strain.
+      // Undo the group's rotation in the viewer.
+      turn = strain * (short / r + Math.atan2(y, x)) - angle;
+    } else {
+      const banked = x > 0;
+      const reach = banked ? short : long;
+      const slope = banked
+        ? (outer - bend[0]) / bend[1]
+        : (-r - toe[0]) / toe[1];
+      // Rotate the corresponding section of the arc, fading the slip
+      // down each sloping leg to zero at the first rigid land.
+      const arm = x + slope * y;
+      const slip = ((banked ? 1 : -1) * strain * Math.max(0, reach + y)) / r;
+      x += arm * (Math.cos(slip) - 1);
+      y += arm * Math.sin(slip);
+      turn = banked ? -angle : 0;
+    }
     const c = Math.cos(turn),
       s = Math.sin(turn);
     xyz[i] = x * c - y * s;

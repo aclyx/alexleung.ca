@@ -31,6 +31,7 @@ import {
   yokeAngle,
   yokePivot,
   yokeReturn,
+  yokeWire,
 } from "../../src/features/moonwatch/mechanism.ts";
 import {
   add,
@@ -748,23 +749,24 @@ function winding() {
   // leg sits against the relieved dial plate, the longer one follows
   // the yoke. Bend the loop between those legs in the viewer.
   section("keyless", "yokeSpring", yokeReturn.anchor, 0, "slidingPinion");
+  const { outer, inner, bend, bevel } = yokeWire;
   const wire = new Shape();
   wire.moveTo(0.742, -2.244);
   wire.lineTo(0.742, -2.04);
-  wire.lineTo(0.591, -1.048);
-  wire.lineTo(0.396, 0);
-  wire.absarc(0, 0, 0.396, 0, Math.PI);
+  wire.lineTo(...bend);
+  wire.lineTo(outer, 0);
+  wire.absarc(0, 0, outer, 0, Math.PI);
   wire.lineTo(-0.607, -1.539);
   wire.lineTo(-0.83, -3.22);
   wire.lineTo(-0.7, -3.22);
   wire.lineTo(-0.48, -1.56);
-  wire.lineTo(-0.266, 0);
-  wire.absarc(0, 0, 0.266, Math.PI, 0, true);
+  wire.lineTo(-inner, 0);
+  wire.absarc(0, 0, inner, Math.PI, 0, true);
   wire.lineTo(0.462, -1.068);
   wire.lineTo(0.612, -2.04);
   wire.lineTo(0.612, -2.244);
   wire.closePath();
-  slab(wire, -2.785, 0.053, "brushed", 0.007, 0, 0, 0, 18);
+  slab(wire, -2.785, 0.053, "brushed", bevel, 0, 0, 0, 18);
   disc(...yokeReturn.toe, -2.788, yokeReturn.radius, 0.059, "brushed");
   fixedHead(() => {
     disc(0, 0, -2.794, 0.249, 0.09, "silver");

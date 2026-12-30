@@ -102,6 +102,37 @@ def gap(a, b):
     return fcl.distance(a, b, fcl.DistanceRequest(), fcl.DistanceResult())
 
 
+def check_return_strain(rest, strip_z, shapes):
+    """Track the same material stations, including the straight legs."""
+    # Pair the two edges on the unbevelled face. The round toe is a
+    # separate solid on a different Z plane. Sort once in the rest pose.
+    face = np.flatnonzero(abs(rest[:, 2] - strip_z) < 1e-6)
+    _, unique = np.unique(rest[face, :2], axis=0, return_index=True)
+    face = face[unique]
+    x, y = rest[face, :2].T
+    order = np.where(y >= 0, np.arctan2(y, x), np.where(x > 0, y, np.pi - y))
+    pairs = face[order.argsort()].reshape(-1, 2)
+    assert len(pairs) == 42
+
+    def lengths(xyz):
+        center = xyz[pairs, :2].mean(axis=1)
+        # Start at the first bend of the fixed leg.
+        return np.linalg.norm(np.diff(center[2:], axis=0), axis=1)
+
+    free = lengths(rest)
+    angles = sorted(shapes, key=abs)
+    strain = np.stack([lengths(shapes[a]) / free - 1 for a in angles])
+    change = strain @ free
+    # For a uniform section, integral(strain² ds) is proportional to
+    # axial energy. Cauchy gives change² / free_length as its minimum.
+    energy = strain**2 @ free
+    ratio = energy[-1] * free.sum() / change[-1] ** 2
+    print("Return strip extension, peak strain, axial energy / minimum",
+          change[-1], abs(strain).max(), ratio)
+    assert abs(strain).max() < 0.006 and ratio < 1.01
+    assert np.all(np.diff(energy) >= -1e-10)
+
+
 def check_return(scene, controls, rigid):
     """Separate the leg reaction from the much closer post-to-plate gap."""
     name = "yokeSpring"
@@ -163,6 +194,7 @@ def check_return(scene, controls, rigid):
         assert gap(body, bank) <= 0, angle
         body.setTranslation(np.array([-0.012, 0, 0]))
         assert gap(body, bank) > 0.018, angle
+    check_return_strain(rest, strip.bounds[0, 2] - pivot[2], shapes)
     print("Distinct return angles and toe travel", len(shapes), np.ptp(travel))
     assert len(shapes) >= 33 and 0.28 < np.ptp(travel) < 0.30
     for label, values in (("plate wall", wall_gap), ("post", post_gap)):
