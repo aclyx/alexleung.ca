@@ -27,6 +27,30 @@ The required correction lies between zero and two 160-tooth spaces. Also test th
 
 This excludes these discrete alternatives with the centered, rigid pickup, given the existing angles and profile. Crossing a tooth space in mesh would itself require disengagement. Backlash in other parts of the movement, a different joint or a yielding tip would require independent evidence.
 
+### Could the counter still advance once on time?
+
+The 63 poses ask whether the finger can follow seven particular positions. [Relax that requirement](evidence/pickup_crest.py). Grant an outward reaction and let the counter follow any path that reaches its crest by one full drive revolution, without forcing the sweep hand past one revolution. Require only a forward, quasistatic drive on fixed axes with the web seated against the staff under load. Ignore the additional time to settle after the crest. These are necessary conditions for this trial. A successful angle alone would not establish a working drive.
+
+At the deadline, seat the coupling and fine rim against the resisting load. Call the resulting web advance beyond a complete turn _x_. The web can lead the staff by 2.41982° before it forces the hand forward. With the collar centered and both drive flats seated, the finger trails the staff by another 0.09516°. Seat the transfer against the counter just as it reaches half pitch. The transfer then leads its nominal angle by 0.15862° in its direction of travel. The incoming nose reaches it at 359.22188° of finger travel, using a numerical contact gap of 0.0000001 model mm. This requires _x_ of at least 1.73686° and at most 2.41982°.
+
+| Fine rim spaces advanced | Can reach crest by a lap | Would force the hand ahead | Pass both angle limits |
+| -----------------------: | -----------------------: | -------------------------: | ---------------------: |
+|                        0 |                    0 / 9 |                      0 / 9 |                  0 / 9 |
+|                        1 |                    6 / 9 |                      4 / 9 |                  2 / 9 |
+|                        2 |                    9 / 9 |                      9 / 9 |                  0 / 9 |
+
+Now allow any common change of clocking between the web flats and the rim teeth. Each start can also use any fine gap. Reduce the nine leads modulo the 2.25° fine pitch. Their shortest covering arc is the pitch minus the largest cyclic gap, **1.99916°**. Changing the common clocking turns that arc without changing its length. Even accepting a 0.0006 model mm gap, the centered finger's permitted interval spans only 0.73546°, covering at most three starts.
+
+Grant the full outward and inward slide independently at every instant. The convex hull of the bar at ±0.025001 model mm includes the intervening positions. Allow an additional 0.000625 in any direction for lateral play. At ±0.1° the projected staff width already exceeds the separation of the flats, even with translation. Nevertheless, let the finger lead the staff by 0.1°. Bound continuous approach by subtracting the maximum displacement of any vertex from the midpoint gap on each angular interval, subdividing uncertain intervals. With the counter still on its mark, no loaded pickup is possible through 351°. At the crest even this enlarged envelope stays clear from 350° through 358.3111°. Swapping collar flanks cannot reverse the finger by a degree. The early contact with the adjacent tooth cannot contribute to this stroke.
+
+The enlarged interval spans at most **1.78890°**, covering at most eight starts. That still leaves at least 0.21026° unresolved. The trial excludes a simple change of rim registration with the existing axes, profiles and seated web. A hand jump, eccentric bearing motion, a yielding part or inertial carry could change the result. A synchronized view of the rim, hand and pickup at engagement and across the first minute would test the assumed absence of a hand jump and the timing of the crest.
+
+Run from the repository root with the assembly dependencies and SciPy.
+
+```sh
+python scripts/moonwatch/evidence/pickup_crest.py
+```
+
 ### Could the flats hold by friction?
 
 First grant the missing angular registration at each beat independently. Center the sliding finger, turn the staff forward to seat both corners in its collar, and bring the nose to within 0.0000001 model mm of the transfer. Apply a unit reaction along the measured nose normal. This is a static planar trial with a frictionless nose and two potentially sticking collar contacts. It excludes other restraints, axial forces and inertia.
