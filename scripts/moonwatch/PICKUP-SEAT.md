@@ -16,7 +16,7 @@ In the [upright caseback](https://github.com/nmkr321/watchwireco/blob/af83392462
 
 [Register the two images](evidence/pickup_facets.py) on the toothed rim and round port alone. The runner changes orientation by 48.3–49.2° between image frames. The estimated camera rotation using the fixed runner and transfer axes is −168°. The highlights follow the runner. With the same nominal registration, both outer sample points project at least 0.14 model mm outside the heart, 0.29 outside the brass web and 1.28 outside the modeled pickup. The heart and pickup checks allow ±2.5° in 0.1° steps with the pickup centered.
 
-Use pixel centers and count from (0, 0) at upper left. In the native 1600 × 2000 image, take X 772–779 at Y 1021 and X 827–833 at Y 1019. Each pixel is the local red maximum within two rows. Fit a line parallel to the post centers and a circle centered on the runner. Each gets one fitted distance. Hold both fixed in the 891 × 501 service frame. At each of the 15 projected positions, find peak red across ±4 upright pixels, wide enough to include both predictions. Vary the port thresholds and the upright tilt correction. Across 24 registrations the line gives **0.011–0.027 mm RMS** error against **0.046–0.052 mm** for the circle. The upright fit places the line 0.495–0.506 mm beyond the post centers, with a median of 0.501.
+Use pixel centers and count from (0, 0) at upper left. In the native 1600 × 2000 image, take X 772–779 at Y 1021 and X 827–833 at Y 1019. Each pixel is the local red maximum within two rows. Fit a line parallel to the post centers and a circle centered on the runner. Each gets one fitted distance. Hold both fixed in the 891 × 501 service frame. At each of the 15 projected positions, find peak red across ±4 upright pixels, wide enough to include both predictions. Vary the port thresholds and the upright tilt correction. Across 24 registrations the line gives **0.011–0.027 mm RMS** error against **0.046–0.052 mm** for the circle. The upright fit places the line 0.494–0.505 mm beyond the post centers, with a median of 0.500.
 
 Use a 0.500 mm offset for the steel rim. Carry the same flat into the silver backing, keeping its outer edge 0.004 mm inside the rim. The straight span of 2.80 mm, tangent returns to the retained arcs and continuity behind the heart are inferred. The two highlights could mark bevels or different surfaces. The photos do not establish depth, flexure or attachment to the pickup.
 
@@ -38,6 +38,18 @@ The [script](evidence/pickup_facets.py) verifies the two image hashes. With the 
 pdfimages -j "$AUDIT" /tmp/ref
 git show 337942d:public/assets/moonwatch/movement.glb > /tmp/runner-before.glb
 python scripts/moonwatch/evidence/pickup_facets.py /path/to/06.png /tmp/ref-040.jpg --before /tmp/runner-before.glb
+```
+
+### Could this edge move with the pickup?
+
+[Test the revised backing](evidence/pickup_backing.py) against the exported staff, finger and transfer. The straight edge sits 19.01° from the slide direction. A full reset withdrawal of 0.018987 model mm would move that line by only 0.00618 mm in its normal direction, about 0.16 upright pixel. Static alignment cannot determine whether the edge follows the finger.
+
+The circular bore allows the modeled backing to shift at most 0.001501 mm either way from concentric along the slot. This bound allows arbitrary backing rotation, lateral offset and ±0.1° of collar play. Translating the backing by the reset withdrawal or the 0.024986 mm outward limit intersects the staff. Even granting the entire slide, the backing, rim, pads and caps fall at least 0.19165 mm short of the transfer at every angle.
+
+Compare those same parts with the loose runner in DTK 19 using the [independent rim fit](evidence/pickup_profile.py). Allow any rotation around the staff, even a different angle at each end of the gray shoulder. Across 32 fits, the maximum projected reach falls 5.03–6.12 px short at Y = 20 and 4.10–5.46 px short at Y = 48 on the 800 × 450 scale. Give the lower point 3 px toward the model on **both** axes, the outermost radius at the lowest height and the whole slide allowance. It would still require material at least 0.0799 model mm below the modeled underside. This rules out the whole assembly translating with the pickup or explaining the shoulder at its modeled seat. A loose part could sit at a different height. The images leave flexure, separate layers and any load path unresolved.
+
+```sh
+python scripts/moonwatch/evidence/pickup_backing.py /tmp/ref-042.jpg
 ```
 
 ## One possible drive interface

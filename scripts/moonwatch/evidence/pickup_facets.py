@@ -19,6 +19,7 @@ from PIL import Image
 from recorder_faces import section
 from scipy.ndimage import gaussian_filter1d
 from scipy.optimize import least_squares
+from scipy.spatial import ConvexHull
 from shapely.affinity import rotate
 from shapely.geometry import MultiPoint, Point
 from shapely.ops import unary_union
@@ -80,6 +81,16 @@ def projection(parts):
     return result
 
 
+def post_center(pad):
+    # The turned pad has an odd number of sides. Its bounding box
+    # is offset from its axis. Average the outer polygon instead.
+    xy = pad.vertices[:, :2]
+    perimeter = xy[ConvexHull(xy).vertices]
+    p = perimeter.mean(axis=0)
+    assert np.ptp(np.linalg.norm(perimeter - p, axis=1)) < 1e-6
+    return p
+
+
 def model(scene):
     web, rib = sorted(solids(scene, "runner", "brass"), key=radius, reverse=True)
     bearing, reach, *_ = landmarks(web, rib)
@@ -91,7 +102,8 @@ def model(scene):
     # Two of the three posts appear in the crescent. Choose those with
     # the largest center radii, independently of their edge profiles.
     assert len(pads) == len(caps) == 3
-    _, b, c = sorted([m.bounds.mean(0)[:2] for m in pads], key=np.linalg.norm)
+
+    _, b, c = sorted(map(post_center, pads), key=np.linalg.norm)
     d = (c - b) / np.linalg.norm(c - b)
     n = np.array([-d[1], d[0]])
     assert b @ n > 0
