@@ -201,3 +201,22 @@ The proximity criterion stays at 0.0006 on both contacts. The [centered counter-
 ```sh
 python scripts/moonwatch/evidence/pickup_float.py
 ```
+
+### Can an impulse during entry switch the captured space?
+
+[Repeat the third-beat start during an impulse](evidence/pickup_impulse.py). At a press time of 553.7647712 ms the fourth wheel reaches 3.375° at first tip-circle tangency, exactly halfway between two fine rim spaces. Test one microsecond on either side. Measure one full drive turn **from tangency**. Part of the fourth-wheel impulse has already passed by then.
+
+| Start relative to tie | Displayed web lead after one turn | Seated sweep in the only remaining space | Seated sweep one space earlier |
+| --------------------- | --------------------------------: | ---------------------------------------: | -----------------------------: |
+| −1 µs                 |                         +1.12478° |                               358.66043° |                     356.41043° |
+| +1 µs                 |                         −1.12478° |                               358.66086° |                     356.41086° |
+
+The display chooses opposite spaces. In the same fixed-journal trial as above, an initially stationary web can reach only the **same** space for both starts. Hold it at zero until the coupling could touch it. The exported teeth stay at least 0.000706 model mm apart through the first 3.06 ms after tangency, including coupling play. The illustrated sweep has already moved over 0.58° by then. At the beginning and end of this interval, the brake and hammer clear the stationary web and heart by more than 0.16 and 0.91 model mm respectively.
+
+That interval covers 7.196% of the carrier arc from tangency to full mesh. By its end the web lies between two obstructed halfway angles. Track both as the fourth wheel finishes its pulse and the carrier continues past 80% of its arc. At ±0.04° of coupling offset the driving tooth would overlap by at least 0.000132 model mm. Including that much play, the moving halfway angles still require at least 0.000270 model mm of interference. Each bound subtracts the maximum motion between samples, including an allowance for escapement recoil. The [original test](evidence/pickup_capture.py) covers all drive phases from 80% onward.
+
+At the seated endpoints, both starts would pass the extended pickup's 358.44684° crest but miss the centered 359.29834° crest. The preceding space misses both. Excluding other spaces does not establish a jam-free path, an outward restraint or a source of motion before first tooth contact. A synchronized view of the fourth wheel, coupling, web port and sweep through engagement could distinguish early web motion from a delayed first step.
+
+```sh
+python scripts/moonwatch/evidence/pickup_impulse.py
+```
