@@ -28,18 +28,27 @@ from shapely.affinity import affine_transform
 from shapely.geometry.polygon import orient
 
 
-def pressure(model, angle, axes, shift, pivot):
+def pressure(model, angle, axes, shift, pivot, back=0.02):
     # Reflect into the local clockwise frame. Normalize clockwise yaw
     # speed to one. Stationary corner contact supplies dh/dyaw = -p.x,
     # so a point (x,y) slips at (v-y, x-p.x), v=ds/dyaw.
     nodes, w = model.nodes, model.weights
     ring = affine_transform(model.ring, (*turn(angle).ravel(), *(axes @ shift)))
     patch = affine_transform(model.foot.intersection(ring), (*axes.T.ravel(), 0, 0))
-    cp = np.asarray(patch.centroid.coords)[0]
     paths = [np.asarray(orient(o).exterior.coords) for o in patch.geoms]
     step = np.concatenate([np.diff(o, axis=0) for o in paths])
     start = np.concatenate([o[:-1] for o in paths])
     points = start[:, None, :] + (nodes + 1)[None, :, None] * step[:, None, :] / 2
+    # Affine pressure 1 + g.x in the local slot frame. Integrate its
+    # mass and first moment using signed triangles from the origin.
+    g = np.zeros(2)
+    if getattr(model, "strength", 0):
+        g = -model.strength * (axes.T @ model.axis) / model.length
+    linear = points @ g
+    assert 1 + (start @ g).min() >= 0
+    cross = start[:, 0] * step[:, 1] - start[:, 1] * step[:, 0]
+    mass = cross @ ((0.5 + linear / 3) @ w) / 2
+    cp = np.einsum("ij,ijk,i,j->k", 1 / 3 + linear / 4, points, cross, w) / (2 * mass)
     # Two opposing annular sectors from backing_support.py, with
     # uniform pressure in each sector. Integrate shear in polar coordinates.
     r = 0.48 + 0.1 * nodes
@@ -55,19 +64,20 @@ def pressure(model, angle, axes, shift, pivot):
         c = np.array([horizontal, v])
         # Green's theorem as in pickup_sliding.py, now with a moving
         # centre of rotation in both coordinates.
-        rho = (
-            np.hypot(points[:, :, 0] - c[0], points[:, :, 1] - c[1])
-            @ w
-            / (2 * patch.area)
-        )
-        f = -rho @ step
-        moment = (
-            -rho
-            @ ((start[:, 0] - c[0]) * step[:, 1] - (start[:, 1] - c[1]) * step[:, 0])
-            / 3
-        )
+        # With r=|x-c|, pressure P=1+g.x and J a quarter turn,
+        # integrate -P J grad(r) by parts. The extra term is
+        # Jg integral(r). Split the moment integral of -r P into
+        # homogeneous parts about c, of degrees one and two.
+        rho = np.linalg.norm(points - c, axis=2) * w / (2 * mass)
+        lever = cross - c[0] * step[:, 1] + c[1] * step[:, 0]
+        radial = (rho.sum(1) @ lever) / 3
+        f = -(rho * (1 + linear)).sum(1) @ step + np.array([-g[1], g[0]]) * radial
+        moment = -(1 + g @ c) * radial - (rho * (linear - g @ c)).sum(1) @ lever / 4
         fork = 0.20 * (wrench(c, f) + [0, 0, moment])
         # Recover the pressure center that balances both lean moments.
+        if not back:
+            assert min(backing_loads(cp + model.h / 2 * fork[:2], model.support)) > 0
+            return fork
         rear = cp
         for _ in range(12):
             x, y = rear / np.linalg.norm(rear)
@@ -76,7 +86,7 @@ def pressure(model, angle, axes, shift, pivot):
             plus, minus = backing_loads(rear, model.support)
             x, y = (a - c).T
             shear = (
-                0.02
+                back
                 * np.column_stack([y, -x])
                 * (np.r_[plus * weights, minus * weights] / np.hypot(x, y))[:, None]
             )
@@ -88,6 +98,7 @@ def pressure(model, angle, axes, shift, pivot):
             rear = target
         raise AssertionError("backing equilibrium")
 
+    field.center = cp
     return field
 
 

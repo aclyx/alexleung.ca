@@ -31,7 +31,7 @@ import {initialClock,push,pose,advance,resetTime,resetBrakeSwing}
 console.log(JSON.stringify([16,6].map(n=>{
   const c=initialClock(36), t=n*60000+355*1000/6;
   push(c,"toggle",0); push(c,"toggle",t); push(c,"reset",t+350);
-  return [0,n===16 ? .305 : .39,n===16 ? .315 : .405].map(f=>{
+  return [0,n===16 ? .305 : .39,n===16 ? .315 : .405, .55].map(f=>{
     advance(c,t+350+1000*resetTime(f));
     const {rotation:r}=pose(c);
     if (f && (r.brake!==resetBrakeSwing || c.engaged!==0)) throw Error('brake or clutch');
@@ -286,7 +286,7 @@ def check(scene):
             assert normals.min() > 0.1
         assert 0 <= first - limit < 1e-7
 
-    for side, (held, early, late) in zip([-1, 1], read(PROGRAM), strict=True):
+    for side, (held, early, late, _) in zip([-1, 1], read(PROGRAM), strict=True):
         approach_case(side, held, early, late)
 
 
