@@ -13,7 +13,9 @@ import {
 const clock = initialClock(36);
 const samples = [];
 const trace = process.argv.includes("--drive");
-let now = 0;
+// Start the additional phase replay near half a winding pitch.
+let now = process.argv.includes("--offset") ? 145000 : 0;
+if (now) advance(clock, now);
 let segment = 0;
 function sample(ms) {
   const { rotation, axial, translation } = pose(clock);

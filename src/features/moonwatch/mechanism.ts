@@ -99,8 +99,9 @@ export const pivots = {
   hourLock: [4.68, -9.1],
   clutchHeel: onBack(693, 759),
   // Axis estimates from the empty 3861 plate seats in DTK 37, 45 and 46.
+  // Use the local rocker-to-fixing vector in 37 and 45 for the spring.
   // The rocker must also touch the yoke pin. See HOUR-SWITCH.md.
-  lockSpring: [12.03, -1.83],
+  lockSpring: [12.48, -2.05],
   hourSwitch: [10.18, -2.535],
   hourYoke: onBack(855, 683),
   hourStud: [12.04, 1.39],
@@ -109,6 +110,17 @@ export const pivots = {
 // Rectified dial reference. The distance from the center to a register
 // is 93.7 image pixels. Use one scale on both sides of the sapphire.
 export const dialScale = pivots.fourth[0] / 93.7;
+// DTK 5 loose-part length fit (CENTER-REVIEW). The three receivers
+// retain their relative heights, so the hour pipe and central runner
+// share the extra reach of the cannon toward the crystal (-Z).
+export const centerHandRise = 1.35;
+// Shared by the flat portion of each central blade and its trace
+// in the viewer. The remote tips of the long hands turn down.
+export const handLevels = {
+  hour: -4.065 - centerHandRise,
+  minute: -4.298 - centerHandRise,
+  sweep: -4.54 - centerHandRise,
+};
 // Front profiles in catalogue pixels. The dial mesh and the live hand
 // diagram use the same contour and the same register axes.
 const sweepProfile: readonly Point[] = [
@@ -218,13 +230,12 @@ export const counterPhase = matePhase(
   minuteIndex.teeth,
   transferPhase
 );
-export const jumper = {
+const jumperLayout = {
   // DTK 16 and 17 show both ends of the pivot and spring anchor.
   // Use the next valley to place the rounded shoe under the hook without
   // rephasing the counter or changing the pickup and reset motions.
   axis: [-9.17, 2.84] satisfies Point,
   bearing: counterPhase + (14.5 * tau) / minuteIndex.teeth,
-  radius: 0.082,
   root: [-5.346, 7.263] satisfies Point,
   heel: [0.31, -0.51] satisfies Point,
   heelRadius: 0.117,
@@ -841,6 +852,7 @@ export const clickArm = {
   leafHalfWidth: 0.088,
 };
 
+const followerClearance = 0.006;
 function toothFollower(
   phase: number,
   r0: number,
@@ -848,24 +860,29 @@ function toothFollower(
   radius: number,
   tipAt: (angle: number) => Point,
   start: number,
-  end: number
+  end: number,
+  profile = toothFlanks(teeth),
+  iterations = 16
 ) {
   const pitch = tau / teeth;
   const points: Point[] = [];
-  const profile = toothFlanks(teeth);
   for (const n of [-1, 0, 1])
     for (const [f, k] of profile) {
       const angle = n * pitch + phase + f;
       points.push([r0 * k * Math.sin(angle), -r0 * k * Math.cos(angle)]);
     }
+  // Bisection needs only a yes/no threshold. Stop at the first
+  // obstructing segment, and keep distances squared in this loop.
+  const limit2 = (radius + followerClearance) ** 2;
   let lo = start,
     hi = end;
-  for (let j = 0; j < 16; j++) {
+  for (let j = 0; j < iterations; j++) {
     const a = (lo + hi) / 2;
     const [x, y] = tipAt(a);
-    let nearest = Infinity;
+    let obstructed = false;
     for (let i = 1; i < points.length; i++) {
-      const [u, v] = points[i - 1],
+      const u = points[i - 1][0],
+        v = points[i - 1][1],
         dx = points[i][0] - u,
         dy = points[i][1] - v;
       // Keep the bisection on the exterior of the tooth, even when
@@ -875,16 +892,19 @@ function toothFollower(
         x * (v + dy) - y * (u + dx) >= 0 &&
         dx * (y - v) >= dy * (x - u)
       ) {
-        nearest = 0;
+        obstructed = true;
         break;
       }
       const t = Math.min(
         1,
         Math.max(0, ((x - u) * dx + (y - v) * dy) / (dx * dx + dy * dy))
       );
-      nearest = Math.min(nearest, Math.hypot(x - u - t * dx, y - v - t * dy));
+      if ((x - u - t * dx) ** 2 + (y - v - t * dy) ** 2 < limit2) {
+        obstructed = true;
+        break;
+      }
     }
-    if (nearest < radius + 0.006) lo = a;
+    if (obstructed) lo = a;
     else hi = a;
   }
   return hi;
@@ -1001,41 +1021,92 @@ export function clickSpringAngle(angle: number) {
     Math.asin((heelRadius + leafHalfWidth + 0.009) / Math.hypot(dx, dy))
   );
 }
-const normal = jumper.bearing + tau / 4;
-const dx = jumper.axis[0] - counter[0],
-  dy = jumper.axis[1] - counter[1];
+// The exposed counter teeth in the 07:01 frame suggest rounded tops.
+// Use one arc tangent to both last flank segments, keeping the existing
+// tip radius. A straight chord would put a second seat on the tooth.
+export const counterFlanks = ((): Point[] => {
+  const flank = toothFlanks(minuteIndex.teeth);
+  const side = flank.slice(flank.length / 2).reverse();
+  const [a, r] = side[side.length - 2],
+    [b, tip] = side[side.length - 1];
+  const x = r * Math.cos(a),
+    y = r * Math.sin(a);
+  const limit = Math.atan2(tip * Math.cos(b) - x, y - tip * Math.sin(b));
+  const radius =
+    ((x - tip) * Math.cos(limit) + y * Math.sin(limit)) / (1 - Math.cos(limit));
+  side.pop();
+  for (let i = 16; i > 0; i--) {
+    const t = (limit * i) / 16;
+    const u = tip - radius * (1 - Math.cos(t)),
+      v = radius * Math.sin(t);
+    side.push([Math.atan2(v, u), Math.hypot(u, v)]);
+  }
+  return [
+    ...side.map(([angle, r]): Point => [-angle, r]),
+    [0, tip],
+    ...side.reverse(),
+  ];
+})();
+const normal = jumperLayout.bearing + tau / 4;
+const dx = jumperLayout.axis[0] - counter[0],
+  dy = jumperLayout.axis[1] - counter[1];
 const jx = dx * Math.cos(normal) + dy * Math.sin(normal),
   jy = -dx * Math.sin(normal) + dy * Math.cos(normal);
-// The parked rocker and leaf were registered with the shoe center on
-// the pitch circle before the rocker turned. Preserve their fitted pose.
-function jumperContact(phase: number, radius: number) {
+const valley = Math.PI / minuteIndex.teeth;
+// Keep the registered web and spring angle from the two-flank seat
+// in #453. The hidden shoe is fitted under the existing return.
+export const jumperRest = 0.013718414306640631;
+const counterTip = minuteIndex.wheel * (1 + addendum / minuteIndex.teeth);
+function seatedRadius(radius: number) {
+  return toothFollower(
+    valley,
+    minuteIndex.wheel,
+    minuteIndex.teeth,
+    radius,
+    (r) => [0, -r],
+    minuteIndex.wheel * (1 - dedendum / minuteIndex.teeth),
+    counterTip + radius,
+    counterFlanks,
+    26
+  );
+}
+// The seated center is on the valley bisector. At half pitch the
+// crown normal must pass through the counter axis and shoe center.
+// These two centers lie on the same radial line and rocker orbit,
+// hence their midpoint is the projection of the pivot on that line.
+export const jumper = {
+  ...jumperLayout,
+  radius: (() => {
+    let lo = 0,
+      hi = 2 * (-jy - counterTip);
+    for (let i = 0; i < 26; i++) {
+      const r = (lo + hi) / 2;
+      if (seatedRadius(r) + counterTip + r + followerClearance < -2 * jy)
+        lo = r;
+      else hi = r;
+    }
+    return hi;
+  })(),
+};
+const seatRadius = seatedRadius(jumper.radius);
+// Relative to the previous seated center, to retain the back of the shoe.
+export const shoeShift = seatRadius - 2.23733;
+function jumperContact(phase: number) {
   return toothFollower(
     phase,
     minuteIndex.wheel,
     minuteIndex.teeth,
     jumper.radius,
     (a) => [
-      jx * (1 - Math.cos(a)) + (jy + radius) * Math.sin(a),
-      jy - (jy + radius) * Math.cos(a) - jx * Math.sin(a),
+      jx * (1 - Math.cos(a)) + (jy + seatRadius) * Math.sin(a),
+      jy - (jy + seatRadius) * Math.cos(a) - jx * Math.sin(a),
     ],
     0.07,
-    -0.12
+    -0.12,
+    counterFlanks,
+    24
   );
 }
-const valley = Math.PI / minuteIndex.teeth;
-export const jumperRest = jumperContact(valley, minuteIndex.wheel);
-// A pivoting shoe also moves tangentially. Locate its center on the
-// valley bisector *after* seating, where both flanks support the shoe.
-// Use the same tooth profile and running clearance as the moving fit.
-const seatRadius = toothFollower(
-  valley,
-  minuteIndex.wheel,
-  minuteIndex.teeth,
-  jumper.radius,
-  (r) => [0, -r],
-  minuteIndex.wheel * (1 - dedendum / minuteIndex.teeth),
-  minuteIndex.wheel * (1 + addendum / minuteIndex.teeth) + jumper.radius
-);
 const seatX = seatRadius * Math.cos(jumper.bearing) - dx,
   seatY = seatRadius * Math.sin(jumper.bearing) - dy;
 export const jumperTip: Point = [
@@ -1045,7 +1116,7 @@ export const jumperTip: Point = [
 export const jumperAngle = pitchLookup(
   minuteIndex.teeth,
   counterPhase - jumper.bearing,
-  (phase) => jumperRest + jumperContact(phase, seatRadius)
+  (phase) => jumperRest + jumperContact(phase)
 );
 export const pusherSlope = 0.431;
 export const pusherDirection = (side: number): Point => [
@@ -1163,6 +1234,17 @@ export const stopHorn: Point = [
 export const stopHalfThickness = 0.055;
 export const stopFace = Math.acos(0.738119);
 export const settingPivot: Point = [-12.43, 2.12];
+// Both sets of dogs project this far across the joint. The pin and
+// slot dimensions below also set the lost motion before the slide.
+export const selectorFit = {
+  dogReach: 0.047,
+  dogLength: 0.113,
+  stemHalf: 0.2,
+  leverStud: 0.192,
+  followerGap: 0.009,
+  grooveHalf: 0.182,
+  toe: 0.174,
+};
 // Register the exposed yoke and its spring to the two setting wheels.
 // The stem release plunger in the detached rear bridge is separate.
 export const yokePivot: Point = [-9.73, 6.19];
@@ -2835,7 +2917,27 @@ export function fullyWound(clock: Clock) {
   );
 }
 
+// Split at departure from the outgoing side so a long display frame
+// chooses the same gap as a short one. The setting wheel may have moved
+// by more than half a pitch since the user first touched the crown.
 function advanceMovement(clock: Clock, delta: number) {
+  const edge = clock.setting ? leaveWind : leaveSetting;
+  const until = (clock.setting ? edge - clock.lift : clock.lift - edge) * 0.32;
+  if (until >= 0 && until < delta) {
+    if (until > 0) advanceStroke(clock, until);
+    const winding = windingTrain(clock.turns).pinion;
+    const setting = settingTurn(angles(clock).cannon);
+    if (clock.setting)
+      clock.settingSeat =
+        clock.windingSeat + Math.round((winding - setting) / stemPitch);
+    else
+      clock.windingSeat =
+        clock.settingSeat + Math.round((setting - winding) / stemPitch);
+    delta -= until;
+  }
+  advanceStroke(clock, delta);
+}
+function advanceStroke(clock: Clock, delta: number) {
   const runningTime = clock.setting
     ? Math.min(delta, (1 - clock.lift) * 0.32)
     : delta;
@@ -2922,8 +3024,31 @@ function approach(from: number, to: number, step: number) {
   return from + Math.max(-step, Math.min(to - from, step));
 }
 const stemPitch = tau / keyless.slidingLeaves;
-// In the neutral part of the slide neither set of teeth constrains the stem.
-const settingWeight = (lift: number) => ease(lift, 0.21, 0.45);
+// Allow take-up at the stem stud, lever flank and yoke toe, referred
+// to the slide. Use the apothems of the 20-sided pins for the greatest
+// local clearance. These lever ratios estimate axial lost motion. The
+// independent seated profile replay checks the actual gaps on reversal.
+const pinFactor = Math.cos(Math.PI / 20);
+const selectorPlay =
+  (selectorFit.stemHalf - selectorFit.leverStud * pinFactor) *
+    (keyless.selectorTravel / keyless.stemTravel) +
+  (selectorFit.followerGap + yokeReturn.stud * (1 - pinFactor)) *
+    (yokePivot[1] / -yokeReturn.follower[1]) +
+  (selectorFit.grooveHalf - selectorFit.toe * pinFactor);
+// The dogs must part before phase changes. Finish before the two
+// addenda at the setting end can overlap, even on the return stroke.
+const windEdge = 2 * selectorFit.dogReach + selectorPlay;
+const settingEdge =
+  keyless.selectorTravel -
+  (2 * addendum * keyless.settingPair.wheel) / keyless.settingPair.teeth -
+  selectorPlay;
+const settingWeight = (lift: number) =>
+  ease(lift * keyless.selectorTravel, windEdge, settingEdge);
+// Undo the selector's cubic easing to obtain elapsed stroke fractions.
+const strokeAt = (travel: number) =>
+  0.5 - Math.sin(Math.asin(1 - (2 * travel) / keyless.selectorTravel) / 3);
+const leaveWind = strokeAt(windEdge);
+const leaveSetting = strokeAt(settingEdge);
 const settingTurn = (cannon: number) =>
   (cannon * motionWorks[0].leaves) / keyless.slidingLeaves;
 export function selectCrown(clock: Clock, setting: boolean, now: number) {
@@ -2933,21 +3058,9 @@ export function selectCrown(clock: Clock, setting: boolean, now: number) {
   // Reversing a partly completed setting turn must leave the hands
   // exactly where the friction joint reached, without a final jump.
   clock.offsetTarget = clock.offset;
-  // Only choose a new gap while that side contributes nothing to the
-  // stem angle. A reversal partway through the shift retraces the same
-  // teeth even if the running train has crossed a half-pitch boundary.
-  const weight = settingWeight(ease(clock.lift, 0, 1));
-  const winding = windingTrain(clock.turns).pinion;
-  const settingAngle = settingTurn(angles(clock).cannon);
-  if (setting) {
-    clock.settingOrigin = clock.offset;
-    if (weight === 0)
-      clock.settingSeat =
-        clock.windingSeat + Math.round((winding - settingAngle) / stemPitch);
-  } else if (weight === 1) {
-    clock.windingSeat =
-      clock.settingSeat + Math.round((settingAngle - winding) / stemPitch);
-  }
+  // A partial reversal retraces the same gap until a side is
+  // fully selected again. Only advanceMovement chooses a new gap.
+  if (setting) clock.settingOrigin = clock.offset;
   clock.draining = false;
   clock.setting = setting;
 }

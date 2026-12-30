@@ -208,7 +208,9 @@ def measure(scene):
     lip = cannon.bounds[0, 2]
     shoulders = np.r_[front.bounds[:, 2], rear.bounds[0, 2]]
     fractions = (shoulders - lip) / (gear.bounds[0, 2] - lip)
-    widths = [radii(cannon, z)[1] / radius for z in (-4.23, -3.66, -3.02, -2.6)]
+    # The same stations on either loose part, measured from the lip.
+    stations = lip + np.array([0.03, 0.29, 0.64, 0.85]) * (gear.bounds[0, 2] - lip)
+    widths = [radii(cannon, z)[1] / radius for z in stations]
     print(
         "GLB lip, front, waist, rear / tips",
         np.round(widths, 4),

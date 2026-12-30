@@ -49,3 +49,37 @@ The additional sections compare the initial review (`8dbcec6`) with subsequent c
 ![Identical crown pull before and after allowing the released minute jumper to finish](15-hack-carry.png)
 
 ![Ratchet travel and reserve on either side of click capture](16-click.png)
+
+## After the merge of #453
+
+These comparisons use the merged export at `deaa038`. Its files are identical to the reviewed head at `13e827f`. The earlier plates above record the intermediate reconstructions.
+
+### Winding and setting
+
+The left graph shows the same seated axial travel for both clocks. The colored markers show when phase first changes. The right graph shows the extra tooth pitch selected in the original accelerated pull. [Selector replay and limits](../../KEYLESS-REVIEW.md#when-can-the-stem-change-phase)
+
+![Seated slider clearance and measured stem angles for two speeds](17-selector.png)
+
+### Cannon and hand stack
+
+Keep the same opening centre, camera and tooth diameter in the three upper panels. The sections below share the Z scale and show what must move to preserve the sockets. The independent runner fit is adverse. [Measurements, other watches and camera sensitivity](../../CENTER-REVIEW.md)
+
+![Photograph of the loose cannon with matched GLB views and assembled centre sections](18-stack.png)
+
+These two production viewer captures use the minute-hand trace at the cannon step. Both are paused at 256% with the same camera, clock state, lighting and viewport. Only the packed GLB changes. The wheel stays fixed while the socket and hand extend toward the dial.
+
+| Merged #453                                                  | Revised                                                  |
+| ------------------------------------------------------------ | -------------------------------------------------------- |
+| ![Short pipe in the production viewer](21-cannon-before.png) | ![Lengthened pipe at the same zoom](22-cannon-after.png) |
+
+### Minute handoff
+
+The top two sections have the same scale. The lower plots enlarge each crest separately to show the old second climb. The pickup restraint is still undetermined. [Transfer, rocker and spring checks](../../PICKUP-REVIEW.md#one-crest-under-the-jumper)
+
+![Flat and rounded teeth at the same half-step with their jumper lift curves](19-crown.png)
+
+### Hour recorder
+
+The mounting fits the observed screw more closely. The lower locating mark moves farther from its observation. [Independent plate and installed fits](../../HOUR-SWITCH.md)
+
+![Relocation of the spring fixing on the dial side with three held-out landmarks](20-spring.png)

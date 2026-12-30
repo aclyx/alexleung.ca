@@ -2395,6 +2395,23 @@ it("seats the jumper once per tooth and follows the counter back to zero", () =>
   }
 });
 
+it("lifts the minute jumper over one crest with no intermediate seat in either direction", () => {
+  const pitch = tau / minuteIndex.teeth;
+  for (const side of [-1, 1]) {
+    const sweep = Array.from({ length: 513 }, (_, i) =>
+      jumperAngle((side * pitch * i) / 512)
+    );
+    // Spring torque is positive. A second dip past halfway would
+    // require the departing finger to lift the rocker again.
+    for (let i = 1; i <= 512; i++) {
+      if (i <= 256) expect(sweep[i]).toBeLessThan(sweep[i - 1]);
+      else expect(sweep[i]).toBeGreaterThan(sweep[i - 1]);
+    }
+    expect(sweep[0] - sweep[256]).toBeGreaterThan(0.04);
+    expect(sweep[512]).toBeCloseTo(sweep[0], 10);
+  }
+});
+
 it("returns the jumper furthest at the indicated minute from both flanks", () => {
   // A positive spring moment rotates the rocker toward increasing angles.
   // An earlier seat would pull the counter back off the indicated mark.
@@ -2748,6 +2765,54 @@ it("indexes both ends of the sliding pinion after partial wind and reverse setti
     const teeth = (pushed.slidingPinion - pushed.windingPinion) / pitch;
     expect(teeth).toBeCloseTo(Math.round(teeth), 9);
   }
+});
+
+it("keeps the dogs in phase until the seated selector clears the winding teeth", () => {
+  // At 98 ms the driven slider has advanced only 0.09244 mm. Its
+  // dogs still overlap the winding dogs by 0.00156 along the shaft.
+  for (const speed of [0.01, 0.1, 1, 60, 900] satisfies Speed[]) {
+    const c = initialClock(36);
+    c.speed = speed;
+    const start = 145000 / speed;
+    selectCrown(c, true, start);
+    for (let i = 0; i <= 98; i++) {
+      advance(c, start + i);
+      const r = pose(c).axial;
+      expect(r.slidingPinion).toBe(r.windingPinion);
+    }
+  }
+});
+
+it("chooses the nearer gap on leaving each mesh, including skipped frames", () => {
+  // At 900x the setting side moves past a half pitch before separation.
+  // Sample unwrapped angles, since a whole pitch slips past a modulo check.
+  const c = initialClock(36);
+  c.speed = 900;
+  const start = 145000 / c.speed;
+  const pitch = tau / keyless.slidingLeaves;
+  selectCrown(c, true, start);
+  const skipped = { ...c, work: { ...c.work } };
+  advance(skipped, start + 320);
+  const stroke = (from: number) => {
+    let old = pose(c).axial.stem;
+    for (let ms = 1; ms <= 320; ms++) {
+      advance(c, from + ms);
+      const r = pose(c).axial;
+      expect(r.stem).toBe(r.slidingPinion);
+      expect(Math.abs(r.stem - old)).toBeLessThan(pitch / 100);
+      old = r.stem;
+    }
+    expect(pose(skipped).axial.stem).toBeCloseTo(old, 9);
+    expect(c.releases).toBeCloseTo(skipped.releases, 8);
+    return old;
+  };
+  const pulled = stroke(start);
+  // The chosen tooth is one earlier than the tooth facing the stem
+  // at button press, even if one frame spans the whole transfer.
+  expect(pulled - angles(c).cannon).toBeCloseTo(-pitch, 9);
+  for (const clock of [c, skipped]) selectCrown(clock, false, start + 320);
+  advance(skipped, start + 640);
+  expect(stroke(start + 320)).toBeCloseTo(pitch, 9);
 });
 
 it("retraces a partial crown shift when the running train passes half a pitch", () => {

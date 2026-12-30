@@ -20,6 +20,7 @@ import {
   brakeSwing,
   camOutline,
   camTeeth,
+  centerHandRise,
   chronoTeeth,
   chronoTip,
   chronoTooth,
@@ -29,6 +30,7 @@ import {
   clutchSpringRoot,
   clutchSpringToe,
   clutchTravel,
+  counterFlanks,
   counterPhase,
   couplingCenter,
   couplingRadius,
@@ -61,6 +63,7 @@ import {
   returnShape,
   returnStudRadius,
   secondsEdge,
+  shoeShift,
   socketRadius,
   stopTipAt,
   swingRadius,
@@ -1654,8 +1657,18 @@ function wheels() {
     // DTK 19. Step down near three quarters of the distance from
     // the upper pivot, then again to the existing hand socket.
     ring(0, 0, -2.48, 0.21, 0, 4.663, "polish", 0.009, 64);
-    ring(0, 0, -4.104, 0.133, 0, 1.644, "polish", 0.006, 64);
-    disc(0, 0, -4.437, 0.097, 0.351, "polish", 0.004);
+    ring(
+      0,
+      0,
+      -4.104 - centerHandRise,
+      0.133,
+      0,
+      1.644 + centerHandRise,
+      "polish",
+      0.006,
+      64
+    );
+    disc(0, 0, -4.437 - centerHandRise, 0.097, 0.351, "polish", 0.004);
   });
 
   part("counter", 2, p.counter);
@@ -1690,7 +1703,7 @@ function wheels() {
     "gold",
     0,
     counterPhase,
-    { windows: [inset] }
+    { windows: [inset], flanks: counterFlanks }
   );
   const web = new Shape();
   // Leave clearance to the jumper web across the full tooth pitch,
@@ -1737,13 +1750,13 @@ function wheels() {
   // contact. Bring the end down to tooth height with a tapered shoe.
   // Keep the radius used by the follower on its working arc.
   const shoe = new Shape();
-  shoe.absarc(0, 0, jumper.radius, -1.24, 1.24, false);
-  shoe.lineTo(-0.16, 0.142);
-  shoe.lineTo(-0.32, 0.31);
-  shoe.quadraticCurveTo(-0.44, 0.42, -0.48, 0.28);
-  shoe.lineTo(-0.49, -0.17);
-  shoe.quadraticCurveTo(-0.42, -0.41, -0.29, -0.32);
-  shoe.lineTo(-0.16, -0.142);
+  shoe.absarc(0, 0, jumper.radius, -1.14, 1.14, false);
+  // Retain the back of the shoe beneath the registered rocker as
+  // the broader working arc moves its local origin away from the gear.
+  shoe.lineTo(shoeShift - 0.32, 0.31);
+  shoe.quadraticCurveTo(shoeShift - 0.44, 0.42, shoeShift - 0.48, 0.28);
+  shoe.lineTo(shoeShift - 0.49, -0.17);
+  shoe.quadraticCurveTo(shoeShift - 0.42, -0.41, shoeShift - 0.29, -0.32);
   shoe.closePath();
   slab(
     shoe,
@@ -1754,7 +1767,7 @@ function wheels() {
     jx,
     jy,
     jumper.bearing - jumperRest - Math.PI,
-    16
+    64
   );
   disc(...jumper.heel, 2.694, jumper.heelRadius, 0.146, "steel");
   part("minuteLeaf", 2, jumper.root, 0, "counter");

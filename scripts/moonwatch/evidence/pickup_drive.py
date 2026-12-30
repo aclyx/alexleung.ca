@@ -1,7 +1,8 @@
 """Test the limits of a passive drive in the exported runner and pickup.
 
 Run from the repo root with the assembly environment. This is a rigid,
-frictionless counterfactual. No forces or factory fits are measured.
+frictionless counterfactual followed by a separate static friction test.
+No forces, material coefficients or factory fits are measured.
 """
 
 import json
@@ -94,6 +95,67 @@ def seating(scene, frame, stroke):
     return play
 
 
+def drive_faces(scene, frame):
+    # The staff leads the finger under forward load. Seat both corners
+    # against the actual collar planes in the frame of the radial slot.
+    (staff,) = solids(scene, "runner", "steel", "runnerStaff")
+    (collar,) = solids(scene, "finger", "silver")
+    v = staff.vertices[:, :2] @ frame
+    v = v[ConvexHull(v).vertices]
+    angle = stop(collar, v, frame, 1)
+    points = v @ rotation(angle, False)[:2, :2].T
+    planes = bore(collar)
+    normals = planes[:, :2] @ frame
+    slack = -(points @ normals.T + planes[:, 2])
+    assert slack.min() >= -1e-9
+    i, j = np.where(slack < 1e-8)
+    assert len(i) == 2
+    assert np.prod(normals[j, 1]) < -0.99999
+    assert np.all(points[i, 0] * normals[j, 1] > 0.18)
+    return points[i], normals[j]
+
+
+def wrench(point, force):
+    x, y = point
+    u, v = force
+    return np.array([u, v, x * v - y * u])
+
+
+def friction_limit(faces, load):
+    # A planar static test. Represent each Coulomb cone by its two
+    # bounding rays. A positive combination in three dimensions needs
+    # at most three rays, so try each omitted ray in turn. Reactions
+    # must balance both force components AND moment about the staff.
+    points, normals = faces
+    tangents = np.column_stack((-normals[:, 1], normals[:, 0]))
+    direct = np.array([wrench(p, n) for p, n in zip(points, normals)])
+    shear = np.array([wrench(p, n) for p, n in zip(points, tangents)])
+    # Two normals alone cannot support the nose at this angle.
+    scale = np.linalg.lstsq(direct.T, -load, rcond=None)[0]
+    assert np.linalg.norm(scale @ direct + load) > 0.6
+
+    def balances(mu):
+        rays = np.vstack((direct + mu * shear, direct - mu * shear))
+        for omit in range(4):
+            basis = np.delete(rays, omit, axis=0)
+            coeff = np.linalg.solve(basis.T, -load)
+            if coeff.min() >= 0:
+                assert np.linalg.norm(coeff @ basis + load) < 1e-9
+                return True
+        return False
+
+    # Stay below the coefficient that reverses a driving moment.
+    lo, hi = 0, min(direct[:, 2] / abs(shear[:, 2])) * 0.99
+    assert balances(hi)
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        if balances(mid):
+            hi = mid
+        else:
+            lo = mid
+    return hi
+
+
 def check(scene):
     (bar,) = solids(scene, "finger", "chrome")
     (wheel,) = solids(scene, "transfer", "brass")
@@ -144,8 +206,10 @@ def check(scene):
     # Independent trial. Hold only the transfer wheel at each of seven
     # indexed beats. Find the incoming tooth contact with a 1e-7 numerical
     # gap, small enough to recover a stable normal before intersection.
+    faces = drive_faces(scene, frame)
+    limits = []
     forces = []
-    for _, finger, pinion in steps[0]:
+    for _, finger, pinion in steps.reshape(-1, 3):
         teeth.setRotation(rotation(pinion, False))
         assert gap(finger + 0.002) <= 0
         advance = brentq(lambda a, start=finger: gap(start + a) - 1e-7, 0, 0.002)
@@ -162,11 +226,24 @@ def check(scene):
         x, y = b[:2] - center
         moment = y * normal[0] - x * normal[1]
         forces.append([np.degrees(advance), inward, moment])
+        # Counterfactual only. Grant the missing angular registration,
+        # a frictionless nose and a full reaction at the driven flats.
+        local = turn[:2, :2] @ frame
+        load = wrench(a[:2] @ local, normal @ local)
+        limits.append(friction_limit(faces, load))
     probes = np.array(forces)
     assert np.all((probes[:, 0] > 0) & (probes[:, 0] < 0.05))
     assert np.all(probes[:, 1] > 0.60) and np.all(probes[:, 2] < -0.70)
-    print("advance (deg), inward component, transfer arm (mm)")
-    print(np.round(probes, 6))
+    print("First start, advance (deg), inward component, transfer arm (mm)")
+    print(np.round(probes[:7], 6))
+    print("Minimum static coefficient by beat, range across nine starts")
+    bounds = np.array(limits).reshape(9, 7)
+    print(np.round([bounds.min(axis=0), bounds.max(axis=0)], 6))
+    # Once contact is granted, the seven transfers repeat across starts.
+    # The last beat is the limiting load on the centered collar.
+    assert np.ptp(bounds, axis=0).max() < 1e-6
+    assert np.all(bounds[:, :6] < 0.15)
+    assert np.all((bounds[:, 6] > 0.25) & (bounds[:, 6] < 0.26))
 
 
 if __name__ == "__main__":

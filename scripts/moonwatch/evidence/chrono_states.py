@@ -15,6 +15,25 @@ import trimesh
 from chrono_bridge import MODEL, POSES, axis, body, distance, solids
 
 
+def counter_crests(vertices, center, levels):
+    # The counter alone has rounded tops. Require one crest and both
+    # shoulders, independently on each face. The leading and trailing
+    # shoulder must straddle each crest, not just sum to 60 vertices.
+    points = np.unique(vertices, axis=0) - center
+    for z in levels:
+        xy = points[points[:, 2] == z, :2]
+        radii = np.linalg.norm(xy, axis=1)
+        angles = np.arctan2(xy[:, 1], xy[:, 0])
+        crests = np.sort(angles[abs(radii - 2.41500715) < 1e-5])
+        shoulders = angles[abs(radii - 2.37546594) < 1e-5]
+        assert len(crests) == 30 and len(shoulders) == 60
+        assert np.all(abs(np.diff(crests) - tau / 30) < 1e-5)
+        for crest in crests:
+            delta = np.angle(np.exp(1j * (shoulders - crest)))
+            for side in (-1, 1):
+                assert np.count_nonzero(abs(delta - side * 0.02949373) < 1e-5) == 1
+
+
 class Surface:
     def __init__(self, scene, name, material, teeth=None, contact=None):
         self.name = name
@@ -22,18 +41,20 @@ class Surface:
         pieces = list(solids(scene, name, material, contact))
         assert pieces, (name, material, contact)
         if teeth:
-            # Only the rim has a complete array of paired tip corners on
-            # *both* faces. Exclude collars, staffs, rivets and the flyback
-            # spring even if they are in the same material batch.
+            # Require a complete tip array on both faces. Only the
+            # counter has one apex in place of the two corner vertices.
+            corners = teeth if name == "counter" else 2 * teeth
             matches = []
             for part in pieces:
                 xy = part.vertices[:, :2] - self.center[:2]
                 radii = np.linalg.norm(xy, axis=1)
                 tips = np.unique(part.vertices[radii > radii.max() - 1e-5], axis=0)
                 levels, counts = np.unique(tips[:, 2], return_counts=True)
-                if counts.tolist() == [2 * teeth, 2 * teeth]:
+                if counts.tolist() == [corners, corners]:
                     matches.append((part, radii.max(), levels))
             ((rim, self.radius, self.z),) = matches
+            if name == "counter":
+                counter_crests(rim.vertices, self.center, self.z)
             self.pitch = tau / teeth
             pieces = [rim]
         self.mesh = body(

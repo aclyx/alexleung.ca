@@ -15,6 +15,7 @@ import {
   pusherDistance,
   pusherSlope,
   resetFace,
+  selectorFit,
   settingAngle,
   settingJumper,
   settingPhase,
@@ -322,7 +323,10 @@ function winding() {
     // Trap the setting lever stud in a groove. Both shoulders move
     // with the stem, allowing the stud to rock across the annulus.
     const groove = settingPivot[0] + 21.42;
-    for (const d of [groove - 0.34, groove + 0.2])
+    for (const d of [
+      groove - selectorFit.stemHalf - 0.14,
+      groove + selectorFit.stemHalf,
+    ])
       disc(0, 0, d, 0.618, 0.14, "steel");
   });
   const {
@@ -352,7 +356,7 @@ function winding() {
         r * Math.cos(t + f * pitch),
         r * Math.sin(t + f * pitch),
       ]);
-      slab(points, z, 0.113, "polish", 0.001);
+      slab(points, z, selectorFit.dogLength, "polish", 0.001);
     }
   }
   // DTK 42 locates the clutch seam between the winding leaves and
@@ -410,7 +414,11 @@ function winding() {
     slab(web, root - 0.165, 0.17, "brass", 0.004, 0, 0, 0, 24);
     ring(0, 0, root - 0.01, 0.413, 0.35, joint - faceX - root - 0.055, "steel");
     ring(0, 0, joint - faceX - 0.24, 0.763, 0.35, 0.175, "brass");
-    dogs(joint - faceX - 0.066, 0, 0.745);
+    dogs(
+      joint - faceX + selectorFit.dogReach - selectorFit.dogLength,
+      0,
+      0.745
+    );
   });
   section("keyless", "slidingPinion", [slidingAxis, 0], stemZ, "slidingPinion");
   axial(0, () => {
@@ -429,8 +437,8 @@ function winding() {
     // DTK 44 shows comparable end diameters on the long slider.
     // Retain the working groove planes and the square socket while
     // narrowing the two backings and extending the dog end together.
-    const wind = keyless.grooveOffset - 0.182;
-    const setting = keyless.grooveOffset + 0.182;
+    const wind = keyless.grooveOffset - selectorFit.grooveHalf;
+    const setting = keyless.grooveOffset + selectorFit.grooveHalf;
     ring(0, 0, setting, 0.925, 0.35, root + 0.001 - setting, "chrome");
     ring(0, 0, wind - 0.256, 0.45, 0.35, root + 0.161 - wind, "steel");
     // The stop horn swings across the groove as the slider moves.
@@ -475,7 +483,7 @@ function winding() {
       "brushed",
       0.018
     );
-    dogs(shoulder - 0.112, 0.5, 0.897);
+    dogs(joint - slidingAxis - selectorFit.dogReach, 0.5, 0.897);
   });
   section("keyless", "windingWheel", keyless.crownAxis, 0, "windingWheel");
   // The large opposed ports lie roughly along the diameter through
@@ -678,8 +686,8 @@ function winding() {
       [a, b] = contact[Math.min(64, i + 1)];
     const angle = Math.atan2(b - v, a - u) + Math.PI / 2;
     lever.lineTo(
-      x + (stud + 0.009) * Math.cos(angle),
-      y + (stud + 0.009) * Math.sin(angle)
+      x + (stud + selectorFit.followerGap) * Math.cos(angle),
+      y + (stud + selectorFit.followerGap) * Math.sin(angle)
     );
   }
   lever.bezierCurveTo(2.76, 1.907, 1.19, 2.393, 0.492, 2.468);
@@ -688,7 +696,14 @@ function winding() {
   slab(lever, -2.983, 0.16, "steel", 0.003);
   disc(0, 0, -3.046, 0.435, 0.25, "chrome");
   disc(0, 0, -2.8, 0.173, 0.706, "steel");
-  disc(0, -settingPivot[1], -2.91, 0.192, 2.56 + keyless.stemZ, "gold");
+  disc(
+    0,
+    -settingPivot[1],
+    -2.91,
+    selectorFit.leverStud,
+    2.56 + keyless.stemZ,
+    "gold"
+  );
   section("keyless", "yoke", yokePivot, 0, "slidingPinion");
   const blade = new Shape();
   // DTK 43, registered on the eye and the rounded free end. The
@@ -725,7 +740,7 @@ function winding() {
     keyless.slidingAxis + keyless.grooveOffset - yokePivot[0],
     -yokePivot[1],
     -2.6,
-    0.174,
+    selectorFit.toe,
     2.143 + keyless.stemZ,
     "gold"
   );
