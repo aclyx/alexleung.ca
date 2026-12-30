@@ -1,5 +1,7 @@
 # Will the pickup recover before the next minute?
 
+[The phase and reset comparison](PICKUP-CLOCK.md) tests these crest positions against the service views and four initial positions of the runner web.
+
 **On the measured model a forward turn can restore extension under a trial pressure law.** A stationary reset can leave the collar almost fully withdrawn. The calculations below follow it from there, including the moment it changes from one driving corner to two. The same loading assumptions can carry a small positive force through the next counter lift. The concealed source of that pressure, the counter's starting angle and the entering tooth are still unresolved.
 
 The [displayed contact test](PICKUP-REVIEW.md) holds both hands at the animated positions. The [sliding solution](PICKUP-LAP.md#could-the-web-stick-to-the-heart-before-taking-up-its-flats) allows an individual phase offset per start and demands large hub friction. Here let the teeth determine the counter angle instead. Distances are in model mm. Sweep angle means staff rotation. Pickup angle lags the staff by 0.09516° when fully seated on the advancing flats.

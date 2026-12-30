@@ -19,8 +19,9 @@ from pickup_chain import PROGRAM, read, seat
 from pickup_crest import collar_bounds, register
 from pickup_lap import extension, load_at
 from pickup_nine import CAPTURE
-from pickup_port import angle, ray, runner, sample, transfer
+from pickup_port import angle, port, ray, runner, sample, transfer
 from pickup_seat import slide_axis
+from pickup_shoulder import landmarks, radius
 from PIL import Image
 from scipy.optimize import brentq, least_squares
 
@@ -76,6 +77,44 @@ def fit(obs, n, corr, idx):
     return v[:2], v[2:], np.median(np.linalg.norm(residual(v).reshape(-1, 2), axis=1))
 
 
+def radial_reach(scene, red, center, corr, held):
+    """Reinstate actual wheel centers and depths after the phase-only fit."""
+    web, rib = sorted(solids(scene, "runner", "brass"), key=radius, reverse=True)
+    (wheel,) = solids(scene, "transfer", "brass")
+    axle = axis(scene, "transfer")
+    limit = np.max(np.linalg.norm(wheel.vertices[:, :2] - axle, axis=1))
+    baseline = corr @ np.array([255, 38])
+    x = -baseline / np.linalg.norm(baseline)
+    y = np.array([x[1], -x[0]])
+    xy = axle @ np.stack([x, y])
+    slope = np.sqrt(corr[1, 1] ** 2 - 1)
+    marks = np.array([port(red, level, corr) for level in (100, 120, 145, 165)])
+    scales = np.linalg.norm((marks - center) @ corr.T, axis=1) / landmarks(web, rib)[1]
+    staff = np.linalg.norm(baseline) / np.linalg.norm(axis(scene, "counter"))
+    print("Port and staff scales", scales, staff)
+    top = web.bounds[1, 2] - wheel.bounds[1, 2]
+    # Place the fitted center on the top or bottom of the toothed web.
+    # In the last trial give the two gears their opposed installed play.
+    # Both upper jewels are absent in the photo. These are sensitivities
+    # around the installed geometry, not bounds on the lifted parts.
+    for depth in (top, top - web.extents[2], top - web.extents[2] - 0.040836 - 0.040):
+        for scale in (scales.min(), scales.max(), staff):
+            points = (held - center) @ corr.T / scale
+            dz = points - xy - [0, slope * depth]
+            # Every point of the gear below this cut projects still
+            # farther down. Fill the disk to include every tooth angle.
+            assert dz[:, :, 1].max() < 0
+            miss = np.linalg.norm(dz, axis=2) - limit
+            print(
+                "Depth, scale, two closest radial misses",
+                depth,
+                scale,
+                miss.min(axis=0),
+            )
+            if depth == top:
+                assert miss.min() > 0.065
+
+
 def registration(path, scene):
     assert (
         sha256(path.read_bytes()).hexdigest()
@@ -83,17 +122,19 @@ def registration(path, scene):
     )
     rgb = np.array(Image.open(path).convert("RGB"), float)
     red, _, blue = rgb.transpose(2, 0, 1)
-    _, corr = runner(red)
+    center, corr = runner(red)
     a = angle(corr @ np.array([539 - 284, 222 - 184]))
     tip = phase(scene, "transfer", "brass", 20) % 18
     tooth = phase(scene, "counter", "gold", 30) % 12
     print("Axis bearing, measured GLB phases", a, tip, tooth)
+    marks = []
     tt = []
     cc = []
     for cut, gold, band in product(
         (110, 130, 150, 170), (35, 50, 65), (0.015, 0.02, 0.025)
     ):
         _, o, _, u = transfer(red, red - blue, cut, gold, band)
+        marks.append(o[12:14])
         p, c, res = fit(o[u], 20, corr, np.where(u)[0])
         error = []
         for offset in (0, 2):
@@ -126,7 +167,7 @@ def registration(path, scene):
     # estimates. Require that the sign survives changing the camera axis.
     assert t[:, 0].min() + delta.min() > 1.0 and m[:, 0].max() + delta.max() < 0
     assert np.all(np.median(t[:, 6:], axis=0) < np.median(t[:, 4:6], axis=0))
-    return t, m
+    radial_reach(scene, red, center, corr, np.array(marks))
 
 
 def check(scene):

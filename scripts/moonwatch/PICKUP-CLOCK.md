@@ -11,6 +11,22 @@ There is evidence for a small change in the angular position of the transfer tee
 
 These are sensitivities to image processing on one compressed frame. They do not include a full camera calibration, optical distortion, gearing backlash, the precise seating of the hammer or the height of the edges catching the light. The loose transfer in dtK 19 can help with profile but supplies no phase at rest.
 
+### Can either spot actually fall on the exported transfer?
+
+The small residuals above allow the fitted centers and radii to move. Restore the two model axes and the measured depth of each rim. Let a full disk of radius 1.65366 mm replace the transfer, so every rotation of all its teeth is included. The two held-out gold points are above the disk center in the rectified frame. The highest cut of the transfer is the most favorable. Moving farther down the staff only increases the miss.
+
+Use the local ellipse correction and the roll from the two staffs. Compare scale from the port distance (38.92–39.01 px per model mm) with scale from the staffs (38.21). The table gives the smallest radial shortfall separately over all 36 image fits at the staff scale, which gives these points the greatest reach. Negative means the projection is inside the generous disk.
+
+| Depth from assumed rim registration plane to top of transfer | First point | Second point |
+| ------------------------------------------------------------ | ----------: | -----------: |
+| 0.320 mm, top of web at drawn heights                        |     0.07723 |      0.06908 |
+| 0.218 mm, bottom of web at drawn heights                     |     0.04588 |      0.02455 |
+| 0.13716 mm, bottom with full opposed endshake                |     0.02198 |     −0.01025 |
+
+At the lower end of the port scale, even that last trial gives 0.06360 and 0.03115 mm shortfall. The test ignores obstruction by the port wall, finger, posts and backing. Neither rotating the transfer nor adjusting the hole can move a point beyond this disk.
+
+This is a discrepancy under the selected camera. At the most favorable settings the first gap is less than a pixel. The upper bridge is off in this frame, so installed endshake is a sensitivity test. The limits do not apply to a tilted loose arbor. A head-on image with a scale followed by the same view with the bridge lifted could separate axis position, seating depth and tooth radius. Enlarging the teeth solely to span this projected gap would also change the mesh and the clearance on reset.
+
 ### A check on the exposed flanks
 
 [Read the first harmonic](evidence/counter_bearing.py) of the yellow surface within each exposed tooth sector. Keep the windows fixed at the original GLB phases and use radii from 88–95%, 90–97% or 92–98% of the approximate tip circle. Repeat with three color measures. Refit the center for each proposed phase on alternating teeth and score the others, then swap. Each entry below is the median of nine held-out median absolute errors in degrees, using the full three-point calibration for the two installed views.
