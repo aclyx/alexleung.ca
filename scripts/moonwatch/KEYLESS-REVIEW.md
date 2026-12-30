@@ -108,7 +108,24 @@ Holding the same rim phase, sample the sliding pinion every 1/360 of one dog pit
 
 The journal can also float. At Z −1.03, a disk of radius 0.20840 fits inside the journal and a disk of radius 0.218995 contains the bore. Allowing for section rounding gives a conservative upper bound of 0.0105931 on translation with the journal parallel to Z. Moving the post to favour one contact can cost reach at the other.
 
-The check divides the rotation from 0.03 rad before winding to 0.03 rad beyond setting into 1,500 intervals. It bounds vertex motion by arc length on each side of the midpoint. For simultaneous contact, the signed shoulder separation of some blade triangle and the tip separation along the face normal must both be nonpositive. Write these lower bounds as `f + u·d` and `g − n·d` for a common post shift `d`. For any nonnegative weight `w`, contact therefore requires `f + w g ≤ |u − w n| |d|`. Either the rim alone excludes an interval or, for every candidate triangle, at least one supporting plane violates this inequality with `w` equal to 0 or 0.55. The second weight approximates the ratio of contact speeds. The smallest violation over the remaining intervals is 0.00253. This excludes simultaneous drive and rim contact throughout that arc with the slider at or behind its nominal setting position and on its assigned axis, for any pinion roll or balance phase. Post tilt, radial motion of the pinion and elastic deformation remain untested.
+The check divides the rotation from 0.03 rad before winding to 0.03 rad beyond setting into 1,500 intervals. It bounds vertex motion by arc length on each side of the midpoint. For simultaneous contact, the signed shoulder separation of some blade triangle and the tip separation along the face normal must both be nonpositive. Write these lower bounds as `f + u·d` and `g − n·d` for a common post shift `d`. For any nonnegative weight `w`, contact therefore requires `f + w g ≤ |u − w n| |d|`. Either the rim alone excludes an interval or, for every candidate triangle, at least one supporting plane violates this inequality with `w` equal to 0 or 0.55. The second weight approximates the ratio of contact speeds. The smallest violation over the remaining intervals is 0.00253. This excludes simultaneous drive and rim contact throughout that arc with the slider at or behind its nominal setting position and on its assigned axis, for any pinion roll or balance phase. That result assumes a vertical post. The following check tests tilt. Radial motion of the pinion and elastic deformation remain untested.
+
+### Could the post lean far enough?
+
+Keep the centre of the journal section at its original height Z −1.030 and allow it to shift sideways in the bore. An oblique section of the straight journal only expands along the direction of tilt. Both bevels stay outside that cut. A horizontal slice of the exported plate at Z −1.00001 contains the whole annulus under the boss from radius 0.26 to 0.39. Since the bottom face of the boss is at −0.993, its low side must meet this support by **1.22741°** of tilt, whatever the direction.
+
+The `--tilt` check uses the slider reached by the complete linkage on the first full pull, X −8.288811. Divide the same yaw range into 4,000 intervals. For a vertex with horizontal offset `r` and height `h` from the journal centre, leaning through angle `a` towards unit vector `e` adds the horizontal displacement `h sin(a) e − (1 − cos(a)) (r·e) e`. Bound the first term for the same tilt at both contacts. For the second, the extrema of `(r·e)(u·e)` along a separating direction `u` are `(r·u ± |r||u|)/2`. Apply the yaw bounds to both terms. For each candidate triangle at least one weighted separation exceeds zero, with the smallest margin 0.000286. This excludes simultaneous shoulder and rim contact over those angles at that slider X or farther back, for any roll and rim phase. The margin is a bound on a combination of gaps.
+
+Changing either the slider travel or the post height gives a different result. These two **geometric examples** use the actual pulled balance phase. Turn the stop until the horn seats against the pulling shoulder, then vary tilt and reseat the horn until the exported rim and tip touch within 0.0000002. Azimuth is measured from +Y towards +X. Both examples clear the opposite shoulder, groove floor, plate and bridge.
+
+| Slider           |  Lift | Azimuth | Tilt to rim | Nearest plate gap |
+| ---------------- | ----: | ------: | ----------: | ----------------: |
+| Centred playback |     0 |     40° |    0.51337° |           0.00407 |
+| Coupled linkage  | 0.006 |     20° |    1.82775° |           0.00247 |
+
+Neither example seats the bearing. Even granting a single arbitrary support force anywhere on the post or its boss, the two measured contact normals cannot balance in these poses. Normalize the sum of the horn and rim force magnitudes to one. The resultant force then has magnitude at most one. Minimize the norm of the corresponding weighted sum of their moments about the journal centre. The required arms are at least 0.8628 and 0.8082 respectively. The farthest point on the whole post and boss lies only 0.464 away.
+
+This last calculation tests two pairs of nearest-point normals under static, frictionless contact. Distributed reactions, other active faces, a measured axial constraint or bending of the blade could change it. A loaded side view resolving the post shoulders, plate and upright during a full pull and reversal would distinguish these alternatives. The axial lift and tilt in the examples are experimental inputs only.
 
 ### What would the return stroke do?
 
@@ -140,7 +157,7 @@ python scripts/moonwatch/evidence/stop_joint.py
 python scripts/moonwatch/evidence/stop_blade.py
 python scripts/moonwatch/evidence/keyless_contact.py
 python scripts/moonwatch/evidence/groove_sweep.py
-python scripts/moonwatch/evidence/stop_drive.py --offset
+python scripts/moonwatch/evidence/stop_drive.py --offset --tilt
 python scripts/moonwatch/evidence/stop_horn.py
 python scripts/moonwatch/evidence/selector.py
 python scripts/moonwatch/evidence/assembly.py

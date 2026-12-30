@@ -2,7 +2,8 @@
 
 Require assembly.py dependencies, SciPy and Shapely. Use the selector's actual
 pinion roll, crown travel, balance phase and gear angles. Recompute the other
-coordinates by seating the exported parts. No solution for forces is implied.
+coordinates by seating the exported parts. Pass --tilt to test the rigid post
+and two counterexamples. No general solution for the forces is implied.
 """
 
 import argparse
@@ -17,6 +18,7 @@ from assembly import MODEL, shape
 from groove_sweep import shoulder
 from keyless_contact import gap, groove_surfaces, pieces
 from scipy.optimize import brentq
+from scipy.spatial.transform import Rotation
 from shapely.geometry import MultiPoint, Point
 from shapely.ops import polygonize
 
@@ -88,7 +90,41 @@ def journal_limit(scene, pivot):
     return hole - journal + 2e-6
 
 
-def check_float(scene, meshes, pivot, axis, radius, end, center, cone):
+def tilt_limit(scene, pivot, play):
+    """Tilt about the bore section at Z −1.03 with no axial lift."""
+    # A continuous path from the installed state must cross this thin
+    # horizontal section of plate just below the boss to tilt any further.
+    z = -1.00001
+    ring = Point(0, 0).buffer(0.4).difference(Point(0, 0).buffer(0.25))
+    support = False
+    for mesh in pieces(scene, "plate"):
+        if mesh.bounds[0, 2] < z < mesh.bounds[1, 2]:
+            cut = trimesh.intersections.mesh_plane(mesh, [0, 0, 1], [0, 0, z])
+            lines = (cut - pivot)[:, :, :2].round(6).tolist()
+            support |= any(poly.contains(ring) for poly in polygonize(lines))
+    assert support
+    parts = list(pieces(scene, "balanceStop"))
+    (boss,) = [m for m in parts if 0.6 < m.extents[0] < 0.7]
+    bottom = boss.bounds[0, 2]
+    foot = boss.vertices[boss.vertices[:, 2] == bottom, :2] - pivot[:2]
+    inner = MultiPoint(foot).convex_hull.exterior.distance(Point(0, 0))
+    # The low side drops by at least inner * sin(tilt). The centre
+    # itself can only drop because it is above the pivot section.
+    sine = (bottom - z + 1e-6) / inner
+    assert sine < 0.022 and play < 0.011
+    # At this limit the low corner is strictly inside the checked ring.
+    assert inner > 0.32 and np.linalg.norm(foot, axis=1).max() < 0.34
+    # An oblique cut through a straight journal expands its section
+    # along the tilt direction. Ensure it cannot reach either bevel.
+    (journal,) = [m for m in parts if m.bounds[0, 2] < -1]
+    a, b = np.unique(journal.vertices[:, 2])[1:-1]
+    radius = np.linalg.norm(journal.vertices[:, :2] - pivot[:2], axis=1).max()
+    assert radius * np.tan(np.arcsin(sine)) < min(-1.03 - a, b + 1.03)
+    print("Upper tilt limit without lift (degrees)", np.degrees(np.arcsin(sine)))
+    return sine
+
+
+def check_float(scene, meshes, pivot, axis, radius, end, center, cone, tilt=False):
     """Can lateral journal play close both contacts anywhere in the stroke?"""
     play = journal_limit(scene, pivot)
     blade = meshes["balanceStop"]["horn"]
@@ -103,31 +139,57 @@ def check_float(scene, meshes, pivot, axis, radius, end, center, cone):
     n *= np.sign(n @ (axis - pivot)[:2])
     # Include the free-play probes on each end. Bound each vertex's
     # departure from the midpoint by its arc length in that half bin.
-    edges = np.linspace(-0.03, end + 0.03, 1501)
+    sine = tilt_limit(scene, pivot, play) if tilt else 0
+    shrink = 1 - np.sqrt(1 - sine**2)
+    edges = np.linspace(-0.03, end + 0.03, 4001 if tilt else 1501)
     half = (edges[1] - edges[0]) / 2
-    dh = np.linalg.norm(v[:, :2], axis=1) * half
-    dt = np.linalg.norm(tip[:, :2], axis=1) * half
+    rh = np.linalg.norm(v[:, :2], axis=1)
+    rt = np.linalg.norm(tip[:, :2], axis=1)
+    dh, dt = rh * half, rt * half
+    hh, ht = v[:, 2] + 1.03, tip[:, 2] + 1.03
+    dy = dh + shrink * rh + sine * abs(hh)
+    # Refine the supporting planes near the working edge of the flare.
+    # Any of these nonnegative weights gives a valid separation test.
+    slopes = np.linspace(0, 1, 11)
+    if tilt:
+        slopes = np.append(slopes, [0.12, 0.13, 0.14])
+    supports = []
+    for t in slopes:
+        u = np.array([1, t * slope])
+        b = (1 - t) * plane + t * intercept
+        for weight in (0, 0.58 if tilt else 0.55):
+            # Bound positive combinations for a common translation and
+            # tilt. The norm is convex in the two lever heights.
+            loss = play * np.linalg.norm(u - weight * n)
+            if tilt:
+                loss = loss + sine * np.maximum.reduce(
+                    [
+                        np.linalg.norm(hh[:, None] * u - weight * z * n, axis=1)
+                        for z in (ht.min(), ht.max())
+                    ]
+                )
+            supports.append((u, b, weight, loss))
     results = []
     for angle in edges[:-1] + half:
         rot = turn(angle).T
-        g = (((axis - pivot) - tip @ rot)[:, :2] @ n - radius - dt).min()
-        if g > play:
+        # For tilt toward horizontal unit e the extra displacement is
+        # h sin(a) e − (1−cos(a))(r·e)e. The extrema of (r·e)(u·e)
+        # over e are (r·u ± |r||u|)/2. Include yaw error in both terms.
+        proj = (tip @ rot)[:, :2] @ n
+        g = (
+            (axis - pivot)[:2] @ n - proj - radius - dt + shrink * (proj - dt - rt) / 2
+        ).min()
+        if g > play + sine * np.max(abs(ht)):
             continue
-        q = v @ rot + pivot - center
-        faces = blade.faces[
-            (q[blade.faces, 1] - dh[blade.faces]).min(axis=1) <= extent + play
-        ]
+        r = (v @ rot)[:, :2]
+        q = r + pivot[:2] - center[:2]
+        faces = blade.faces[(q[:, 1] - dy)[blade.faces].min(axis=1) <= extent + play]
         bounds = []
-        for t in np.linspace(0, 1, 11):
-            u = np.array([1, t * slope])
-            b = (1 - t) * plane + t * intercept
-            f = (q[:, :2] @ u + b - dh * np.linalg.norm(u))[faces].min(axis=1)
-            # Contacts require f + u.d <= 0 AND g - n.d <= 0 for
-            # the same post translation d. Positive combinations must
-            # also be non-positive. Choose a weight near horn / tip
-            # axial speeds. This cannot create a false separation.
-            for weight in (0, 0.55):
-                bounds.append(f + weight * g - play * np.linalg.norm(u - weight * n))
+        for u, b, weight, loss in supports:
+            norm = np.linalg.norm(u)
+            f = q @ u + b - dh * norm - shrink * (r @ u + (rh + dh) * norm) / 2
+            bound = f + weight * g - loss
+            bounds.append(bound[faces].min(axis=1))
         results.append(np.max(bounds, axis=0).min())
     print(
         "Post float upper bound and minimum separation certificate", play, min(results)
@@ -135,7 +197,7 @@ def check_float(scene, meshes, pivot, axis, radius, end, center, cone):
     assert min(results) > 0
 
 
-def check(scene, poses, replay=None):
+def check(scene, poses, replay=None, tilt=False):
     meshes = components(scene)
     origin = {g: scene.graph[g][0][:3, 3] for g in meshes}
     bodies = {
@@ -164,14 +226,14 @@ def check(scene, poses, replay=None):
     def slide(name, x):
         bodies[name].setTranslation(np.array([x, *origin["slidingPinion"][1:]]))
 
-    def seat(name, target, start, step):
+    def seat(name, target, start, step, rotate=turn):
         # Bracket the adjacent flank in a small angular or axial window
         # around the viewer pose. Keep the free endpoint of each bracket.
         def clear(q):
             if name in meshes["slidingPinion"]:
                 slide(name, q)
             else:
-                bodies[name].setRotation(turn(q))
+                bodies[name].setRotation(rotate(q))
             return (
                 fcl.collide(
                     bodies[name],
@@ -268,15 +330,20 @@ def check(scene, poses, replay=None):
             c, s = np.cos(phase), np.sin(phase)
             for name in ("slider", "winding"):
                 bodies[name].setRotation(np.array([[1, 0, 0], [0, c, -s], [0, s, c]]))
-            bodies["settingGear"].setRotation(turn(
-                pulled["rotation"]["settingGear"] - delta * 12 / 14
-            ))
+            bodies["settingGear"].setRotation(
+                turn(pulled["rotation"]["settingGear"] - delta * 12 / 14)
+            )
             slide("slider", x)
             assert distance("slider", "settingGear") > 0
             limit = seat("winding", "horn", x, 0.025)
             slide("slider", limit)
-            stops.append([limit - x, distance("toe", "winding"),
-                          distance("slider", "settingGear")])
+            stops.append(
+                [
+                    limit - x,
+                    distance("toe", "winding"),
+                    distance("slider", "settingGear"),
+                ]
+            )
         stops = np.array(stops)
         print("Required overtravel", stops[:, 0].min(), stops[:, 0].max())
         print("Toe and setting wheel interference", (stops[:, 1:] <= 0).sum(axis=0))
@@ -402,6 +469,86 @@ def check(scene, poses, replay=None):
         print("First lever, pinion and stop movement (ms)", onset)
         assert 0 < onset[0] <= onset[1] <= onset[2]
 
+    if not tilt:
+        return
+
+    position(pulled)
+    nominal = pulled["translation"]["slidingPinion"][0]
+    coupled = rows[poses.index(pulled), 3]
+    check_float(
+        scene, meshes, pivot, axis, radius, angle, [coupled, *base[1:]], cone, tilt=True
+    )
+
+    # Falsify stronger claims by finding contacts once one condition
+    # at a time is removed. These configurations prescribe the tilt.
+    for group in ("plate", "bridge", "balanceStop"):
+        mesh = trimesh.util.concatenate(list(pieces(scene, group)))
+        ref = pivot if group == "balanceStop" else np.zeros(3)
+        bodies[group] = fcl.CollisionObject(shape(mesh.vertices - ref, mesh.faces))
+
+    # Grant an arbitrary point reaction anywhere on the post or
+    # its boss. Compare its available arm to the minimum moment from
+    # the two measured contact normals per unit sum of their forces.
+    post = [m for m in pieces(scene, "balanceStop") if m.extents[0] < 0.7]
+    origin_z = np.array([0, 0, -1.03])
+    arm = np.linalg.norm(
+        trimesh.util.concatenate(post).vertices - pivot - origin_z, axis=1
+    ).max()
+
+    def witness(x, lift, azimuth):
+        for name in meshes["slidingPinion"]:
+            slide(name, x)
+        az = np.radians(azimuth)
+        direction = np.array([-np.cos(az), np.sin(az), 0])
+
+        def reaches_rim(beta):
+            lean = Rotation.from_rotvec(beta * direction).as_matrix()
+            shift = pivot + origin_z - lean @ origin_z + [0, 0, lift]
+            bodies["horn"].setTranslation(shift)
+            yaw = seat("horn", "winding", angle, -0.03, lambda a: lean @ turn(a))
+            for part in ("tip", "balanceStop"):
+                bodies[part].setRotation(lean @ turn(yaw))
+                bodies[part].setTranslation(shift)
+            return distance("tip", "balance") <= 0
+
+        lo, hi = 0, 0.04
+        assert not reaches_rim(lo) and reaches_rim(hi)
+        for _ in range(25):
+            mid = (lo + hi) / 2
+            if reaches_rim(mid):
+                hi = mid
+            else:
+                lo = mid
+        assert not reaches_rim(lo) and distance("tip", "balance") < 2e-7
+        for part in ("plate", "bridge", "setting", "floor"):
+            assert distance("balanceStop", part) > 0
+        print(
+            "Slider X, lift, tilt (degrees), unsupported gap to plate",
+            x,
+            lift,
+            np.degrees(lo),
+            distance("balanceStop", "plate"),
+        )
+
+        def moment(part, other):
+            result = fcl.DistanceResult()
+            request = fcl.DistanceRequest(enable_nearest_points=True)
+            gap = fcl.distance(bodies[part], bodies[other], request, result)
+            assert 0 < gap < 2e-7
+            a, b = result.nearest_points
+            normal = (a - b) / np.linalg.norm(a - b)
+            return np.cross(a - pivot - origin_z - [0, 0, lift], normal)
+
+        horn = moment("horn", "winding")
+        delta = moment("tip", "balance") - horn
+        ratio = np.clip(-(horn @ delta) / (delta @ delta), 0, 1)
+        required = np.linalg.norm(horn + ratio * delta)
+        print("Minimum arm for those normals and maximum post radius", required, arm)
+        assert required > arm
+
+    witness(nominal, 0, 40)
+    witness(coupled, 0.006, 20)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -410,11 +557,14 @@ if __name__ == "__main__":
         action="store_true",
         help="repeat at 145 seconds and probe 360 overtravel phases",
     )
+    parser.add_argument(
+        "--tilt", action="store_true", help="test tilt with and without axial lift"
+    )
     args = parser.parse_args()
     script = Path(__file__).with_name("selector_reversals.mjs")
     poses = json.loads(subprocess.check_output(["node", script, "--drive"]))
     scene = trimesh.load_scene(MODEL, process=False)
-    check(scene, poses)
+    check(scene, poses, tilt=args.tilt)
     if args.offset:
         replay = json.loads(
             subprocess.check_output(["node", script, "--drive", "--offset"])
