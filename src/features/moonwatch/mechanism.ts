@@ -110,7 +110,7 @@ export const pivots = {
 // Rectified dial reference. The distance from the center to a register
 // is 93.7 image pixels. Use one scale on both sides of the sapphire.
 export const dialScale = pivots.fourth[0] / 93.7;
-// DTK 5 loose-part length fit (STACK-HEIGHT). The three receivers
+// DTK 5 loose-part length fit (CENTER-REVIEW). The three receivers
 // retain their relative heights, so the hour pipe and central runner
 // share the extra reach of the cannon toward the crystal (-Z).
 export const centerHandRise = 1.35;

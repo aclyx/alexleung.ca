@@ -2770,7 +2770,7 @@ it("indexes both ends of the sliding pinion after partial wind and reverse setti
 it("keeps the dogs in phase until the seated selector clears the winding teeth", () => {
   // At 98 ms the driven slider has advanced only 0.09244 mm. Its
   // dogs still overlap the winding dogs by 0.00156 along the shaft.
-  for (const speed of [1, 60, 900] as const) {
+  for (const speed of [0.01, 0.1, 1, 60, 900] satisfies Speed[]) {
     const c = initialClock(36);
     c.speed = speed;
     const start = 145000 / speed;
@@ -2791,7 +2791,7 @@ it("chooses the nearer gap on leaving each mesh, including skipped frames", () =
   const start = 145000 / c.speed;
   const pitch = tau / keyless.slidingLeaves;
   selectCrown(c, true, start);
-  const skipped = { ...c };
+  const skipped = { ...c, work: { ...c.work } };
   advance(skipped, start + 320);
   const stroke = (from: number) => {
     let old = pose(c).axial.stem;
