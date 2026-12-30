@@ -74,6 +74,7 @@ def check_fold(blank, tip):
     sheet.merge_vertices()
     assert sheet.is_volume and sheet.euler_number == 2 and sheet.body_count == 1
     print("stop fold shared section", area)
+    return np.mean(list(common), axis=0)
 
 
 def check_root(label, pin, blade):
@@ -348,7 +349,7 @@ def check(path, old_toe, rigid_return=False):
     (tip,) = [m for m in stop if m.bounds[1, 2] > 1]
     blank.merge_vertices()
     assert blank.is_volume and len(blank.split()) == 1
-    check_fold(blank, tip)
+    fold = check_fold(blank, tip)
     assert np.allclose(tip.bounds[:, 2], [-0.920, 1.700], atol=1e-5)
     assert np.allclose(blank.bounds[:, 2], [-0.920, -0.810], atol=1e-5)
     check_root("stop journal", journal, blank)
@@ -376,7 +377,14 @@ def check(path, old_toe, rigid_return=False):
     top = tip.vertices[tip.vertices[:, 2] > 1.65, :2]
     contour = np.unique(np.round(top, 6), axis=0)
     _, axes = np.linalg.eigh(np.cov(contour.T))
-    assert np.allclose(np.ptp(contour @ axes, axis=0), [0.110, 0.454], atol=1e-5)
+    assert np.allclose(np.ptp(contour @ axes, axis=0), [0.110, 0.600], atol=1e-5)
+    # The tongue broadens on the trailing side only. Check its station
+    # from the shared root so a symmetric widening cannot pass.
+    normal = axes[:, 0] * np.sign((contour.mean(axis=0) - fold[:2]) @ axes[:, 0])
+    across = np.array([-normal[1], normal[0]])
+    reach = (contour - fold[:2]) @ across
+    assert np.allclose([reach.min(), reach.max()], [-0.123, 0.477], atol=1e-5)
+    print("stop tongue width and leading edge", np.ptp(reach), reach.max())
     obj = {key: value for key, (_, value) in parts.items()}
     ranges = defaultdict(list)
     phases = defaultdict(list)

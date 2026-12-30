@@ -791,6 +791,7 @@ function winding() {
   const bottom = -0.92,
     thickness = 2 * stopHalfThickness,
     width = 0.454,
+    tongueWidth = 0.6,
     edge = 0.007,
     halfFlat = width / 2 - edge;
   const sx = halfFlat * Math.sin(face),
@@ -889,10 +890,15 @@ function winding() {
       Math.max(0, z - pos.getZ(i))
     );
     const u = pos.getX(i),
-      v = pos.getY(i) + halfFlat + (inset * angle) / (Math.PI / 2);
+      side = pos.getY(i) + halfFlat;
     if (u <= edge) {
-      join(pos, i, v, pos.getZ(i), Math.abs(v) < halfFlat + edge / 2);
+      join(pos, i, side, pos.getZ(i), Math.abs(side) < halfFlat + edge / 2);
     } else {
+      // The loose DTK 35 tongue spans about 40 px at 66.6 px/mm.
+      // Widen toward the short edge in both views. The flare through
+      // the bend is inferred. Preserve the leading rim contact edge.
+      const flare = side < 0 ? tongueWidth - width : 0;
+      const v = side + ((inset - flare) * angle) / (Math.PI / 2);
       pos.setXY(
         i,
         x + u * Math.cos(face) - v * Math.sin(face),
