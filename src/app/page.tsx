@@ -21,7 +21,7 @@ import { buildPageMetadata, buildProfilePageSchema } from "@/lib/seo";
 
 const title = "Alex Leung | Software Engineer and Writer";
 const description =
-  "Alex Leung built his personal site to feel like a classic Macintosh desktop. Browse his writing and photos, or try his tools and games.";
+  "Hi, I’m Alex Leung. This is my take on a classic Mac desktop. Poke around and you’ll find my writing, photos, tools, and games.";
 const path = "/";
 
 export const metadata: Metadata = buildPageMetadata({

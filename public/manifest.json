@@ -1,8 +1,8 @@
 {
   "id": "https://alexleung.ca/",
   "short_name": "Alex Leung",
-  "name": "Alex Leung - Software Engineering and Writing",
-  "description": "Alex Leung's personal website, with essays, notes, browser tools, a Now page, and ways to get in touch.",
+  "name": "Alex Leung’s Desktop",
+  "description": "Read an essay alongside a simulator, flip through photo albums, or play a game on a desktop inspired by the classic Mac.",
   "lang": "en",
   "icons": [
     {
@@ -73,7 +73,7 @@
     {
       "name": "Writing",
       "short_name": "Writing",
-      "description": "Read Alex Leung's essays and notes",
+      "description": "Read Alex Leung’s essays and notes",
       "url": "/blog/",
       "icons": [
         {
@@ -83,7 +83,7 @@
       ]
     },
     {
-      "name": "What I'm Doing Now",
+      "name": "What I’m Doing Now",
       "short_name": "Now",
       "description": "Current reading and personal updates from Alex Leung",
       "url": "/now/",
@@ -101,7 +101,7 @@
       "sizes": "1440x900",
       "type": "image/webp",
       "form_factor": "wide",
-      "label": "Alex Leung's personal website and writing archive"
+      "label": "Alex Leung’s blue desktop with Writing, About Alex, and Preview open"
     }
   ]
 }
