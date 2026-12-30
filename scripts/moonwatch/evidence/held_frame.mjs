@@ -52,7 +52,7 @@ try {
   });
   await page.goto("https://moonwatch.test/");
   page.on("pageerror", (e) => console.error(e));
-  const { results, selector } = await page.evaluate(async (urls) => {
+  const { results, selector, resets } = await page.evaluate(async (urls) => {
     const { mount } = await import(urls.viewer);
     const { initialView } = await import(urls.parts);
     const { advance, initialClock, pose, push, selectCrown, tau } =
@@ -148,8 +148,64 @@ try {
     selectCrown(held, true, 241);
     const reversed = inspect(242);
     const repeated = inspect(242);
+    // Stop partway through the minute change. Skip the entire 240 ms
+    // reset between frames. The last stroke, carry and train release
+    // are identical, but the recorder and hammer need to return to zero.
+    function skipReset(depleted, restart) {
+      const c = depleted ? initialClock(59 / 3600) : initialClock();
+      push(c, "toggle", 0);
+      advance(c, 59000);
+      if (!depleted) c.paused = true;
+      push(c, "toggle", 59000);
+      const rear = { ...initialView, section: "chronograph" };
+      let actual;
+      Scene.prototype.onAfterRender = function (renderer, scene) {
+        if (renderer.getRenderTarget()) {
+          shadows++;
+          return;
+        }
+        actual = Object.fromEntries(
+          ["sweep", "minutes", "counter", "transfer", "hammer", "brake"].map(
+            (name) => [name, scene.getObjectByName(name).rotation.z]
+          )
+        );
+        count++;
+      };
+      function sampleReset(time) {
+        advance(c, time);
+        model.draw(rear, c, performance.now());
+        const expected = pose(c).rotation;
+        return {
+          count,
+          shadows,
+          status: c.status,
+          paused: c.paused,
+          releases: c.releases,
+          expected: (expected.counter * 30) / tau,
+          counter: (actual.counter * 30) / tau,
+          error: Math.max(
+            ...Object.keys(actual).map((name) =>
+              Math.abs(actual[name] - expected[name])
+            )
+          ),
+        };
+      }
+      const stopped = sampleReset(60000);
+      push(c, "reset", 60000);
+      if (restart) {
+        push(c, "toggle", 60300);
+        push(c, "toggle", 61000);
+      }
+      const end = restart ? 62000 : 60300;
+      return [stopped, sampleReset(end), sampleReset(end)];
+    }
+    const resets = [
+      skipReset(false, false),
+      skipReset(true, false),
+      skipReset(true, true),
+    ];
     model.destroy();
-    return { results: frames, selector: [first, reversed, repeated] };
+    return { results: frames, resets, selector: [first, reversed, repeated] };
   }, modules);
   console.table(results);
   assert(results[0].expected > 0.8 && results[0].expected < 0.82);
@@ -166,6 +222,22 @@ try {
   }
   assert(Math.abs(results[3].hand - 1) < 1e-10);
   assert.equal(results[3].count, results[4].count, "Redrew a stationary watch");
+  console.table(resets.flat());
+  for (const [i, [before, after, stationary]] of resets.entries()) {
+    assert(before.paused && after.paused);
+    assert.equal(before.status, "Stopped");
+    assert.equal(after.status, i === 2 ? "Stopped" : "Ready");
+    assert.equal(after.releases, before.releases);
+    assert(before.expected > 0.15 && before.expected < 0.16);
+    assert.equal(after.expected, 0);
+    assert(
+      before.error < 1e-10 && after.error < 1e-10,
+      "Stale recorder after reset"
+    );
+    assert.equal(after.count, before.count + 1);
+    assert.equal(after.shadows, before.shadows + 1, "Stale recorder shadow");
+    assert.deepEqual(stationary, after, "Redrew a stationary recorder");
+  }
   console.table(selector);
   const [first, reversed, repeated] = selector;
   assert(Math.abs(first.expectedStop - reversed.expectedStop) > 0.01);
