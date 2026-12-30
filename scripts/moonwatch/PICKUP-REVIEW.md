@@ -65,6 +65,18 @@ Allow the jumper to use the remaining fraction of that illustrative beat after t
 
 [Check the exported nose and transfer](evidence/pickup_seat.py) with the staff held at 62 positions partway through the last release. In 4,030 samples through the remaining step, their separation spans 0.000457–0.152208 model mm without sliding the finger. Four starts still lie within 0.0006 of the loaded flank. Every later sample at those stops opens a larger gap. This verifies clearance along the prescribed path. The missing radial reaction at 035 is still required for the initial lift.
 
+## A stationary runner between beats
+
+A fractional clutch entry exposes the same interruption during ordinary running. Start at 54 ms with the balance running. At 60 s the finger locks at 359.573031° and the minute counter is already past the crest. In #454, pulling the crown to reach full travel at precisely that lock allowed the counter to finish. Leaving the crown alone held the counter at 0.814436 pitch for the full 160 ms lock. The same finger position cannot account for the two different outcomes. At that position the outgoing transfer tooth is already 0.114434 model mm clear of the finger.
+
+![Identical underside views of the finger, transfer, jumper and counter at 60.075 s](evidence/3861-review/minute-dwell.png)
+
+Once past the crest at lock, allow the jumper to use elapsed time on the existing settling curve. Retain the farther of the free and driven positions so that a new impulse cannot push a second time or rewind the counter. If a frame spans several beats, only the last lock can leave an unfinished step. Count its duration from the lock, including a frame that ends in recoil. A finger exactly at the crest still waits. The runner angle, sweep, clutch, time and train energy calculation are unchanged.
+
+[Replay the lock](evidence/pickup_dwell.py) at 124 starts across both impulse types, each paired with a full pull at the same instant. Compare 65 positions in the lock and follow another 128 through recoil and release. In #454 the worst difference was 0.498093 pitch. The revised paths agree to within 0.000000001 rad on the counter, transfer, jumper and finger. At 110 starts the counter finishes before unlocking. The other 14 have less free travel by the time the next impulse starts. All 124 reach a single pitch by the next lock. None of the 23,932 sampled running poses intersect the transfer. The smallest nose gap is 0.000457 model mm.
+
+This establishes that the exported teeth have room to follow the assigned motion. The 71.2 ms finish for the illustrated start comes from the existing interpolation. An underside high-speed recording synchronized to escapement lock and the jumper crest would be needed to measure the actual duration.
+
 ## Playback and contact checks
 
 - In the [new phase tests](../../src/features/moonwatch/__tests__/mechanism.test.ts), stop at beats 353 through 359 for each of nine whole-beat starts. The 160-tooth rim repeats its relative phase every nine beats. Resume at a different phase, cross the first, second and thirtieth laps, reset and complete a fresh lap. At 30 minutes the transfer retains half a turn through reset.
@@ -79,6 +91,7 @@ Run from the repository root with the [assembly dependencies](README.md), SciPy 
 python scripts/moonwatch/evidence/minute_jumper.py
 python scripts/moonwatch/evidence/pickup_drive.py
 python scripts/moonwatch/evidence/pickup_seat.py
+python scripts/moonwatch/evidence/pickup_dwell.py
 python scripts/moonwatch/evidence/pickup_limits.py
 python scripts/moonwatch/evidence/pickup.py > /tmp/pickup.csv
 pdfimages -f 13 -l 13 -j "$AUDIT" /tmp/p13

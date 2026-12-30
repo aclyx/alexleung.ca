@@ -3082,6 +3082,45 @@ it("finishes a released minute on Stop while the sweep stays put", () => {
   expect(pose(skipped).rotation.minutes).toBe(0);
 });
 
+it("lets a released jumper settle through a running lock without another beat", () => {
+  const beat = 1000 / 6;
+  for (const side of [0, 1]) {
+    for (const fraction of [0.15, 0.45, 0.75, 0.95]) {
+      const entry = (side + 1 - impulseWindow * (1 - fraction)) * beat;
+      const lock = (360 + side) * beat;
+      const c = initialClock();
+      push(c, "toggle", entry - 1000 * clutchDuration * toothEntry);
+      const skipped = { ...c };
+      advance(c, lock);
+      const start = angles(c);
+      expect(start.counter).toBeGreaterThan(tau / 60);
+      expect(start.counter).toBeLessThan(tau / 30);
+      const staff = c.recorded;
+      const midpoint = lock + 0.25 * beat;
+      advance(c, midpoint);
+      expect(angles(c).counter).toBeGreaterThan(start.counter);
+      expect(angles(c).runner).toBe(start.runner);
+      expect(c.recorded).toBe(staff);
+      // One large frame can land in the next recoil, or skip it entirely.
+      for (const t of [
+        lock + 0.94 * beat,
+        lock + 0.96032 * beat,
+        lock + beat,
+      ]) {
+        advance(c, t);
+        const single = { ...skipped };
+        advance(single, t);
+        const current = angles(c);
+        expect(current.counter).toBeCloseTo(angles(single).counter, 9);
+        expect(current.transfer).toBeCloseTo(angles(single).transfer, 9);
+      }
+      expect(angles(c).counter).toBeCloseTo(tau / 30, 9);
+      advance(c, lock + 60000 + beat);
+      expect(angles(c).counter).toBeCloseTo(tau / 15, 9);
+    }
+  }
+});
+
 it("finishes only released minutes when hacking or exhausting the train", () => {
   for (const hack of [true, false]) {
     // A fractional start leaves the runner beyond the crest at 60 s.

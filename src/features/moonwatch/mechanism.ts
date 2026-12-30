@@ -2739,11 +2739,17 @@ export function energy(clock: Clock) {
 // After the crest the jumper can finish even with a stationary runner.
 // Use the remaining fraction of the existing one-beat settling curve.
 // The elapsed beats here are a duration, never extra train releases.
-function carryMinute(clock: Clock, elapsed: number) {
-  const from = Math.max(clock.indicated, clock.minuteCarry);
+function carryMinute(
+  clock: Clock,
+  elapsed: number,
+  from = Math.max(clock.indicated, clock.minuteCarry)
+) {
   const seat = Math.ceil(from / beatsPerLap) * beatsPerLap;
   if (from <= seat - 1 + 1e-8 || from >= seat) return false;
-  clock.minuteCarry = Math.min(seat, from + elapsed);
+  clock.minuteCarry = Math.max(
+    clock.minuteCarry,
+    Math.min(seat, from + elapsed)
+  );
   return clock.minuteCarry < seat;
 }
 // A stopped train cannot supply another beat. Wait for any released
@@ -2773,20 +2779,25 @@ function driveTrain(clock: Clock, duration: number, wind: number) {
       available,
       clock.releases + duration * rate * beatsPerSecond
     );
-    // Keep the lead through restart until the finger catches up.
-    if (!transmitting(clock) || clock.minuteCarry > clock.indicated)
-      carryMinute(clock, clock.releases - start);
     if (transmitting(clock)) {
       // A frame can cross a lock and end partway into the next recoil.
       // Include that peak even if no frame happened to land on it.
       const lastLock = steps(clock);
       const offset = clock.recorded - released;
+      // After the crest, the free jumper can settle during the locked
+      // part of a beat regardless of clutch or crown position. If one
+      // frame spans several beats, only the last dwell can still matter.
+      if (clock.minuteCarry > 0)
+        carryMinute(clock, clock.releases - start, clock.minuteCarry);
+      if (lastLock >= start) {
+        const peak = lastLock + offset;
+        clock.indicated = Math.max(clock.indicated, peak);
+        carryMinute(clock, Math.max(0, clock.releases - lastLock), peak);
+      }
       clock.recorded += shaftTravel(clock) - released;
-      clock.indicated = Math.max(
-        clock.indicated,
-        clock.recorded,
-        lastLock >= start ? lastLock + offset : 0
-      );
+      clock.indicated = Math.max(clock.indicated, clock.recorded);
+    } else {
+      carryMinute(clock, clock.releases - start);
     }
     if (
       clock.releases >= available &&
@@ -2959,8 +2970,8 @@ function advanceStroke(clock: Clock, delta: number) {
   }
   const rest = runningTime - seating - turning;
   if (rest > 0) driveTrain(clock, rest, 0);
-  // At full pull the balance stops. Only the time after contact is
-  // available for the jumper to finish independently of the runner.
+  // At full pull the balance stops. The jumper may still need time
+  // beyond the interval already covered by the running train.
   if (!clock.paused && delta > runningTime)
     holdTrain(clock, (delta - runningTime) * clock.speed * beatsPerSecond);
   clock.lift = approach(clock.lift, Number(clock.setting), delta / 0.32);
