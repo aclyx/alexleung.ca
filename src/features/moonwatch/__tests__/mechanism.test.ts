@@ -2394,6 +2394,24 @@ it("seats the jumper once per tooth and follows the counter back to zero", () =>
   }
 });
 
+it("returns the jumper furthest at the indicated minute from both flanks", () => {
+  // A positive spring moment rotates the rocker toward increasing angles.
+  // An earlier seat would pull the counter back off the indicated mark.
+  const pitch = tau / minuteIndex.teeth;
+  for (let n = 0; n < minuteIndex.teeth; n++) {
+    const mark = n * pitch;
+    const seated = jumperAngle(mark);
+    for (const side of [-1, 1]) {
+      let previous = seated;
+      for (let i = 1; i <= 8; i++) {
+        const lift = jumperAngle(mark + (side * i * pitch) / 512);
+        expect(lift).toBeLessThan(previous);
+        previous = lift;
+      }
+    }
+  }
+});
+
 it("moves the selector, yoke and sliding pinion together throughout the pull", () => {
   const c = initialClock();
   for (let i = 0; i <= 64; i++) {

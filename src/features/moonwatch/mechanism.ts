@@ -962,26 +962,46 @@ const dx = jumper.axis[0] - counter[0],
   dy = jumper.axis[1] - counter[1];
 const jx = dx * Math.cos(normal) + dy * Math.sin(normal),
   jy = -dx * Math.sin(normal) + dy * Math.cos(normal);
+// The parked rocker and leaf were registered with the shoe center on
+// the pitch circle before the rocker turned. Preserve their fitted pose.
+function jumperContact(phase: number, radius: number) {
+  return toothFollower(
+    phase,
+    minuteIndex.wheel,
+    minuteIndex.teeth,
+    jumper.radius,
+    (a) => [
+      jx * (1 - Math.cos(a)) + (jy + radius) * Math.sin(a),
+      jy - (jy + radius) * Math.cos(a) - jx * Math.sin(a),
+    ],
+    0.07,
+    -0.12
+  );
+}
+const valley = Math.PI / minuteIndex.teeth;
+export const jumperRest = jumperContact(valley, minuteIndex.wheel);
+// A pivoting shoe also moves tangentially. Locate its center on the
+// valley bisector *after* seating, where both flanks support the shoe.
+// Use the same tooth profile and running clearance as the moving fit.
+const seatRadius = toothFollower(
+  valley,
+  minuteIndex.wheel,
+  minuteIndex.teeth,
+  jumper.radius,
+  (r) => [0, -r],
+  minuteIndex.wheel * (1 - dedendum / minuteIndex.teeth),
+  minuteIndex.wheel * (1 + addendum / minuteIndex.teeth) + jumper.radius
+);
+const seatX = seatRadius * Math.cos(jumper.bearing) - dx,
+  seatY = seatRadius * Math.sin(jumper.bearing) - dy;
 export const jumperTip: Point = [
-  counter[0] + minuteIndex.wheel * Math.cos(jumper.bearing) - jumper.axis[0],
-  counter[1] + minuteIndex.wheel * Math.sin(jumper.bearing) - jumper.axis[1],
+  seatX * Math.cos(jumperRest) + seatY * Math.sin(jumperRest),
+  seatY * Math.cos(jumperRest) - seatX * Math.sin(jumperRest),
 ];
 export const jumperAngle = pitchLookup(
   minuteIndex.teeth,
   counterPhase - jumper.bearing,
-  (phase) =>
-    toothFollower(
-      phase,
-      minuteIndex.wheel,
-      minuteIndex.teeth,
-      jumper.radius,
-      (a) => [
-        jx * (1 - Math.cos(a)) + (jy + minuteIndex.wheel) * Math.sin(a),
-        jy - (jy + minuteIndex.wheel) * Math.cos(a) - jx * Math.sin(a),
-      ],
-      0.07,
-      -0.12
-    )
+  (phase) => jumperRest + jumperContact(phase, seatRadius)
 );
 export const pusherSlope = 0.431;
 export const pusherDirection = (side: number): Point => [

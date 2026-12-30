@@ -37,3 +37,9 @@ The pickup comparison shows a test of the existing joint. Seating the driving fl
 ![Balance retainers visible through the full depth of the spacer](09-window.png)
 
 ![Minute hand and luminous point against the track in two dial photographs](10-minute.png)
+
+## Follow-up checks
+
+The additional sections compare the initial review (`8dbcec6`) with subsequent corrections. The minute shoe stayed unchanged in the initial review.
+
+![Two-flank stability at each minute mark before and after recentering the shoe](13-jumper.png)

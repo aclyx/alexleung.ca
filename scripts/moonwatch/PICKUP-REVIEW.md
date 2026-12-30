@@ -19,6 +19,22 @@ Sample the 1080 × 607 audit JPEG at the prior 800 × 450 coordinate scale. Fit 
 
 To resolve the joint, record the underside with marks on the port, staff, finger, transfer and fixed plate during engagement, a full change and resets in both directions. A second, inclined view should separate a radial guide from axial support. Track which surfaces stop relative rotation, what reacts the inward load and what makes the pickup re-engage on the next lap.
 
+## Where does the counter settle?
+
+The [jumper spring](JUMPER-FIT.md) bears on the heel of 028 with positive moment. Under that load a small disturbance either side of a stable index should lift the shoe. In the previous model the 30-tooth counter could turn **backwards** from each indicated minute and let the shoe descend further. Maximum rocker return in the 512-interval lookup occurred seven intervals early, at −0.1641° on the counter.
+
+The old construction aligned the shoe with the valley **before** swinging the rocker. The center then moved both radially and tangentially. Solve the radius on the valley bisector with both flanks present, using the same 0.006 model mm running clearance as the follower. Transform that seated center back into the rocker frame for the export. The parked center radius from the counter axis changes from 2.24785 to 2.23733 model mm. The return now peaks at the mark. Keep the registered pivot, web and spring pose, both wheel phases, hand angle and timing of the pickup.
+
+[Hold the returned shoe fixed](evidence/minute_jumper.py) and rotate the exported counter by ±0.001 rad about each of the 30 marks. At the zero mark the nearest surface gaps in model mm are as follows. Variation from tooth to tooth stays below 0.0000002.
+
+| Counter perturbation | Previous |  Revised |
+| -------------------- | -------: | -------: |
+| −0.001 rad           | 0.008085 | 0.003957 |
+| On the mark          | 0.006044 | 0.006004 |
+| +0.001 rad           | 0.004004 | 0.003958 |
+
+The gap differed by 0.004080 between directions before the correction. The difference is now below 0.000001. With the shoe free, 513 positions over a pitch give a gap of 0.0060005–0.0060689. The minimum web clearance improves from 0.11910 to 0.12617. The spring moment arm stays positive at 0.2134–0.2659 model mm over 144 poses. Mean parked rocker errors in DTK 16 and 17 stay at 3.15 and 1.52 px. Those views constrain the visible rocker and hide the working surfaces. The clearances model a contact allowance. This checks local stability under the assumed spring load. It leaves the exact crest release, spring force and restraint of 035 unresolved.
+
 ## Playback and contact checks
 
 - In the [new phase tests](../../src/features/moonwatch/__tests__/mechanism.test.ts), stop at beats 353 through 359 for each of nine whole-beat starts. The 160-tooth rim repeats its relative phase every nine beats. Resume at a different phase, cross the first, second and thirtieth laps, reset and complete a fresh lap. At 30 minutes the transfer retains half a turn through reset.
@@ -30,6 +46,7 @@ To resolve the joint, record the underside with marks on the port, staff, finger
 Run from the repository root with the [assembly dependencies](README.md), SciPy and Pillow. The photograph is optional. The extraction below selects the exact audit JPEG without re-encoding it.
 
 ```sh
+python scripts/moonwatch/evidence/minute_jumper.py
 python scripts/moonwatch/evidence/pickup_drive.py
 python scripts/moonwatch/evidence/pickup_seat.py
 python scripts/moonwatch/evidence/pickup_limits.py

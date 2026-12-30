@@ -41,6 +41,7 @@ import {
   hook,
   innerGuide,
   jumper,
+  jumperRest,
   jumperTip,
   latch,
   leverPad,
@@ -1744,7 +1745,17 @@ function wheels() {
   shoe.quadraticCurveTo(-0.42, -0.41, -0.29, -0.32);
   shoe.lineTo(-0.16, -0.142);
   shoe.closePath();
-  slab(shoe, 2.32, 0.42, "polish", 0, jx, jy, jumper.bearing - Math.PI, 16);
+  slab(
+    shoe,
+    2.32,
+    0.42,
+    "polish",
+    0,
+    jx,
+    jy,
+    jumper.bearing - jumperRest - Math.PI,
+    16
+  );
   disc(...jumper.heel, 2.694, jumper.heelRadius, 0.146, "steel");
   part("minuteLeaf", 2, jumper.root, 0, "counter");
   const r = jumper.halfWidth;
