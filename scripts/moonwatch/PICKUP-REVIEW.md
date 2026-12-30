@@ -119,7 +119,7 @@ yarn jest --runInBand --watchman=false src/features/moonwatch/__tests__/mechanis
 
 ## Reset clearance at the flat transfer tips
 
-The 20-leaf transfer has a straight chord between the outer corners of each tooth. Through #454 the reset path treated the space between those corners as a circular arc. Where a tooth passed the nose this withdrew the pickup by up to 0.000620 model mm too much. The revised solver projects the nose center onto the finite chord. Outside the chord it uses the nearest endpoint. The analytic nose radius of 0.055 includes the bevel. The numerical guard remains 0.0003. Forward drive, release timing and the prescribed maximum stroke of 0.019 are unchanged.
+The 20-leaf transfer has a straight chord between the outer corners of each tooth. Through #454 the reset path treated the space between those corners as a circular arc. Where a tooth passed the nose this withdrew the pickup by up to 0.000620 model mm too much. The revised solver projects the nose center onto the finite chord. Outside the chord it uses the nearest endpoint. The analytic nose radius of 0.055 includes the bevel. The numerical guard remains 0.0003. Forward drive, release timing and the prescribed maximum stroke of 0.019 are unchanged. A [separate trial with rounded transfer teeth](TRANSFER-CROWNS.md) loses drive before the jumper crest.
 
 Measure the gap between the actual exported triangles during withdrawal, including the tessellated nose. The [seat test](evidence/pickup_seat.py) preserves all 1,005 original poses across five resets. The additional sequence at minute 16 contains all 201 original poses of that reset.
 
