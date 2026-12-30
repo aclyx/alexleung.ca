@@ -58,6 +58,20 @@ There is no way to cross this moving angle continuously from zero. At a drive tu
 python scripts/moonwatch/evidence/pickup_capture.py
 ```
 
+### Does the last reset matter?
+
+Compare starts at the **same drive phase** after a reset from 10 s and one from 50 s. Apply the exported heart motion to the staff. Allow the web to stay still until either flat pushes it. With the carrier clear, sample 201 positions on each reset. The staff travels +60° to zero or −60° to zero. Every initial position within the play reaches the same limit for a given direction, +2.41982° or −2.41982°. The displayed web returns to zero both ways. Rest between contacts is a trial assumption. Friction, inertia or another connection could move it.
+
+Start again at 60 s plus the indicated number of beats from clock zero. Before the first possible tooth contact, the stationary web has at least 0.00198 model mm clearance through the first 5% or 15% of approach, depending on start. By then **both** angles separating the chosen tooth space from its neighbors are obstructed. The same interval bounds used above apply to each boundary, accounting for pitch repetition error in the export. If engagement succeeds, these are the seated hand angles at one complete **drive** turn, in degrees from reset.
+
+| Beat | Initially neutral | After 10 s reset | After 50 s reset |
+| ---: | ----------------: | ---------------: | ---------------: |
+|    1 |         358.53694 |        360.78694 |        356.28694 |
+|    6 |         359.03621 |        361.28621 |        356.78621 |
+|    8 |         358.78569 |        361.03569 |        356.53568 |
+
+The two reset directions put the hand **two tooth spaces (4.5°) apart**. All three 50 s cases fall short of even the extended crest at 358.44684°. This is a necessary condition on the final space. It does not prove the incoming teeth can complete engagement without jamming. On the eighth neutral start the display has already turned the web −2.07119° at 108 ms while the two tip circles are still 0.00183 model mm apart. The entering teeth alone cannot explain that motion. Film the port relative to the heart through both resets, brake release and first contact to test for an additional torque or a different fit.
+
 ## Could the other tooth face restore the pickup?
 
 [Check the exported faces](evidence/pickup_snap.py) with the finger held at the loaded crest in each trial. Let the counter carry the transfer through the remaining 8.68887° of transfer motion. Then allow the counter to run **past** its next mark. Find first contact on the opposite side of the nose, seating the counter on its driving flank. The angular interval between the two contacts is clear in either direction. Subdivide wherever the midpoint clearance fails to exceed the maximum travel of a transfer vertex. The two contacts use the 0.0000001 model mm numerical gap.

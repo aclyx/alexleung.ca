@@ -1,7 +1,8 @@
 """Can the initially stationary web enter the next space at every start?
 
-One counterexample on the exported tooth outlines. The shaft and web
-start at zero. Allow motion of the web once a tooth can touch it. Keep
+Start the shaft at zero. Try an initially centred web and both limits
+of passive reset travel on the exported outlines.
+Allow motion of the web once a tooth can touch it. Keep
 the carrier track, with angular play limited only by fourth-wheel contact.
 Run at the repository root with the assembly environment and Shapely 2.
 """
@@ -12,26 +13,55 @@ import numpy as np
 import shapely
 import trimesh
 from chrono_bridge import MODEL, axis, solids
+from chrono_states import Surface
 from gears import rotation
-from pickup_chain import read
+from pickup_chain import read, seat
 from pickup_crest import collar_bounds, register
+from pickup_drive import stop
+from pickup_seat import slide_axis
+from scipy.spatial import ConvexHull
 
 PROGRAM = """
-import {initialClock, advance, push, pose, clutchPivot, couplingCenter,
+import {initialClock, advance, push, pose, resetTime, clutchPivot, couplingCenter,
         toothEntry, driveRadius, couplingRadius, impulseWindow}
   from "./src/features/moonwatch/mechanism.ts";
-const c=initialClock(36), t=3*1000/6;
-advance(c,t);
-const first=pose(c).rotation.drive;
-push(c,"toggle",t);
-advance(c,t+(1-impulseWindow)*1000/6);
-const early=pose(c);
-if(Math.abs(early.rotation.drive-first)>1e-9) throw Error("fourth wheel moved");
-advance(c,t+60000);
-const {rotation:r}=pose(c);
-if(Math.abs(r.drive-first-2*Math.PI)>1e-9) throw Error("missed lap");
+function start(t, stop) {
+  const c = initialClock(36);
+  const reset = [];
+  if (stop) {
+    push(c, "toggle", 0);
+    push(c, "toggle", stop);
+    push(c, "reset", stop + 350);
+    for (let i = 0; i <= 200; ++i) {
+      advance(c, stop + 350 + 1000 * resetTime(i / 200));
+      const {rotation: r} = pose(c);
+      if (r.heart !== r.sweep || c.engaged !== 0) throw Error("reset in mesh");
+      reset.push([r.sweep, r.runner, r.brake]);
+    }
+  }
+  advance(c, t);
+  const first = pose(c).rotation.drive;
+  push(c, "toggle", t);
+  advance(c, t + 108);
+  const free = pose(c);
+  advance(c, t + (1 - impulseWindow) * 1000 / 6);
+  const early = pose(c);
+  if (Math.abs(early.rotation.drive - first) > 1e-9)
+    throw Error("fourth wheel moved");
+  advance(c, t + 60000);
+  const {rotation: r} = pose(c);
+  if (Math.abs(r.drive - first - 2 * Math.PI) > 1e-9)
+    throw Error("missed lap");
+  return [early.coupling, r, reset, free.coupling, free.rotation.runner];
+}
+const trials = [3, 1, 6, 8].map(i => {
+  const t = (i === 3 ? 0 : 60000) + i * 1000 / 6;
+  return i === 3 ? [i, start(t, 0)] :
+    [i, start(t, 0), start(t, 10000), start(t, 50000)];
+});
+// The first counterexample starts before either reset is possible.
 console.log(JSON.stringify([clutchPivot, couplingCenter(0), couplingCenter(toothEntry),
-  couplingCenter(1), early.coupling, driveRadius, couplingRadius, r]));
+    couplingCenter(1), driveRadius, couplingRadius, trials]));
 """
 
 
@@ -73,8 +103,41 @@ def profile(scene, name, material, teeth):
     return vertices, radius, (low, high)
 
 
-def check(scene):
-    pivot, rest, entry, end, early, rd, rc, w = read(PROGRAM)
+def reset_limits(trial, takeup, reverse):
+    """Slide the web only when a returning staff flat overtakes it."""
+    beat, (early, w, _, free, turn), *paths = trial
+    starts = [0.0]
+    for j, (center, pose, reset, _, _) in enumerate(paths):
+        # Same input and carrier at restart. The two 60 degree strokes
+        # differ only in which working flat can drive the web to zero.
+        np.testing.assert_allclose(center, early, rtol=0, atol=1e-12)
+        for wheel in ("drive", "coupling", "runner", "sweep"):
+            assert abs(pose[wheel] - w[wheel]) < 1e-12
+        staff, web, brake = np.array(reset).T
+        sign = 1 if j == 0 else -1
+        assert abs(staff[0] - sign * tau / 6) < 1e-10
+        assert staff[-1] == 0 and np.all(sign * np.diff(staff) < 1e-10)
+        assert np.all(brake[1:][np.diff(staff) != 0] > 0)
+        # These limits are monotone. Intersect the previous position
+        # with each allowed interval, starting anywhere inside the bore.
+        ends = staff[0] + np.array([-reverse, 0, takeup])
+        for angle in staff[1:]:
+            ends = np.clip(ends, angle - reverse, angle + takeup)
+        np.testing.assert_allclose(
+            ends, takeup if j == 0 else -reverse, atol=1e-12, rtol=0
+        )
+        starts.append(ends[1])
+        print(
+            "Reset, displayed and passive end (deg)",
+            np.degrees([staff[0], web[-1], ends[1]]),
+        )
+    return beat, early, w, np.array(starts), free, turn
+
+
+def capture(scene, setup, trial, takeup, reverse, leads):
+    pivot, rest, entry, end, rd, rc = setup
+    beat, early, w, initial, free, turn_before = reset_limits(trial, takeup, reverse)
+    print("Start phase (beats)", beat)
     pivot = np.array(pivot)
     start = entry - pivot
     turn = polar(end - pivot) - polar(start)
@@ -82,6 +145,13 @@ def check(scene):
     assert 0.8 < before < 1
     spokes, outer, z = profile(scene, "runner", "brass", 160)
     tips, radius, cz = profile(scene, "coupling", "gold", 60)
+    air = np.linalg.norm(free) - outer - radius
+    assert air > 0
+    print(
+        "At 108 ms, tip-circle gap and displayed web (mm, deg)",
+        air,
+        np.degrees(turn_before),
+    )
     assert min(z[1], cz[1]) - max(z[0], cz[0]) > 0.09
     teeth, drive_radius, dz = profile(scene, "drive", "brass", 80)
     assert min(dz[1], cz[1]) > max(dz[0], cz[0])
@@ -106,7 +176,11 @@ def check(scene):
     assert d - 1.01 * length - radius > 0.90 * drive_radius
     pitch = tau / 160
     half = w["runner"] - tau + pitch / 2
-    assert abs(np.degrees(half) - 1.875) < 1e-8
+    if beat == 3:
+        assert abs(np.degrees(half) - 1.875) < 1e-8
+    # Find an interval where each stationary start is still clear
+    # but the intervening orientations have already become obstructed.
+    split = {3: 0.15, 1: 0.05, 6: 0.05, 8: 0.15}[beat]
 
     def position(u):
         # u is the fraction of carrier angle from first circle
@@ -166,18 +240,25 @@ def check(scene):
     play = radius * early_limit
     assert np.linalg.norm(position(-0.01)[0]) > outer + radius
     distances = []
-    for u in np.linspace(-0.01, 0.15, 65):
+    stationary = [shapely.Polygon(spokes @ matrix(i).T) for i in initial]
+    for u in np.linspace(-0.01, split, 65):
         xy, angle, _ = position(u)
         moving = shapely.Polygon(tips @ matrix(angle).T + xy)
-        distances.append(web.distance(moving))
-    margin = min(distances) - tip_rate * 0.16 / 128 - play
-    print("Initial zero web clearance bound (mm)", margin)
-    assert margin > 0
+        distances.append([gear.distance(moving) for gear in stationary])
+    margin = np.min(distances, axis=0) - tip_rate * (split + 0.01) / 128 - play
+    print("Clearance bound to stationary web (mm)", margin)
+    assert np.min(margin) > 0
 
     # At each sample find a coupling vertex strictly inside the
     # runner when its angle is halfway between the two candidate
     # spaces. That same vertex must stay inside for its entire cell.
-    for lo, hi, n, phases in [(0.15, 0.8, 32, 0), (0.8, 1, 10, 48)]:
+    wall = position(split)[2]
+    spaces = np.floor((initial - wall) / pitch).astype(int) + 1
+    assert np.all(np.abs(initial - (wall + (spaces - 0.5) * pitch)) < pitch / 2)
+    # The first test uses the original grid. Check the narrower
+    # initial overlaps after reset with finer subdivisions.
+    count = 32 if beat == 3 else 512
+    for lo, hi, n, phases in [(split, 0.8, count, 0), (0.8, 1, 10, 48)]:
         advance = np.linspace(0, tau / 80, phases + 1)
         offsets = [tips @ matrix(-a * rd / rc).T for a in advance]
         depths = []
@@ -192,6 +273,10 @@ def check(scene):
         loss += radius * (late_limit if phases else early_limit)
         if phases:
             loss += (outer + radius * rd / rc) * tau / 80 / (2 * phases) + 3 * 81e-6
+        # One pitch of the web changes every vertex by < 1e-6 after
+        # cyclic permutation (profile). Cover BOTH bounding walls at
+        # every candidate space, including the preceding one.
+        loss += 1e-6 * max(abs(spaces - 1).max(), abs(spaces).max())
         print(
             "Barrier interval, minimum depth, certified margin (mm)",
             lo,
@@ -200,14 +285,54 @@ def check(scene):
             min(depths) - loss,
         )
         assert min(depths) > loss
-    assert position(0.15)[2] > 0
+    assert abs(leads[beat] - (half - pitch / 2)) < pitch / 2
+    # Re-seat at the actual phase after reset, including variation
+    # among nominally identical teeth in the exported float mesh.
+    drive = Surface(scene, "drive", "brass", 80)
+    coupling = Surface(scene, "coupling", "gold", 60)
+    rim = Surface(scene, "runner", "brass", 160)
+    pose = {"rotation": w, "coupling": end, "translation": {}}
+    drive.place(pose)
+    roll = seat(drive, coupling, pose, 1)
+    home = -roll * 2 * rim.pitch / coupling.pitch
+    loaded = np.array([seat(coupling, rim, pose, -1, home + k * pitch) for k in spaces])
+    hand = np.degrees(w["runner"] + loaded - takeup)
+    np.testing.assert_allclose(
+        hand,
+        np.degrees(tau + leads[beat] + pitch * spaces - takeup),
+        atol=0.0001,
+        rtol=0,
+    )
+    print(
+        "Only possible space indices and corresponding seated hand (deg)", spaces, hand
+    )
+    if beat == 3:
+        assert position(0.15)[2] > 0
+        assert 358.28 < hand[0] < 358.29
+        assert leads[3] < half < leads[3] + pitch
+    else:
+        assert spaces[1] == spaces[0] + 1 and spaces[2] == spaces[0] - 1
+        assert hand[1] > 360 and hand[2] < 358.44
+        np.testing.assert_allclose(hand[1] - hand[2], 4.5, atol=0.0001, rtol=0)
+
+
+def check(scene):
+    *setup, trials = read(PROGRAM)
     leads, *_ = register(scene)
     (bar,) = solids(scene, "finger", "chrome")
     takeup = collar_bounds(scene, bar)[0]
-    hand = np.degrees(tau + leads[3] - takeup)
-    print("Seated sweep in displayed space (deg)", hand)
-    assert 358.28 < hand < 358.29
-    assert leads[3] < half < leads[3] + pitch
+    # Verify the reverse bank on the exported flats as well.
+    (staff,) = solids(scene, "runner", "steel", "runnerStaff")
+    (collar,) = solids(scene, "finger", "silver")
+    web = max(solids(scene, "runner", "brass"), key=lambda m: m.extents[0])
+    along = slide_axis(collar, bar)
+    frame = np.column_stack((along, [-along[1], along[0]]))
+    v = staff.vertices[:, :2] @ frame
+    reverse = stop(web, v[ConvexHull(v).vertices], frame, 1)
+    print("Opposite bank limits (deg)", np.degrees([-reverse, takeup]))
+    assert 2.418 < np.degrees(reverse) < 2.422
+    for trial in trials:
+        capture(scene, setup, trial, takeup, reverse, leads)
 
 
 if __name__ == "__main__":
