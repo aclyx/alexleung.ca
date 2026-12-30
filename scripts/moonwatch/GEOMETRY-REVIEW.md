@@ -2,7 +2,7 @@
 
 The model now places the seconds-stop post close to the sliding groove in both installed service views. The centre stack clears a better fit to the loose cannon's stepped profile. The three reset cams make continuous contact near their high points in the tested reconstruction. **The passive stop, total cannon length and minute pickup remain open.** Those limits matter when interpreting the explorer.
 
-[All 103 dispositions](GROUP-REVIEW.md) · [Measured geometry and motion](evidence/group-sections.csv) · [Part shapes and photographic sources](evidence/components.csv)
+[Illustrated comparisons](evidence/3861-review/README.md) · [All 103 dispositions](GROUP-REVIEW.md) · [Measured geometry and motion](evidence/group-sections.csv) · [Part shapes and photographic sources](evidence/components.csv)
 
 ## Baseline and evidence
 
