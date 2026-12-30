@@ -1,10 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 
-import {
-  getAllPosts,
-  getRelatedPosts,
-  getSeriesNavigation,
-} from "@/lib/blogApi";
+import { cachedArticle } from "@/features/desktop/documents";
+import { getAllPosts, getSeriesNavigation } from "@/lib/blogApi";
 
 import Post, { generateMetadata, generateStaticParams } from "../page";
 
@@ -40,17 +37,14 @@ jest.mock("@/lib/blogApi", () => ({
     );
   }),
   getAllPosts: jest.fn(() => []),
-  getRelatedPosts: jest.fn(() => []),
   getSeriesNavigation: jest.fn(() => null),
 }));
 
 const mockedGetSeriesNavigation = jest.mocked(getSeriesNavigation);
-const mockedGetRelatedPosts = jest.mocked(getRelatedPosts);
 
 describe("Blog post page", () => {
   beforeEach(() => {
     mockedGetSeriesNavigation.mockReturnValue(null);
-    mockedGetRelatedPosts.mockReturnValue([]);
   });
 
   it("exports unlisted URLs and marks them noindex without removing their canonical URL", async () => {
@@ -86,14 +80,7 @@ describe("Blog post page", () => {
     expect(listedMetadata.robots).toBeUndefined();
   });
 
-  it("links the topics and archive without repeating desktop recommendations or the email form", async () => {
-    mockedGetRelatedPosts.mockReturnValue([
-      {
-        slug: "another",
-        title: "Another post",
-        date: "2026-02-01",
-      },
-    ]);
+  it("links to the topics and archive without the desktop email form", async () => {
     render(await Post({ params: Promise.resolve({ slug: "cover-alt-hero" }) }));
     expect(screen.getByRole("link", { name: "AI" })).toHaveAttribute(
       "href",
@@ -103,7 +90,6 @@ describe("Blog post page", () => {
       "href",
       "/blog/"
     );
-    expect(screen.queryByText("Another post")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Subscribe" })
     ).not.toBeInTheDocument();
@@ -202,6 +188,11 @@ describe("Blog post page", () => {
       nextPost: parts[2],
     });
     render(await Post({ params: Promise.resolve({ slug: "current" }) }));
+    expect(cachedArticle("/blog/current/")).toEqual({
+      html: "<p>Rendered body</p>",
+      previous: "previous-part",
+      next: "next-part",
+    });
     const nav = screen.getByRole("navigation", {
       name: "Example Series series navigation",
     });

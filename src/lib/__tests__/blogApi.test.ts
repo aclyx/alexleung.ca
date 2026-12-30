@@ -194,18 +194,15 @@ describe("blogApi front matter validation", () => {
     ).toEqual(["unlisted-draft", "draft", "unlisted", "listed"]);
   });
 
-  test("omits unlisted posts from related posts and series navigation", async () => {
+  test("omits unlisted posts from series navigation and summaries", async () => {
     const tempDir = setupTempPosts({
       first: `---\ntitle: "First"\ndate: "2026-02-16"\ntags: ["AI"]\nseries: "Notes"\nseriesOrder: 1\n---\nBody`,
       unlisted: `---\ntitle: "Unlisted"\ndate: "2026-02-17"\ntags: ["AI"]\nseries: "Notes"\nseriesOrder: 2\nunlisted: true\n---\nBody`,
       third: `---\ntitle: "Third"\ndate: "2026-02-18"\ntags: ["AI"]\nseries: "Notes"\nseriesOrder: 3\n---\nBody`,
     });
-    const { getRelatedPosts, getSeriesNavigation, getSeriesSummaries } =
+    const { getSeriesNavigation, getSeriesSummaries } =
       await loadBlogApiAtCwd(tempDir);
 
-    expect(getRelatedPosts("first").map((post) => post.slug)).toEqual([
-      "third",
-    ]);
     expect(getSeriesNavigation("first")).toMatchObject({
       currentPart: 1,
       totalParts: 2,
@@ -342,146 +339,6 @@ Body`,
     const { getPostBySlug } = await loadBlogApiAtCwd(tempDir);
 
     expect(getPostBySlug("../secret")).toBeNull();
-  });
-});
-
-describe("getRelatedPosts", () => {
-  test("ranks by score and then date for automatic selection", async () => {
-    const tempDir = setupTempPosts({
-      target: `---\ntitle: "Target"\ndate: "2026-02-16"\ntags:\n  - "AI"\n  - "Systems"\nseries: "notes"\n---\nBody`,
-      strong: `---\ntitle: "Strong"\ndate: "2026-02-15"\ntags:\n  - "AI"\n  - "Systems"\nseries: "notes"\n---\nBody`,
-      newer: `---\ntitle: "Newer"\ndate: "2026-02-15"\ntags:\n  - "AI"\n---\nBody`,
-      medium: `---\ntitle: "Medium"\ndate: "2026-02-14"\ntags:\n  - "AI"\n---\nBody`,
-      older: `---\ntitle: "Older"\ndate: "2025-01-01"\ntags:\n  - "AI"\n---\nBody`,
-    });
-
-    const { getRelatedPosts } = await loadBlogApiAtCwd(tempDir);
-
-    expect(getRelatedPosts("target").map((post) => post.slug)).toEqual([
-      "strong",
-      "newer",
-      "medium",
-    ]);
-    expect(
-      getRelatedPosts("target", { limit: 2 }).map((post) => post.slug)
-    ).toEqual(["strong", "newer"]);
-  });
-
-  test("does not use recent or older unrelated posts as a fallback", async () => {
-    const tempDir = setupTempPosts({
-      target: `---\ntitle: "Target"\ndate: "2026-02-16"\ntags:\n  - "AI"\n---\nBody`,
-      newest: `---\ntitle: "Newest"\ndate: "2026-02-15"\ntags:\n  - "X"\n---\nBody`,
-      older: `---\ntitle: "Older"\ndate: "2024-03-01"\ntags:\n  - "Y"\n---\nBody`,
-    });
-
-    const { getRelatedPosts } = await loadBlogApiAtCwd(tempDir);
-
-    expect(getRelatedPosts("target")).toEqual([]);
-  });
-
-  test("returns a single topic match without padding the remaining slots", async () => {
-    const tempDir = setupTempPosts({
-      target: `---\ntitle: "Target"\ndate: "2026-02-16"\ntags: ["AI"]\n---\nBody`,
-      related: `---\ntitle: "Related"\ndate: "2024-03-01"\ntags: ["AI"]\n---\nBody`,
-      recent: `---\ntitle: "Recent"\ndate: "2026-02-15"\ntags: ["Travel"]\n---\nBody`,
-      older: `---\ntitle: "Older"\ndate: "2024-02-20"\ntags: ["Hardware"]\n---\nBody`,
-    });
-
-    const { getRelatedPosts } = await loadBlogApiAtCwd(tempDir);
-
-    expect(getRelatedPosts("target").map((post) => post.slug)).toEqual([
-      "related",
-    ]);
-  });
-
-  test.each(["Reflection", "Book Notes"])(
-    "does not treat %s alone as a shared topic",
-    async (genericTag) => {
-      const tempDir = setupTempPosts({
-        target: `---\ntitle: "Target"\ndate: "2026-02-16"\ntags: ["AI", "${genericTag}"]\n---\nBody`,
-        candidate: `---\ntitle: "Candidate"\ndate: "2026-02-15"\ntags: ["Travel", "${genericTag}"]\n---\nBody`,
-      });
-
-      const { getRelatedPosts } = await loadBlogApiAtCwd(tempDir);
-
-      expect(getRelatedPosts("target")).toEqual([]);
-    }
-  );
-
-  test("includes posts in the same series without a shared tag", async () => {
-    const tempDir = setupTempPosts({
-      target: `---\ntitle: "Target"\ndate: "2026-02-16"\ntags: ["AI"]\nseries: "Notes"\n---\nBody`,
-      related: `---\ntitle: "Related"\ndate: "2024-03-01"\ntags: ["Systems"]\nseries: "Notes"\n---\nBody`,
-    });
-
-    const { getRelatedPosts } = await loadBlogApiAtCwd(tempDir);
-
-    expect(getRelatedPosts("target").map((post) => post.slug)).toEqual([
-      "related",
-    ]);
-  });
-
-  test("does not include drafts by default", async () => {
-    const tempDir = setupTempPosts({
-      published: `---
-title: "Published"
-date: "2026-02-16"
-tags:
-  - "AI"
----
-Body`,
-      "draft-post": `---
-title: "Draft"
-date: "2026-02-17"
-tags:
-  - "AI"
-draft: true
----
-Body`,
-    });
-
-    const { getRelatedPosts } = await loadBlogApiAtCwd(tempDir);
-    expect(getRelatedPosts("published")).toEqual([]);
-  });
-
-  test("includes draft candidates when includeDrafts is true", async () => {
-    const tempDir = setupTempPosts({
-      published: `---
-title: "Published"
-date: "2026-02-16"
-tags:
-  - "AI"
----
-Body`,
-      "draft-post": `---
-title: "Draft"
-date: "2026-02-17"
-tags:
-  - "AI"
-draft: true
----
-Body`,
-    });
-
-    const { getRelatedPosts } = await loadBlogApiAtCwd(tempDir);
-
-    expect(
-      getRelatedPosts("published", { includeDrafts: true }).map(
-        (post) => post.slug
-      )
-    ).toEqual(["draft-post"]);
-  });
-
-  test("returns an empty list for missing post or zero limit", async () => {
-    const tempDir = setupTempPosts({
-      a: `---\ntitle: "A"\ndate: "2026-02-16"\n---\nBody`,
-      b: `---\ntitle: "B"\ndate: "2026-02-15"\n---\nBody`,
-    });
-
-    const { getRelatedPosts } = await loadBlogApiAtCwd(tempDir);
-
-    expect(getRelatedPosts("missing")).toEqual([]);
-    expect(getRelatedPosts("a", { limit: 0 })).toEqual([]);
   });
 });
 

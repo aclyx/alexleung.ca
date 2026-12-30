@@ -72,7 +72,7 @@ see [Chrome setup](docs/codespaces.md).
 
 Posts are listed by default. Set `unlisted: true` in frontmatter to keep a
 published post at its existing URL while removing it from the writing archive,
-topics, series navigation, related posts, RSS, and sitemap. Unlisted posts use
+topics, series navigation, RSS, and sitemap. Unlisted posts use
 `noindex, follow`; they remain public to anyone with the URL. Existing topic URLs
 also remain available, even if no listed posts remain in a topic.
 

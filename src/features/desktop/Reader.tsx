@@ -332,21 +332,6 @@ export function Reader(props: ContentProps) {
               idPrefix={id + "-"}
               analyticsPlacement="blog_post"
             />
-            {data.related.length > 0 && (
-              <section>
-                <h2>Related posts</h2>
-                {data.related.map((slug) => {
-                  const file = items.get(slug);
-                  return (
-                    file && (
-                      <p key={slug}>
-                        <FileLink item={file} />
-                      </p>
-                    )
-                  );
-                })}
-              </section>
-            )}
           </>
         )}
       </article>
