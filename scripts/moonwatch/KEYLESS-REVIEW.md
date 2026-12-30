@@ -88,7 +88,7 @@ Friction at the lever flank could resist backdrive. For a unit normal force the 
 
 ### Could the upper setting pocket take over when the crown is released?
 
-[Replay the upper stud against the exported finger](evidence/stop_detent.py) from the loaded pull. The prescribed finger bends away, retaining 0.00794–0.00930 of clearance in 257 samples through 0.04 rad of lever return. Test two fixed alternatives, the exported unbent profile and the shape at full pull. Bound the intervening arc of the stud to exclude an earlier contact to 0.000001 rad.
+[Replay the upper stud against the exported finger](evidence/stop_detent.py) from the loaded pull. The prescribed finger bends away, retaining 0.00794–0.00929 of clearance in 257 samples through 0.04 rad of lever return. Test two fixed alternatives, the exported unbent profile and the shape at full pull. Bound the intervening arc of the stud to exclude an earlier contact to 0.000001 rad.
 
 In an isolated test of the unbent profile, the bank 0.00779 rad farther out gives a moment in the wrong direction. The return lip can oppose backdrive, with a moment arm of −0.47535, but first reaches the stud after **0.02922 rad**. Re-establishing the thrust faces at the stem, follower and toe by then requires 0.05909 of inward stem travel and 0.04793 of pinion retreat. The opposite horn face already reaches the seated stop after 0.01084–0.01086 rad of lever return. Following that face on the same supports leaves 0.05376–0.05380 to the rim when the stud meets the lip. Holding the finger in its initially bent shape delays first contact to 0.02947 rad and leaves 0.05450–0.05454.
 
@@ -473,7 +473,7 @@ python scripts/moonwatch/evidence/selector_registration.py /tmp/ref-006.jpg
 
 ### When can the upper finger assist the pull?
 
-[Keep the heel clamped](evidence/stop_finger_force.py) and use the exported lip as a candidate relaxed profile. Retain the cantilever slope rule and reduce its imposed transverse travel until the raised stud reaches the lip. In 129 trials the rigid-lip calculation reproduces the full prescribed finger gap within 0.00000015. Under the relaxed-profile assumption only 103 stations need the finger to bend, peaking at 0.01752 rad of effective pocket travel compared with 0.01950 prescribed. The first contact is near −0.03223 rad. The moment on the lever changes from opposing to assisting pull between −0.14793 and −0.15040 rad. The lip then loses contact near −0.28637, leaving **0.02922 rad** before the loaded pull. Thus the finger could help the lever across the ridge. A sustained load at full pull would require other conditions, such as a different free shape, residual stress or pivot displacement. No force scale follows from this test.
+[Keep the heel clamped](evidence/stop_finger_force.py) and use the exported lip as a candidate relaxed profile. Retain the cantilever slope rule and reduce its imposed transverse travel until the raised stud reaches the lip. In 129 trials the rigid-lip calculation reproduces the full prescribed finger gap within 0.00000016. Under the relaxed-profile assumption only 103 stations need the finger to bend, peaking at 0.01753 rad of effective pocket travel compared with 0.01950 prescribed. The first contact is near −0.03206 rad. The moment on the lever changes from opposing to assisting pull between −0.14793 and −0.15040 rad. The lip then loses contact near −0.28637, leaving **0.02922 rad** before the loaded pull. Thus the finger could help the lever across the ridge. A sustained load at full pull would require other conditions, such as a different free shape, residual stress or pivot displacement. No force scale follows from this test.
 
 Use the assembly environment from the repository root.
 
@@ -489,9 +489,9 @@ python scripts/moonwatch/evidence/stop_finger_force.py
 
 [Allow the setting lever to move inside the new bearing](evidence/stop_float.py). Keep the stem, yoke and loaded stop in place and use the unbent upper finger. Starting with the full 0.00864 gap, reduce the clearance in 16 steps while retaining the stem and follower contacts. Continue to the bore wall in eight more steps. Across 16 pinion rolls all 46,000 mounted-pair checks involving the tilted lever clear. The sample positions are a geometric trial. The prescribed lean and axial displacement are independent of playback.
 
-At the last position the contact on the upper lip has a moment arm of −0.26238 to −0.26234 about the tilted lever axis. The lever has moved about −0.00030 in X, −0.00837 in Y and −0.004 in Z at the reference point (−12.43, 2.12, −2.45). Its yaw changes by +0.00740 rad and its lean is about 1.33°. These small displacements let the lip reach the stud while the other contacts remain seated. The exclusion based on 0.04793 of pinion retreat assumes a fixed pivot.
+At the last position the contact on the upper lip has a moment arm of −0.26499 to −0.26496 about the tilted lever axis. The lever has moved about −0.00030 in X, −0.00837 in Y and −0.004 in Z at the reference point (−12.43, 2.12, −2.45). Its yaw changes by +0.00740 rad and its lean is about 1.33°. These small displacements let the lip reach the stud while the other contacts remain seated. The exclusion based on 0.04793 of pinion retreat assumes a fixed pivot.
 
-With the stem unloaded, take moments about the upper contact in the direction (−0.31, 0.14, −0.18). The finger contribution vanishes. Even the worst opposing tangential forces in circular cones at the follower and bearing leave a strictly positive moment at friction coefficients up to 0.439. At a trial 0.45 those three points admit a static solution **if** the finger can press on the stud. One solution requires 4.260 units of normal force on the upper stud and 4.073 on the bearing per unit of follower normal. The test balances the lever only. A free profile just touching the stud has no known source of that pressure. The coefficients, motion through the clearance and actual deflection under load remain unmeasured.
+With the stem unloaded, take moments about the upper contact in the direction (−0.31, 0.14, −0.18). The finger contribution vanishes. Even the worst opposing tangential forces in circular cones at the follower and bearing leave a strictly positive moment at friction coefficients up to 0.439. At a trial 0.45 those three points admit a static solution **if** the finger can press on the stud. One solution requires 4.266 units of normal force on the upper stud and 4.079 on the bearing per unit of follower normal. The test balances the lever only. A free profile just touching the stud has no known source of that pressure. The coefficients, motion through the clearance and actual deflection under load remain unmeasured.
 
 ```sh
 python scripts/moonwatch/evidence/stop_float.py
@@ -501,7 +501,7 @@ python scripts/moonwatch/evidence/stop_float.py
 
 In a different, tilted seat, the existing shoulder can reach the annular bearing face while the shaft bears on its bore and both stem flanks are clear. Hold a +0.008975 rad yaw correction and −0.020 rad Y lean. Solve translation and X lean against the actual follower, unbent lip, shaft and shoulder. The latter is a −Z thrust. Across 16 rolls the stem clearances are at least 0.00448 and 0.00901 mm. This is a candidate static endpoint with no known selection path.
 
-A unit normal on the follower can balance at a common friction limit of 0.40 with 1.183 units of pressure on the lip, 1.838 on the bore and 0.0695 on the shoulder. A separating twist excludes all circular cones at 0.39 for these four contact sites. Removing the finger also excludes 0.40. Even relaxing the friction cones to circumscribed 32-sided polygons, the required axial reaction at the lip is at least 0.4397 per unit follower load. An in-plane finger deflection alone does not establish that axial capacity. The trial lip starts unbent and unpreloaded. A passive rigid shoulder cannot store release energy. Neither the pressure source, the path into that seat nor an automatic return follows from this result.
+A unit normal on the follower can balance at a common friction limit of 0.40 with 1.183 units of pressure on the lip, 1.837 on the bore and 0.0689 on the shoulder. A separating twist excludes all circular cones at 0.39 for these four contact sites. Removing the finger also excludes 0.40. Even relaxing the friction cones to circumscribed 32-sided polygons, the required axial reaction at the lip is at least 0.4397 per unit follower load. An in-plane finger deflection alone does not establish that axial capacity. The trial lip starts unbent and unpreloaded. A passive rigid shoulder cannot store release energy. Neither the pressure source, the path into that seat nor an automatic return follows from this result.
 
 The [four-contact test](evidence/stop_thrust.py) also checks the 1,824 neighboring pairs and the lever against each of the 16 stop positions. The friction exclusions describe only the measured set of contacts for that seat. A different lean, pressure distribution or deflected finger could change the result.
 
@@ -540,4 +540,18 @@ The model supplies no additional backing on this branch. The already active stud
 
 ```sh
 python scripts/moonwatch/evidence/stop_backing.py
+```
+
+### Would a different free bend of the return spring suffice?
+
+[Change only the free bend of 082](evidence/stop_set.py) while retaining the four contacts of the seated hairpin and the linear bending law. Take the largest upper limit across the nine tested loading and Poisson ratio combinations for 069. Even that limit is only 25.49% of the lower estimate for the 082 return torque at equal moduli and zero set. With the existing free angle the modulus of 082 would have to be at most 0.255 times the modulus of the detent in this trial. No evidence establishes that ratio.
+
+With equal moduli, sliding the spring's stress-free angle toward full pull lowers the return torque. The necessary shift is at least 0.05513 rad, leaving at most 0.01887 rad of loaded bend. Check all 129 previously seated positions. The first 93 would then require reactions of the wrong sign. Their contact Jacobians are nonsingular, so reversing the spring moment reverses all four normal reactions. The same wall, stud and post cannot keep the hairpin seated under tension.
+
+Solve the change of sign directly on the final pair of post facets. The yoke angle at zero return force is 0.063555 rad. Compare to 1,001 stem positions each way, retaining the previous lever, pinion and stop coordinates through reversals. The prescribed pull crosses that angle at 76.5–76.6% outward stem travel and insertion crosses it at 73.9–74.0%. This much set would sacrifice the assumed positive return over most of the stroke. These percentages refer to stem displacement, not elapsed time. The player imposes the follower position even when the trial force would no longer maintain it.
+
+This exclusion applies to one linear mode and the tested contacts. Different reaction sites, another bending mode, out-of-plane restraint, friction or a measured change of spring set and stiffness together could change it. Measure the free angle of the removed return wire, its load against the yoke through both strokes and the active support under the setting cover.
+
+```sh
+python scripts/moonwatch/evidence/stop_set.py
 ```
