@@ -97,6 +97,7 @@ This establishes that the exported teeth have room to follow the assigned motion
 
 ## Playback and contact checks
 
+- [Frame cadence](evidence/pickup_cadence.mjs) covers all five playback rates, nine start beats and 49 fractional entries. Compare the four rotating members at 131 times spanning the next minute change. The worst difference between single and subdivided frames is below 0.000000000002 rad. Check the complete turns at laps 1, 2, 30, 719 and 720 from actual engagement.
 - In the [new phase tests](../../src/features/moonwatch/__tests__/mechanism.test.ts), stop at beats 353 through 359 for each of nine whole-beat starts. The 160-tooth rim repeats its relative phase every nine beats. Resume at a different phase, cross the first, second and thirtieth laps, reset and complete a fresh lap. At 30 minutes the transfer retains half a turn through reset.
 - A second set of 45 starts places engagement inside the release window. Compare one, two and 30 full runner turns from tooth entry. A full lap advances the transfer by −18° and the counter by +12°. The event is measured at the shaft, independently of the time taken to close the clutch.
 - The triangle check bounds continuous bar clearance over the first 352° with the transfer held at home. For an interval of width Δ, no vertex can move more than 2R sin(Δ/4) from its midpoint position. Subtract that distance from the gap and subdivide until the bound is positive. Seventeen intervals suffice, with minimum bound 0.000787 model mm. Holding the transfer through 353° causes interference. This verifies the approach of the prescribed bar, separately from the seated drive trial.
@@ -111,6 +112,7 @@ python scripts/moonwatch/evidence/pickup_drive.py
 python scripts/moonwatch/evidence/pickup_chain.py
 python scripts/moonwatch/evidence/pickup_seat.py
 python scripts/moonwatch/evidence/pickup_dwell.py
+node scripts/moonwatch/evidence/pickup_cadence.mjs
 python scripts/moonwatch/evidence/pickup_limits.py
 python scripts/moonwatch/evidence/pickup.py > /tmp/pickup.csv
 pdfimages -f 13 -l 13 -j "$AUDIT" /tmp/p13

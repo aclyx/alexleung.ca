@@ -15,6 +15,14 @@ The first comparison is against `74bd398`, the head of main at review, including
 
 The follow-up compares the merged [#453](https://github.com/aclyx/alexleung.ca/pull/453) export at `deaa038` with the next reconstruction. The merge and its reviewed head `13e827f` have identical trees. The raw GLB changed from `0bc7e809ec3687c040ac516fd1d2445fa1e13e922d235748bf673dcc13f14633` to `51e6149fde207f7ffa101b7139d6d9e3474d98649ecdc0773c57c41a0b88da0d`. The measured envelopes or motions of ten groups changed.
 
+The next comparison begins at [#454](https://github.com/aclyx/alexleung.ca/pull/454), merged as `0c3d120` with the same tree as `2a8e885`. The new raw GLB has SHA-256 `b27e2c3e159b19c1165e6ac3161434cc84d06e1dd8a36de1a4e73a18598887d7`. The [paired captures and contact sections](evidence/3861-review/README.md#after-the-merge-of-454) distinguish changes in shape, deformation and timing.
+
+### What changed after #454
+
+- [Minute advance and reset](PICKUP-REVIEW.md#a-stationary-runner-between-beats). Fractional starts exposed a stalled counter during the lock even after the finger had cleared. Use elapsed time for the released jumper. Use the exported tip chords and corners to prescribe the minimum withdrawal on reset. Both tests retain the same full-step timing convention and tooth counts. Seating all adjacent drive flanks still leaves 63 gaps. The [rounded transfer trial](TRANSFER-CROWNS.md) loses the crest at the present engagement depth.
+- [Seconds stop](KEYLESS-REVIEW.md#continuity-of-the-bent-blade). Join the two parts of the bend at full gauge. Fit the higher edge to the loose tongue in DTK 35, then check the installed bend in DTK 34. Projected outline overlap in the installed view changes from 36.9% to 37.8% with the new fold and to 44.6% with the wider face. The latter change worsens one bend residual by 0.04 px. The pulling shoulder still leaves the tip 0.02257 model mm from the held rim even before including upstream play.
+- [Detent and return](KEYLESS-REVIEW.md#how-much-does-the-yoke-spring-stretch). Clamp the heel of 069, bend its neck and spread the imposed extension of 082 over the loop and legs. The exported setting bridge now flexes as the lever moves. The calculated deflections assume the observed supports. The models still require independent preload and reversal measurements.
+
 ## What passed and what did not
 
 | Audit criterion                                                              | Evidence from this revision                                                                                                                                                                                                                                                                | Limit                                                                                                                                                                                                                                          |
@@ -65,8 +73,10 @@ yarn build
 e=scripts/moonwatch/evidence
 python "$e/component_coverage.py"
 python "$e/third_spokes.py"
-python "$e/stop_drive.py" --offset
 python "$e/hour_spring.py"
+node "$e/pickup_cadence.mjs"
+for test in pickup_dwell pickup_chain pickup_fork setting_finger; do python "$e/$test.py"; done
+python "$e/stop_drive.py" --offset --tilt
 python "$e/stack_height.py"
 python "$e/cap_parallax.py" --optics
 python "$e/group_sections.py" | diff -u "$e/group-sections.csv" -
@@ -91,6 +101,8 @@ python "$e/center_profile.py" --before "$work/main.glb" \
 python "$e/minute_crowns.py" "$work/ref-040.jpg"
 python "$e/stack_height.py" --dtk19 "$work/ref-042.jpg"
 python "$e/pickup_limits.py" --photo "$work/ref-042.jpg"
+python "$e/pickup_profile.py" "$work/ref-042.jpg"
+python "$e/transfer_crowns.py" "$work/ref-042.jpg"
 python "$e/dial_blade.py" --before "$work/main.glb"
 ```
 
