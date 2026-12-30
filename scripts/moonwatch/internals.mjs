@@ -1511,23 +1511,37 @@ function dialBridges() {
   bore(top, [p.fourth[0] - 0.095, p.fourth[1] - 0.038], 0.768);
   bore(top, [p.third[0] - 0.093, p.third[1] - 0.032], 0.757);
   bore(top, [p.intermediate[0] - 0.131, p.intermediate[1] - 0.26], 0.766);
-  // Keep the three installed jewel sight lines and full fixing land.
-  // The model fork sits above the rim traced from both spacer views.
+  // DTK 0/1 constrain the lower edge and screw-side turn. The two
+  // upper reliefs follow the installed settings. Clear the full balance
+  // sleeve (0.919) and both retaining tongues through the bevel, and
+  // the 0.600 fork surround, including between tessellated vertices.
   const slot = new Path();
-  slot.moveTo(0.61, 6.157);
-  slot.bezierCurveTo(0.64, 5.45, 0.946, 5.155, 1.87, 4.88);
-  slot.bezierCurveTo(3.42, 4.422, 5.417, 4.26, 6.41, 4.79);
-  slot.bezierCurveTo(7.12, 5.11, 6.944, 6.334, 6.51, 6.792);
-  slot.bezierCurveTo(6.27, 7.11, 5.883, 7.126, 5.591, 7.387);
-  slot.bezierCurveTo(5.414, 7.565, 5.612, 8.245, 5.493, 8.683);
-  slot.bezierCurveTo(5.34, 9.375, 4.345, 9.35, 4.255, 8.657);
-  slot.bezierCurveTo(4.199, 8.158, 4.414, 7.578, 3.099, 7.511);
-  slot.bezierCurveTo(2.925, 8.826, 1.644, 8.681, 1.344, 7.65);
-  slot.bezierCurveTo(1.171, 7.382, 0.535, 7.349, 0.61, 6.157);
+  const [fx, fy] = p.fork;
+  const [bx, by] = p.balance;
+  const bevel = 0.016;
+  const forkLip = 0.61 + bevel;
+  const balanceLip = 0.926 + bevel;
+  slot.moveTo(0.683, 6.157);
+  slot.bezierCurveTo(0.67, 5.52, 0.928, 5.158, 1.93, 4.93);
+  slot.bezierCurveTo(3.85, 4.51, 4.42, 4.263, 6.49, 4.66);
+  slot.bezierCurveTo(7.25, 4.79, 6.946, 6.334, 6.51, 6.792);
+  slot.bezierCurveTo(6.27, 7.11, 5.796, 7.2, 5.591, 7.387);
+  slot.bezierCurveTo(5.314, 7.63, fx + forkLip, 8.19, fx + forkLip, fy);
+  slot.absarc(fx, fy, forkLip, 0, Math.PI);
+  slot.bezierCurveTo(
+    fx - forkLip,
+    7.42,
+    bx + balanceLip,
+    7.38,
+    bx + balanceLip,
+    by
+  );
+  slot.absarc(bx, by, balanceLip, 0, Math.PI);
+  slot.bezierCurveTo(bx - balanceLip, 7.02, 0.684, 7.098, 0.683, 6.157);
   slot.closePath();
   top.holes.push(slot);
   sockets(top, spacerSeats);
-  slab(top, -3.163, 0.088, "silver", 0.016);
+  slab(top, -3.163, 0.088, "silver", bevel);
   fastener(
     spacerSeats,
     0,
