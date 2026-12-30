@@ -58,6 +58,9 @@ import { housing } from "./housing.mjs";
 const stopJournal = 0.34;
 export const stopBore = [...stopPivot, stopJournal + 0.016];
 export const stopFloor = -1.864;
+// Both skin bevels leave a working radius of 0.144 around the
+// 0.140 return-spring post. Its concealed pilot is an inference.
+export const returnPostBore = [...yokeReturn.anchor, 0.152];
 
 // Interchangeable teaching sections. A section replaces the covering
 // plate and the hidden hardware in that region when selected.
@@ -780,7 +783,9 @@ function winding() {
   disc(...yokeReturn.toe, -2.788, yokeReturn.radius, 0.059, "brushed");
   fixedHead(() => {
     disc(0, 0, -2.794, 0.249, 0.09, "silver");
-    disc(0, 0, -2.712, 0.14, 0.618, "steel");
+    // Carry the fixed post into the first mainplate deck. Stop
+    // 0.004 short of the next deck and its offset drilling.
+    disc(0, 0, -2.712, 0.14, 0.842, "steel", 0.008);
   });
   // DTK 34–36. The two horns, pivot, long arm and rectangular side tab
   // belong to one bent blank. Only the edge of its narrow horn is seen

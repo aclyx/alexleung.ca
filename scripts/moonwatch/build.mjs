@@ -28,7 +28,7 @@ import {
 } from "../../src/features/moonwatch/mechanism.ts";
 import { balanceWell, trainPocket, wellFixings } from "./balance-well.mjs";
 import { caseback } from "./caseback.mjs";
-import { controls, stopBore, stopFloor } from "./controls.mjs";
+import { controls, returnPostBore, stopBore, stopFloor } from "./controls.mjs";
 import { dial } from "./dial.mjs";
 import {
   add,
@@ -73,6 +73,7 @@ const lowerBores = [...throughBores, ...dialBores];
 // Receive the backs of the five settings just inside the plate.
 bed(13.47, -2.05, stopFloor + 2.05, "steel", 0, [
   ...lowerBores,
+  returnPostBore,
   // The 103 screw narrows below its thread. End its pilot in a
   // blind pocket, leaving the next deck intact.
   bladePilotBore,

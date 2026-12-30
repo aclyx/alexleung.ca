@@ -48,6 +48,7 @@ import {
   settingBeam,
   settingJumper,
   settingJumperCenter,
+  settingPivot,
   shoeArc,
   shoeRadius,
   switchEdge,
@@ -63,6 +64,7 @@ import {
   yokePivot,
 } from "../../src/features/moonwatch/mechanism.ts";
 import { banking } from "./balance-well.mjs";
+import { returnPostBore } from "./controls.mjs";
 import {
   add,
   bar,
@@ -1067,6 +1069,7 @@ export function dialWorks() {
   // DTK 2. Keep this blind on the dial side of the mainplate.
   bed(13.21, -2.09, 0.038, "silver", 0, [
     ...dialBores,
+    returnPostBore,
     [...bladeSeat.feet[0], bladeSeat.bore],
     ...reverseSeats.map(([xy, r]) => [...xy, r + 0.01]),
   ]);
@@ -1118,6 +1121,12 @@ export function dialWorks() {
   // 42 and 45. It passes through the small opening in the loose shelf
   // (DTK 38) and the separate relief in the lock, away from its pivot.
   ring(...shelfPin, -3.103, 0.257, 0, 1.032, "dark", 0.009, 72);
+  // The setting lever's dial-side pin turns in the open fork. The
+  // plate-side pin previously ended in the rectangular relief. Keep
+  // stock around that shaft, tied to the dial plate. Use the existing shoulder
+  // footprint and the adjacent yoke post's radial play. The land and
+  // depth are inferred. The separate release insert remains unlinked.
+  ring(...settingPivot, -2.788, 0.435, 0.188, 0.717, "steel", 0.009, 72);
   // The yoke and forked cover lift from a post that remains in DTK 45.
   ring(...yokePivot, -3.171, 0.219, 0, 1.1, "polish", 0.009, 72);
   // DTK 39 and 42 show the folded slide over a radial seat in the rim.

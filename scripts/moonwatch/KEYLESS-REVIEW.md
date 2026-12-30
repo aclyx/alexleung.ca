@@ -392,3 +392,64 @@ work=$(mktemp -d)
 pdfimages -f 3 -l 5 -j "$AUDIT" "$work/stop"
 python scripts/moonwatch/evidence/stop_blade.py --dtk34 "$work/stop-004.jpg" --dtk35 "$work/stop-007.jpg"
 ```
+
+### Can foreshortening explain the two horn lengths?
+
+Compare the two horns of the [loose stop in DTK 35](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/99/69/j/o1080060715760513827.jpg) directly. This avoids transferring a scale from the distant bend. The maximum distances from the post axis in the exported blank are 2.65458 mm at the narrow flare and 1.90788 at the broad horn. Their ratio is **1.39138**.
+
+![Cap ellipse and held-out horn regions in DTK 35, with both upper bounds below the modeled reach ratio.](evidence/3861-review/stop-pair.png)
+
+[Fit the cap alone](evidence/stop_pair.py). In scaled orthography, a circular cap perpendicular to the post gives a tilt cosine of 0.6144–0.7838 across the 32 gray cutoffs. The projecting foot fixes which way is down. Assume both horns come from a flat blank normal to the post. Enclose all pixels below gray 215 around the narrow flare (X 490–564, Y 85–171) and add four pixels on every side. For the broad horn, use only one point near the tip at (701,81) with ±2 px uncertainty. Assume the whole flare tip is visible and the broad marker lies on the metal.
+
+Use the cap center as origin. Compress the major coordinate by the tilt cosine and leave the minor coordinate unchanged. This restores both directions to the same scale. For any projected drop _s_ ≥ 0 along the post, bound the squared ratio by `(x² + (s + y)²) / (u² + (s + v)²)`. Here _x_ and _y_ are distances across and up at each flare hull vertex. Take the smallest possible _u_ and _v_ from the broad marker independently. Test each candidate limit by minimizing the resulting quadratic over all _s_. No post height is fitted.
+
+The ratio is at most **1.21956** for points at equal height. Even granting another 11 px of projected drop at the flare, it is at most **1.33189**. That allowance covers the full 0.110 mm blank at 100 px/mm before any reduction for tilt. Keeping the broad horn fixed then permits at most **2.54108 mm** at the flare. The straight pulling land ends at radius 0.565, requiring at least **2.59212 mm** at the centered post. Shortening the narrow horn alone would lose that contact. The tapered shoulder and a different pivot, pinion or broad horn remain possible.
+
+**Perspective sensitivity.** A further 4.47% increase in the larger bound would span the discrepancy. Test a centered pinhole camera, square pixels and zero distortion. For each trial focal length, intersect the rays through the fitted ellipse with a plane giving a circular section. Choose the post direction that projects downward and verify by reprojecting the circle. Transfer both held-out regions to parallel planes at every nonnegative drop behind the cap. Again bound the squared ratio with a quadratic, using `t = h / (1 + h)` where _h_ is the axial drop in units of the perpendicular distance to the cap plane. The second column of bounds allows the whole stock thickness at a cap diameter of 0.406 mm. Both dimensions come from the model.
+
+| Focal length on 1080 px image | Same height | Up to 0.110 mm apart |
+| ----------------------------: | ----------: | -------------------: |
+|                        450 px |     1.42251 |              1.55881 |
+|                        720 px |     1.32055 |              1.43755 |
+|                       1080 px |     1.27727 |              1.38007 |
+|                       1620 px |     1.25398 |              1.34917 |
+|                       2160 px |     1.24390 |              1.33588 |
+
+At 720 px the more permissive bound no longer excludes the exported ratio. At 450 px neither bound excludes it. This does not demonstrate a fit. The trials reuse one photograph with unknown focal length, cropping, lens distortion and glare. A face-on view of both horns with a scale and an edge view at both detents would test the outline and the active thrust face together.
+
+```sh
+pdfimages -j "$AUDIT" /tmp/ref
+python scripts/moonwatch/evidence/stop_pair.py /tmp/ref-009.jpg
+```
+
+### Can the hairpin supply pressure after the crown is unloaded?
+
+[Seat the wire](evidence/stop_hairpin.py) in its existing flexure mode, taking its exported outline as a possible unloaded profile. Keep both rocker axes fixed. Allow the spring to move in the dial plane until its short leg bears on the wall, the long end meets the yoke stud and two inner edges meet the post. The straight lands overlap at Z −2.7580 to −2.7526. For each trial, feed the relative bend to `flexSelectorSpring`, rotate about +Z at (−8.32, 5.91) by the sum of the short-leg angle and bend, then translate the strip in XY. The post stays fixed.
+
+At full pull the slide is (−0.007499, −0.006598), the short-leg angle +0.007633 rad and the bend +0.073998 rad. The four contact gradients balance a unit restoring moment with strictly positive reactions. The test checks the exported, flexed wire at 129 stations below 0.00000024 clearance to the wall, post and stud. The signed moment arm on the yoke stays negative, −3.428 to −2.944. At full pull every unit of pressure on the return stud **adds** 0.37737 to the required outward stem force in the frictionless lever model. A seated passive return can urge release, but cannot maintain this clamp.
+
+The same unbent strip can clear the stud for 16 earlier stations up to the contact onset near +0.009205 rad of yoke travel. Two local seats at +0.056343 rad require equal bend yet differ in position by 0.008759. Choosing the smaller bend across these branches gives a jump. This is a set of static trials. Predicting the moving wire requires its unmounted form, retention at the post, sliding friction and a recording through the change of contact.
+
+### What locates the setting lever and the return post?
+
+[Check the exported supports](evidence/selector_bearings.py) across the 235 distinct lever angles including four partial reversals. The open fork clears the dial-side pin of 080 by 0.04365–0.04566. On the other side the rectangular plate relief left the full 0.173-radius journal in air, at least 0.13947 from the dial plate and 0.16950 from the mainplate. The nearest plate face under the shoulder was 0.566 away.
+
+Use the existing 0.435 shoulder radius for a bearing land on the dial plate, with the same nominal 0.015 radial allowance as the neighbouring yoke post. At Z −2.085, −2.080 and −2.075 the annulus shares 0.04932, 0.05113 and 0.04782 mm² of section with the connected dial-plate skin. The straight bearing overlaps the shaft by 0.616. Its clearance is 0.014821–0.014827, the shoulder clearance is 0.008 and a 0.012 axial probe now reaches the land. Bounding the two polygonal profiles by circles gives at most 0.01714 of translation with the axis parallel to Z at any rotation.
+
+The fixed post of 082 originally ended 0.004 short of the dial plate. A trial pilot in just the 0.038 skin gave 0.018 of straight engagement. Continue the same shaft through that skin and into the first steel deck, ending 0.004 before the next deck. Leave the existing offset drilling alone. About 75% of the nominal post footprint projects onto material at Z −1.850. The two working spans are 0.022 and 0.164, each with 0.003861 radial clearance. The same circle bound limits lateral float to 0.00572.
+
+Displace the lever journal by 0.019 and the return post by 0.007 in 72 directions each. All three bores intercept every probe. With the previous export, none does. The test isolates the seats and keeps the original pivot locations. The hidden lands, pilot depth and fits are reconstructions. The pilot supplies a lateral bearing. The model still assumes the post fixed, and neither fixing method nor preload is known. The offset rear release insert stays separate. The rigid force studies continue to assume fixed axes even though the bores permit some lateral play and tilt.
+
+### When can the upper finger assist the pull?
+
+[Keep the heel clamped](evidence/stop_finger_force.py) and use the exported lip as a candidate relaxed profile. Retain the cantilever slope rule and reduce its imposed transverse travel until the raised stud reaches the lip. In 129 trials the rigid-lip calculation reproduces the full prescribed finger gap within 0.00000015. Under the relaxed-profile assumption only 103 stations need the finger to bend, peaking at 0.01752 rad of effective pocket travel compared with 0.01950 prescribed. The first contact is near −0.03223 rad. The moment on the lever changes from opposing to assisting pull between −0.14793 and −0.15040 rad. The lip then loses contact near −0.28637, leaving **0.02922 rad** before the loaded pull. Thus the finger could help the lever across the ridge. A sustained load at full pull would require other conditions, such as a different free shape, residual stress or pivot displacement. No force scale follows from this test.
+
+Use the assembly environment from the repository root.
+
+```sh
+git show 570a002:public/assets/moonwatch/movement.glb >/tmp/before-seats.glb
+python scripts/moonwatch/evidence/selector_bearings.py --prior /tmp/before-seats.glb
+python scripts/moonwatch/evidence/selector_bearings.py
+python scripts/moonwatch/evidence/stop_hairpin.py
+python scripts/moonwatch/evidence/stop_finger_force.py
+```
