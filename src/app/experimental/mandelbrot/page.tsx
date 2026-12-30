@@ -1,3 +1,4 @@
+import { FiArrowRight } from "react-icons/fi";
 import { JsonLd } from "react-schemaorg";
 
 import { Metadata } from "next";
@@ -5,6 +6,7 @@ import { Metadata } from "next";
 import { WebPage } from "schema-dts";
 
 import { JsonLdBreadcrumbs } from "@/components/JsonLdBreadcrumbs";
+import { PageLink } from "@/components/PageLink";
 import { PageShell } from "@/components/PageShell";
 import { ResponsiveContainer } from "@/components/ResponsiveContainer";
 import { getBrowserToolShareImages } from "@/constants/browserTools";
@@ -43,7 +45,18 @@ export default function MandelbrotPage() {
         })}
       />
 
-      <PageShell title={MANDELBROT_TITLE} titleId="mandelbrot-explorer">
+      <PageShell
+        title={MANDELBROT_TITLE}
+        titleId="mandelbrot-explorer"
+        action={
+          <PageLink
+            className="simple-link"
+            href="/blog/small-interactive-tools-with-a-coding-agent/"
+          >
+            Why deep zooms need more digits <FiArrowRight aria-hidden />
+          </PageLink>
+        }
+      >
         <MandelbrotExplorer />
         <ResponsiveContainer>
           <PlaygroundLinks />

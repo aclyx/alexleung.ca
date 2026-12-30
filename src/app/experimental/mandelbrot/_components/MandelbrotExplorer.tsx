@@ -7,7 +7,6 @@ import {
   DisclosureIndicator,
   disclosureSummaryClassNames,
 } from "@/components/Disclosure";
-import { LinkText } from "@/components/LinkText";
 import { ResponsiveContainer } from "@/components/ResponsiveContainer";
 import {
   formatMagnification,
@@ -239,18 +238,7 @@ export function MandelbrotExplorer() {
   }
 
   return (
-    <ResponsiveContainer element="section" className="space-y-6">
-      <div className="max-w-3xl" data-testid="experiment-intro">
-        <p className="text-body-lg leading-relaxed text-muted">
-          Explore the Mandelbrot set in your browser. It keeps precise
-          coordinates at every zoom level.{" "}
-          <LinkText href="/blog/small-interactive-tools-with-a-coding-agent/">
-            A short build note
-          </LinkText>
-          {" explains how it works."}
-        </p>
-      </div>
-
+    <ResponsiveContainer element="section">
       <div className="space-y-4">
         <MandelbrotCanvas
           viewport={activeViewport}
