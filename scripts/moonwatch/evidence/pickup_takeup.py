@@ -195,7 +195,10 @@ def check(scene):
         before, miss = branch(first, [a0, s0], True)
         # One fixed shoulder plane excludes upper-jewel-only lateral
         # support across the entire hammer interval by linearity.
-        assert miss.min(0).max() > 0.078
+        if m.joined:
+            assert 0.07559 < miss.min(0).max() < 0.07560
+        else:
+            assert miss.min(0).max() > 0.078
 
         path = solve_ivp(
             branch,
@@ -226,7 +229,11 @@ def check(scene):
         # Only for a hammer load centered through the plate thickness.
         common = min(before[1, 1], after[1, 1]) - max(before[1, 0], after[1, 0])
         print("Overlap at centered hammer force", common)
-        assert 0.002 < common < 0.003 and miss.max() < 0
+        assert miss.max() < 0
+        if m.joined:
+            assert 0.02292 < common < 0.02293
+        else:
+            assert 0.002 < common < 0.003
 
         A = m.reaction(0.04)
         N = np.linalg.solve(A[1:], -F[1:])
@@ -241,7 +248,10 @@ def check(scene):
         assert post.success and np.diff(post.y[0]).min() > 0
         final = post.y[0, -1]
         print("Post-closure speed, flat loads, slide at zero", v, N, final)
-        assert -0.0057 < final < -0.0056
+        if m.joined:
+            assert -0.00544 < final < -0.00543
+        else:
+            assert -0.0057 < final < -0.0056
         return final
 
     coarse = trial(8)

@@ -129,7 +129,16 @@ def check(scene):
         unforced = free(a[0], initial)(a).ravel()
         i0 = np.flatnonzero(cap < unforced)[0]
         assert 0.5635 < f[i0] < 0.5648
-        assert 0.00015 < (unforced - cap).max() < 0.0031
+        intrusion = (unforced - cap).max()
+        if m.joined:
+            # Unrestrained motion would intrude farther into the
+            # transfer. Keep the two backing conditions separate.
+            if beta:
+                assert 0.000296 < intrusion < 0.000297
+            else:
+                assert 0.003154 < intrusion < 0.003155
+        else:
+            assert 0.00015 < intrusion < 0.0031
         # Recover the required relative slide speed from the normal
         # velocity equality, then solve for two flat loads and nose force.
         held = []
@@ -188,6 +197,9 @@ def check(scene):
             s,
             result[-1],
         )
+        if m.joined:
+            expected = -0.0117344 if beta else -0.0079393
+            assert abs(result[-1] - expected) < 1e-7
         return result[-1]
 
     final = {}

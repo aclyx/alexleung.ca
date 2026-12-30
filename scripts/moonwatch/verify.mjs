@@ -4112,6 +4112,34 @@ const seatProbe = new Raycaster();
     assert(topAt(leaf, ...local(-2.5, 0.195 * sign)));
     assert(!topAt(leaf, ...local(-2.5, 0.235 * sign)));
   }
+  // Sample the neck and the flat heel of the U from both sides. Merely
+  // checking tip heights misses a diagonal cut through the bearing surface
+  // if long cap triangles straddle the bend. The 16 intervals interpolate
+  // the cubic within 0.000176 mm. The parallel faces retain the stock gauge.
+  for (let i = 0; i <= 128; i++) {
+    const u = i / 128;
+    const x = -3.18 + 2.02 * u;
+    const z = 2.197 + 0.06 * u * u * (3 - 2 * u);
+    for (const y of [-0.1, 0, 0.1]) verifySpring(x, y, z, 0.00018);
+  }
+  for (let i = 0; i <= 64; i++) {
+    const x = -1.16 + (0.71 * i) / 64;
+    for (const y of [-0.1, 0, 0.1]) verifySpring(x, y, 2.257, 0.00001);
+  }
+  function verifySpring(x, y, z, tolerance) {
+    const [u, v] = local(x, y);
+    const top = topAt(leaf, u, v)?.point.z;
+    seatProbe.set(new Vector3(u, v, 2.12), new Vector3(0, 0, 1));
+    const bottom = seatProbe.intersectObjects(leaf, false)[0]?.point.z;
+    assert(
+      Math.abs(top - z) < tolerance,
+      "Runner spring bend at " + [x, y, top]
+    );
+    assert(
+      Math.abs(top - bottom - 0.056) < 0.00001,
+      "Runner spring gauge at " + [x, y, top, bottom]
+    );
+  }
   assert(Math.abs(topAt(face, ...local(-2.52, 0)).point.z - 2.121) < 0.00001);
   assert(
     Math.abs(topAt(face, ...local(-2.52, 1.03)).point.z - 2.121) < 0.00001

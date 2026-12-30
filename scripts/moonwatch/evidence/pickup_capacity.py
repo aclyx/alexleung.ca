@@ -72,7 +72,14 @@ def check(scene):
             assert test @ (F[i] + (bounds[i] + 1e-5) * loads[i]) < 0
             print(mu, outward_shear, "capacity and angle", bounds[i], angles[i])
         assert np.min(np.diff(sensitivity)) > 0
-        assert 0.27 < min(sensitivity) < max(sensitivity) < 0.65
+        if model.joined:
+            # Uniform trial at the same limiting angle. The level web
+            # of the U contributes additional outward friction.
+            expected = ([0.30389, 0.37566, 0.44743] if mu == 0.04
+                        else [0.47837, 0.58592, 0.69348])
+            np.testing.assert_allclose(sensitivity, expected, atol=1e-5, rtol=0)
+        else:
+            assert 0.27 < min(sensitivity) < max(sensitivity) < 0.65
         assert run(model, mu, 0.10)[2]
 
 

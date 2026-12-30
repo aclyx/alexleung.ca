@@ -269,7 +269,10 @@ def check(scene):
             force.max(0),
         )
         assert force.min() > 0
-        expected = [1.38930, 4.50889] if side < 0 else [1.65220, 6.94845]
+        if m.joined:
+            expected = [1.38186, 4.47832] if side < 0 else [1.66028, 6.99042]
+        else:
+            expected = [1.38930, 4.50889] if side < 0 else [1.65220, 6.94845]
         np.testing.assert_allclose(force[0], expected, atol=1e-4, rtol=0)
         assert np.all(force.max(0) > force[0])
         normals = values[:, [2, 3, 5, 6]]

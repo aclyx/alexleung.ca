@@ -84,10 +84,11 @@ def pressure_bound(model, angle):
     fork = affine_transform(model.foot, (*axes.T.ravel(), 0, 0))
     ring = affine_transform(model.ring, (*model.frame.T.ravel(), model.end, 0))
     patch = fork.intersection(ring)
-    assert len(patch.geoms) == 2
+    assert patch.geom_type == model.foot.geom_type
+    assert len(shapely.get_parts(patch)) == (1 if model.joined else 2)
     np.testing.assert_allclose(np.array(patch.centroid.coords[0]), center, atol=1e-9)
     lower, upper = np.zeros((2, 3))
-    for part in patch.geoms:
+    for part in shapely.get_parts(patch):
         assert not part.interiors
         xy = np.array(orient(part).exterior.coords)
         d = np.diff(xy, axis=0)

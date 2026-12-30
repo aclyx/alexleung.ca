@@ -1,5 +1,7 @@
 # Can drag on the runner return the minute pickup?
 
+[The current runner spring](PICKUP-BEND.md) has a single flat U under the collar. Use the new measurements for calculations involving the pressure distribution. The earlier two-patch results below provide the comparison.
+
 [Continue the stationary calculation through return and the next lift](PICKUP-CYCLE.md).
 
 **There is a conditional route back to the outer end of the slot.** The fixed fork under the collar sweeps different portions of the rotating face. Near the end of a turn its drag can push the collar outward. The same friction that keeps the collar out under a passing tooth can also jam a stationary reset. The result depends on both the loading and the relative motion.

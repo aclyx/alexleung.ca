@@ -1,5 +1,7 @@
 # Can the minute pickup stay in drive?
 
+[The current runner spring](PICKUP-BEND.md) has a single flat U under the collar. Use the new measurements for calculations involving the pressure distribution. The earlier two-patch results below provide the comparison.
+
 Group 035 remains an inferred joint. In the viewer the runner staff carries the seconds heart, hand and finger. The finger pushes a 20-tooth transfer (034), meshed with the 30-tooth counter (027). The jumper follows the counter and the model lets it finish the step after release. During reset the two rear hearts can turn independently and the finger withdraws along the staff flats. The model **prescribes** that return. The [rear heart fix](REAR-CAM-RETURN.md) removes a separate discontinuity during reset.
 
 [A separate loaded lap](PICKUP-LAP.md) lets the counter follow the incoming tooth and allows the sweep to move off its marks. It finds a conditional path at the outer stop of the existing slot. The initial tooth selection and radial return remain open.

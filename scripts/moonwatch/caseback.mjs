@@ -512,6 +512,62 @@ function aperture(x, y) {
   return [500 + ((x - 365.5) * 502) / 343, 500 + ((y - 371) * 502) / 343];
 }
 const runnerSpringEye = [-4.16, -2.17];
+
+// Sample the rise across the neck before bending the spring. The extrusion's
+// cap triangles span from the fixed heel into the flat contact face. Moving
+// only their corners would cut a diagonal through the bearing surface.
+function bendRunnerSpring(geo) {
+  const { position } = geo.attributes;
+  const start = -3.18,
+    span = 2.02;
+  // The second derivative of the 0.060 mm cubic in normalized coordinates
+  // is bounded by 0.36. Linear interpolation over 1/16 errs by <0.00018 mm.
+  const intervals = 16;
+  const vertices = [];
+  function emit(face) {
+    for (let i = 2; i < face.length; i++)
+      for (const [x, y, z] of [face[0], face[i - 1], face[i]]) {
+        const t = Math.max(0, Math.min(1, (x - start) / span));
+        vertices.push(x, y, z + 0.06 * t * t * (3 - 2 * t));
+      }
+  }
+  for (let i = 0; i < position.count; i += 3) {
+    let face = [i, i + 1, i + 2].map((j) => [
+      position.getX(j),
+      position.getY(j),
+      position.getZ(j),
+    ]);
+    const lo = Math.min(...face.map((v) => v[0])),
+      hi = Math.max(...face.map((v) => v[0]));
+    for (let j = 0; j <= intervals; j++) {
+      const x = start + (span * j) / intervals;
+      if (x <= lo || x >= hi) continue;
+      const left = [],
+        right = [];
+      for (let k = 0; k < face.length; k++) {
+        const a = face[k],
+          b = face[(k + 1) % face.length];
+        if (a[0] <= x) left.push(a);
+        if (a[0] >= x) right.push(a);
+        if ((a[0] - x) * (b[0] - x) >= 0) continue;
+        // Use the same order on each copy of a shared edge.
+        const [p, q] = a[0] < b[0] ? [a, b] : [b, a];
+        const f = (x - p[0]) / (q[0] - p[0]);
+        const point = [x, p[1] + f * (q[1] - p[1]), p[2] + f * (q[2] - p[2])];
+        left.push(point);
+        right.push(point);
+      }
+      emit(left);
+      face = right;
+    }
+    emit(face);
+  }
+  geo.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+  geo.deleteAttribute("uv");
+  geo.deleteAttribute("normal");
+  geo.computeVertexNormals();
+}
+
 const photoPoint = (x, y) => onBack(...aperture(x, y));
 // DTK 12, 14, 18, 21, 23 and 29. Use the two operating-guide centers
 // to register the screw and the receiving pocket together. Its axis is
@@ -1137,6 +1193,7 @@ function beveledPlate(path, z, h, metal, edge, inset, drop, step) {
   for (const face of faces)
     for (const j of face) vertices.push(corners[j].x, corners[j].y, top);
   geo.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+  geo.deleteAttribute("uv");
   if (step) geo.deleteAttribute("normal");
   geo.computeVertexNormals();
   add(geo, metal, 0, 0, z + bevel);
@@ -2748,12 +2805,7 @@ function controls() {
     leaf.closePath();
     leaf.holes.push(new Path().absarc(root, 0, 0.353, 0, tau, true));
     const { geo, bevel } = slabGeometry(leaf, 0.056, 0.005, 24);
-    const pos = geo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const t = Math.max(0, Math.min(1, (pos.getX(i) + 3.18) / 2.02));
-      pos.setZ(i, pos.getZ(i) + 0.06 * t * t * (3 - 2 * t));
-    }
-    geo.computeVertexNormals();
+    bendRunnerSpring(geo);
     add(geo, "brushed", 0, 0, 2.141 + bevel, direction);
     disc(...foot, 2.143, 0.321, 0.057, "steel", 0.004);
     screw(

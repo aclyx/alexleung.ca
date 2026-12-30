@@ -167,6 +167,12 @@ def check(scene):
             assert lo[0] > 0.0022
         elif strength == 0.5:
             assert lo[0] < 0 < hi[0]
+        elif strength == 0.75 and model.joined:
+            # More contact toward the root moves the pressure center.
+            # The fork-height case still fits. Jewel-height reactions
+            # now exceed a shoulder plane by about a micron.
+            assert -0.0056 < hi[1] < -0.0055
+            assert lo[2] < 0 and 0.0010 < hi[2] < 0.0011
         else:
             assert hi[1] < -0.013 and hi[2] < -0.013
     # At the steepest pressure gradient, use the same pressure in
@@ -176,7 +182,11 @@ def check(scene):
     model.track = bounds
     model.samples = []
     _, slide, hit = run(model, 0.10, 0)
-    assert not hit and 0.0031 < slide < 0.0033
+    assert not hit
+    if model.joined:
+        assert 0.01057 < slide < 0.01058
+    else:
+        assert 0.0031 < slide < 0.0033
     model.samples = []
     t, _, hit = run(model, 0.04, 0)
     assert hit

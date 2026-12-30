@@ -23,7 +23,7 @@ from pickup_sliding import Trial
 from recorder_faces import section
 from scipy.optimize import brentq, root
 from scipy.spatial import ConvexHull
-from shapely import MultiPoint, Point
+from shapely import MultiPoint, Point, get_parts
 from shapely.affinity import affine_transform
 from shapely.geometry.polygon import orient
 
@@ -35,7 +35,7 @@ def pressure(model, angle, axes, shift, pivot, back=0.02):
     nodes, w = model.nodes, model.weights
     ring = affine_transform(model.ring, (*turn(angle).ravel(), *(axes @ shift)))
     patch = affine_transform(model.foot.intersection(ring), (*axes.T.ravel(), 0, 0))
-    paths = [np.asarray(orient(o).exterior.coords) for o in patch.geoms]
+    paths = [np.asarray(orient(o).exterior.coords) for o in get_parts(patch)]
     step = np.concatenate([np.diff(o, axis=0) for o in paths])
     start = np.concatenate([o[:-1] for o in paths])
     points = start[:, None, :] + (nodes + 1)[None, :, None] * step[:, None, :] / 2
@@ -252,8 +252,15 @@ def check(scene):
                         s,
                         normal,
                     )
-                    assert 1.91 < d < 1.92 and 0.004 < degrees(delta) < 0.006
-                    assert -0.01862 < s < -0.0186 and normal < -0.005
+                    if m.joined:
+                        # The remaining corner unloads earlier with
+                        # pressure over the heel of the U.
+                        assert 1.882 < d < 1.886 and 0.00481 < degrees(delta) < 0.00484
+                        assert -0.018563 < s < -0.018558
+                        assert -0.00224 < normal < -0.00222
+                    else:
+                        assert 1.91 < d < 1.92 and 0.004 < degrees(delta) < 0.006
+                        assert -0.01862 < s < -0.0186 and normal < -0.005
                     if mu == 0.04:
                         released(delta, d, step)
                     break

@@ -192,9 +192,17 @@ def check(scene):
             assert values.min() >= o.lo - 1e-9 and values.max() <= o.hi + 1e-9
             if ratio == 0.3:
                 assert abs(values[-1] - initial) < 1e-9
+                if o.model.joined:
+                    assert np.max(abs(values - initial)) < 1e-9
             else:
                 assert abs(values[-1] - o.hi) < 1e-9
                 assert abs(values[200] - o.lo) < 1e-9
+                if o.model.joined:
+                    # Return to the outer wall is independent of initial
+                    # slide after the loaded collar reaches the inner wall.
+                    expected = 311.18029 if ratio else 280.71676
+                    assert sections[-2][1] == o.hi
+                    assert abs(np.degrees(sections[-2][0]) - expected) < 0.0002
                 if initial == o.hi:
                     assert len(sections) == 5
                     assert np.min(values[:60]) > o.hi - 1e-10
@@ -221,7 +229,13 @@ def check(scene):
         o.min_flat,
         o.max_center,
     )
-    assert o.min_flat > 0 and o.max_center < 0.18
+    if o.model.joined:
+        # The U shifts the center towards the heel. Check the observed
+        # range as well as the geometric backing limit used at each solve.
+        assert 0.2348 < o.min_flat < 0.2349
+        assert 0.1885 < o.max_center < 0.1886 < o.model.support
+    else:
+        assert o.min_flat > 0 and o.max_center < 0.18
 
 
 if __name__ == "__main__":

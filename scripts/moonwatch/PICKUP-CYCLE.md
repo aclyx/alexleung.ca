@@ -1,5 +1,7 @@
 # Will the pickup recover before the next minute?
 
+[The current runner spring](PICKUP-BEND.md) has a single flat U under the collar. Use the new measurements for calculations involving the pressure distribution. The earlier two-patch results below provide the comparison.
+
 [The phase and reset comparison](PICKUP-CLOCK.md) tests these crest positions against the service views and four initial positions of the runner web.
 
 **On the measured model a forward turn can restore extension under a trial pressure law.** A stationary reset can leave the collar almost fully withdrawn. The calculations below follow it from there, including the moment it changes from one driving corner to two. The same loading assumptions can carry a small positive force through the next counter lift. The concealed source of that pressure, the counter's starting angle and the entering tooth are still unresolved.

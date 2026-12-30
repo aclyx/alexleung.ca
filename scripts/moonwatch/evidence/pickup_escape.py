@@ -134,6 +134,11 @@ def check(scene, m, side, held, last, *, graded_only=False):
             N, M, Q = both(s, load, back)
             assert min(N, M, Q) > 0 and wrench(b[i] + [s, 0] - C, -load[:2])[2] < 0
             ratios.append(Q)
+        # On the single bearing the uniform-pressure minute 16 trial
+        # unloads the first corner a facet earlier. Its slide per unit
+        # yaw is larger at that facet.
+        early = m.joined and side < 0 and m.strength == 0
+        fast = []
         state = np.zeros(2)
         active = 2
         switches = []
@@ -184,7 +189,19 @@ def check(scene, m, side, held, last, *, graded_only=False):
                     N, Q = np.linalg.solve(np.column_stack((ray, load))[:2], -F[:2])
                     return (N, Q) if full else (F + N * ray + Q * load)[2]
 
-                v = brentq(one, -12, 0)
+                if early and one(-12) * one(0) > 0:
+                    # Keep the same moment tolerance and verify this
+                    # higher slip rate independently by area quadrature.
+                    v = brentq(one, -24, -12)
+                    fast.append(v)
+                    assert v < p[1] and abs(one(v)) < 1e-10
+                    assert min(one(v, True)) > 0
+                    plain = pressure(m, a, turn(a) @ frame, [s, h], p[0], 0)
+                    _, area = m.field(a, s, h * side)
+                    expected = 0.2 * area(v * side, p[0]) * [side, 1, 1]
+                    assert np.linalg.norm(plain(v) - expected) < 1e-9
+                else:
+                    v = brentq(one, -12, 0)
                 N, Q = one(v, True)
                 j = p[0]
             if not active or N < 0:
@@ -285,7 +302,18 @@ def check(scene, m, side, held, last, *, graded_only=False):
             max(ratios),
         )
         assert [n for n, y in switches] == ([1, 0] if side < 0 else [])
-        assert -0.0187 < s < -0.01865 and min(ratios) > 0.17
+        assert -0.0187 < s < -0.01865
+        if early:
+            np.testing.assert_allclose(
+                [y for _, y in switches], [0.006702838, 0.003836623], atol=1e-9, rtol=0
+            )
+            print("Initial slide per radian of yaw", min(fast), max(fast))
+            if back:
+                assert -19.65 < min(fast) < -19.64 and 0.1807 < min(ratios) < 0.1808
+            else:
+                assert -20.40 < min(fast) < -20.39 and 0.1653 < min(ratios) < 0.1654
+        else:
+            assert not fast and min(ratios) > 0.17
         # Unreflect to express the final displacement in the forward
         # slot basis. Hold the collar in space and find the first bank a
         # positively rotating staff could reach (a geometry test only).
@@ -303,7 +331,12 @@ def check(scene, m, side, held, last, *, graded_only=False):
         _, walls = np.where(staff_slack(takeup) < 1e-10)
         bank = (planes[walls, :2] @ m.frame)[:, 1]
         if side < 0:
-            assert len(bank) == 1 and bank[0] < -0.999 and 0.17 < degrees(takeup) < 0.19
+            assert len(bank) == 1 and bank[0] < -0.999
+            if early:
+                expected = 0.164748 if back else 0.165883
+                assert abs(degrees(takeup) - expected) < 1e-6
+            else:
+                assert 0.17 < degrees(takeup) < 0.19
         else:
             assert len(bank) == 2 and abs(takeup) < 1e-11
         print(

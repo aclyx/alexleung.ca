@@ -7,6 +7,7 @@ motion is added to playback. Run at the repository root.
 """
 
 import numpy as np
+import shapely
 import trimesh
 from backing_support import backing_limit, backing_loads
 from chrono_bridge import MODEL, solids
@@ -15,7 +16,7 @@ from gears import rotation
 from pickup_chain import seat
 from pickup_crest import collar_bounds, exclude
 from pickup_drive import drive_faces, wrench
-from pickup_fork import axial_face, drag
+from pickup_fork import axial_face, continuous_face, drag
 from pickup_lap import extension
 from pickup_seat import bore, slide_axis
 from scipy.integrate import solve_ivp
@@ -37,6 +38,7 @@ class Trial:
         _, lag, *_ = collar_bounds(scene, bar)
         self.end = extension(scene, ring, along, lag)
         self.foot = axial_face(fork, 1)
+        self.joined = continuous_face(self.foot)
         self.ring = axial_face(ring, 0)
 
         self.quad(16)
@@ -45,7 +47,7 @@ class Trial:
         self.nodes, self.weights = np.polynomial.legendre.leggauss(n)
 
     def field(self, angle, slide):
-        # Express both fork pressure patches in the rotating slot frame.
+        # Express the fork contact in the rotating slot frame.
         turn = rotation(angle, False)[:2, :2]
         axes = turn @ self.frame
         moving = affine_transform(self.ring, (*turn.ravel(), *(slide * axes[:, 0])))
@@ -53,7 +55,7 @@ class Trial:
         edges = []
         area = 0.0
         center = np.zeros(2)
-        for prong in self.foot.geoms:
+        for prong in shapely.get_parts(self.foot):
             patch = prong.intersection(moving)
             assert patch.geom_type == "Polygon" and not patch.interiors
             path = np.asarray(orient(patch).exterior.coords) @ axes
@@ -204,9 +206,17 @@ def check(scene):
         if mu == 0.10 and beta <= 0.10:
             assert reached and angle < 335
             arrivals.append(angle)
+        elif model.joined and mu == 0.15 and beta == 0:
+            # The level web of the fork now supplies enough radial
+            # drag to reach the end at this trial flat friction.
+            assert reached and 334.83 < angle < 334.84
         else:
             assert not reached
-        if beta == 0.30 or mu > 0.23:
+        if model.joined and beta == 0.30:
+            assert -0.01420 < slide < -0.01419
+        elif model.joined and mu == 0.15 and beta == 0.10:
+            assert 0.00437 < slide < 0.00438
+        elif beta == 0.30 or mu > 0.23:
             assert abs(slide + model.end) < 1e-8
     # The total load can scale. Keep a check on the required support
     # distribution and compare changes in the assumed fork coefficient.
@@ -224,7 +234,13 @@ def check(scene):
             probes.min(0),
             probes.max(0),
         )
-        assert probes[:, 0].min() > 0 and probes[:, 4].min() > 0.17
+        assert probes[:, 0].min() > 0
+        if model.joined:
+            # Greater pressure eccentricity at the heel shifts more
+            # force onto the opposing sector. Both remain compressed.
+            assert 0.1630 < probes[:, 4].min() < 0.1638
+        else:
+            assert probes[:, 4].min() > 0.17
     model.quad(32)
     for reference, beta in zip(arrivals, [0, 0.10], strict=True):
         angle, _, reached = run(model, 0.10, beta, refine=True)

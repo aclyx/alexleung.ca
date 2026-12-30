@@ -193,7 +193,14 @@ def check(scene):
         back_center = center + zn * fork[:2]
         # Both thrust faces can transmit this center by the common
         # annular support in runner_load. No shear at the backing.
-        assert np.linalg.norm(back_center) < 0.18
+        radius = np.linalg.norm(back_center)
+        if model.joined:
+            # Unit-gradient pressure on the U moves toward the heel.
+            # Check the whole range as well as the inner 0.33 mm
+            # quadrant construction of runner_load.
+            assert 0.18528 < radius < 0.18540 < 0.33 * np.sinc(0.25)
+        else:
+            assert radius < 0.18
 
         # Unit axial compression. Scale a trial leaf force by L.
         # With tooth normals fixed, all resultants are affine in L.
@@ -269,7 +276,12 @@ def check(scene):
     assert np.all(np.ptp(leads, axis=1) > 0.39)
     print("Within-start drop (deg)", np.ptp(leads, axis=1))
     assert rows[:, 1].max() < 0.009
-    assert rows[:, 5].max() < -0.065 and rows[:, 11].max() > 0.30
+    if model.joined:
+        assert -0.04824 < rows[:, 5].max() < -0.04823
+        assert 0.31645 < rows[:, 11].max() < 0.31646
+        assert 1.32101 < min(caps) < 1.32102 and np.argmin(caps) == 14
+    else:
+        assert rows[:, 5].max() < -0.065 and rows[:, 11].max() > 0.30
     assert 1 < min(caps) < 3
     assert np.count_nonzero(rows[:, 14] > 0) == 27
     assert np.count_nonzero(rows[:, 11] <= 0) == 36
