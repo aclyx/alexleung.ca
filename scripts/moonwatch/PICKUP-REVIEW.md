@@ -10,20 +10,20 @@ The motion law assumes a circular nose with radius 0.055 model mm, including the
 
 [Check the loaded poses independently](evidence/pickup_drive.py). Hold the transfer at each of 63 positions and advance the ideal circle to within 0.0000001 model mm of its nearest exported tooth segment. Clamp projections to segment endpoints. Compare with a separate triangle-distance solve at the same gap. Express both reactions in the rotating finger frame and evaluate the same static friction trial on each.
 
-| Largest discrepancy from the circular nose    | #457      | Revised    |
-| -------------------------------------------- | --------: | ---------: |
-| Radius bound on reachable edges, model mm     | 0.0002246 | 0.00000194 |
-| Normal angle on reachable edges               | 5.627°    | 0.518°     |
-| Incoming contact angle over 63 poses          | 0.016927° | 0.000076°  |
-| Normal direction over 63 poses                | 5.551°    | 0.419°     |
-| Minimum static coefficient over 63 poses      | 0.027784  | 0.003924   |
+| Largest discrepancy from the circular nose |      #457 |    Revised |
+| ------------------------------------------ | --------: | ---------: |
+| Radius bound on reachable edges, model mm  | 0.0002246 | 0.00000194 |
+| Normal angle on reachable edges            |    5.627° |     0.518° |
+| Incoming contact angle over 63 poses       | 0.016927° |  0.000076° |
+| Normal direction over 63 poses             |    5.551° |     0.419° |
+| Minimum static coefficient over 63 poses   |  0.027784 |   0.003924 |
 
 Values are rounded up. The revised radial bound is below 1% of the 0.0003 model mm guard. On a nominal 1° facet the normal varies from the radial direction by at most 0.5° before export. The all-edge check allows another 0.05° for rounding two single-precision endpoints about 0.00096 model mm apart. The 63 loaded comparisons use a 0.51° limit. These corrections change a bound on possible motion. The centered phase window now admits at most four starts instead of three. The enlarged trial still excludes at least one start. The missing drive and return remain unresolved.
 
 Run the checks below on the current model. To reproduce the earlier controls separately, use the #457 head as the source for the old mesh.
 
 ```sh
-git show 1636caf:public/assets/moonwatch/movement.glb > /tmp/pickup-457.glb
+git show 0b91e7f:public/assets/moonwatch/movement.glb > /tmp/pickup-457.glb
 PYTHONPATH="scripts/moonwatch/evidence:$PYTHONPATH" python - <<'PY'
 import trimesh
 import pickup_drive, pickup_fork, pickup_crest, transfer_crowns

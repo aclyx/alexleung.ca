@@ -31,6 +31,16 @@ The next comparison begins at [#454](https://github.com/aclyx/alexleung.ca/pull/
 - [Catch spring](GROUP-REVIEW.md#catch-spring-and-return-bend). Collision tests now use the same flexible leg as the viewer. The former gap to 046 came from a straight proxy in the export.
 - [Pickup restraint](PICKUP-REVIEW.md#could-the-counter-still-advance-once-on-time). Even allowing slide, play and a different choice of fine gap at each start, a common rim adjustment can satisfy the timing bounds for at most eight of nine starts. The model still prescribes drive and return.
 
+### What changed after #457
+
+The [paired views and post measurement](evidence/3861-review/README.md#after-457) start from [#457](https://github.com/aclyx/alexleung.ca/pull/457), merged as `0b91e7f`. The generated model is now `3983d844a487232f0d17161dd4e0f02ff67944558d1d0f4ec3a13ad07f1a4fd2` (SHA-256). The packed file grew from 18,453,304 to 18,487,160 bytes, or 0.18%. Most of the increase comes from resolving the pickup nose. Both flexing blades also need writable floating-point normals.
+
+- [Restart](evidence/3861-review/README.md#brake-release-on-a-restart). Hold the fine rim through the brake dwell. Early rotation fell from 560 cases to zero across 630 starts. Tooth registration during engagement is still prescribed.
+- [Pickup](PICKUP-REVIEW.md#contact-at-the-rounded-nose). The worst discrepancy between the mesh normal and the inferred circle under load fell from 5.55° to 0.42°. The centred timing window admits at most four starts instead of three. Even allowing collar travel, only eight of nine can fit. The seated drive misses all 63 configurations.
+- [Crown](KEYLESS-REVIEW.md#what-happens-if-the-crown-reverses-between-meshes). Repeated reversal in the neutral interval no longer winds up the stem. The 60° frame-dependent discrepancy vanished in 6,760 half-strokes.
+- [Stop](KEYLESS-REVIEW.md#what-keeps-the-stop-post-in-its-bore). The journal can leave its seat at five fixed crown positions. Two scale estimates also suggest the post is too short if the dark projection in dtK 35 is its end. The post, pivot and seat remain unchanged. Obtain an axial section before revising them.
+- [Cam jumper and hammer spring](HAMMER-PAD.md#hold-the-shared-clamp-through-start-stop-and-reset). The blades now flex from a common fixed mounting. All 650 cap triangles keep their orientation across 2,806 samples. This leaves the toe path, preload and source of reset torque separate questions.
+
 ## What passed and what did not
 
 | Audit criterion                                                              | Evidence from this revision                                                                                                                                                                                                                                                                | Limit                                                                                                                                                                                                                                          |

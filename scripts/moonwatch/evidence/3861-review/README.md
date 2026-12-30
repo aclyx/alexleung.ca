@@ -157,6 +157,30 @@ Run from the repository root. Passing the earlier clock to the same test reprodu
 
 ```sh
 python scripts/moonwatch/evidence/resume_rim.py
-git show 1636caf:src/features/moonwatch/mechanism.ts > /tmp/moonwatch-457.ts
+git show 0b91e7f:src/features/moonwatch/mechanism.ts > /tmp/moonwatch-457.ts
 python scripts/moonwatch/evidence/resume_rim.py /tmp/moonwatch-457.ts
 ```
+
+### Pickup nose under load
+
+![Model and reference circle below the transfer tooth at beat 357](pickup-nose.png)
+
+The dashed arc is the inferred radius in the [contact calculation](../../PICKUP-REVIEW.md#contact-at-the-rounded-nose). Both views use the same transfer angle. Refining only the working nose brings the mesh gap within 1% of the intended 0.0003 model mm through 1,729 advancing probes. The all-seated trial is separate. The finger falls short in every one of its 63 poses.
+
+### Reversing the crown between meshes
+
+![Stem end view and angle histories at the same reversal](selector-phase.png)
+
+The [reversal replay](../selector_phase.mjs) compares single steps and long frames. The square is isolated to expose the turn directly. The pinion stays keyed to the stem with either clock. Run the replay with the earlier clock from the restart test above to reproduce the failure.
+
+### Two spring roots at the shared mounting
+
+![Clamped overlap of the hammer spring and cam jumper](rear-blades.png)
+
+These views use the [loaded paths](../../HAMMER-PAD.md#hold-the-shared-clamp-through-start-stop-and-reset) of the packed meshes. Their tip centres are constrained by the earlier cam and pad geometry. Clamping the root changes the intervening shape. The old cap triangles can fold over even with a better path, so the [blade check](../rear_blades.py) tests orientation as well as drift.
+
+### Axial retention of the seconds stop
+
+![Loose stop and two scale checks on the apparent end of the post](stop-retention.png)
+
+Both [measurements](../../KEYLESS-REVIEW.md#what-keeps-the-stop-post-in-its-bore) depend on which surface is visible behind the blade in dtK 35. The collision-free path out of the bore is a separate result from the installed model. The stop and its seat are unchanged pending a side view.

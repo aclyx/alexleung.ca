@@ -41,7 +41,7 @@ Run these checks from the repository root with the assembly dependencies. The la
 python scripts/moonwatch/evidence/rear_blades.py
 python scripts/moonwatch/evidence/chronograph_fit.py
 python scripts/moonwatch/evidence/hammer_support.py
-git show b98b6b0:public/assets/moonwatch/movement.glb > /tmp/spring-457.glb
+git show 0b91e7f:public/assets/moonwatch/movement.glb > /tmp/spring-457.glb
 python scripts/moonwatch/evidence/rear_blades.py --rigid
 python scripts/moonwatch/evidence/rear_blades.py --model /tmp/spring-457.glb
 ```
