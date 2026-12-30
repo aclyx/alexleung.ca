@@ -780,19 +780,26 @@ function winding() {
   // a short flare (DTK 35). Retain the working edge in the groove.
   rocker.lineTo(hx + 0.134, hy + 0.2);
   rocker.lineTo(hx + 0.134, -1.03);
+  // Register the loose DTK 35 blade on the post and fold of DTK 34.
+  // Preserve the flare and the angle of the upright independently.
   rocker.bezierCurveTo(0.074, -0.63, 0.45, -0.22, 0.92, -0.26);
-  rocker.lineTo(4.18, -1.09);
-  rocker.lineTo(6.53, -1.72);
-  rocker.quadraticCurveTo(6.82, -1.83, 6.98, -1.67);
+  // The installed upper edge falls near a plate lip. Weight the
+  // unobstructed loose view more heavily there (KEYLESS-REVIEW).
+  rocker.lineTo(2.77, -0.8);
+  rocker.lineTo(4.18, -1.26);
+  rocker.lineTo(6.53, -1.82);
+  rocker.quadraticCurveTo(6.82, -1.89, 6.98, -1.67);
   rocker.lineTo(x + sx, y - sy);
   rocker.lineTo(x - sx, y + sy);
-  rocker.lineTo(6.69, -1.28);
-  rocker.quadraticCurveTo(6.56, -1.34, 6.39, -1.29);
-  rocker.lineTo(4.94, -0.91);
-  rocker.lineTo(5.01, -0.64);
-  rocker.lineTo(4.54, -0.52);
-  rocker.lineTo(4.47, -0.79);
-  rocker.lineTo(0.98, 0.12);
+  rocker.lineTo(6.69, -1.34);
+  rocker.quadraticCurveTo(6.56, -1.42, 6.39, -1.39);
+  rocker.lineTo(5.11, -1.05);
+  rocker.lineTo(5.13, -0.79);
+  rocker.quadraticCurveTo(5.14, -0.71, 5.05, -0.69);
+  rocker.lineTo(4.71, -0.59);
+  rocker.quadraticCurveTo(4.62, -0.56, 4.6, -0.65);
+  rocker.lineTo(4.54, -0.93);
+  rocker.lineTo(0.98, 0.08);
   rocker.bezierCurveTo(0.57, 0.19, 0.58, 0.59, 0.04, 0.64);
   rocker.bezierCurveTo(-0.45, 0.69, -0.59, 0.41, -0.96, 0.39);
   rocker.lineTo(-1.66, 0.33);

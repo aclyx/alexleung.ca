@@ -28,9 +28,26 @@ The stem scale uses the winding tooth band outside radius 1 and the inferred set
 | 34 terminal bounds centre, current affine            |        11.07 |        8.42 |
 | 34 terminal hull overlap / union, current similarity |        0.013 |       0.369 |
 
-The old bounds centre represented a vertical wall. It now lies between the root and the wall. The same projected test improves, and the visible bend is within a pixel, but the **high working face alone** moves farther from the same imprecise mark (about 10.5 px against 8.8 on the current similarity). A camera fitted to the plate cannot tell which height the mark represents. The six-vertex silhouette includes the shadow and is a coarse comparison. The bend informed the fit, so neither its residual nor the higher overlap independently validates its depth.
+The old bounds centre represented a vertical wall. It now lies between the root and the wall. The same projected test improves, and the visible bend is within a pixel, but the **high working face alone** moves farther from the same imprecise mark (about 10.4 px against 8.8 on the current similarity). A camera fitted to the plate cannot tell which height the mark represents. The six-vertex silhouette includes the shadow and is a coarse comparison. The bend informed the fit, so neither its residual nor the higher overlap independently validates its depth.
 
 [The regression](evidence/stop_joint.py) screens both stem spacings to 1 px. In both similarities it also checks the post within 3 px, the bounds centre within 8 px, the bend within 2 px and overlap above 0.30. Those are regression bands on these same picks. Reprojection of the unmodified asset fails both spacings, both post fits, the terminal checks and the transferred neck checks.
+
+## The long arm and side tab
+
+The first post and fold fit still left the tab too close to the post. The [blade check](evidence/stop_blade.py) compares both edges on the loose part with the earlier upper-edge measurement on the installed part. Register the current plate as above, then map the post and bend from (837, 295) and (635, 391) in DTK 34 to (625, 170) and (280, 500) in DTK 35. Only the two endpoints determine this second similarity. These are estimates from the audit JPEGs. The post pick is within two pixels of the earlier mark at this resolution.
+
+In DTK 35, trace the top and bottom of the blade below row 185 at gray cutoff 155. Sections every 20 px from column 320 through 560 locate the change of slope. Invert the mapping at the tab to locate its two rounded corners. The model retains the previous stock thickness, horn, pivot, root of the fold and high face. The extra ten-pixel sections test interpolation on the same image. They share compression, glare and camera errors with the fitted columns.
+
+The loose fit puts the upper edge near local (2.77, −0.77) and (4.18, −1.24). At DTK 34 columns 750 and 710 the first 150-gray crossings instead map to (2.78, −1.03) and (4.09, −1.44). The plate lip makes the installed edge less reliable. Give the installed estimates about one eighth of the weight, retaining the loose stations and rounding Y to −0.80 and −1.26. The weighting is inferred. The loose-only trial gave smaller DTK 35 upper-edge errors (1.57 and 1.58 px), but the frozen DTK 34 mean reached 6.08 px at cutoff 170.
+
+| Mean absolute edge error in px                |      Baseline | Post and fold only |     Revised |
+| --------------------------------------------- | ------------: | -----------------: | ----------: |
+| DTK 34 frozen camera, cutoff 150              |          6.42 |              11.52 |        5.20 |
+| DTK 34 current camera, cutoff 150             |          6.08 |               9.95 |        4.26 |
+| DTK 35 upper / lower, 13 sections             | 12.16 / 12.04 |        6.24 / 6.68 | 2.99 / 2.24 |
+| DTK 35 upper / lower, 14 interleaved sections | 12.86 / 11.71 |        6.09 / 9.31 | 2.94 / 2.34 |
+
+For DTK 34 use the four archived columns and the original connected-section rule on an 800 × 640 bicubic copy of the embedded photograph. At column 530 the first revised tab contributed a detached sliver to the projected section. That exaggerated the change in the mean. The adjacent plate lip can also supply the first dark edge. The regression tests three gray cutoffs and retains the loose-view tab in the measured outline. The comparison does not separate tilt from lens distortion or establish what the tab touches.
 
 ## Cross-check on the other service
 
@@ -60,10 +77,17 @@ From the repository root, with the [assembly dependencies](evidence/assembly.py)
 
 ```sh
 python scripts/moonwatch/evidence/stop_joint.py
+python scripts/moonwatch/evidence/stop_blade.py
 python scripts/moonwatch/evidence/keyless_contact.py
 python scripts/moonwatch/evidence/stop_horn.py
 python scripts/moonwatch/evidence/selector.py
 python scripts/moonwatch/evidence/assembly.py
 ```
 
-Pass the baseline GLB as a positional argument to `stop_joint.py` to reproduce the failure without changing the checkout.
+To remeasure the two JPEGs, set `AUDIT` to the path of the 26-page audit and run the following commands. Both `stop_joint.py` and `stop_blade.py` also accept the baseline GLB as a positional argument.
+
+```sh
+work=$(mktemp -d)
+pdfimages -f 3 -l 5 -j "$AUDIT" "$work/stop"
+python scripts/moonwatch/evidence/stop_blade.py --dtk34 "$work/stop-004.jpg" --dtk35 "$work/stop-007.jpg"
+```

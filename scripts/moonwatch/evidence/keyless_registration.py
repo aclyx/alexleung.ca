@@ -12,7 +12,6 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
-
 from assembly import MODEL
 from bridge_service import homography, project
 from keyless_contact import pieces
@@ -67,6 +66,46 @@ EDGE = {
 }
 
 
+def blade_cuts(mesh, camera, columns, scale=1):
+    """All projected triangle intervals along the requested columns."""
+    tri = camera(mesh.vertices)[mesh.faces] * scale
+    a, b = tri.reshape(-1, 2), np.roll(tri, 1, axis=1).reshape(-1, 2)
+    for x in columns:
+        hit = (a[:, 0] < x) != (b[:, 0] < x)
+        assert hit.any(), x
+        left, right = a[hit], b[hit]
+        t = (x - left[:, 0]) / (right[:, 0] - left[:, 0])
+        yield (left[:, 1] + t * (right[:, 1] - left[:, 1])).reshape(-1, 2)
+
+
+def blade_edge(mesh, camera, number):
+    columns = [x for x, _ in EDGE[number]]
+    projected = []
+    for cuts in blade_cuts(mesh, camera, columns, 800 / 1080):
+        # A vertical line can cross both the short horn by the pinion
+        # and the long arm below it. Collect each triangle's interval
+        # and follow only the connected section furthest from the stem.
+        upper = cuts.max()
+        for lo, hi in sorted(np.sort(cuts, axis=1), key=lambda pair: -pair[1]):
+            if hi < upper - 1e-5:
+                break
+            upper = min(upper, lo)
+        projected.append(upper)
+    return np.asarray(projected)[:, None]
+
+
+def edge_samples(image, number):
+    observed = []
+    for x, y in EDGE[number]:
+        row = []
+        for cutoff in (130, 150, 170):
+            col = image[y - 10 : y + 1, x]
+            i = np.flatnonzero((col[:-1] >= cutoff) & (col[1:] < cutoff))[0]
+            row.append(y - 10 + i + (col[i] - cutoff) / (col[i] - col[i + 1]))
+        observed.append(row)
+    return np.asarray(observed)
+
+
 def edge_errors(scene, number, camera, photo):
     from PIL import Image
 
@@ -76,31 +115,7 @@ def edge_errors(scene, number, camera, photo):
     blank = [m for m in pieces(scene, "balanceStop") if m.bounds[1, 2] < -0.75]
     assert blank
     mesh = trimesh.util.concatenate(blank)
-    tri = camera(mesh.vertices)[mesh.faces] * (800 / 1080)
-    a, b = tri.reshape(-1, 2), np.roll(tri, 1, axis=1).reshape(-1, 2)
-    observed, projected = [], []
-    for x, y in EDGE[number]:
-        hit = (a[:, 0] < x) != (b[:, 0] < x)
-        assert hit.any(), (number, x)
-        left, right = a[hit], b[hit]
-        t = (x - left[:, 0]) / (right[:, 0] - left[:, 0])
-        # A vertical line can cross both the short horn by the pinion
-        # and the long arm below it. Collect each triangle's interval
-        # and follow only the connected section furthest from the stem.
-        cuts = (left[:, 1] + t * (right[:, 1] - left[:, 1])).reshape(-1, 2)
-        upper = cuts.max()
-        for lo, hi in sorted(np.sort(cuts, axis=1), key=lambda pair: -pair[1]):
-            if hi < upper - 1e-5:
-                break
-            upper = min(upper, lo)
-        projected.append(upper)
-        row = []
-        for cutoff in (130, 150, 170):
-            col = image[y - 10 : y + 1, x]
-            i = np.flatnonzero((col[:-1] >= cutoff) & (col[1:] < cutoff))[0]
-            row.append(y - 10 + i + (col[i] - cutoff) / (col[i] - col[i + 1]))
-        observed.append(row)
-    error = np.asarray(projected)[:, None] - observed
+    error = blade_edge(mesh, camera, number) - edge_samples(image, number)
     print(
         number,
         "upper edge mean absolute error at 130/150/170",

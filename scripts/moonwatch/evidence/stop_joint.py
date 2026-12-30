@@ -118,6 +118,22 @@ def check_frames(along, predicted, failures):
                 failures.append(f"{sec}s {kind} transfer")
 
 
+def current_controls(scene, path):
+    fixed = CONTROLS.copy()
+    axes = ["center", "third", "fourth", "intermediate", "escape", "fork", "balance"]
+    fixed[:7] = [scene.graph[name][0][:2, 3] for name in axes]
+    seats = read_seats(path)
+    fixed[7:10] = [
+        seats[name]
+        for name in (
+            "Train bridge screw",
+            "Lower escapement bridge screw",
+            "Upper escapement bridge screw",
+        )
+    ]
+    return fixed
+
+
 def check(path):
     scene = trimesh.load_scene(path, process=False)
 
@@ -138,18 +154,7 @@ def check(path):
             (bend.min(axis=0) + bend.max(axis=0)) / 2,
         ]
     )
-    fixed = CONTROLS.copy()
-    axes = ["center", "third", "fourth", "intermediate", "escape", "fork", "balance"]
-    fixed[:7] = [axis(name)[:2] for name in axes]
-    seats = read_seats(path)
-    fixed[7:10] = [
-        seats[name]
-        for name in (
-            "Train bridge screw",
-            "Lower escapement bridge screw",
-            "Upper escapement bridge screw",
-        )
-    ]
+    fixed = current_controls(scene, path)
     wind, setting, _ = groove_surfaces(pieces(scene, "slidingPinion"))
     groove = (wind.bounds[1, 0] + setting.bounds[0, 0]) / 2
     pinion = np.vstack([m.vertices for m in pieces(scene, "windingPinion")])
