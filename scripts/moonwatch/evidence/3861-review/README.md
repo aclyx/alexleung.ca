@@ -210,3 +210,41 @@ The changed bend fits the raised edge less well. The blade root and pivot stay a
 ![Two independently predicted tooth tips in the service frame at 07:01](pickup-port.png)
 
 [Register the transfer](../pickup_port.py) before interpreting the diagonal strip. [Test the competing pickup paths](../../PICKUP-LAP.md) with the original visible geometry. The photograph does not resolve the approximately one-pixel slide.
+
+## After #458
+
+These paired views use the same camera and pose within each comparison. Each pair isolates the change at that stage of the branch. The dimensions refer to the exported model. The service frames constrain visible edges, while the hidden fits and spring loads remain inferred.
+
+### Dial and crown
+
+![Skipped reset on a stationary train before and after refreshing the final frame](contact-redraw.png)
+
+![Counter after reserve depletion and stem angle during a reversal](contact-travel.png)
+
+![Crown travel partway through pull and insertion](contact-crown.png)
+
+[Skip the entire reset](../held_frame.mjs), [queue winding at depletion](../empty_wind.mjs) or [reverse at half pitch](../stem_seats.mjs). The idealized clock can complete the step independently of the [physical drive test](../../PICKUP-CYCLE.md).
+
+### Runner and transfer
+
+![Underside of the runner spring with the level bearing highlighted](contact-fork.png)
+
+![Comparison with the exposed spring after the runner was removed](contact-runner-spring.png)
+
+[Sectioning the bend](../../PICKUP-BEND.md) removes the diagonal trough across the U. The assembled model retains a 0.003 mm axial gap. The photograph still reveals a bright arc covered by both projected contours.
+
+![Matched views of the runner backing and opening](contact-runner-screens.png)
+
+![Transfer bearing and upper thrust face](contact-transfer.png)
+
+![Photographic registration and independent shoulder samples](contact-arbor.png)
+
+The [transfer bearing test](../transfer_retention.py) checks the permitted travel. The [drive test](../pickup_chain.py) still finds a gap to the selected tooth in all 63 loaded poses at the displayed input angle.
+
+### Setting and seconds stop
+
+![Setting spring neck compared in two service views](contact-detent.png)
+
+![Selector return spring and yoke follower at 80 ms into insertion](contact-yoke.png)
+
+[Re-seating the round contacts](../../KEYLESS-REVIEW.md) reduces the peak spring gap over 360 positions from 3.365 to 0.146 µm. A separate [bearing test](../stop_azimuth.py) finds interference in five directions of journal shift. The lever can reach the rim with tilt. The force that would keep it there through a reversal remains uncertain.
