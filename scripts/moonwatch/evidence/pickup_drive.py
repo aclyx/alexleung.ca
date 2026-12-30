@@ -14,7 +14,7 @@ import numpy as np
 import trimesh
 from chrono_bridge import MODEL, axis, body, solids
 from gears import rotation
-from pickup_seat import PROGRAM, bore
+from pickup_seat import bore, reset_stroke
 from scipy.optimize import brentq
 from scipy.spatial import ConvexHull
 
@@ -165,9 +165,7 @@ def check(scene):
     frame = np.column_stack((radial, [-radial[1], radial[0]]))
 
     # Witness an actual withdrawal from the five reset sequences.
-    raw = subprocess.check_output(["node", "--input-type=module", "-e", PROGRAM])
-    reset = np.array(json.loads(raw)["reset"])
-    stroke = np.max(np.linalg.norm(reset[:, -2:], axis=1))
+    stroke = reset_stroke()
     assert 0.01897 < stroke < 0.01901
     play = seating(scene, frame, stroke)
     # The two circumscribed disks separate for ANY pair of angles.

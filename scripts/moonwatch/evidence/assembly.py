@@ -163,11 +163,15 @@ def audit():
     bends = leaf_shapes(yoke_leaf, centers["tripSpring"], (
         p for table in (frames, samples["controls"], samples["clutch"]) for p in table.values()
     ))
+    finger, = groups["settingBridge"]
+    fingers = leaf_shapes(finger, centers["settingBridge"], (
+        p for table in (frames, samples["controls"], samples["clutch"]) for p in table.values()
+    ), driver="settingLever")
     wire, = groups["yokeSpring"]
     post = trimesh.util.concatenate(anchors["yokeSpring"])
     returns = leaf_shapes(wire, centers["yokeSpring"], (
         p for table in (frames, samples["controls"], samples["clutch"]) for p in table.values()
-    ), selector=True)
+    ), driver="yokeSpring")
     mounts_at = {}
     def transform(pose):
         # Reassemble the bending wire and stationary post into one
@@ -183,6 +187,9 @@ def audit():
             vertices = np.vstack([returns[angle], pin.vertices - centers["yokeSpring"]])
             objects["yokeSpring"] = fcl.CollisionObject(shape(vertices, part.faces))
             objects["yokeSpring"].setTranslation(centers["yokeSpring"])
+        vertices = fingers[pose["rotation"]["settingLever"]]
+        objects["settingBridge"] = fcl.CollisionObject(shape(vertices, finger.faces))
+        objects["settingBridge"].setTranslation(centers["settingBridge"])
         vertices = bends[pose["rotation"]["resetTrip"]]
         objects["tripSpring"] = fcl.CollisionObject(shape(vertices, yoke_leaf.faces))
         objects["tripSpring"].setTranslation(centers["tripSpring"])

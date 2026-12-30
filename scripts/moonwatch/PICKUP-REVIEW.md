@@ -11,6 +11,22 @@ Group 035 remains an inferred joint. In the viewer the runner staff carries the 
 
 These are tests of the frictionless reconstruction. They do not rule out elastic loading, friction, a different profile or a different registration on a real movement. No spring, stop or fastening has been added.
 
+### Does backlash at the neighboring gears account for the gap?
+
+The [loaded train trial](evidence/pickup_chain.py) uses nine start beats and the seven loaded positions of the pickup. Hold the fourth wheel and minute indication fixed. Rotate the coupling against the drive flank, follow it to the same rim space, then seat the rim under a resisting load. At the opposite end, seat the transfer on the driving side of the indicated counter. Use triangle intersections to bracket each contact, with a final positive gap below 0.0000001 model mm. These local stops are measured in the rigid model.
+
+The coupling moves +0.03469° to +0.03542°, the rim −0.04450° to −0.04323° and the transfer −0.17642° to −0.14272°. Now seat both sets of runner flats. At the displayed tooth selection, all 63 miss by **0.043645–0.127691 model mm**, more than the entire outward allowance. Forcing the web to preserve the displayed finger angle instead intersects the seated coupling at every position.
+
+The required correction lies between zero and two 160-tooth spaces. Also test those neighboring selections as independent reassemblies. Count any positive separation through 0.0006 model mm as near, even without evidence of the correct contact normal.
+
+| Fine spaces advanced | Intersections | Near | Larger gap | Starts near on all seven beats |
+| -------------------: | ------------: | ---: | ---------: | -----------------------------: |
+|                    0 |             0 |    0 |         63 |                          0 / 9 |
+|                    1 |            20 |    1 |         42 |                          0 / 9 |
+|                    2 |            49 |    2 |         12 |                          0 / 9 |
+
+This excludes these discrete alternatives with the centered, rigid pickup, given the existing angles and profile. Crossing a tooth space in mesh would itself require disengagement. Backlash in other parts of the movement, a different joint or a yielding tip would require independent evidence.
+
 ### Could the flats hold by friction?
 
 First grant the missing angular registration at each beat independently. Center the sliding finger, turn the staff forward to seat both corners in its collar, and bring the nose to within 0.0000001 model mm of the transfer. Apply a unit reaction along the measured nose normal. This is a static planar trial with a frictionless nose and two potentially sticking collar contacts. It excludes other restraints, axial forces and inertia.
@@ -65,8 +81,23 @@ Allow the jumper to use the remaining fraction of that illustrative beat after t
 
 [Check the exported nose and transfer](evidence/pickup_seat.py) with the staff held at 62 positions partway through the last release. In 4,030 samples through the remaining step, their separation spans 0.000457–0.152208 model mm without sliding the finger. Four starts still lie within 0.0006 of the loaded flank. Every later sample at those stops opens a larger gap. This verifies clearance along the prescribed path. The missing radial reaction at 035 is still required for the initial lift.
 
+## A stationary runner between beats
+
+A fractional clutch entry exposes the same interruption during ordinary running. Start at 54 ms with the balance running. At 60 s the finger locks at 359.573031° and the minute counter is already past the crest. In #454, pulling the crown to reach full travel at precisely that lock allowed the counter to finish. Leaving the crown alone held the counter at 0.814436 pitch for the full 160 ms lock. The same finger position cannot account for the two different outcomes. At that position the outgoing transfer tooth is already 0.114434 model mm clear of the finger.
+
+![Identical underside views of the finger, transfer, jumper and counter at 60.075 s](evidence/3861-review/minute-dwell.png)
+
+Once past the crest at lock, allow the jumper to use elapsed time on the existing settling curve. Retain the farther of the free and driven positions so that a new impulse cannot push a second time or rewind the counter. If a frame spans several beats, only the last lock can leave an unfinished step. Count its duration from the lock, including a frame that ends in recoil. A finger exactly at the crest still waits. The runner angle, sweep, clutch, time and train energy calculation are unchanged.
+
+[Replay the lock](evidence/pickup_dwell.py) at 124 starts across both impulse types, each paired with a full pull at the same instant. Compare 65 positions in the lock and follow another 128 through recoil and release. In #454 the worst difference was 0.498093 pitch. The revised paths agree to within 0.000000001 rad on the counter, transfer, jumper and finger. At 110 starts the counter finishes before unlocking. The other 14 have less free travel by the time the next impulse starts. All 124 reach a single pitch by the next lock. None of the 23,932 sampled running poses intersect the transfer. The smallest nose gap is 0.000457 model mm.
+
+For each locked runner, also check the entire interval of transfer angles between the first and last lock samples. Subtract the maximum travel of a transfer vertex from the midpoint gap and bisect inconclusive intervals. All 310 resulting intervals have a positive lower bound, at least 0.00000389 model mm. The next impulse is sampled.
+
+This establishes that the exported teeth have room to follow the assigned motion. The 71.2 ms finish for the illustrated start comes from the existing interpolation. An underside high-speed recording synchronized to escapement lock and the jumper crest would be needed to measure the actual duration.
+
 ## Playback and contact checks
 
+- [Frame cadence](evidence/pickup_cadence.mjs) covers all five playback rates, nine start beats and 49 fractional entries. Compare the four rotating members at 131 times spanning the next minute change. The worst difference between single and subdivided frames is below 0.000000000002 rad. Check the complete turns at laps 1, 2, 30, 719 and 720 from actual engagement.
 - In the [new phase tests](../../src/features/moonwatch/__tests__/mechanism.test.ts), stop at beats 353 through 359 for each of nine whole-beat starts. The 160-tooth rim repeats its relative phase every nine beats. Resume at a different phase, cross the first, second and thirtieth laps, reset and complete a fresh lap. At 30 minutes the transfer retains half a turn through reset.
 - A second set of 45 starts places engagement inside the release window. Compare one, two and 30 full runner turns from tooth entry. A full lap advances the transfer by −18° and the counter by +12°. The event is measured at the shaft, independently of the time taken to close the clutch.
 - The triangle check bounds continuous bar clearance over the first 352° with the transfer held at home. For an interval of width Δ, no vertex can move more than 2R sin(Δ/4) from its midpoint position. Subtract that distance from the gap and subdivide until the bound is positive. Seventeen intervals suffice, with minimum bound 0.000787 model mm. Holding the transfer through 353° causes interference. This verifies the approach of the prescribed bar, separately from the seated drive trial.
@@ -78,11 +109,66 @@ Run from the repository root with the [assembly dependencies](README.md), SciPy 
 ```sh
 python scripts/moonwatch/evidence/minute_jumper.py
 python scripts/moonwatch/evidence/pickup_drive.py
+python scripts/moonwatch/evidence/pickup_chain.py
 python scripts/moonwatch/evidence/pickup_seat.py
+python scripts/moonwatch/evidence/pickup_dwell.py
+node scripts/moonwatch/evidence/pickup_cadence.mjs
 python scripts/moonwatch/evidence/pickup_limits.py
 python scripts/moonwatch/evidence/pickup.py > /tmp/pickup.csv
 pdfimages -f 13 -l 13 -j "$AUDIT" /tmp/p13
 python scripts/moonwatch/evidence/minute_crowns.py /tmp/p13-000.jpg
 python scripts/moonwatch/evidence/pickup_limits.py --photo /tmp/p13-002.jpg
 yarn jest --runInBand --watchman=false src/features/moonwatch/__tests__/mechanism.test.ts
+```
+
+## Reset clearance at the flat transfer tips
+
+The 20-leaf transfer has a straight chord between the outer corners of each tooth. Through #454 the reset path treated the space between those corners as a circular arc. Where a tooth passed the nose this withdrew the pickup by up to 0.000620 model mm too much. The revised solver projects the nose center onto the finite chord. Outside the chord it uses the nearest endpoint. The analytic nose radius of 0.055 includes the bevel. The numerical guard remains 0.0003. Forward drive, release timing and the prescribed maximum stroke of 0.019 are unchanged. A [separate trial with rounded transfer teeth](TRANSFER-CROWNS.md) loses drive before the jumper crest.
+
+[Check the reachable faces](evidence/pickup_seat.py) at any relative angle. The nose centre stays at least 1.689956 model mm from the transfer axis. Expand all 320 exported outer edges by the nominal 0.055 radius and 0.0003 guard. A closest point inside a segment lies on its perpendicular. The radial maximum of each parallel offset therefore occurs at an endpoint. Include both normals and grant each lower vertex the full guard disk. Below the 20 tip chords, the offsets reach at most 1.684076 and the vertex disks 1.648141. Only the tip chords and their corners can touch the guarded nose. This bound concerns the circular nose used in the control law.
+
+![Same section at mid-reset, plus the actual gaps at the 56 withdrawn poses](evidence/3861-review/pickup-reset.png)
+
+Measure the gap between the actual exported triangles during withdrawal, including the tessellated nose. The [seat test](evidence/pickup_seat.py) preserves all 1,005 original poses across five resets. The additional sequence at minute 16 contains all 201 original poses of that reset.
+
+| Sample                            | Withdrawn poses | #454 gap, model mm | Current gap, model mm |
+| --------------------------------- | --------------: | -----------------: | --------------------: |
+| Five resets at 200 intervals each |              56 |  0.000313–0.001098 |     0.000260–0.000520 |
+| Minute 16 at 2,000 intervals      |             161 |  0.000259–0.000881 |     0.000259–0.000525 |
+
+All 31 original jam probes still intersect if withdrawal is disabled. The peak **between** the original probes matters because each corner now gives a short local maximum. The five coarse paths reach 0.018948. The denser path reaches 0.018987, preserving the earlier 0.01897–0.01901 witness for the [all-angle bypass](evidence/pickup_drive.py). The [mechanism tests](../../src/features/moonwatch/__tests__/mechanism.test.ts) independently check every segment of the generated outline for both return directions. On #454 their first failing analytic gaps were 0.000739 and 0.000753. The revised gaps are within 0.0000005 of the 0.0003 guard.
+
+## Can the tooth or fork return the finger?
+
+[Track a reset](evidence/pickup_fork.py) from 16 minutes plus 355 beats over 2,000 intervals of hammer travel. The minute heart starts back while the seconds heart waits. During thirteen crossings, the runner, seconds heart and pickup remain at −5° while the pickup slides in and out. The sampled peak withdrawals range from 0.018658 to 0.018987 model mm. The display therefore requires at least 0.24590 model mm of cumulative outward travel **with the runner stationary**.
+
+Two bounds restrict what could drive that motion.
+
+- Across the full height of the nose, the transfer has vertical walls. Project the triangles of the nose onto that plane. At any transfer angle all wheel points are more than 2.29209 model mm from the runner axis. Withdrawing the finger reduces every vertex radius. Only ten edges of the centered outline can ever reach the wheel. The least inward component of a unit normal reaction on those edges is 0.634394. The same lower bound applies at their shared corners, where the normal lies between adjacent normals. For a normal with inward component _c_, the largest outward friction component per unit normal force is μ√(1 − *c*²). Even the most favorable direction would require a coefficient above **0.82068** for the tooth alone to push the finger outward. This is a necessary bound, with no claim about actual lubrication.
+- The stationary fork ends 0.003 model mm below the collar. Even if preload closed that gap, pure outward translation during a stationary reset would produce **inward** sliding friction everywhere the two faces touch. This sign is independent of pressure distribution. The same applies at a stationary backing. Neither sliding interface supplies work for that return.
+
+The fork could help during rotation. In a separate trial, close the gap, assume uniform pressure and hold the radial position fixed. Intersect the two exported fork faces with the underside of the rotating collar. Integrate the opposing local direction (y, −x) / r over both patches. At the 63 displayed loaded poses, 40.1–43.5% of the summed local friction acts outward during forward rotation. Reverse rotation at the same angle reverses that component. Sampling the centered collar every degree over a full turn gives −52.6% to +52.6%. The true preload, contact patch and relative speeds are unknown.
+
+This drag does not select the center. Holding the displayed angles and moving the nose out until the tooth gap reaches 0.0000001 model mm takes just 0.000463–0.000809 model mm. Solving every staff vertex against every slot plane gives an outward stop at 0.025 model mm. That pose intersects the held tooth in all 63 cases. A positive return, a different geometry or another source of stored energy remains to be identified. A stationary reset with a view of the underside would distinguish repeated withdrawal from remaining retracted while successive teeth pass.
+
+## Could a different runner phase align the gray shoulder?
+
+[Fit only the remote rim](evidence/pickup_profile.py) in DTK 19. Hold out the two ends of the original shoulder interval, 20 and 48 px below the reference with the long staff pointing right. Read those edges on the original audit JPEG, using the earlier 800 × 450 coordinate scale. This test leaves the orientation of the bar completely free. The two openings, rib and heart play no part in this registration.
+
+Allow the staff to occupy only its inscribed disk and the slot to fill its enclosing circle. This overestimates radial freedom to 0.081 model mm. With the available lateral clearance included, the bar fits inside a strip 0.11060 wide about a line through the staff, with maximum reach 2.39184. Give both landmarks the most favorable depth independently, down to Z 2.287 where the collar reaches the fork.
+
+The rim tilt and each edge's projected displacement along the shaft give a minimum in-plane depth toward the camera. The upper landmark therefore has a maximum azimuth. The lower landmark's transverse position and the reach limit give a minimum azimuth. Subtract the angular allowance for the half-width of the bar at each depth. A positive remainder rules out a common bar direction.
+
+| Edge allowance in both coordinates | Remaining angular mismatch | Extra axial shift needed to remove this bound |
+| ---------------------------------- | -------------------------: | --------------------------------------------: |
+| ±2 px                              |                 4.94–6.34° |                        0.0609–0.1044 model mm |
+| ±3 px                              |                 1.56–3.57° |                        0.0182–0.0582 model mm |
+
+These ranges cover 32 roll, contrast and web thickness choices on one image. The two points cannot both belong to the present bar at its modeled height under this local orthographic projection. Unknown depth in the loose assembly, perspective and lens distortion limit the inference. Removing the bound would still leave the full outline to check. The shoulder could include several parts, and this view does not identify a hidden spring or guide.
+
+Run from the repository root with the assembly dependencies, SciPy and Shapely 2. The photo check also needs Pillow and the existing page 13 extraction.
+
+```sh
+python scripts/moonwatch/evidence/pickup_fork.py
+python scripts/moonwatch/evidence/pickup_profile.py /tmp/p13-002.jpg
 ```

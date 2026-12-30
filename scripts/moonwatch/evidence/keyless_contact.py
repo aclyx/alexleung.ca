@@ -55,6 +55,28 @@ def groove_surfaces(slider):
     return wind, setting, floor
 
 
+def check_fold(blank, tip):
+    """One stock thickness through the bend, with a continuous outer skin."""
+    common = set(map(tuple, blank.vertices)) & set(map(tuple, tip.vertices))
+    assert len(common) == 8, f"Broken stop fold: {len(common)} shared corners"
+    assert np.allclose(np.ptp(list(common), axis=0)[2], 0.110, atol=1e-6, rtol=0)
+    skin = []
+    for m in (blank, tip):
+        m.merge_vertices()
+        assert m.is_volume
+        on_joint = np.array([tuple(v) in common for v in m.vertices])
+        cap = on_joint[m.faces].all(axis=1)
+        area = m.area_faces[cap].sum()
+        # Nominal rectangle less the four 45° bevels.
+        assert abs(area - (0.110 * 0.454 - 2 * 0.007**2)) < 1e-6
+        skin.append(m.submesh([~cap], append=True, repair=False))
+    sheet = trimesh.util.concatenate(skin)
+    sheet.merge_vertices()
+    assert sheet.is_volume and sheet.euler_number == 2 and sheet.body_count == 1
+    print("stop fold shared section", area)
+    return np.mean(list(common), axis=0)
+
+
 def check_root(label, pin, blade):
     """Require the full pin footprint within a real section of its own blank."""
     lo = max(pin.bounds[0, 2], blade.bounds[0, 2])
@@ -81,6 +103,37 @@ def gap(a, b):
     return fcl.distance(a, b, fcl.DistanceRequest(), fcl.DistanceResult())
 
 
+def check_return_strain(rest, strip_z, shapes):
+    """Track the same material stations, including the straight legs."""
+    # Pair the two edges on the unbevelled face. The round toe is a
+    # separate solid on a different Z plane. Sort once in the rest pose.
+    face = np.flatnonzero(abs(rest[:, 2] - strip_z) < 1e-6)
+    _, unique = np.unique(rest[face, :2], axis=0, return_index=True)
+    face = face[unique]
+    x, y = rest[face, :2].T
+    order = np.where(y >= 0, np.arctan2(y, x), np.where(x > 0, y, np.pi - y))
+    pairs = face[order.argsort()].reshape(-1, 2)
+    assert len(pairs) == 42
+
+    def lengths(xyz):
+        center = xyz[pairs, :2].mean(axis=1)
+        # Start at the first bend of the fixed leg.
+        return np.linalg.norm(np.diff(center[2:], axis=0), axis=1)
+
+    free = lengths(rest)
+    angles = sorted(shapes, key=abs)
+    strain = np.stack([lengths(shapes[a]) / free - 1 for a in angles])
+    change = strain @ free
+    # For a uniform section, integral(strain² ds) is proportional to
+    # axial energy. Cauchy gives change² / free_length as its minimum.
+    energy = strain**2 @ free
+    ratio = energy[-1] * free.sum() / change[-1] ** 2
+    print("Return strip extension, peak strain, axial energy / minimum",
+          change[-1], abs(strain).max(), ratio)
+    assert abs(strain).max() < 0.006 and ratio < 1.01
+    assert np.all(np.diff(energy) >= -1e-10)
+
+
 def check_return(scene, controls, rigid):
     """Separate the leg reaction from the much closer post-to-plate gap."""
     name = "yokeSpring"
@@ -96,7 +149,7 @@ def check_return(scene, controls, rigid):
     (wire,) = wire
     pivot = scene.graph[name][0][:3, 3]
     rest = wire.vertices - pivot
-    shapes = leaf_shapes(wire, pivot, controls.values(), selector=True)
+    shapes = leaf_shapes(wire, pivot, controls.values(), driver="yokeSpring")
     # The bent strip and its rounded end are two spans in one mesh.
     (strip,) = [m for m in pieces(scene, name) if m.extents[1] > 3]
     strip.merge_vertices()
@@ -142,6 +195,7 @@ def check_return(scene, controls, rigid):
         assert gap(body, bank) <= 0, angle
         body.setTranslation(np.array([-0.012, 0, 0]))
         assert gap(body, bank) > 0.018, angle
+    check_return_strain(rest, strip.bounds[0, 2] - pivot[2], shapes)
     print("Distinct return angles and toe travel", len(shapes), np.ptp(travel))
     assert len(shapes) >= 33 and 0.28 < np.ptp(travel) < 0.30
     for label, values in (("plate wall", wall_gap), ("post", post_gap)):
@@ -295,7 +349,9 @@ def check(path, old_toe, rigid_return=False):
     (tip,) = [m for m in stop if m.bounds[1, 2] > 1]
     blank.merge_vertices()
     assert blank.is_volume and len(blank.split()) == 1
-    assert np.allclose(tip.bounds[:, 2], [-0.908, 1.700], atol=1e-5)
+    fold = check_fold(blank, tip)
+    assert np.allclose(tip.bounds[:, 2], [-0.920, 1.700], atol=1e-5)
+    assert np.allclose(blank.bounds[:, 2], [-0.920, -0.810], atol=1e-5)
     check_root("stop journal", journal, blank)
     add("blank", "balanceStop", blank)
     add("journal", "balanceStop", journal)
@@ -321,7 +377,27 @@ def check(path, old_toe, rigid_return=False):
     top = tip.vertices[tip.vertices[:, 2] > 1.65, :2]
     contour = np.unique(np.round(top, 6), axis=0)
     _, axes = np.linalg.eigh(np.cov(contour.T))
-    assert np.allclose(np.ptp(contour @ axes, axis=0), [0.110, 0.454], atol=1e-5)
+    assert np.allclose(np.ptp(contour @ axes, axis=0), [0.110, 0.600], atol=1e-5)
+    # The tongue broadens on the trailing side only. Check its station
+    # from the shared root so a symmetric widening cannot pass.
+    normal = axes[:, 0] * np.sign((contour.mean(axis=0) - fold[:2]) @ axes[:, 0])
+    across = np.array([-normal[1], normal[0]])
+    reach = (contour - fold[:2]) @ across
+    assert np.allclose([reach.min(), reach.max()], [-0.123, 0.477], atol=1e-5)
+    print("stop tongue width and leading edge", np.ptp(reach), reach.max())
+    # Follow the radial stock through all intermediate rings of the
+    # bend. Only the transverse width may grow as the blank turns up.
+    q = tip.vertices - fold
+    forward = q[:, :2] @ normal
+    radial = np.hypot(forward, 0.67 - q[:, 2])
+    side = q[:, :2] @ across
+    angle = np.arctan2(forward, 0.67 - q[:, 2]) / (np.pi / 2)
+    stations = np.unique(np.round(angle[(angle > 0.01) & (angle < 0.99)], 5))
+    assert len(stations) >= 23
+    for t in stations:
+        ring = np.abs(angle - t) < 1e-5
+        assert abs(np.ptp(radial[ring]) - 0.110) < 1e-5
+        assert abs(np.ptp(side[ring]) - (0.454 + 0.146 * t)) < 1e-5
     obj = {key: value for key, (_, value) in parts.items()}
     ranges = defaultdict(list)
     phases = defaultdict(list)
@@ -338,6 +414,7 @@ def check(path, old_toe, rigid_return=False):
             ("follower", "flank"),
             ("follower", "return"),
             ("tip", "balance"),
+            ("tip", "plate"),
             ("blank", "winding shoulder"),
             ("blank", "setting shoulder"),
             ("blank", "floor"),
@@ -401,6 +478,7 @@ def check(path, old_toe, rigid_return=False):
         assert 0.005 < min(values)[0] <= max(values)[0] < 0.020, name
     for name in ("floor", "stem"):
         assert min(ranges["blank", name])[0] > 0.005
+    assert min(ranges["tip", "plate"])[0] > 0.005
     assert min(ranges["tip", "balance"])[0] > 0
     rim = {key: value for value, key in ranges["tip", "balance"]}
     assert all(rim[key] < 0.01 for key in rim if key.startswith("set"))

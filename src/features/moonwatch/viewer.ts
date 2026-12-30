@@ -11,6 +11,7 @@ import {
   escapementPhase,
   fingerTip,
   flexSelectorSpring,
+  flexSettingFinger,
   hairspring,
   handLevels,
   hookRegistration,
@@ -253,7 +254,7 @@ function mountSpring(node: T.Object3D) {
   };
 }
 
-function mountSelectorSpring(node: T.Object3D) {
+function mountKeylessSpring(node: T.Object3D, flex: typeof flexSelectorSpring) {
   const wire = node.children.find((m) => !m.userData.fixed);
   if (!(wire instanceof T.Mesh)) throw Error("Missing selector spring");
   const geo: T.BufferGeometry = wire.geometry;
@@ -267,7 +268,7 @@ function mountSelectorSpring(node: T.Object3D) {
   return (angle: number) => {
     if (angle === previous) return;
     previous = angle;
-    flexSelectorSpring(rest, angle, xyz);
+    flex(rest, angle, xyz);
     positions.needsUpdate = true;
     geo.computeVertexNormals();
     geo.computeBoundingBox();
@@ -443,6 +444,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
   let anchor: T.Mesh;
   let updateYokeSpring: (angle: number, lift: number) => void;
   let updateSelectorSpring: (angle: number) => void;
+  let updateSettingFinger: (angle: number) => void;
   let updateCatch: (angle: number) => void;
   let updateHair: (angle: number) => void;
   let updateSpring: (level: number, release: number) => void;
@@ -658,7 +660,14 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       updateSpring = mountSpring(nodes.coil);
       updateHair = mountRibbon(nodes.spring, balanceRibbon);
       updateYokeSpring = mountYokeSpring(nodes.tripSpring);
-      updateSelectorSpring = mountSelectorSpring(nodes.yokeSpring);
+      updateSelectorSpring = mountKeylessSpring(
+        nodes.yokeSpring,
+        flexSelectorSpring
+      );
+      updateSettingFinger = mountKeylessSpring(
+        nodes.settingBridge,
+        flexSettingFinger
+      );
       updateCatch = mountRibbon(nodes.boltSpring, catchRibbon);
       anchor = new T.Mesh(
         new T.CylinderGeometry(0.116, 0.116, 0.056, 24),
@@ -2130,6 +2139,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
         nodes.resetTrip.position.z - nodes.tripSpring.position.z
       );
     if (nodes.yokeSpring.visible) updateSelectorSpring(rotation.yokeSpring);
+    if (nodes.settingBridge.visible) updateSettingFinger(rotation.settingLever);
     if (nodes.boltSpring.visible) updateCatch(rotation.boltSpring);
     if (nodes.coil.visible) updateSpring(compaction, springRelease);
     const activeStroke = c.stroke > 0 && !v.spread;

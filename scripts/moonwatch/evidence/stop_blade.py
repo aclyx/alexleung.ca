@@ -14,6 +14,7 @@ from keyless_contact import pieces
 from keyless_registration import blade_cuts, blade_edge, edge_samples, fit
 from PIL import Image
 from plate_registration import CONTROLS
+from scipy.ndimage import map_coordinates
 from stop_joint import current_controls
 from support_service import FIXINGS, PLATE
 
@@ -61,6 +62,25 @@ LOOSE = np.array(
 )
 
 
+# Hold out twelve sections of the installed end, referenced to the bright
+# bend. The two intensity minima include the dark borders and shadows.
+RIDGES = [14, 15, 15, 15, 16, 18, 18, 18, 18, 18, 16, 14]
+# Loose high tongue, median widths on rows 500 through 537.
+TONGUE = {100: 38, 120: 39, 135: 40, 150: 40, 165: 41, 180: 42}
+
+
+def ridges(image, angle):
+    a = np.radians(angle)
+    along = np.array([np.cos(a), np.sin(a)])
+    normal = along[::-1] * [-1, 1]
+    widths = []
+    for row in range(8, 20):
+        line = [634, 391] + row * normal + np.arange(-14, 13)[:, None] * along
+        level = map_coordinates(image, line.T[::-1], order=1)
+        widths.append(14 + level[14:].argmin() - level[:15].argmin())
+    return widths
+
+
 def read(installed, loose):
     if installed:
         assert (
@@ -75,6 +95,10 @@ def read(installed, loose):
         np.testing.assert_allclose(
             edge_samples(np.asarray(image, float), 34), INSTALLED, atol=0.0001, rtol=0
         )
+        full = np.asarray(Image.open(installed).convert("L"), float)
+        np.testing.assert_array_equal(ridges(full, 24), RIDGES)
+        for degrees in (21, 24, 27):
+            print("DTK 34 ridge spacing", degrees, np.median(ridges(full, degrees)))
     if loose:
         assert (
             sha256(loose.read_bytes()).hexdigest()
@@ -84,6 +108,12 @@ def read(installed, loose):
         for x, row in zip(COLUMNS, LOOSE, strict=True):
             ys = np.flatnonzero(image[185:, x] < 155) + 185
             np.testing.assert_array_equal(ys[[0, -1]], row)
+        for level, expected in TONGUE.items():
+            widths = []
+            for line in image[500:538, 230:320]:
+                pixels = np.flatnonzero(line < level)
+                widths.append(pixels[-1] - pixels[0] + 1)
+            assert np.median(widths) == expected
 
 
 def check(path):
@@ -104,6 +134,27 @@ def check(path):
 
     def loose_camera(points):
         return transfer(camera(points))
+
+    # Take the high edge alone. Including the quarter bend or the arm
+    # would measure their lateral offset as extra width.
+    (tip,) = [m for m in pieces(scene, "balanceStop") if m.bounds[1, 2] > 1]
+    top = tip.vertices[tip.vertices[:, 2] > 1.65, :2]
+    width = np.ptp(loose_camera(top)[:, 0])
+    a = np.radians(24)
+    installed = np.ptp(camera(top) @ [np.cos(a), np.sin(a)])
+    print(
+        "DTK 35 upper width, model and grey range",
+        width,
+        min(TONGUE.values()),
+        max(TONGUE.values()),
+    )
+    print(
+        "DTK 34 upper width and median internal ridge spacing",
+        installed,
+        np.median(RIDGES),
+    )
+    assert min(TONGUE.values()) <= width <= max(TONGUE.values())
+    assert installed > np.median(RIDGES)
 
     sections = []
     for cuts in blade_cuts(blank, loose_camera, COLUMNS):

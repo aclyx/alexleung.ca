@@ -83,3 +83,30 @@ The top two sections have the same scale. The lower plots enlarge each crest sep
 The mounting fits the observed screw more closely. The lower locating mark moves farther from its observation. [Independent plate and installed fits](../../HOUR-SWITCH.md)
 
 ![Relocation of the spring fixing on the dial side with three held-out landmarks](20-spring.png)
+
+## After the merge of #454
+
+Each pair uses its own production build, the same camera, reduced motion, a 1440 × 1000 viewport at device scale 1 and a full crown pull. The old build matches [#454](https://github.com/aclyx/alexleung.ca/pull/454) at `0c3d120`. The images show the prescribed position. The view alone cannot confirm a reaction against the balance.
+
+| #454                                                                               | Revised                                                                          |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| ![Seconds stop at the rim before the fold and tongue corrections](stop-before.png) | ![Seconds stop with a joined root and wider contact face](stop-after.png)        |
+| ![Setting finger rotating about its heel](spring-before.png)                       | ![Setting finger deflecting between its clamped heel and stud](spring-after.png) |
+
+### Stop lever and keyless springs
+
+[Registration and force limits](../../KEYLESS-REVIEW.md). The section compares the old and joined folds. The tongue comparison isolates the width change after joining the fold. The triangle and section tests resolve detail too small to see in the assembled views.
+
+![Matched sections along the folded blank](stop-fold.png)
+
+![High edge compared with the installed and loose service outlines](stop-tongue.png)
+
+![Strain and displacement at the same setting and yoke spring stations](keyless-flex.png)
+
+### Minute advance and reset
+
+[Contact and timing checks](../../PICKUP-REVIEW.md). The first comparison holds the finger at the same angle with the train locked. The second shows the exported profiles as the minute heart turns and the sweep waits. The horizontal clearance guard is an allowance in the reconstruction.
+
+![Running lock 75 ms after a fractional pickup](minute-dwell.png)
+
+![Contact section and clearances on five reset trajectories](pickup-reset.png)

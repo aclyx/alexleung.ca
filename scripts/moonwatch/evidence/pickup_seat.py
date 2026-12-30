@@ -28,12 +28,13 @@ const c=initialClock(36);push(c,"toggle",0);
 const recoil=[];
 for(let n=353;n<=359;n++)
   recoil.push([0,.96032,.9635].map(dt=>read(c,(n+dt)*1000/6)));
-const reset=[];
-for (const minute of [0,14,15,16,29]) {
+function returning(minute, intervals) {
   const w=initialClock(36),stop=minute*60000+355*1000/6;
   push(w,"toggle",0);push(w,"toggle",stop);push(w,"reset",stop+350);
-  for(let i=0;i<=200;i++) reset.push(read(w,stop+350+1000*resetTime(i/200)));
+  return Array.from({length:intervals+1},(_,i)=>read(w,stop+350+1000*resetTime(i/intervals)));
 }
+const reset=[0,14,15,16,29].flatMap(minute=>returning(minute,200));
+const dense=returning(16,2000);
 // Hack at different positions along the final release and keep the
 // runner there while the free jumper continues. Start at the crest
 // and follow the outgoing tooth. The same positions at exhaustion use the same path.
@@ -46,8 +47,23 @@ for(let i=0;i<=64;i++){
   for(let j=0;j<=64;j++) path.push(read(w,stop+j*1000/(6*64)));
   if(path[0][2]>tau/60+1e-8 && path[0][2]<tau/30-1e-8) held.push(path);
 }
-console.log(JSON.stringify({recoil,reset,held}));
+console.log(JSON.stringify({recoil,reset,held,dense}));
 """
+
+
+def reset_stroke(data=None):
+    # With flat tips, withdrawal peaks briefly at the two corners.
+    # Preserve all original probes and include intermediate samples
+    # from the same reset before evaluating the all-angle bypass.
+    if data is None:
+        data = json.loads(
+            subprocess.check_output(["node", "--input-type=module", "-e", PROGRAM])
+        )
+    original = np.asarray(data["reset"]).reshape(5, 201, 6)
+    dense = np.asarray(data["dense"])
+    assert dense.shape == (2001, 6)
+    np.testing.assert_allclose(original[3], dense[::10], atol=1e-10, rtol=0)
+    return np.linalg.norm(np.vstack((original.reshape(-1, 6), dense))[:, -2:], axis=1).max()
 
 
 def bore(mesh):
@@ -143,10 +159,49 @@ def support(scene):
             assert distance(ring, stem) <= 0, "pickup spun past drive flat"
 
 
+def reset_faces(wheel, center):
+    # A closest point can be a vertex or a perpendicular projection on
+    # an edge. Offset each side by the circular nose and its guard. The
+    # farthest point on each parallel segment is one of its endpoints.
+    # Use the actual wall edges, excluding the inner bore and cap diagonals.
+    code = """
+    import {fingerRadius, fingerTip} from "./src/features/moonwatch/mechanism.ts";
+    console.log(JSON.stringify([fingerRadius, Math.hypot(...fingerTip)]));
+    """
+    radius, reach = json.loads(
+        subprocess.check_output(["node", "--input-type=module", "-e", code])
+    )
+    guard = radius + 0.0003
+    closest = np.linalg.norm(center) - reach  # withdrawal only increases this
+    tri = wheel.triangles
+    wall = tri[np.ptp(tri[:, :, 2], axis=1) > 0]
+    assert len(wall) and np.all(np.ptp(wall[:, :, 2], axis=1) > 0.1799)
+    lower = wall[:, :, 2] == wheel.bounds[0, 2]
+    row = lower.sum(axis=1) == 2
+    edges = wall[row][lower[row]].reshape(-1, 2, 3)[:, :, :2] - center[:2]
+    edges = edges[np.linalg.norm(edges, axis=2).min(axis=1) > 1]
+    a, b = edges.transpose(1, 0, 2)
+    dx, dy = (b - a).T
+    n = np.column_stack((dy, -dx)) / np.linalg.norm(b - a, axis=1)[:, None]
+    n *= np.where((n * a).sum(axis=1) < 0, -1, 1)[:, None]
+    radial = np.linalg.norm(edges, axis=2)
+    tip = radial > radial.max() - 1e-6
+    chord = tip.all(axis=1)
+    assert len(a) == 320 and chord.sum() == 20 and tip.sum() == 80
+    # Exclude every lower vertex even with a full disk. For each edge
+    # use the more generous of its two normals (larger radial distance).
+    corner = radial[~tip].max() + guard
+    flank = np.linalg.norm(edges + guard * n[:, None, :], axis=2)[~chord].max()
+    print("closest nose centre, lower corners and flank limits", closest, corner, flank)
+    assert closest - max(corner, flank) > 0.0058
+    assert radial.max() + guard > closest
+
+
 def engagement(scene):
     (bar,) = solids(scene, "finger", "chrome")
     (wheel,) = solids(scene, "transfer", "brass")
     center = np.r_[axis(scene, "transfer"), 0]
+    reset_faces(wheel, center)
     nose = body(bar)
     teeth = body(wheel.apply_translation(-center))
     teeth.setTranslation(center)
@@ -201,6 +256,18 @@ def engagement(scene):
             rejected += 1
     assert rejected > 0
     print("reset poses, rigid negative controls", len(data["reset"]), rejected)
+    assert 0.01897 < reset_stroke(data) < 0.01901
+    # The nominal 0.055 includes the bar bevel. Check the actual
+    # tessellated contour at the same guard limits as forward drive.
+    for key in ("reset", "dense"):
+        margins = []
+        for point in data[key]:
+            clearance = gap(point)
+            assert clearance > 0
+            if hypot(*point[-2:]) > 0:
+                margins.append(clearance)
+        print(key, "withdrawals and gap range", len(margins), min(margins), max(margins))
+        assert min(margins) > 0.00025 and max(margins) < 0.0006
 
 
 if __name__ == "__main__":

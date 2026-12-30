@@ -34,10 +34,13 @@ import {
   escapementPhase,
   escapeTeeth,
   faceDistance,
+  fingerRadius,
+  fingerTip,
   followerAngle,
   freeNotch,
   fullWind,
   fullyWound,
+  gearOutline,
   hairspring,
   hammerDiagram,
   hammerLift,
@@ -145,6 +148,7 @@ import {
   train,
   trainLevels,
   trainPinions,
+  transferPhase,
   transmitting,
   tripAnchor,
   tripPost,
@@ -1752,6 +1756,56 @@ it("keeps the marked hour pinion and minute transfer continuous across Reset", (
   }
 });
 
+it.each([14, 16])(
+  "tracks the actual transfer teeth from minute %s on reset",
+  (minute) => {
+    // Both return directions cross the stationary nose. Measure the
+    // closest segment of the entire generated outline, including corners.
+    const outline = gearOutline(
+      minuteIndex.pinion,
+      minuteIndex.leaves,
+      transferPhase
+    );
+    const clock = initialClock(36);
+    const stop = minute * 60000 + (355 * 1000) / 6;
+    push(clock, "toggle", 0);
+    push(clock, "toggle", stop);
+    push(clock, "reset", stop + 350);
+    let withdrawn = 0;
+    for (let i = 0; i <= 500; i++) {
+      advance(clock, stop + 350 + 1000 * resetTime(i / 500));
+      const { rotation, translation } = pose(clock);
+      const [x, y] = translation.finger;
+      if (!x && !y) continue;
+      const [u, v] = fingerTip;
+      const s = Math.sin(rotation.finger),
+        c = Math.cos(rotation.finger);
+      const dx = u * c - v * s + x - pivots.transfer[0];
+      const dy = u * s + v * c + y - pivots.transfer[1];
+      const a = Math.cos(rotation.transfer),
+        b = Math.sin(rotation.transfer);
+      const px = a * dx + b * dy,
+        py = a * dy - b * dx;
+      let nearest = Infinity;
+      for (const [j, [x0, y0]] of outline.entries()) {
+        const [x1, y1] = outline[(j + 1) % outline.length];
+        const ex = x1 - x0,
+          ey = y1 - y0;
+        const t = ((px - x0) * ex + (py - y0) * ey) / (ex * ex + ey * ey);
+        const k = Math.max(0, Math.min(1, t));
+        nearest = Math.min(
+          nearest,
+          Math.hypot(px - x0 - k * ex, py - y0 - k * ey)
+        );
+      }
+      // The reset solver brackets the 0.0003 guard in 16 bisections.
+      expect(nearest - fingerRadius).toBeCloseTo(0.0003, 6);
+      withdrawn++;
+    }
+    expect(withdrawn).toBeGreaterThan(20);
+  }
+);
+
 it("winds a strip of nearly constant length without crossing adjacent turns", () => {
   const { inner, outer, width } = springSpec;
   for (let i = 0; i <= 20; i++) {
@@ -3080,6 +3134,45 @@ it("finishes a released minute on Stop while the sweep stays put", () => {
   expect(pose(skipped).rotation.minutes).toBeCloseTo(seat.minutes, 9);
   advance(skipped, skipped.last + 500);
   expect(pose(skipped).rotation.minutes).toBe(0);
+});
+
+it("lets a released jumper settle through a running lock without another beat", () => {
+  const beat = 1000 / 6;
+  for (const side of [0, 1]) {
+    for (const fraction of [0.15, 0.45, 0.75, 0.95]) {
+      const entry = (side + 1 - impulseWindow * (1 - fraction)) * beat;
+      const lock = (360 + side) * beat;
+      const c = initialClock();
+      push(c, "toggle", entry - 1000 * clutchDuration * toothEntry);
+      const skipped = { ...c };
+      advance(c, lock);
+      const start = angles(c);
+      expect(start.counter).toBeGreaterThan(tau / 60);
+      expect(start.counter).toBeLessThan(tau / 30);
+      const staff = c.recorded;
+      const midpoint = lock + 0.25 * beat;
+      advance(c, midpoint);
+      expect(angles(c).counter).toBeGreaterThan(start.counter);
+      expect(angles(c).runner).toBe(start.runner);
+      expect(c.recorded).toBe(staff);
+      // One large frame can land in the next recoil, or skip it entirely.
+      for (const t of [
+        lock + 0.94 * beat,
+        lock + 0.96032 * beat,
+        lock + beat,
+      ]) {
+        advance(c, t);
+        const single = { ...skipped };
+        advance(single, t);
+        const current = angles(c);
+        expect(current.counter).toBeCloseTo(angles(single).counter, 9);
+        expect(current.transfer).toBeCloseTo(angles(single).transfer, 9);
+      }
+      expect(angles(c).counter).toBeCloseTo(tau / 30, 9);
+      advance(c, lock + 60000 + beat);
+      expect(angles(c).counter).toBeCloseTo(tau / 15, 9);
+    }
+  }
 });
 
 it("finishes only released minutes when hacking or exhausting the train", () => {

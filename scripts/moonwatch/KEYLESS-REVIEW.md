@@ -8,9 +8,49 @@ All lengths below are model mm. The baseline is `74bd398`. The observations come
 
 - **073 and 081.** The groove centre stays at X −9.547 in winding and −9.007 when setting. The two thrust planes are 0.364 apart. The 0.348 yoke toe has 0.048 axial purchase and 0.183 edge margin under the blade. The 0.666 stem stroke acts in the opposite direction to the 0.540 pinion stroke.
 - **083 post and horn.** Divide each measured post-to-neck distance by the local scale between the 078 bearing and the 072 tooth band. The two axial offsets are 0.029 and 0.079. Adding their mean to groove X and rounding to hundredths gives −9.49. The vertical coordinate depends on the horn. A winding horn centre at Y 0.520 brings it to 0.564 at full pull, just inside the 0.565 end of the straight thrust land before the chamfer. The audit trial at 0.535 ends at about 0.579. These are centre positions. The swept flare and bevel determine the actual closest approach.
-- **Rim and lever.** With the face tangent at full pull and gap 0.002, solve for post Y and face angle by preserving the former winding and halfway clearances to the nominal 5.56 circle. In the frame of the face, project the balance centre onto its normal and tangent. Subtract the half thickness 0.055 from the normal distance and clip the absolute tangential distance by the half width 0.227. The norm of the two remainders minus 5.56 must be 1.09932 and 0.50358. This gives Y 3.157116 and face cosine 0.738119. The digits preserve calculated motion. The photos cannot locate a post to this precision.
-- **Fold.** The visible edge in DTK 34 runs near (625,388) to (643,396) on the 1080 px image. Registering its middle near (635,391) against the current plate places it about 0.67 behind the solved upright along its normal and 0.25 across the strip. The generator forms a quarter bend of constant section with that lateral change distributed along the arc. These are inferred dimensions. A different fold radius, angle or perspective could explain the observed edge. The return overlaps the flat at its root, rises to Z 1.700 and preserves a 0.110 × 0.454 upper face. The plate and bridge cuts already follow the moving tip. The seat follows the pivot.
+- **Rim and lever.** With the face tangent at full pull and gap 0.002, solve for post Y and face angle by preserving the former winding and halfway clearances to the nominal 5.56 circle. In the frame of the face, project the balance centre onto its normal and tangent. Subtract the half thickness 0.055 from the normal distance and subtract the leading edge distance 0.227 from the positive tangential offset, clipping at zero. The balance stays on this side of the working line for the entire prescribed stroke. The norm of the two remainders minus 5.56 must be 1.09932 and 0.50358. This gives Y 3.157116 and face cosine 0.738119. The digits preserve calculated motion. The photos cannot locate a post to this precision.
+- **Fold.** The visible edge in DTK 34 runs near (625,388) to (643,396) on the 1080 px image. Registering its middle near (635,391) against the current plate places it about 0.67 behind the solved upright along its normal and 0.25 across the strip. The generator forms a quarter bend of constant gauge, with the lateral shift of the leading edge distributed along the arc. These are inferred dimensions. A different fold radius, angle or perspective could explain the observed edge. The return meets the blank on a common section, rises to Z 1.700 and flares from 0.454 at the root to 0.600 at the top. The plate and bridge cuts already follow the moving tip. The seat follows the pivot.
 - **082 and 080.** The return follower and yoke arc are unchanged. The short leg stays against the plate wall with a 0.00966 gap. The return wire clears the post by 0.00973–0.00976. The setting lever and return toe approach the follower to 0.00536–0.00782 and 0.00901–0.01228 respectively. Flexure and preload remain inferred.
+
+### How much does the yoke spring stretch?
+
+DTK 42–43 show the hairpin, short leg and long follower arm. At the same toe angle, retaining the short bank, post radius and circular loop imposes an incremental length of approximately 0.331 times the angle. In [#454](https://github.com/aclyx/alexleung.ca/pull/454) the legs were rigid. Only material in the loop supplied that length. The closer approximation shares the extension between the first stationary bend, the loop and the long leg up to the toe. Projected leg lengths give the first-order strain, with slip around the loop tapering to zero at both lands.
+
+The [contact check](evidence/keyless_contact.py) tracks paired edges at 42 material stations on the exported strip. At full pull the total centreline extension changes little, from 0.02878 to 0.02862 mm. Peak segment extension drops from 2.769% to 0.555%. For a constant section the sum of squared strains weighted by rest length is proportional to axial energy. Its ratio to the uniform-strain minimum drops from 5.161 to 1.00084. The same test rejects the former loop-only flexure. All 33 angles retain the post and wall gaps above and 0.28655 mm of toe travel.
+
+These are strains relative to the exported strip. Its unloaded profile, preload, bending stiffness and sliding friction against the post are unknown. In particular, the retained positive stud gap leaves the return force and reversal timing unproved.
+
+### Can the setting finger bend with its heel attached?
+
+The [installed and loose bridge observations](REVISION-23.md) place the two notches on the finger of 069 and the stud on 080. They do not establish a force curve. The 069 setting finger shares 0.14208 mm² of its heel section with the fixed cover at Z −3.14. Rotating the whole finger rigidly moved material through the clamped end. The fixed blank reaches station 0.2531 along the lower edge from the nominal pivot. Hold through 0.26 and bend the straight span up to the start of the formed lip at 3.203.
+
+For the slope estimate, treat the neck as a uniform cantilever with a rigid overhang. Measure distance from the clamp to the projected stud along the beam. Integrating the remaining lever arm over the free span gives slope per unit transverse load, up to a common stiffness factor. Integrating its square gives transverse travel at the stud with the same factor. Their ratio converts the existing pocket travel into an estimated lip slope. A cubic joining the two end positions and tangents preserves the clamped heel and the stud position in the rigid lip. This remains a prescribed stroke. Oblique force, preload and a deformed photograph would be needed to validate the slope.
+
+![Before and after at the same spring stations on the setting bridge and yoke](evidence/3861-review/keyless-flex.png)
+
+The [finger check](evidence/setting_finger.py) covers 892 poses including four intermediate reversals. Replaying the rigid motion on the same stations with `--rigid` moves the clamp up to 0.00686 mm. The revised clamp stays within 0.000001 mm, peak centreline strain is 0.0255% and no face inverts. The pin gap ranges from 0.00789 to 0.01024 mm. A completely stationary finger would intersect the pin at pull samples 7 through 25 of 32.
+
+At the winding and setting endpoints, rock 080 outward until the first collision with each separate restraint. Its upper pin meets the pocket at 0.003731 and 0.003819 rad respectively. The lower stud meets the stem shoulders at 0.003774 and 0.003982 rad. These margins are tiny and depend on the model facets. On reversal the stem shoulder banks first, with 0.00803 and 0.00864 mm still open at the upper pin. The pockets can limit overtravel. The clearances alone cannot establish that the finger pulls the lever through the reversal.
+
+## Continuity of the bent blade
+
+The loose DTK 35 part appears to be one strip. In the export through #454 the 0.110 blank ran from Z −0.920 to −0.810, but the return began at −0.908 and −0.798. The [centre section through the fold](evidence/3861-review/stop-fold.png) shows the 0.012 step and 0.033 overlap along the bend normal. Both disappear when the two extrusions share one bevelled section. The horn and upright retain their working positions. Neither photo resolves the thickness or proves the radius.
+
+The [contact check](evidence/keyless_contact.py) now requires eight shared corners and a 0.049842 mm² joint after the four bevels. Removing both internal end caps must leave one closed, consistently wound skin. The old export fails with zero shared corners. Taking up the driving shoulder still leaves a 0.02257 rim gap at full pull.
+
+## Width of the brake tongue
+
+The [two projections](evidence/3861-review/stop-tongue.png) isolate the width change after joining the fold. Use the post and bend transfer below on DTK 35. The loose part is dark against white. Measure the span from the first to the last pixel below each cutoff in columns 230–319 on rows 500–537, above the rounded end. The [blade check](evidence/stop_blade.py) reproduces the following medians from the 1080 px JPEG.
+
+| Grey cutoff | 100 | 120 | 135 | 150 | 165 | 180 |
+| ----------- | --: | --: | --: | --: | --: | --: |
+| Width in px |  38 |  39 |  40 |  40 |  41 |  42 |
+
+At 66.6 px per model mm, 40 px suggests 0.60. The former straight 0.454 tongue projected to 30.49 px across its top. The revised edge spans 40.20 px. Use the installed photo as a separate check. In DTK 34 the bright edge slopes about 24° from horizontal. From (634,391), step 8–19 px along its downward normal. On each of these twelve parallel sections, find the two dark minima within 14 px left and 12 px right of the centre. The median spacing is 16 px, varying from 16 to 17 over ±3°. The revised outer width projects to 18.85 px along that line. The old width was only about 14.3 px. Shadows and glare can displace the minima, so this supports widening but cannot measure the exact outer width.
+
+The trailing edge accounts for the larger miss in both views. Leave the leading edge in place and taper the other edge through the bend. The high face now extends 0.373 behind and 0.227 ahead of the working line. The [mesh check](evidence/keyless_contact.py) follows the 0.110 gauge and the widening strip through 23 intermediate sections. The minimum fold-to-plate gap is 0.080 in the 360-pose sweep. The bend shape, taper and working line are inferred. The photos do not justify changing the height or adding pressure against the rim.
+
+The high edge still centres about 11.5 px right of the loose silhouette, down from 16.4. In the installed view the current similarity overlap rises from 0.378 to 0.446 and the high-face error drops from 10.40 to 8.87 px on the 800 px print. The low bend band used by the existing registration shifts slightly, increasing its error from 1.08 to 1.12 px. Neither fit compensates for depth or solves the apparent rounding of the loose tip.
 
 ## Two registrations of the same installed lever
 
@@ -23,12 +63,12 @@ The stem scale uses the winding tooth band outside radius 1 and the inferred set
 | 31 / 34 post, frozen similarity                      | 10.88 / 9.90 | 2.50 / 1.72 |
 | 31 / 34 post, current similarity                     |  8.92 / 7.97 | 1.87 / 2.18 |
 | 31 / 34 post, current affine                         |  7.57 / 8.71 | 3.96 / 3.15 |
-| 34 terminal bounds centre, frozen similarity         |         8.60 |        6.48 |
-| 34 terminal bounds centre, current similarity        |         8.79 |        7.44 |
-| 34 terminal bounds centre, current affine            |        11.07 |        8.42 |
-| 34 terminal hull overlap / union, current similarity |        0.013 |       0.369 |
+| 34 terminal bounds centre, frozen similarity         |         8.60 |        5.75 |
+| 34 terminal bounds centre, current similarity        |         8.79 |        6.67 |
+| 34 terminal bounds centre, current affine            |        11.07 |        7.87 |
+| 34 terminal hull overlap / union, current similarity |        0.013 |       0.446 |
 
-The old bounds centre represented a vertical wall. It now lies between the root and the wall. The same projected test improves, and the visible bend is within a pixel, but the **high working face alone** moves farther from the same imprecise mark (about 10.4 px against 8.8 on the current similarity). A camera fitted to the plate cannot tell which height the mark represents. The six-vertex silhouette includes the shadow and is a coarse comparison. The bend informed the fit, so neither its residual nor the higher overlap independently validates its depth.
+The old bounds centre represented a vertical wall. It now lies between the root and the wall. The same projected test improves, and the visible bend is about 1.1 pixels from its mark, but the **high working face alone** moves farther from the same imprecise mark (about 8.9 px against 8.8 on the current similarity). A camera fitted to the plate cannot tell which height the mark represents. The six-vertex silhouette includes the shadow and is a coarse comparison. The bend informed the fit, so neither its residual nor the higher overlap independently validates its depth.
 
 [The regression](evidence/stop_joint.py) screens both stem spacings to 1 px. In both similarities it also checks the post within 3 px, the bounds centre within 8 px, the bend within 2 px and overlap above 0.30. Those are regression bands on these same picks. Reprojection of the unmodified asset fails both spacings, both post fits, the terminal checks and the transferred neck checks.
 
@@ -102,7 +142,24 @@ Holding the same rim phase, sample the sliding pinion every 1/360 of one dog pit
 
 The journal can also float. At Z −1.03, a disk of radius 0.20840 fits inside the journal and a disk of radius 0.218995 contains the bore. Allowing for section rounding gives a conservative upper bound of 0.0105931 on translation with the journal parallel to Z. Moving the post to favour one contact can cost reach at the other.
 
-The check divides the rotation from 0.03 rad before winding to 0.03 rad beyond setting into 1,500 intervals. It bounds vertex motion by arc length on each side of the midpoint. For simultaneous contact, the signed shoulder separation of some blade triangle and the tip separation along the face normal must both be nonpositive. Write these lower bounds as `f + u·d` and `g − n·d` for a common post shift `d`. For any nonnegative weight `w`, contact therefore requires `f + w g ≤ |u − w n| |d|`. Either the rim alone excludes an interval or, for every candidate triangle, at least one supporting plane violates this inequality with `w` equal to 0 or 0.55. The second weight approximates the ratio of contact speeds. The smallest violation over the remaining intervals is 0.00253. This excludes simultaneous drive and rim contact throughout that arc with the slider at or behind its nominal setting position and on its assigned axis, for any pinion roll or balance phase. Post tilt, radial motion of the pinion and elastic deformation remain untested.
+The check divides the rotation from 0.03 rad before winding to 0.03 rad beyond setting into 1,500 intervals. It bounds vertex motion by arc length on each side of the midpoint. For simultaneous contact, the signed shoulder separation of some blade triangle and the tip separation along the face normal must both be nonpositive. Write these lower bounds as `f + u·d` and `g − n·d` for a common post shift `d`. For any nonnegative weight `w`, contact therefore requires `f + w g ≤ |u − w n| |d|`. Either the rim alone excludes an interval or, for every candidate triangle, at least one supporting plane violates this inequality with `w` equal to 0 or 0.55. The second weight approximates the ratio of contact speeds. The smallest violation over the remaining intervals is 0.00253. This excludes simultaneous drive and rim contact throughout that arc with the slider at or behind its nominal setting position and on its assigned axis, for any pinion roll or balance phase. That result assumes a vertical post. The following check tests tilt. Radial motion of the pinion and elastic deformation remain untested.
+
+### Could the post lean far enough?
+
+Keep the centre of the journal section at its original height Z −1.030 and allow it to shift sideways in the bore. An oblique section of the straight journal only expands along the direction of tilt. Both bevels stay outside that cut. A horizontal slice of the exported plate at Z −1.00001 contains the whole annulus under the boss from radius 0.26 to 0.39. Since the bottom face of the boss is at −0.993, its low side must meet this support by **1.22741°** of tilt, whatever the direction.
+
+The `--tilt` check uses the slider reached by the complete linkage on the first full pull, X −8.288811. Divide the same yaw range into 4,000 intervals. For a vertex with horizontal offset `r` and height `h` from the journal centre, leaning through angle `a` towards unit vector `e` adds the horizontal displacement `h sin(a) e − (1 − cos(a)) (r·e) e`. Bound the first term for the same tilt at both contacts. For the second, the extrema of `(r·e)(u·e)` along a separating direction `u` are `(r·u ± |r||u|)/2`. Apply the yaw bounds to both terms. For each candidate triangle at least one weighted separation exceeds zero, with the smallest margin 0.000286. This excludes simultaneous shoulder and rim contact over those angles at that slider X or farther back, for any roll and rim phase. The margin is a bound on a combination of gaps.
+
+Changing either the slider travel or the post height gives a different result. These two **geometric examples** use the actual pulled balance phase. Turn the stop until the horn seats against the pulling shoulder, then vary tilt and reseat the horn until the exported rim and tip touch within 0.0000002. Azimuth is measured from +Y towards +X. Both examples clear the opposite shoulder, groove floor, plate and bridge.
+
+| Slider           |  Lift | Azimuth | Tilt to rim | Nearest plate gap |
+| ---------------- | ----: | ------: | ----------: | ----------------: |
+| Centred playback |     0 |     40° |    0.51337° |           0.00407 |
+| Coupled linkage  | 0.006 |     20° |    1.82775° |           0.00247 |
+
+Neither example seats the bearing. Even granting a single arbitrary support force anywhere on the post or its boss, the two measured contact normals cannot balance in these poses. Normalize the sum of the horn and rim force magnitudes to one. The resultant force then has magnitude at most one. Minimize the norm of the corresponding weighted sum of their moments about the journal centre. The required arms are at least 0.8628 and 0.8082 respectively. The farthest point on the whole post and boss lies only 0.464 away.
+
+This last calculation tests two pairs of nearest-point normals under static, frictionless contact. Distributed reactions, other active faces, a measured axial constraint or bending of the blade could change it. A loaded side view resolving the post shoulders, plate and upright during a full pull and reversal would distinguish these alternatives. The axial lift and tilt in the examples are experimental inputs only.
 
 ### What would the return stroke do?
 
@@ -133,8 +190,9 @@ From the repository root, with the [assembly dependencies](evidence/assembly.py)
 python scripts/moonwatch/evidence/stop_joint.py
 python scripts/moonwatch/evidence/stop_blade.py
 python scripts/moonwatch/evidence/keyless_contact.py
+python scripts/moonwatch/evidence/setting_finger.py
 python scripts/moonwatch/evidence/groove_sweep.py
-python scripts/moonwatch/evidence/stop_drive.py --offset
+python scripts/moonwatch/evidence/stop_drive.py --offset --tilt
 python scripts/moonwatch/evidence/stop_horn.py
 python scripts/moonwatch/evidence/selector.py
 python scripts/moonwatch/evidence/assembly.py

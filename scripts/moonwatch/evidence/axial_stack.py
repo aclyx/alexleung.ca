@@ -47,8 +47,10 @@ leaf, = pieces["tripSpring", "tripSpring"]
 bends = leaf_shapes(leaf[1], scene.graph["tripSpring"][0][:3, 3], samples["states"].values())
 
 
+finger, = [m for meta, m in pieces["settingBridge", "settingBridge"] if not meta.get("fixed")]
+fingers = leaf_shapes(finger, scene.graph["settingBridge"][0][:3, 3], samples["states"].values(), driver="settingLever")
 wire, = [m for meta, m in pieces["yokeSpring", "yokeSpring"] if not meta.get("fixed")]
-returns = leaf_shapes(wire, scene.graph["yokeSpring"][0][:3, 3], samples["states"].values(), selector=True)
+returns = leaf_shapes(wire, scene.graph["yokeSpring"][0][:3, 3], samples["states"].values(), driver="yokeSpring")
 
 
 # The viewer replaces the entire rigid steel proxy. Its seat is the bridge,
@@ -88,6 +90,8 @@ def assembled(p, catch_only=False):
                 faces = catch_faces
             elif name == "yokeSpring" and not meta.get("fixed"):
                 local = returns[angle]
+            elif name == "settingBridge" and not meta.get("fixed"):
+                local = fingers[p["rotation"]["settingLever"]]
             elif name == "tripSpring":
                 local = bends[p["rotation"]["resetTrip"]]
             else:

@@ -782,9 +782,11 @@ export function minutePosition(runner: number) {
   return whole + driven + (1 - driven) * travel;
 }
 
-// During reset the two hearts can move independently. Allow the spring
-// finger to give radially at a crossing. The bore leaves room for that
-// small movement. No draw-back is applied in forward drive.
+// The two hearts can move independently on reset. Prescribe just enough
+// radial withdrawal to clear each flat tooth tip and its two corners.
+// The sleeve can slide on the staff. Its return force remains unknown.
+const transferTipX = tipCircle * Math.cos(tipHalfWidth);
+const transferTipY = tipCircle * Math.sin(tipHalfWidth);
 function resetFinger(sweep: number, wheel: number): Point {
   const theta = sweep + lead;
   const c = Math.cos(theta),
@@ -794,17 +796,15 @@ function resetFinger(sweep: number, wheel: number): Point {
     const x = transferDistance - (lengthToNose - yieldBy) * c;
     const y = (lengthToNose - yieldBy) * s;
     const phase = Math.atan2(y, x) + wheel + transferOffset;
-    const side = Math.max(
-      0,
-      Math.abs(phase - Math.round(phase / transferPitch) * transferPitch) -
-        tipHalfWidth
+    const angle = Math.abs(
+      phase - Math.round(phase / transferPitch) * transferPitch
     );
     const d = Math.hypot(x, y);
-    return (
-      (d - tipCircle * Math.cos(side)) ** 2 +
-        (tipCircle * Math.sin(side)) ** 2 >=
-      contact ** 2
-    );
+    // In the nearest tooth's frame, project the rounded nose onto
+    // the tip chord. Beyond either endpoint it bears on the corner.
+    const normal = d * Math.cos(angle) - transferTipX;
+    const side = Math.max(0, d * Math.sin(angle) - transferTipY);
+    return normal * normal + side * side >= contact * contact;
   };
   if (clears(0)) return [0, 0];
   let lo = 0,
@@ -1248,6 +1248,14 @@ export const selectorFit = {
 // Register the exposed yoke and its spring to the two setting wheels.
 // The stem release plunger in the detached rear bridge is separate.
 export const yokePivot: Point = [-9.73, 6.19];
+// The arc radii and first stationary bend also define the lengths of
+// strip available to flex between the banked leg and the round toe.
+export const yokeWire = {
+  inner: 0.266,
+  outer: 0.396,
+  bend: [0.591, -1.048],
+  bevel: 0.007,
+};
 export const yokeReturn: {
   anchor: Point;
   follower: Point;
@@ -1298,6 +1306,88 @@ export function settingJumperCenter(lift: number): Point {
     v * Math.cos(deflection) - u * Math.sin(deflection),
   ];
 }
+// The lower edge sets the beam direction. The fixed part of the
+// cover overlaps the heel through station 0.253 including its bevel.
+// End the free span where the lower edge starts to curve into the lip.
+export const settingBeam = (() => {
+  const start: Point = [-7.32, 2.484];
+  const finish: Point = [-10.55, 3.423];
+  const x = finish[0] - start[0],
+    y = finish[1] - start[1];
+  const length = Math.hypot(x, y);
+  const dx = x / length,
+    dy = y / length;
+  const station = (u: number, v: number) =>
+    (u - settingJumper.root[0]) * dx + (v - settingJumper.root[1]) * dy;
+  return {
+    start,
+    finish,
+    dx,
+    dy,
+    station,
+    clamp: 0.26,
+    end: station(...finish),
+  };
+})();
+
+// Work in the nominal moving frame used to cut the two pockets. Keep
+// the heel fixed to the plate and the pin at the same local point on
+// the rigid lip. Only the straight neck between them bends.
+export function flexSettingFinger(
+  rest: Float32Array,
+  lever: number,
+  xyz: Float32Array
+) {
+  const lift = (-Math.sin(lever) * settingPivot[1]) / keyless.stemTravel;
+  const angle = settingSpringAngle(lift);
+  const [px, py] = settingJumperCenter(lift);
+  const { dx, dy, clamp, end } = settingBeam;
+  const length = end - clamp;
+  const pin = px * dx + py * dy;
+  const height = py * dx - px * dy;
+
+  // Small deflection of a uniform cantilever under a transverse force
+  // through the stud. Integrating the moment arm (reach - s) gives tip
+  // slope, and integrating its square gives compliance at the stud.
+  // Divide to eliminate force and stiffness. The prescribed transverse
+  // travel gives no information about preload or the axial force.
+  const reach = pin - clamp;
+  const slope =
+    (angle * pin * (reach - length / 2)) /
+    (reach * reach - length * reach + (length * length) / 3);
+  const c0 = Math.cos(-angle),
+    s0 = Math.sin(-angle);
+  const c1 = Math.cos(slope - angle),
+    s1 = Math.sin(slope - angle);
+  const x0 = clamp * c0,
+    y0 = clamp * s0;
+  const x1 = pin + (end - pin) * c1 + height * s1;
+  const y1 = height + (end - pin) * s1 - height * c1;
+
+  // Cubic interpolation between the two end positions and tangents.
+  // Extend the end tangents rigidly outside the beam, rotating each
+  // section with the local normal so it keeps its full width.
+  const ax = 3 * (x1 - x0) - length * (2 * c0 + c1);
+  const ay = 3 * (y1 - y0) - length * (2 * s0 + s1);
+  const bx = 2 * (x0 - x1) + length * (c0 + c1);
+  const by = 2 * (y0 - y1) + length * (s0 + s1);
+  for (let i = 0; i < rest.length; i += 3) {
+    const u = rest[i] * dx + rest[i + 1] * dy;
+    const v = rest[i + 1] * dx - rest[i] * dy;
+    const t = Math.max(0, Math.min(1, (u - clamp) / length));
+    const tail = u - clamp - t * length;
+    const tx = length * c0 + t * (2 * ax + 3 * t * bx);
+    const ty = length * s0 + t * (2 * ay + 3 * t * by);
+    const norm = Math.hypot(tx, ty);
+    const x =
+      x0 + t * (length * c0 + t * (ax + t * bx)) + (tx * tail - ty * v) / norm;
+    const y =
+      y0 + t * (length * s0 + t * (ay + t * by)) + (ty * tail + tx * v) / norm;
+    xyz[i] = x * dx - y * dy;
+    xyz[i + 1] = x * dy + y * dx;
+    xyz[i + 2] = rest[i + 2];
+  }
+}
 export const yokeAngle = (lift: number) => {
   const x = keyless.slidingAxis + keyless.grooveOffset - yokePivot[0];
   return (
@@ -1326,19 +1416,44 @@ function yokeReturnAngle(angle: number) {
   const reach = (d * d + r * r - (stud + radius + gap) ** 2) / (2 * d * r);
   return Math.atan2(dy, dx) + Math.acos(reach) - Math.atan2(toe[1], toe[0]);
 }
-// The group turns with the yoke follower. Undo that turn along the
-// short leg and distribute the bend around the semicircle between
-// the legs. This keeps the loop concentric without modelling stiffness.
+// With the short leg banked and the toe carried by the follower, a
+// concentric loop sweeps an extra radius * angle. Supply that length
+// from the free strip on both sides and the loop at the same nominal
+// strain. Use the projected leg lengths for this small-deflection fit.
+// The support radius, preload and stiffness are not solved from force.
 export function flexSelectorSpring(
   rest: Float32Array,
   angle: number,
   xyz: Float32Array
 ) {
+  const { inner, outer, bend, bevel } = yokeWire;
+  const { toe, radius } = yokeReturn;
+  const r = (inner + outer) / 2;
+  const short = -bend[1] - bevel,
+    long = -toe[1] - radius;
+  const strain = (r * angle) / (short + Math.PI * r + long);
   for (let i = 0; i < rest.length; i += 3) {
-    const x = rest[i],
+    let x = rest[i],
       y = rest[i + 1];
-    const arc = Math.atan2(Math.max(0, y), x);
-    const turn = angle * (arc / Math.PI - 1);
+    let turn;
+    if (y >= 0) {
+      // Material at the first tangent advances by short * strain.
+      // Undo the group's rotation in the viewer.
+      turn = strain * (short / r + Math.atan2(y, x)) - angle;
+    } else {
+      const banked = x > 0;
+      const reach = banked ? short : long;
+      const slope = banked
+        ? (outer - bend[0]) / bend[1]
+        : (-r - toe[0]) / toe[1];
+      // Rotate the corresponding section of the arc, fading the slip
+      // down each sloping leg to zero at the first rigid land.
+      const arm = x + slope * y;
+      const slip = ((banked ? 1 : -1) * strain * Math.max(0, reach + y)) / r;
+      x += arm * (Math.cos(slip) - 1);
+      y += arm * Math.sin(slip);
+      turn = banked ? -angle : 0;
+    }
     const c = Math.cos(turn),
       s = Math.sin(turn);
     xyz[i] = x * c - y * s;
@@ -2739,11 +2854,17 @@ export function energy(clock: Clock) {
 // After the crest the jumper can finish even with a stationary runner.
 // Use the remaining fraction of the existing one-beat settling curve.
 // The elapsed beats here are a duration, never extra train releases.
-function carryMinute(clock: Clock, elapsed: number) {
-  const from = Math.max(clock.indicated, clock.minuteCarry);
+function carryMinute(
+  clock: Clock,
+  elapsed: number,
+  from = Math.max(clock.indicated, clock.minuteCarry)
+) {
   const seat = Math.ceil(from / beatsPerLap) * beatsPerLap;
   if (from <= seat - 1 + 1e-8 || from >= seat) return false;
-  clock.minuteCarry = Math.min(seat, from + elapsed);
+  clock.minuteCarry = Math.max(
+    clock.minuteCarry,
+    Math.min(seat, from + elapsed)
+  );
   return clock.minuteCarry < seat;
 }
 // A stopped train cannot supply another beat. Wait for any released
@@ -2773,20 +2894,25 @@ function driveTrain(clock: Clock, duration: number, wind: number) {
       available,
       clock.releases + duration * rate * beatsPerSecond
     );
-    // Keep the lead through restart until the finger catches up.
-    if (!transmitting(clock) || clock.minuteCarry > clock.indicated)
-      carryMinute(clock, clock.releases - start);
     if (transmitting(clock)) {
       // A frame can cross a lock and end partway into the next recoil.
       // Include that peak even if no frame happened to land on it.
       const lastLock = steps(clock);
       const offset = clock.recorded - released;
+      // After the crest, the free jumper can settle during the locked
+      // part of a beat regardless of clutch or crown position. If one
+      // frame spans several beats, only the last dwell can still matter.
+      if (clock.minuteCarry > 0)
+        carryMinute(clock, clock.releases - start, clock.minuteCarry);
+      if (lastLock >= start) {
+        const peak = lastLock + offset;
+        clock.indicated = Math.max(clock.indicated, peak);
+        carryMinute(clock, Math.max(0, clock.releases - lastLock), peak);
+      }
       clock.recorded += shaftTravel(clock) - released;
-      clock.indicated = Math.max(
-        clock.indicated,
-        clock.recorded,
-        lastLock >= start ? lastLock + offset : 0
-      );
+      clock.indicated = Math.max(clock.indicated, clock.recorded);
+    } else {
+      carryMinute(clock, clock.releases - start);
     }
     if (
       clock.releases >= available &&
@@ -2959,8 +3085,8 @@ function advanceStroke(clock: Clock, delta: number) {
   }
   const rest = runningTime - seating - turning;
   if (rest > 0) driveTrain(clock, rest, 0);
-  // At full pull the balance stops. Only the time after contact is
-  // available for the jumper to finish independently of the runner.
+  // At full pull the balance stops. The jumper may still need time
+  // beyond the interval already covered by the running train.
   if (!clock.paused && delta > runningTime)
     holdTrain(clock, (delta - runningTime) * clock.speed * beatsPerSecond);
   clock.lift = approach(clock.lift, Number(clock.setting), delta / 0.32);

@@ -41,7 +41,7 @@ def group_row(scene, node, states):
     if name == "resetScale":
         return ["overlay"] + [""] * 14
     modes = []
-    if name in {"spring", "coil", "tripSpring", "yokeSpring"}:
+    if name in {"spring", "coil", "tripSpring", "yokeSpring", "settingBridge"}:
         modes.append("flex")
     rotation = 0
     for key, axis in (("rotation", "Z"), ("axial", "X")):

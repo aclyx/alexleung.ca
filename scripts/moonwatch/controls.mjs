@@ -31,6 +31,7 @@ import {
   yokeAngle,
   yokePivot,
   yokeReturn,
+  yokeWire,
 } from "../../src/features/moonwatch/mechanism.ts";
 import {
   add,
@@ -748,23 +749,24 @@ function winding() {
   // leg sits against the relieved dial plate, the longer one follows
   // the yoke. Bend the loop between those legs in the viewer.
   section("keyless", "yokeSpring", yokeReturn.anchor, 0, "slidingPinion");
+  const { outer, inner, bend, bevel } = yokeWire;
   const wire = new Shape();
   wire.moveTo(0.742, -2.244);
   wire.lineTo(0.742, -2.04);
-  wire.lineTo(0.591, -1.048);
-  wire.lineTo(0.396, 0);
-  wire.absarc(0, 0, 0.396, 0, Math.PI);
+  wire.lineTo(...bend);
+  wire.lineTo(outer, 0);
+  wire.absarc(0, 0, outer, 0, Math.PI);
   wire.lineTo(-0.607, -1.539);
   wire.lineTo(-0.83, -3.22);
   wire.lineTo(-0.7, -3.22);
   wire.lineTo(-0.48, -1.56);
-  wire.lineTo(-0.266, 0);
-  wire.absarc(0, 0, 0.266, Math.PI, 0, true);
+  wire.lineTo(-inner, 0);
+  wire.absarc(0, 0, inner, Math.PI, 0, true);
   wire.lineTo(0.462, -1.068);
   wire.lineTo(0.612, -2.04);
   wire.lineTo(0.612, -2.244);
   wire.closePath();
-  slab(wire, -2.785, 0.053, "brushed", 0.007, 0, 0, 0, 18);
+  slab(wire, -2.785, 0.053, "brushed", bevel, 0, 0, 0, 18);
   disc(...yokeReturn.toe, -2.788, yokeReturn.radius, 0.059, "brushed");
   fixedHead(() => {
     disc(0, 0, -2.794, 0.249, 0.09, "silver");
@@ -786,8 +788,14 @@ function winding() {
       tx - stopPivot[0] - bendRadius * Math.cos(face) + inset * Math.sin(face),
     y =
       ty - stopPivot[1] - bendRadius * Math.sin(face) - inset * Math.cos(face);
-  const sx = 0.22 * Math.sin(face),
-    sy = 0.22 * Math.cos(face);
+  const bottom = -0.92,
+    thickness = 2 * stopHalfThickness,
+    width = 0.454,
+    tongueWidth = 0.6,
+    edge = 0.007,
+    halfFlat = width / 2 - edge;
+  const sx = halfFlat * Math.sin(face),
+    sy = halfFlat * Math.cos(face);
   const rocker = new Shape();
   rocker.moveTo(hx - 0.166, hy);
   rocker.lineTo(hx + 0.166, hy);
@@ -823,7 +831,39 @@ function winding() {
   rocker.bezierCurveTo(-0.59, -0.32, -0.56, -0.6, hx - 0.134, -1.03);
   rocker.lineTo(hx - 0.134, hy + 0.2);
   rocker.closePath();
-  slab(rocker, -0.92, 0.11, "steel", 0.008);
+  // Use the same eight corners at the ends of both extrusions. Collapse
+  // just the end chamfers onto the plane of the bend. Keep the side
+  // bevels and the full thickness, with no overlap or offset in Z.
+  const middle = bottom + stopHalfThickness;
+  function join(pos, i, side, height, flat) {
+    const w = Math.sign(side) * (flat ? halfFlat : width / 2);
+    pos.setXYZ(
+      i,
+      x - w * Math.sin(face),
+      y + w * Math.cos(face),
+      middle +
+        Math.sign(height - middle) * (stopHalfThickness - (flat ? 0 : edge))
+    );
+  }
+  const blank = slabGeometry(rocker, thickness, 0.008);
+  blank.geo.translate(0, 0, bottom + blank.bevel);
+  const stock = blank.geo.attributes.position;
+  for (let i = 0; i < stock.count; i++) {
+    const u = stock.getX(i) - x,
+      v = stock.getY(i) - y,
+      h = stock.getZ(i);
+    if (u * Math.cos(face) + v * Math.sin(face) >= -1e-6) {
+      join(
+        stock,
+        i,
+        v,
+        h,
+        Math.abs(h - middle) > stopHalfThickness - blank.bevel / 2
+      );
+    }
+  }
+  blank.geo.computeVertexNormals();
+  add(blank.geo, "steel");
   // The post stays with the loose blade in DTK 35. The length and
   // fit of its lower journal in the plate are unknown.
   disc(0, 0, -1.093, 0.211, 0.48, "polish", 0.008);
@@ -831,19 +871,17 @@ function winding() {
   // Form the return as one continuous sheet. In the radial-height
   // section both arcs have a common centre. Finish with a flat upright
   // tangent to the rim at full pull, in the original contact band.
-  const d = stopHalfThickness - 0.007;
-  const z = -0.908 + stopHalfThickness + bendRadius;
+  const d = stopHalfThickness - edge;
+  const z = middle + bendRadius;
   const fold = new Shape();
-  fold.moveTo(-0.02, z - bendRadius - d);
-  fold.lineTo(0, z - bendRadius - d);
+  fold.moveTo(0, z - bendRadius - d);
   fold.absarc(0, z, bendRadius + d, -Math.PI / 2, 0);
   fold.lineTo(bendRadius + d, 1.693);
   fold.lineTo(bendRadius - d, 1.693);
   fold.lineTo(bendRadius - d, z);
   fold.absarc(0, z, bendRadius - d, 0, -Math.PI / 2, true);
-  fold.lineTo(-0.02, z - bendRadius + d);
   fold.closePath();
-  const { geo } = slabGeometry(fold, 0.454, 0.007, 12);
+  const { geo } = slabGeometry(fold, width, edge, 12);
   geo.rotateX(Math.PI / 2);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
@@ -851,10 +889,25 @@ function winding() {
       Math.max(0, pos.getX(i)),
       Math.max(0, z - pos.getZ(i))
     );
-    pos.setY(i, pos.getY(i) + 0.22 + (inset * angle) / (Math.PI / 2));
+    const u = pos.getX(i),
+      side = pos.getY(i) + halfFlat;
+    if (u <= edge) {
+      join(pos, i, side, pos.getZ(i), Math.abs(side) < halfFlat + edge / 2);
+    } else {
+      // The loose DTK 35 tongue spans about 40 px at 66.6 px/mm.
+      // Widen toward the short edge in both views. The flare through
+      // the bend is inferred. Preserve the leading rim contact edge.
+      const flare = side < 0 ? tongueWidth - width : 0;
+      const v = side + ((inset - flare) * angle) / (Math.PI / 2);
+      pos.setXY(
+        i,
+        x + u * Math.cos(face) - v * Math.sin(face),
+        y + u * Math.sin(face) + v * Math.cos(face)
+      );
+    }
   }
   geo.computeVertexNormals();
-  add(geo, "steel", x, y, 0, face);
+  add(geo, "steel");
 }
 export function controls() {
   shell();
