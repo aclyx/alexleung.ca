@@ -183,6 +183,24 @@ Test the reactions on the rigid stop alone. For each contact use the nearest poi
 
 These bounds apply only at the sampled rolls, journal shifts and contact normals. The sign test imposes the local slip velocity at a stationary stop. It does not integrate the motion from one pose to another or through a reversal. No coefficient was measured. The rigid contact result is sensitive to facet edges, elasticity and additional supports. A loaded view resolving the bend against the plate and the journal as the crown turns both ways could test this alternative. Hacking remains prescribed.
 
+### What keeps the stop post in its bore?
+
+At the prescribed poses the model allows the post to leave the bore. The [axial check](evidence/stop_retention.py) reads the bore lip at Z −1.000 and the low end of the post at −1.093. Freeze all 101 other installed groups at each of five states. Lift the complete stop 0.100 towards the caseback, with no rotation or sideways shift. The bottom of the post clears the lip by 0.007. As a control, moving 0.008 in the opposite direction causes a plate collision.
+
+For each opposing mesh, the clearance at the midpoint of an axial interval can decrease by at most half the interval width. Subdivide until that lower bound reaches 0.0005 or a collision or unresolved interval is reported. The resulting bounds cover the full lift at each selected pose. They say nothing about which forces would lift the blade or about withdrawal while the crown is moving.
+
+| Crown state                           | Lower bound on clearance | Limiting bound |
+| ------------------------------------- | -----------------------: | -------------- |
+| Before pull and after insertion       |                 0.001141 | Sliding pinion |
+| Half pull                             |                 0.001305 | Sliding pinion |
+| Full pull and after 15 min of setting |                 0.000516 | Bridge         |
+
+The [loose blade check](evidence/stop_blade.py) offers a clue. In DTK 35 the dark rounded projection below the far edge of the strip ends at row 230–232 over columns 623–659 and grey cutoffs 100–185. That is at least 60 px below the existing post landmark (625,170). If the projection belongs to the post and the landmark marks its top centre, compare with the maximum 3-D distance from the model top centre to any vertex of the post or its boss. At 0.52116 this can project at most 34.70 px under scaled orthography at the fitted 66.58 px per model mm, even allowing arbitrary tilt. Granting a further five pixels of centre error still requires at least 105.53 px per model mm to explain the full drop.
+
+[A second scale check](evidence/3861-review/stop-retention.png) uses only the bright top face, independent of the blade transfer. Take all 32 grey cuts that isolate the connected patch around (621,164) from the boundary of the 65 × 50 px window. The projected major diameter of a circular face is unchanged by tilt under scaled orthography. Estimate it as four times the largest principal standard deviation of the filled patch. It ranges from 29.12 to 39.11 px. Using the exported 0.406 flat diameter, even the largest of these scales puts the post and boss within **50.21 px** of the centre. The lower edge lies at least **66.31 px** below the newly measured centre. This is a test of the modeled proportions. Glare, foreshortening under perspective, a different top diameter or a separate object behind the blade could change the result.
+
+The post may be longer or stepped. Occlusion hides the junction and the transfer uses a projected blade length, so the local scale and the identity of the dark edge remain uncertain. DTK 34 shows the blade with the upper works removed. A calibrated side view of the loose part, the depth of the bore and the underside of the installed assembly over the pivot would test the length and the axial restraint. The model retains its inferred seat. No spring or cover has been added.
+
 ### What would the return stroke do?
 
 The second experiment replays 812 samples at 2.5 ms spacing, including four partial reversals and 700 ms for a 15-minute hand adjustment. Keep the live stem travel, pinion roll and train phases. On the nominal axes, bracket both sides of the stem groove against the setting stud. Seat the yoke follower against the lever flank, assuming the existing spring can maintain that contact. Find the slider limits against the toe and the stop limits against the two shoulders. In each free interval retain the preceding coordinate until a wall reaches it. Start seated from the preceding insertion. This is a rigid lost-motion experiment. The spring force, jumper snap, inertia, friction and available torque are unknown.
@@ -229,6 +247,7 @@ python scripts/moonwatch/evidence/selector.py
 node scripts/moonwatch/evidence/selector_phase.mjs
 python scripts/moonwatch/evidence/selector_phase.py
 python scripts/moonwatch/evidence/assembly.py
+python scripts/moonwatch/evidence/all_pairs.py --stop-retention
 ```
 
 To remeasure the two JPEGs, set `AUDIT` to the path of the 26-page audit and run the following commands. Both `stop_joint.py` and `stop_blade.py` also accept the baseline GLB as a positional argument.

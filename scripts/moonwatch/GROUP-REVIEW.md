@@ -4,10 +4,10 @@ The numbers follow pages 20–24 of the geometry audit and the [source inventory
 
 | Disposition           | Groups | Meaning                                                                      |
 | --------------------- | -----: | ---------------------------------------------------------------------------- |
-| Fixed                 |     19 | A specific measured defect was corrected since the #451 baseline.            |
+| Fixed                 |     18 | A specific measured defect was corrected since the #451 baseline.            |
 | Already resolved      |     21 | The baseline already contains the named feature or correction.               |
 | Verified accurate     |      6 | A named observation, count or relationship agrees within the cited evidence. |
-| Unresolved            |     27 | A discrepancy, incompatible fit or missing force path remains.               |
+| Unresolved            |     28 | A discrepancy, incompatible fit or missing force path remains.               |
 | Insufficient evidence |     30 | The available views do not identify the stated detail.                       |
 
 ## Reading the measurements
@@ -148,7 +148,7 @@ The 202 triangles include a closed tip and an open root. Test the four shared co
 | 080 | `settingLever` · Setting lever                   | Z         | Already resolved      | Stem stud and paddle rock the yoke and meet the detent. On reversal the stem banks first with 0.0080–0.0086 clearance at the stud. The actual preload remains unknown.                            |
 | 081 | `yoke` · Sliding pinion yoke                     | Z         | Already resolved      | Arc keeps the 0.348 toe supported with 0.183 edge margin. Reversal probes reach either shoulder. Need a section to distinguish a stud, fold or fork.                                              |
 | 082 | `yokeSpring` · Yoke spring                       | flex + Z  | Fixed                 | The banked leg, loop and long arm now share the imposed length change. Peak centreline strain falls from 2.769% to 0.555%. Measure the stress-free profile, preload and post friction.            |
-| 083 | `balanceStop` · Seconds-stop lever               | Z         | Fixed                 | The folded root shares one 0.110 section. The 0.600 face fits both views better in width. A centre error and the missing loaded rim contact remain. Need a side view and a marked post.           |
+| 083 | `balanceStop` · Seconds-stop lever               | Z         | Unresolved            | The corrected 0.110 fold and 0.600 terminal remain. A 0.100 lift unseats the post in five poses. Need a side view of the post, bearing section and contact through a loaded pull.                 |
 
 ## Dial, hands and exterior
 

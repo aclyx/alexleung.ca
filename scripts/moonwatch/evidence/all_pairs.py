@@ -2,10 +2,12 @@
 
 Use the viewer transforms and fixed screw flags. The spring ribbons
 use their actual deformed vertices at the selected time and reserve.
+Pass --stop-retention for the additional axial withdrawal study.
 """
 
 import json
 import subprocess
+import sys
 from collections import defaultdict
 from itertools import combinations, product
 
@@ -16,6 +18,7 @@ from assembly import BRIDGE_SEATS, MODEL, POSES, SHARED, shape, verify_bridge_se
 from catch_leg import JOINT, catch_shapes, check_join
 from ribbon import ribbons
 from scipy.spatial import ConvexHull
+from stop_retention import stop_retention
 from yoke_leaf import REAR_LEAVES, leaf_shapes
 
 scene = trimesh.load_scene(MODEL, process=False)
@@ -253,6 +256,10 @@ for source in ["frames", "controls"]:
                 elif not fixed:
                     body.setRotation(r)
                 body.setTranslation(np.array([*xyz, pivot[2]]))
+        if "--stop-retention" in sys.argv and source == "controls" and label in (
+            "pull0", "pull16", "pull32", "set65", "in32"
+        ):
+            stop_retention(label, objects, pieces)
         seams.append(check_join(
             objects["boltGuide"][False], objects["boltSpring"][False], guide, leg, leg_faces
         ))
