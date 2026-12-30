@@ -2854,7 +2854,7 @@ function envelope(mesh) {
 // Check the actual hands in the zero pose in reference photo pixels.
 for (const [name, length, tail] of [
   ["sweep", 205, 55],
-  ["minute", 204, 0],
+  ["minute", 196, 0],
   ["hour", 133, 0],
   ["minutes", 56, 9],
   ["hours", 56, 9],
@@ -2872,7 +2872,7 @@ for (const [name, length, tail] of [
 // include their bevels, and the minute insert also follows the blade bend.
 for (const [name, tip, halfWidth, endZ] of [
   ["hour", 9.627919, 0.198895, -4.065],
-  ["minute", 14.763106, 0.168518, -4.188396],
+  ["minute", 14.184493, 0.168518, -4.205882],
 ]) {
   const hand = scene.getObjectByName(name);
   const span = (finish) =>

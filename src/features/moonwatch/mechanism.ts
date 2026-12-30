@@ -139,7 +139,7 @@ const registerProfile: readonly Point[] = [
 export function handProfile(id: string): readonly Point[] {
   if (id === "sweep") return sweepProfile;
   if (id !== "hour" && id !== "minute") return registerProfile;
-  const [l, w] = id === "hour" ? [133, 6.35] : [204, 5.35];
+  const [l, w] = id === "hour" ? [133, 6.35] : [196, 5.35];
   return [
     [-w, 0],
     [-w, l - 13],
