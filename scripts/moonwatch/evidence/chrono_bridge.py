@@ -18,6 +18,7 @@ from shapely.ops import unary_union
 
 from assembly import MODEL, POSES, shape
 from bridge_views import project
+from yoke_leaf import leaf_shapes
 
 
 def solids(scene, name, material=None, contact=None):
@@ -460,18 +461,30 @@ def check_clearance(scene):
     for name in ("minuteJumper", "minuteLeaf"):
         center = np.r_[axis(scene, name), 0]
         mesh = trimesh.util.concatenate(list(solids(scene, name)))
-        moving = body(mesh.apply_translation(-center))
-        moving.setTranslation(center)
-        gaps, hits = [], 0
-        angles = {p["rotation"][name] for p in poses}
+        # The blade stays seated in its clamp. The viewer bends its
+        # local vertices with the jumper angle before applying that seat.
+        angles = {p["rotation"]["minuteJumper"] for p in poses}
         assert len(angles) > 50, name
-        for angle in angles:
+        if name == "minuteLeaf":
+            seat = samples["frames"]["ready"]["rotation"][name]
+            assert all(p["rotation"][name] == seat for p in poses)
+            shapes = leaf_shapes(mesh, center, poses, driver="minuteJumper")
+            assert len({v.tobytes() for v in shapes.values()}) > 50, "Frozen blade"
+        else:
+            moving = body(mesh.apply_translation(-center))
+        gaps, hits = [], 0
+        for rocker in angles:
+            angle = rocker
+            if name == "minuteLeaf":
+                moving = fcl.CollisionObject(shape(shapes[rocker], mesh.faces))
+                angle = seat
+            moving.setTranslation(center)
             c, s = np.cos(angle), np.sin(angle)
             moving.setRotation(np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]]))
             gaps.append(distance(deck, moving))
             hits += distance(bad, moving) <= 0
         print(
-            f"{name}, {len(angles)} angles from {len(poses)} poses, deck gap {min(gaps):.6f}, "
+            f"{name}, {len(angles)} jumper angles from {len(poses)} poses, deck gap {min(gaps):.6f}, "
             f"west extension intersections {hits}"
         )
         assert min(gaps) > 0.005

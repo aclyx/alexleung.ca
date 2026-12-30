@@ -236,3 +236,9 @@ These controls test the modeled fit. They do not locate a real travel stop, demo
 ```sh
 python scripts/moonwatch/evidence/button_sockets.py > /tmp/button_sockets.csv
 ```
+
+### Which motion should the bridge clearance check use?
+
+The minute jumper rotates and the minute leaf remains clamped. The viewer deforms the blade with the jumper angle. Testing the leaf as a rigid part at its single mounting angle omitted every change in shape. [The bridge test](evidence/chrono_bridge.py) now calls the same bending function before applying the mounting angle. It requires more than 50 distinct blade shapes in addition to more than 50 distinct driver angles.
+
+The 1,052 poses include 145 jumper angles and 143 distinct deformed shapes. Minimum clearance to the deck is 0.419216 for the jumper and 0.381141 for the blade. Extending the west pin through the deck still intersects the jumper at all 145 angles. Freezing the blade at a single shape fails the shape count.
