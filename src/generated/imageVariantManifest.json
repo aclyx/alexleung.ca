@@ -414,7 +414,7 @@
       }
     },
     "/assets/blog/exploring-the-omega-speedmaster/beat.webp": {
-      "placeholder": "data:image/webp;base64,UklGRi4BAABXRUJQVlA4ICIBAABwCQCdASpAACQAPwFqq0+rJaOiMBVdUWAgCWMAwKMsAlLhKRKjWkghLQBKoFjdeCgJZ8hmJv/yLVawCGHU7zOQ8WqvSvAm9uRBo+CV+CxIqRJqKBAA/vQk7BkJ0Pm3cUCyB3L/WCM8wI8WiduSNdBhRRtFADTwSNAPQ/5m1fk9pNly16xSCgrDli37tALMILfl63k3iSeBBA383xEktatLIzNuZz8ru6S3SoIMg58kSn27T1wUcKzsv+hTEu5FzSMmi0eEP4uBmGf08KM+CKoPW5PWZCy+gFcANEkXpS9dBClAqJBAef7kuVPyYARxbz5TYMj+bGxTNG7ewpcXPCIp0cSLNJTaP2HdRZGAR0+Y+KEBSA8PYM54W7EjxwYtqgAAAA==",
+      "placeholder": "data:image/webp;base64,UklGRi4BAABXRUJQVlA4ICIBAADwCACdASpAACQAPvloq06qpiOiMBgNUVAfCWMAw6w0g1iEsJqV1nzPUw1lM3VgViL3yHGE1nkotuPLO7ASCv55A6uKcLVOyJiJHGXNCEHkoAD+9W6GNFqL8VK1Bjq2prDYfyLO3pzTP7bVoqJa7y1gnlYxCOPTPnCM879LpBGk1VJlGOqnvi0kMDF7UqeI5KwNU9TBbWSwc5z8USqEhWGR9YISCK41jb7jwRevIL5uwWS5b9KKWryoumcOuwQr7bw5zEXVMh9qkUbNLkW8Cq/UktEVET3/gb6Ei1P87qL91FkoKohY/WA+YX4lOOcFi6G9jHDqL5rN4tpUUmbckJSxCMgMot9fdzHDaYqTUGlZZX1KB5g0aVO6v41xmoIdPgAAAA==",
       "variants": {
         "content": {
           "path": "/assets/blog/exploring-the-omega-speedmaster/beat-content.webp",
@@ -459,7 +459,7 @@
       }
     },
     "/assets/blog/exploring-the-omega-speedmaster/reset.webp": {
-      "placeholder": "data:image/webp;base64,UklGRiIBAABXRUJQVlA4IBYBAACQCQCdASpAACQAPv1oqk6rJiOiMrScyWAfiWUAyjw0bzMHQnT8BuTQZ0wUS8FNZITVfYiUGzFY12sat2mIYkd2DvYlY6LKuwtHTEd1SeCRsB+kPKUAAP70JdYloW72qowGFL3gyiCkQ+ARXOizqHs30gfN8b0cSxERSlGqCAkC87ZYpbzmHZzrOYyhkX7jpN4JS5CT1zFTtfPUNZ391yzrvfXOobSQ6QTorwOczn4hOV0dkfoXDrOlPmgjYQT4mbJx3w6sUcmgT3Q6Sh0eLJGhc6PvtabGXCETOwkrPkjhKzzhkyZhHiCkuZVli9UFL1jvLTnFcwZiVLtDvEvH19C2cZSJJOjX2AbW0hoU8q449M8AXcbIAA==",
+      "placeholder": "data:image/webp;base64,UklGRigBAABXRUJQVlA4IBwBAAAwCQCdASpAACQAPuleo06pJSMiN/jtUSAdCWUAzjhReOWoWLed13k6SZbY63bkIHV0XJ9SsxEh7ngDmgmQQ6qEVhUUBpaGQz0zAjjGF8qhbSvgAP72ikrDdh41ZP8nBlAaxtRDIaYMJYiCJAICerfn8RRmlcmOOdoyAv2lTm0E1I/9CrVe5ibsDBnPRdhKZemiHiaIIOnRLAx0oGiyjSutFqw3OQ1/JNz7sujtYN+PKYm4RH32Rkgv/A/EopUh/tQMqFuW/ZaGXDTRXOIbGvobOkZ6oH6gh9/S812iQ1lbMktJWMmfHzxhM7xM5hJc8uAwNkX/UvZgtSp0iwhT6E7p5SP19svnBaTYlaLDAH3CDRWIImKRYX3tvLAAAA==",
       "variants": {
         "content": {
           "path": "/assets/blog/exploring-the-omega-speedmaster/reset-content.webp",
@@ -474,7 +474,7 @@
       }
     },
     "/assets/blog/exploring-the-omega-speedmaster/winding.webp": {
-      "placeholder": "data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAABwBwCdASpAACQAPuFipk6opiOiN/46qRAcCWMAzrBlM4YvuL5b35ujrGtP6AZ3CYhXTcXjVOuAU97tgxH4ccX5ixckAAD+8Vmeer1xtto8+Ik5aMV4kAAVclZ/dE/soMAJQWfivGHvPQUo/goOX19drYLUnrGm9FFs9G5Uzbb04yeT6s4zhzWFQNBBEgS+JjCBl1FtRBddpQmMIuClhkzx6r4R/rVDZvK5THVughMS/AJ8fVMAAAAA",
+      "placeholder": "data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAACwBwCdASpAACQAPulmpk6pJiOiN/caqSAdCUAZkoltro0JOa63g22EyJ1yn+22mkyjy3hIt8KivnW5mLdw31j/fEBodgAAAP71ZY6aWxr0AhiLdQVFtjEiSRcttIydGArODha/jmvNC/1xppmttq2JEAB1Yu+zehiIEzx3EWLl1uYihytnKTK32rQ3E2Zap9vdF0vz5W+xLq8hQKpfNIjQ4U80EJcIeB24a49pI2k3GjDAcTc4AAAA",
       "variants": {
         "content": {
           "path": "/assets/blog/exploring-the-omega-speedmaster/winding-content.webp",
