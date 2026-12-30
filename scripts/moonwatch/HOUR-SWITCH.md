@@ -226,3 +226,28 @@ python scripts/moonwatch/evidence/lock_return.py > /tmp/hour-return.csv
 python scripts/moonwatch/evidence/lock_return.py --rigid
 yarn jest --runInBand --watchman=false src/features/moonwatch/__tests__/lock-spring.test.ts
 ```
+
+## Can the lock finish opening the hammer?
+
+The lock can push the pin in the opening direction. Its available
+travel ends before the hammer reaches its 0.33 rad rest position.
+[hour_spring.py](evidence/hour_spring.py) holds the recorder at zero
+and approaches the pin from the separated side. With the exported
+axes fixed, the last opening within 0.00001 model mm of contact is
+0.23698 rad at the assigned stop, 0.24497 rad with the rocker frozen
+at home and 0.24608 rad if the lock can travel all the way to the rim.
+
+The test also covers the full rectangle of hammer angles from 0.2465
+to 0.33 rad and lock angles from −0.05 to +0.0023 rad. The positive
+limit already intersects the recorder. From each midpoint gap subtract
+the two parts' maximum travel, bounded by their radii times the angular
+half-spans. Bisect any rectangle without a positive lower bound. All
+529 resulting rectangles separate. Changing the order or timing of
+release within those angles cannot keep the pin engaged.
+
+During this final 0.0835 rad the heel still moves the slide outward by
+0.1611 model mm in the assigned motion. The slide's normal reaction
+opposes opening. The bound concerns rigid parts on fixed axes. It
+leaves bearing play, elastic deformation, inertia and any concealed
+return unresolved. A synchronized view of the lock, hammer pin and
+heel during release under the removed cover could distinguish them.

@@ -169,6 +169,47 @@ def contacts(scene):
     _, _, arms, _, _, clearance = np.array(seats).T
     assert max(arms) < 0 and min(clearance) > 0
 
+    # Release from zero. Give the lock its full travel to the
+    # recorder, even if the rocker is allowed to float. The
+    # hammer pin can only take normal work until it separates.
+    rotate(wheel, 0)
+    seat = approach(lock, wheel, 0, 0.004)
+    assert seat < 0.0023 and samples[0][0] > -0.05
+    rotate(lock, 0.0023)
+    assert distance(lock, wheel) <= 0
+    for angle in (0, stop, seat):
+        rotate(lock, angle)
+        opening = approach(hammer, lock, 0.33, 0.23)
+        assert reaction(hammer, lock, opening) > 0
+        print("Lock angle, last driven opening and remaining radians", angle, opening, 0.33 - opening)
+    assert 0.245 < opening < 0.2465
+    # Cover every angle pair from the next 0.0005 rad sample to
+    # full opening, independent of the assigned timing. The midpoint
+    # clearance can change by at most each body's radius times the
+    # angular half-width. Split the larger displacement until clear.
+    def radius(group):
+        p = scene.graph[group][0][:2, 3]
+        return max(np.linalg.norm(m.vertices[:, :2] - p, axis=1).max()
+                   for m in solids(scene, group))
+    r, h = radius("hourLock"), radius("hourHammer")
+    limits = [(0.2465, 0.33, -0.05, 0.0023)]
+    bounds = []
+    while limits:
+        a, b, u, v = limits.pop()
+        mid, theta = (a + b) / 2, (u + v) / 2
+        rotate(hammer, mid)
+        rotate(lock, theta)
+        dh, dr = h * (b - a) / 2, r * (v - u) / 2
+        gap = distance(hammer, lock)
+        assert gap > 0 and a < mid < b and u < theta < v
+        if gap > dh + dr:
+            bounds.append(gap - dh - dr)
+        elif dh > dr:
+            limits.extend([(a, mid, u, v), (mid, b, u, v)])
+        else:
+            limits.extend([(a, b, u, theta), (a, b, theta, v)])
+    print("Release boxes, conservative minimum separation", len(bounds), min(bounds))
+
 
 if __name__ == "__main__":
     scene = trimesh.load_scene(sys.argv[1] if len(sys.argv) > 1 else MODEL, process=False)
