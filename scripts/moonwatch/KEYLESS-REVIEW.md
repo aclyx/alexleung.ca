@@ -32,6 +32,14 @@ The [finger check](evidence/setting_finger.py) covers 892 poses including four i
 
 At the winding and setting endpoints, rock 080 outward until the first collision with each separate restraint. Its upper pin meets the pocket at 0.003731 and 0.003819 rad respectively. The lower stud meets the stem shoulders at 0.003774 and 0.003982 rad. These margins are tiny and depend on the model facets. On reversal the stem shoulder banks first, with 0.00803 and 0.00864 mm still open at the upper pin. The pockets can limit overtravel. The clearances alone cannot establish that the finger pulls the lever through the reversal.
 
+### Does the compressed finger shade correctly under load?
+
+The stationary cover and moving finger share group 069. On the packed model the original surface normals matched the reference at rest, but Three.js also used the normalized 16-bit buffer to sum new face normals after bending. Some sums reversed direction. Across eight positions during a pull and return, 1,684 of 9,440 vertex comparisons differed from the uncompressed calculation by more than 1°. The worst error was 180°.
+
+Keep the moving finger's normal buffer at full precision and leave the cover compressed. This costs 1,148 bytes for the same geometry. All deformed positions and normals now match exactly on the four flexing meshes in [the viewer comparison](verify-viewer.mjs). The 0.002° limit on static normals remains in place. The change affects shading alone.
+
+![Detent shading halfway through crown travel](evidence/3861-review/setting-normals.png)
+
 ## Continuity of the bent blade
 
 The loose DTK 35 part appears to be one strip. In the export through #454 the 0.110 blank ran from Z −0.920 to −0.810, but the return began at −0.908 and −0.798. The [centre section through the fold](evidence/3861-review/stop-fold.png) shows the 0.012 step and 0.033 overlap along the bend normal. Both disappear when the two extrusions share one bevelled section. The horn and upright retain their working positions. Neither photo resolves the thickness or proves the radius.

@@ -110,3 +110,33 @@ Each pair uses its own production build, the same camera, reduced motion, a 1440
 ![Running lock 75 ms after a fractional pickup](minute-dwell.png)
 
 ![Contact section and clearances on five reset trajectories](pickup-reset.png)
+
+## After the merge of #456
+
+These comparisons use the [#456](https://github.com/aclyx/alexleung.ca/pull/456) model and clock as their starting point. Dimensions are in model units. The two frame tests isolate opposite sides of the same release threshold.
+
+### Stopping at the crest and after release
+
+At 359 transmitted beats, an exact stop on the crest should leave the shoe at half a pitch under the existing indexing rule. The same timestamps used to give two different results depending on frame cadence. The close-ups use the same orthographic projection of the two packed models. [Timing and remaining drive limitations](../../PICKUP-REVIEW.md)
+
+![Counter and shoe after identical starts and stops at 24 frames per second](minute-crest.png)
+
+After the crest, the jumper can complete its stroke even with a stationary balance. The dial crops isolate [the redraw correction](../../PICKUP-REVIEW.md#does-the-rendered-hand-follow-the-released-jumper) with the same clock, model, zoom and lighting. The images come from the WebGL canvas at 1,150 × 1,150. A pointer identifies the first subdivision.
+
+![Chronograph minute hand at 60.080 seconds with the crown pulled](minute-hand-hack.png)
+
+### The two spring mountings
+
+The [blade of the minute jumper](../../PICKUP-REVIEW.md#minute-spring-at-the-clamp) moves only about 11 model µm. The plot separates the axes to make the displacement visible. The right panel projects the seated strip against the five stored DTK 17 landmarks. Those landmarks informed the earlier fit and cannot validate the shape under load.
+
+![Minute spring displacement at the tooth crest and comparison with the service landmarks](minute-spring.png)
+
+The [hour lock spring](../../HOUR-SWITCH.md#clamp-the-spring-during-both-lifts) follows the same hook trajectory. Matching sections show how much of the former blade motion occurred inside the mounting.
+
+![Hour return at full lift with the resting profile superimposed](hour-spring.png)
+
+### The moving finger of the setting bridge
+
+Only the moving finger needs a different normal buffer within this assembly. Both views use the isolated mesh and the same diagnostic lighting halfway through crown travel. [Deformed vertex comparison](../../KEYLESS-REVIEW.md#does-the-compressed-finger-shade-correctly-under-load)
+
+![Dark band on the flexing detent before and after correcting its normal buffer](setting-normals.png)
