@@ -70,7 +70,9 @@ FRAMES = {
 }
 SCALE = 800 / 1080
 # The bright line at the bend and the rounded shadow below it.
-OUTLINE = Polygon([(625, 388), (643, 396), (633, 409), (627, 412), (619, 408), (616, 401)])
+OUTLINE = Polygon(
+    [(625, 388), (643, 396), (633, 409), (627, 412), (619, 408), (616, 401)]
+)
 
 
 def cameras(source, target, sign):
@@ -91,7 +93,9 @@ def check_frames(along, predicted, failures):
             # of the stem and the exposed bearing define the shaft line.
             far = [793, 370] if sec == 146 else [881, 345]
             raw = far - source[0]
-            print(sec, "raw separation", (picks[1] - picks[0]) @ raw / np.linalg.norm(raw))
+            print(
+                sec, "raw separation", (picks[1] - picks[0]) @ raw / np.linalg.norm(raw)
+            )
 
         def transfer(camera, picks=picks, sec=sec):
             a, b = camera(picks)
@@ -134,6 +138,44 @@ def current_controls(scene, path):
     return fixed
 
 
+def check_extrapolation(fixed, plate, markers, point, number):
+    """Page 25 counterexample. Omit all screws, then only the nearby screw."""
+    # The seven train axes lie to the right of the stop in model space.
+    # A sheared camera can fit their cluster while missing the stem side.
+    screw = 11  # inner train bridge fixing, (-8.45, 4.695)
+    for kind, camera in cameras(fixed[:7], plate[:7], -1):
+        post, tip = camera(markers[:2]) * SCALE
+        errors = [
+            np.linalg.norm(post - point),
+            np.linalg.norm((camera(fixed)[screw] - plate[screw]) * SCALE),
+        ]
+        if number == 34:
+            errors.append(np.linalg.norm(tip - [463, 299]))
+        print(
+            number,
+            "seven axes",
+            kind,
+            "post, screw, available tip",
+            np.round(errors, 3),
+        )
+    for kind in ("similarity", "affine"):
+        errors = []
+        for i in range(len(fixed)):
+            keep = np.arange(len(fixed)) != i
+            camera = dict(cameras(fixed[keep], plate[keep], -1))[kind]
+            predicted = camera(markers)[0] * SCALE
+            errors.append(np.linalg.norm(predicted - point))
+            if i == screw:
+                delta = (camera(fixed)[screw] - plate[screw]) * SCALE
+                print(number, kind, "withheld screw", np.linalg.norm(delta).round(3))
+        print(
+            number,
+            kind,
+            "post omitting one control",
+            np.round([min(errors), max(errors)], 3),
+        )
+
+
 def check(path):
     scene = trimesh.load_scene(path, process=False)
 
@@ -158,7 +200,9 @@ def check(path):
     wind, setting, _ = groove_surfaces(pieces(scene, "slidingPinion"))
     groove = (wind.bounds[1, 0] + setting.bounds[0, 0]) / 2
     pinion = np.vstack([m.vertices for m in pieces(scene, "windingPinion")])
-    teeth = pinion[np.linalg.norm(pinion[:, 1:] - axis("windingPinion")[1:], axis=1) > 1, 0]
+    teeth = pinion[
+        np.linalg.norm(pinion[:, 1:] - axis("windingPinion")[1:], axis=1) > 1, 0
+    ]
     span = axis("settingGear")[0] - (teeth.min() + teeth.max()) / 2
     separation = post[0] - groove
     failures = []
@@ -167,7 +211,13 @@ def check(path):
         scale = (leaf - bearing) / span
         observed = neck - np.subtract(point, start) @ along
         predicted = separation * scale
-        print(n, "spacing observed, model, residual", observed, predicted, predicted - observed)
+        print(
+            n,
+            "spacing observed, model, residual",
+            observed,
+            predicted,
+            predicted - observed,
+        )
         if abs(predicted - observed) >= 1:
             failures.append(f"DTK {n} axial spacing")
         if n == 34:
@@ -177,6 +227,7 @@ def check(path):
             if n == 34
             else project(homography(pts46[4:], pts31[4:]), PLATE[46][:7] + FIXINGS[46])
         )
+        check_extrapolation(fixed, plate, markers, point, n)
         for label, controls in (("frozen", CONTROLS), ("current", fixed)):
             for kind, camera in cameras(controls, plate, -1):
                 uv = camera(markers) * SCALE
@@ -187,7 +238,8 @@ def check(path):
                 if n != 34:
                     continue
                 errors = np.linalg.norm(
-                    uv[1:] - [[463, 299], [463, 299], np.array([635, 391]) * SCALE], axis=1
+                    uv[1:] - [[463, 299], [463, 299], np.array([635, 391]) * SCALE],
+                    axis=1,
                 )
                 hull = MultiPoint(camera(tip.vertices)).convex_hull
                 overlap = OUTLINE.intersection(hull).area / OUTLINE.union(hull).area

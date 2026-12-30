@@ -32,6 +32,10 @@ The old bounds centre represented a vertical wall. It now lies between the root 
 
 [The regression](evidence/stop_joint.py) screens both stem spacings to 1 px. In both similarities it also checks the post within 3 px, the bounds centre within 8 px, the bend within 2 px and overlap above 0.30. Those are regression bands on these same picks. Reprojection of the unmodified asset fails both spacings, both post fits, the terminal checks and the transferred neck checks.
 
+### Sensitivity to plate controls
+
+Repeating the page 25 counterexample with **only seven bearing axes** gives similarity post errors of 5.90 and 6.37 px in 31 and 34, down from 13.10 and 13.48. Allowing shear reverses the preference. The seven-axis affine errors rise from 5.13 and 4.69 to 8.42 and 6.90. But the same affine camera misses the nearby inner train-bridge fixing by 10.04 and 10.12 px. A similarity using the remaining twelve controls predicts that fixing within 4.06 and 7.51. Omitting each control in turn gives similarity errors at the post of 0.98–3.12 and 0.88–4.54 for the revision, against 7.78–10.17 and 7.43–8.81 before. The more flexible affine camera in 31 can give up to 9.46 px even after the change. The case for moving the post rests on the local stem distances and the more distributed camera controls. There is no unique three-dimensional solution.
+
 ## The long arm and side tab
 
 The first post and fold fit still left the tab too close to the post. The [blade check](evidence/stop_blade.py) compares both edges on the loose part with the earlier upper-edge measurement on the installed part. Register the current plate as above, then map the post and bend from (837, 295) and (635, 391) in DTK 34 to (625, 170) and (280, 500) in DTK 35. Only the two endpoints determine this second similarity. These are estimates from the audit JPEGs. The post pick is within two pixels of the earlier mark at this resolution.
@@ -69,6 +73,17 @@ A second unresolved discrepancy concerns the whole pinion stack. The model's gro
 
 The [contact check](evidence/keyless_contact.py) covers the original 360 poses and 532 samples at 2.5 ms spacing with four partial-stroke reversals around a hand-setting operation. At each additional sample the toe and horn rotate on their respective posts in both directions through chords of 0.012 and 0.020. All 2,128 probes reach the intended shoulder while clearing the floor and opposite shoulder. The toe gaps span 0.00800–0.00867, the horn gaps 0.00724–0.01064. The original two 33-position sweeps retain neutral samples 9–22. The blind-seat floor clears the journal by 0.007.
 
+The [continuous sweep](evidence/groove_sweep.py) bounds the intervals between poses. For each rider the advance along the groove equals the X displacement of a specified point on its circular path. Both arcs are monotone, so the same intervals cover travel in either direction and any partial reversal. The check reads both pivots and verifies the two formulae against the viewer. Relative axial displacement is bounded using the radius about the rider’s centring point. Transverse displacement uses the radius about its pivot.
+
+For each angle interval, enclose the exported pinion triangles by their axial faces, maximum radii and supporting cones through the chamfers. These bounds allow any pinion rotation. Split the interval until every rider triangle clears the floor and opposite rim by over 0.005 throughout the free-play probe. Test reach separately. A vertex must travel from in front of the flat to behind it while remaining inside its inscribed annulus. This ensures a crossing somewhere on the arc even if another point contacts the shoulder earlier.
+
+| Rider      | Intervals | Floor lower bound | Winding side lower bound | Setting side lower bound | Test chord |
+| ---------- | --------: | ----------------: | -----------------------: | -----------------------: | ---------: |
+| Yoke toe   |       256 |           0.00699 |                  0.00796 |                  0.00796 |      0.012 |
+| Stop blank |        72 |           0.04800 |                  0.00669 |                  0.00695 |      0.020 |
+
+The side bounds cover the prescribed arc and the extra probe **away** from that side. Each probe **toward** a side reaches it. The bounds cover the two riders and three groove solids. Plate, spring, teeth and balance remain separate sampled checks.
+
 A kinematically centred horn need not follow the active shoulder under load. Seat the horn against the winding-side shoulder by rotating it backwards from the prescribed full-pull orientation to first contact. The stop lags by 0.228° and its upper face misses the faceted balance by 0.02257 in that phase. Even the nominal centred state retains a small drawing clearance. The simulation still halts and releases the train according to the crown stroke. No hidden preload has been added.
 
 To resolve the remaining drive question, record a continuous pull, dwell and return with both shoulders, pivot, balance and spring visible. A second oblique view of the same poses and a calibrated loose side view of the pinion and folded strip would distinguish the active corner, lift, lost motion and physical clearance.
@@ -79,6 +94,7 @@ From the repository root, with the [assembly dependencies](evidence/assembly.py)
 python scripts/moonwatch/evidence/stop_joint.py
 python scripts/moonwatch/evidence/stop_blade.py
 python scripts/moonwatch/evidence/keyless_contact.py
+python scripts/moonwatch/evidence/groove_sweep.py
 python scripts/moonwatch/evidence/stop_horn.py
 python scripts/moonwatch/evidence/selector.py
 python scripts/moonwatch/evidence/assembly.py
