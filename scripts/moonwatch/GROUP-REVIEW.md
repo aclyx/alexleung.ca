@@ -90,7 +90,7 @@ The numbers follow pages 20–24 of the geometry audit and the [source inventory
 | 042 | `resetTrip` · Operating yoke                         | Z         | Already resolved      | The upper operating yoke rocks on 049 and returns against 043. The resetTrip name should not be used to identify a second lower-reset part.                                |
 | 043 | `tripSpring` · Operating yoke return spring          | flex      | Insufficient evidence | The viewer deforms this anchored spring as 042 moves. No measured free length or bend establishes the restoring force at either reversal.                                  |
 | 044 | `hammerBolt` · Hammer bolt                           | slide     | Already resolved      | The existing fit retains the stepped translating catch, slot and shoulder under 039. The hidden ramp on 056 and the exact release height are inferred.                     |
-| 045 | `boltSpring` · Moving leg of bolt spring             | Z         | Insufficient evidence | Moving leg swings approximately 0.157 rad in the sampled sequence. Its attachment to 046 and elastic section need a view at release.                                       |
+| 045 | `boltSpring` · Moving leg of bolt spring             | flex + Z  | Insufficient evidence | The bent leg joins 046 and turns 0.157 rad. The stored straight strip is a proxy. Need the unloaded curvature and a view of the wire under load.                           |
 | 046 | `boltGuide` · Bolt spring return                     | fixed     | Already resolved      | Fixed return bend of the same wire as 045 sits on the lip of 002. The receiving slot is in the bridge. Do not count an extra liner.                                        |
 | 047 | `brakePivot` · Brake pivot screw                     | fixed     | Insufficient evidence | Shared axis with 040. Slotted head stays fixed. Need pilot length and bearing height through both brake levels.                                                            |
 | 048 | `startPivot` · Operating lever guide screws          | fixed     | Already resolved      | Two stationary guides run through the translating lever slots. Preserve their shoulders. Measure head underside clearance through both ends of the press.                  |
@@ -103,6 +103,12 @@ The numbers follow pages 20–24 of the geometry audit and the [source inventory
 | 055 | `pawl` · Operating pawl                              | Z + slide | Insufficient evidence | Pawl pin travels with the pawl through the inferred socket of 041. Bearing depth and which flank takes the return load remain hidden.                                      |
 | 056 | `lowerLever` · End of the lower pusher rod           | slide     | Already resolved      | Travels with 100 beneath the train bridge. The separated display segment avoids a removal conflict. No evidence for an additional moving joint.                            |
 | 057 | `resetScale` · No physical counterpart               | overlay   | Verified accurate     | Two rings and pointers are intentional reset graphics. Section only, excluded from load paths, jewel counts and physical collision pairs.                                  |
+
+### Catch spring and return bend
+
+The viewer replaces the straight strip stored in the GLB with a bent ribbon. The assembly sweeps previously used the straight strip for 045. This left an apparent gap of 0.00491–0.01157 model mm to 046. The [joint check](evidence/catch_joint.py) finds 79 distinct angle and pin position combinations across the operating and clutch samples. On the rendered ribbon the four root corners line up with the stationary arc to within 0.000000118 model mm. Clearance at the pin remains 0.00519–0.00683.
+
+The 202 triangles include a closed tip and an open root. Test the four shared corners and project each contacting triangle onto the normal to their end plane. The leg and the return must stay on opposite sides. Only the separate containment test caps the root for ray counting. Run `python scripts/moonwatch/evidence/catch_joint.py` to reproduce the comparison, including a 0.001 shift in both directions at every position. Both overlap and separation must fail. The actual spring section, preload and restraint under the bridge remain unknown.
 
 ## Centre stack and hour recorder
 

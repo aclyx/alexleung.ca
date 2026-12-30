@@ -14,6 +14,7 @@ import fcl
 import numpy as np
 import trimesh
 from assembly import MODEL, shape
+from catch_leg import catch_shapes
 
 sequence = """
 import{initialClock, push,advance,pose,resetDuration} from "./src/features/moonwatch/mechanism.ts"
@@ -135,6 +136,7 @@ out.writerow(["step", "ms", "angle", "support", *[k + "_" + j for k, j in joints
 states = defaultdict(set)
 prev = {}
 cache = {}
+legs, leg_faces = catch_shapes(p["rotation"]["boltSpring"] for p in frames)
 for frame in frames:
     step, ms, r, t = (frame[k] for k in ["step", "i", "rotation", "translation"])
     a = r["hammer"]
@@ -143,6 +145,8 @@ for frame in frames:
     for k, (theta, x, y) in ts.items():
         if prev.get(k) == (theta, x, y):
             continue
+        if k == "boltSpring":
+            bodies[k][False] = fcl.CollisionObject(shape(legs[theta], leg_faces))
         c, s = np.cos(theta), np.sin(theta)
         for fixed, b in bodies[k].items():
             if not fixed:

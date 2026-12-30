@@ -8,12 +8,13 @@ import json
 import subprocess
 import sys
 from collections import defaultdict
+
 import fcl
 import numpy as np
 import trimesh
 from assembly import MODEL, POSES, shape
+from catch_leg import catch_shapes
 from supports import links, pieces
-
 from yoke_leaf import leaf_shapes
 
 scene = trimesh.load_scene(MODEL, process=False)
@@ -92,6 +93,7 @@ leaf, = by_mesh["tripSpring", False]
 bends = leaf_shapes(leaf, np.zeros(3), (data["frames"][s] for s in states))
 blade, = by_mesh["minuteLeaf", False]
 minute_shapes = leaf_shapes(blade, np.zeros(3), (data["frames"][s] for s in states), driver="minuteJumper")
+legs, leg_faces = catch_shapes(data["frames"][s]["rotation"]["boltSpring"] for s in states)
 for name in sorted(fixtures):
     islands = defaultdict(list)
     keys = {}
@@ -108,6 +110,9 @@ for name in sorted(fixtures):
         )
         body["minuteLeaf", False] = fcl.CollisionObject(
             shape(minute_shapes[pose["rotation"]["minuteJumper"]], blade.faces)
+        )
+        body["boltSpring", False] = fcl.CollisionObject(
+            shape(legs[pose["rotation"]["boltSpring"]], leg_faces)
         )
         for (n, fixed), obj in body.items():
             move(obj, n, pose, fixed)

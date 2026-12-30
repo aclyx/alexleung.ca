@@ -14,6 +14,7 @@ from collections import Counter
 import numpy as np
 import trimesh
 from assembly import MODEL, POSES
+from catch_leg import catch_shapes
 from ribbon import ribbons
 from yoke_leaf import leaf_shapes
 
@@ -114,6 +115,9 @@ def screen():
     minute_shapes = leaf_shapes(blade, scene.graph["minuteLeaf"][0][:3, 3], frames, driver="minuteJumper")
     hour_bends = leaf_shapes(hour_leaf, scene.graph["lockSpring"][0][:3, 3], frames, driver="lockSpring")
     strips, faces, _ = ribbons([p["compaction"] for p in frames])
+    # Close the isolated moving leg for the parity test only. In the
+    # surface sweeps its open root meets the fixed arc of boltGuide.
+    legs, leg_faces = catch_shapes((p["rotation"]["boltSpring"] for p in frames), closed=True)
     candidates = 0
     for state, frame, strip in zip(states, frames, strips, strict=True):
         triangles, lo, hi = [], [], []
@@ -124,6 +128,9 @@ def screen():
                 if meta.get("fixed")
                 else frame["axial" if axial else "rotation"].get(parent, 0)
             )
+            if parent == "boltSpring":
+                assert len(meta["solidFaces"]) == 1
+                pts = legs[angle][leg_faces]
             if parent == "minuteLeaf":
                 pts = minute_shapes[frame["rotation"]["minuteJumper"]][blade.faces]
             if parent == "tripSpring":

@@ -17,6 +17,7 @@ import fcl
 import numpy as np
 import trimesh
 from assembly import MODEL, shape
+from catch_leg import catch_shapes
 from yoke_leaf import leaf_shapes
 
 scene = trimesh.load_scene(MODEL, process=False)
@@ -121,7 +122,11 @@ rows = []
 cache = {}
 leaf = trimesh.util.concatenate(pieces["tripSpring", False])
 bends = leaf_shapes(leaf, origins["tripSpring"], (p for _, _, p in data))
+legs, leg_faces = catch_shapes(p["rotation"]["boltSpring"] for _, _, p in data)
 for label, ms, s in data:
+    bodies["boltSpring"][False] = fcl.CollisionObject(
+        shape(legs[s["rotation"]["boltSpring"]], leg_faces)
+    )
     bodies["tripSpring"][False] = fcl.CollisionObject(
         shape(bends[s["rotation"]["resetTrip"]], leaf.faces)
     )
