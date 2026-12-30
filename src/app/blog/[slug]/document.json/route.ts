@@ -1,10 +1,4 @@
-import {
-  getAllPosts,
-  getPostBySlug,
-  getRelatedPosts,
-  getSeriesNavigation,
-} from "@/lib/blogApi";
-import { getReaderCover } from "@/lib/coverVariants";
+import { getAllPosts, getPostBySlug, getSeriesNavigation } from "@/lib/blogApi";
 import markdownToHtml from "@/lib/markdownToHtml";
 
 export const dynamic = "force-static";
@@ -23,8 +17,6 @@ export async function GET(
   const series = getSeriesNavigation(slug);
   return Response.json({
     html: await markdownToHtml(post.content),
-    cover: getReaderCover(post.coverImage, post.coverAlt || post.title),
-    related: getRelatedPosts(slug).map(({ slug }) => slug),
     previous: series?.previousPost?.slug,
     next: series?.nextPost?.slug,
   });

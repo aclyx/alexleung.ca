@@ -141,8 +141,8 @@ desktop composition mechanically.
 
 Contact groups the email address and copy action, profile links, and the
 subscription form. Its footer links home and to RSS. Keep the form on Contact
-and link to it from Writing and the topic pages. The desktop reader retains its
-own subscription form and recommendations.
+and link to it from Writing and the topic pages. The desktop reader ends
+each article with its own subscription form.
 
 `WritingList` groups listed posts by year. Each full-width link pairs a
 monospace month and day with a serif title. Long titles wrap within the title
