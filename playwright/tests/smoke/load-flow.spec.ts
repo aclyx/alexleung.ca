@@ -17,6 +17,13 @@ test("load flow hydrates, scales demand, and inspects terminal power", async ({
     page.getByRole("heading", { name: "Load Flow Analysis", exact: true })
   ).toBeVisible();
   await expect(page.getByRole("status")).toContainText("Converged");
+  const status = await page.getByRole("status").boundingBox();
+  const diagram = await page.getByTestId("load-flow-diagram").boundingBox();
+  const summary = await page
+    .getByRole("region", { name: "Network summary" })
+    .boundingBox();
+  expect(status!.y + status!.height).toBeLessThan(diagram!.y);
+  expect(diagram!.y + diagram!.height).toBeLessThan(summary!.y);
   const generatorBus = page.getByRole("button", {
     name: /^Bus Gen Bus, PV, Generator, Load/,
   });

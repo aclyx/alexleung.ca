@@ -131,9 +131,9 @@ and `paper` text, while inline code stays on the light surface.
 - The directory and reading pages use `.simple-rail`, the same width and
   gutters as the prose container. Standalone tools keep their full controls
   and a return link to **Tools and games**. Hide those links in desktop frames.
-- The homepage pairs the short introduction with the two cats. The four
-  directory rows link to Writing, disclose the tools and games, and link to
-  Now and Contact. Keep the photo collection reachable by its fragment.
+- The homepage pairs the short introduction with the two cats. The directory
+  links to Writing, Photos, Now, and Contact. Tools and games expand in place.
+  Photos opens the collection on the same page at `#photos`.
 
 Prefer open sections and dividers over wrapping every region in a card. At each
 breakpoint, check line length and column balance rather than preserving a
@@ -141,8 +141,8 @@ desktop composition mechanically.
 
 Contact groups the email address and copy action, profile links, and the
 subscription form. Its footer links home and to RSS. Keep the form on Contact
-and link to it from Writing and the topic pages. The desktop reader retains its
-own subscription form and recommendations.
+and link to it from Writing and the topic pages. The desktop reader ends
+each article with its own subscription form.
 
 `WritingList` groups listed posts by year. Each full-width link pairs a
 monospace month and day with a serif title. Long titles wrap within the title

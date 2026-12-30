@@ -102,6 +102,11 @@ test("hides stale flow/voltage overlays and tables when a line outage islands a 
     target: { value: "OUT_OF_SERVICE" },
   });
   expect(screen.getByRole("alert")).toHaveTextContent("island");
+  expect(screen.getByRole("status")).toHaveTextContent("No converged solution");
+  const summary = within(
+    screen.getByRole("region", { name: "Network summary" })
+  );
+  expect(summary.getAllByText("—")).toHaveLength(2);
   expect(container.querySelector("[data-component]")).toBeNull();
   expect(screen.queryByTestId("flow-motion")).not.toBeInTheDocument();
   expect(

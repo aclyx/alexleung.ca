@@ -130,10 +130,14 @@ for (const width of [360, 768, 1280]) {
     await expect(
       page.getByRole("img", { name: /PID step response/ })
     ).toBeVisible();
+    const presets = page.getByRole("group", { name: "Controller presets" });
+    await expect(presets.getByRole("button")).toHaveCount(4);
+    const presetBox = await presets.boundingBox();
     const play = await page
       .getByRole("button", { name: "Play", exact: true })
       .boundingBox();
     const physical = await page.getByTestId("physical-plant").boundingBox();
+    expect(presetBox!.y + presetBox!.height).toBeLessThan(play!.y);
     expect(play!.y + play!.height).toBeLessThan(physical!.y);
   });
 }

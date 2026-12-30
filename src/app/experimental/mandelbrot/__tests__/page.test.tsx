@@ -41,6 +41,12 @@ describe("MandelbrotPage", () => {
         name: "Mandelbrot Explorer",
       })
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Why deep zooms need more digits" })
+    ).toHaveAttribute(
+      "href",
+      "/blog/small-interactive-tools-with-a-coding-agent/"
+    );
     expect(screen.getByRole("button", { name: "Undo view" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Zoom in" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Zoom out" })).toBeVisible();

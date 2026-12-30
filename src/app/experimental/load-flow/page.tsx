@@ -54,7 +54,6 @@ export default function LoadFlowPage() {
             Read the article <FiArrowRight aria-hidden />
           </PageLink>
         }
-        description="Change the load. See where power flows and how voltages respond."
       >
         <ResponsiveContainer>
           <LoadFlowWorkspace />

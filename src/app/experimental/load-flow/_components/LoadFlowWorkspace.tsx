@@ -185,8 +185,8 @@ export function LoadFlowWorkspace() {
 
   return (
     <section aria-label="Interactive load-flow tool" className="space-y-6">
-      <div className="grid items-end gap-5 md:grid-cols-[1fr_1fr_auto]">
-        <label className="grid gap-2 text-sm font-semibold">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-5 md:grid-cols-[1fr_1fr_auto]">
+        <label className="col-span-2 grid gap-2 text-sm font-semibold md:col-span-1">
           Network
           <select
             className={fieldClassNames({ kind: "select" })}
@@ -205,13 +205,13 @@ export function LoadFlowWorkspace() {
           </select>
         </label>
         <label
-          className="grid gap-2 text-sm font-semibold"
+          className="grid min-w-0 gap-2 text-sm font-semibold"
           htmlFor="load-scale"
         >
           Load · {loadPercent}%
           <input
             id="load-scale"
-            className="min-h-11 w-full accent-accent-link"
+            className="min-h-11 w-full min-w-0 accent-accent-link"
             type="range"
             min="0"
             max="200"
@@ -240,39 +240,6 @@ export function LoadFlowWorkspace() {
         The load slider scales P and Q together; generator P setpoints stay
         fixed.
       </p>
-      <div
-        className="grid grid-cols-2 gap-4 border-y border-line py-4 md:grid-cols-4"
-        aria-label="Network summary"
-      >
-        <div>
-          <p className="text-xs text-muted">Total demand</p>
-          <p className="mt-1 font-mono text-sm">
-            {totalP.toFixed(1)} MW / {totalQ.toFixed(1)} MVAr
-          </p>
-        </div>
-        <div>
-          <p className="text-xs text-muted">Voltage range</p>
-          <p className="mt-1 font-mono text-sm">
-            {solved && voltages.length
-              ? `${Math.min(...voltages).toFixed(3)}–${Math.max(...voltages).toFixed(3)} pu`
-              : "—"}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs text-muted">Active power loss</p>
-          <p className="mt-1 font-mono text-sm">
-            {solved ? `${lossP.toFixed(2)} MW` : "—"}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs text-muted">Solution</p>
-          <p role="status" className="mt-1 text-sm">
-            {solved
-              ? `Converged · ${result.diagnostics.iterationsCompleted} iterations`
-              : "No converged solution"}
-          </p>
-        </div>
-      </div>
       {!solved && (
         <p role="alert" className="border-l-2 border-accent-link pl-4 text-sm">
           {result.diagnostics.message} Flow and voltage overlays are hidden
@@ -281,7 +248,18 @@ export function LoadFlowWorkspace() {
       )}
       <div>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-heading-sm">Single-line diagram</h2>
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <h2 className="text-heading-sm">Single-line diagram</h2>
+            <p
+              role="status"
+              aria-label="Solution"
+              className="text-sm text-muted"
+            >
+              {solved
+                ? `Converged · ${result.diagnostics.iterationsCompleted} iterations`
+                : "No converged solution"}
+            </p>
+          </div>
           <div className="flex flex-wrap gap-2">
             <div role="group" aria-label="Power overlay" className="flex gap-1">
               {FLOW_MODES.map((item) => (
@@ -345,6 +323,31 @@ export function LoadFlowWorkspace() {
           }}
         />
       </div>
+      <section
+        className="grid grid-cols-2 gap-4 border-t border-line pt-5 sm:grid-cols-3"
+        aria-label="Network summary"
+      >
+        <div className="col-span-2 sm:col-span-1">
+          <p className="text-xs text-muted">Total demand</p>
+          <p className="mt-1 font-mono text-sm">
+            {totalP.toFixed(1)} MW / {totalQ.toFixed(1)} MVAr
+          </p>
+        </div>
+        <div>
+          <p className="text-xs text-muted">Voltage range</p>
+          <p className="mt-1 font-mono text-sm">
+            {solved && voltages.length
+              ? `${Math.min(...voltages).toFixed(3)}–${Math.max(...voltages).toFixed(3)} pu`
+              : "—"}
+          </p>
+        </div>
+        <div>
+          <p className="text-xs text-muted">Active power loss</p>
+          <p className="mt-1 font-mono text-sm">
+            {solved ? `${lossP.toFixed(2)} MW` : "—"}
+          </p>
+        </div>
+      </section>
       <section
         aria-label="Selected element"
         className="border-t border-line pt-5"
