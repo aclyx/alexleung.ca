@@ -2,8 +2,6 @@
 title: "Two Nights in Desolation Wilderness"
 date: "2026-09-12"
 excerpt: "A Labor Day weekend backpacking trip from Granite Lake to Upper Velma Lake, with a new sleep setup and more food than we needed."
-coverImage: "/assets/blog/two-nights-in-desolation-wilderness/cover.webp"
-coverAlt: "Illustration of Alex and his wife hiking toward an alpine lake in Desolation Wilderness"
 tags:
   - "Lifestyle"
 draft: false

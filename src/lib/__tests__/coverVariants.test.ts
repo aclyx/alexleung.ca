@@ -10,13 +10,13 @@ describe("coverVariants", () => {
   test("uses hero dimensions for shares and falls back to the original cover", () => {
     const post = {
       title: "A post",
-      coverImage: "/assets/blog/everyone-is-a-builder/cover.webp",
+      coverImage: "/assets/blog/a-desktop-for-my-website/cover.webp",
     };
     expect(getCoverShareImages(post)).toEqual([
       {
-        url: "/assets/blog/everyone-is-a-builder/cover-hero.webp",
+        url: "/assets/blog/a-desktop-for-my-website/cover-hero.webp",
         width: 1280,
-        height: 854,
+        height: 720,
         alt: "Cover for A post",
       },
     ]);
@@ -37,54 +37,57 @@ describe("coverVariants", () => {
   test("returns variant path when generated asset exists on disk", () => {
     expect(
       getCoverVariantPath(
-        "/assets/blog/everyone-is-a-builder/cover.webp",
+        "/assets/blog/a-desktop-for-my-website/cover.webp",
         "card"
       )
-    ).toBe("/assets/blog/everyone-is-a-builder/cover-card.webp");
+    ).toBe("/assets/blog/a-desktop-for-my-website/cover-card.webp");
     expect(
       getCoverVariantPath(
-        "/assets/blog/everyone-is-a-builder/cover.webp",
+        "/assets/blog/a-desktop-for-my-website/cover.webp",
         "hero"
       )
-    ).toBe("/assets/blog/everyone-is-a-builder/cover-hero.webp");
+    ).toBe("/assets/blog/a-desktop-for-my-website/cover-hero.webp");
   });
 
   test("returns selected variant metadata when generated asset exists", () => {
     expect(
-      getCoverVariant("/assets/blog/everyone-is-a-builder/cover.webp", "hero")
+      getCoverVariant(
+        "/assets/blog/a-desktop-for-my-website/cover.webp",
+        "hero"
+      )
     ).toEqual({
-      path: "/assets/blog/everyone-is-a-builder/cover-hero.webp",
+      path: "/assets/blog/a-desktop-for-my-website/cover-hero.webp",
       width: 1280,
-      height: 854,
+      height: 720,
     });
   });
 
   test("returns responsive source set when multiple generated variants exist", () => {
     expect(
       getCoverVariantSourceSet(
-        "/assets/blog/everyone-is-a-builder/cover.webp",
+        "/assets/blog/a-desktop-for-my-website/cover.webp",
         "card"
       )
     ).toBe(
-      "/assets/blog/everyone-is-a-builder/cover-card-sm.webp 480w, /assets/blog/everyone-is-a-builder/cover-card-md.webp 640w, /assets/blog/everyone-is-a-builder/cover-card.webp 768w"
+      "/assets/blog/a-desktop-for-my-website/cover-card-sm.webp 480w, /assets/blog/a-desktop-for-my-website/cover-card-md.webp 640w, /assets/blog/a-desktop-for-my-website/cover-card.webp 768w"
     );
     expect(
       getCoverVariantSourceSet(
-        "/assets/blog/everyone-is-a-builder/cover.webp",
+        "/assets/blog/a-desktop-for-my-website/cover.webp",
         "hero"
       )
     ).toBe(
-      "/assets/blog/everyone-is-a-builder/cover-card-sm.webp 480w, /assets/blog/everyone-is-a-builder/cover-hero-sm.webp 640w, /assets/blog/everyone-is-a-builder/cover-card.webp 768w, /assets/blog/everyone-is-a-builder/cover-hero.webp 1280w"
+      "/assets/blog/a-desktop-for-my-website/cover-card-sm.webp 480w, /assets/blog/a-desktop-for-my-website/cover-hero-sm.webp 640w, /assets/blog/a-desktop-for-my-website/cover-card.webp 768w, /assets/blog/a-desktop-for-my-website/cover-hero.webp 1280w"
     );
   });
 
   test("inlines a small preview without changing the full cover or its alt text", () => {
     const cover = getReaderCover(
-      "/assets/blog/everyone-is-a-builder/cover.webp",
+      "/assets/blog/a-desktop-for-my-website/cover.webp",
       "Cover"
     );
     expect(cover?.src).toBe(
-      "/assets/blog/everyone-is-a-builder/cover-hero.webp"
+      "/assets/blog/a-desktop-for-my-website/cover-hero.webp"
     );
     expect(cover?.alt).toBe("Cover");
     expect(cover?.placeholder).toMatch(/^data:image\/webp;base64,UklGR/);
@@ -98,10 +101,10 @@ describe("coverVariants", () => {
   test("normalizes relative source paths", () => {
     expect(
       getCoverVariantPath(
-        "assets/blog/everyone-is-a-builder/cover.webp",
+        "assets/blog/a-desktop-for-my-website/cover.webp",
         "card"
       )
-    ).toBe("/assets/blog/everyone-is-a-builder/cover-card.webp");
+    ).toBe("/assets/blog/a-desktop-for-my-website/cover-card.webp");
   });
 
   test("returns undefined when generated asset does not exist", () => {

@@ -3,8 +3,6 @@ title: "Load Flow and Mandelbrot in the Browser"
 date: "2026-04-10"
 updated: "2026-10-29"
 excerpt: "I built a power grid simulator and a Mandelbrot explorer out of nostalgia. Drawing the grid gave me more trouble than solving the equations."
-coverImage: "/assets/blog/small-interactive-tools-with-a-coding-agent/cover.webp"
-coverAlt: "Illustration of Alex using load-flow and Mandelbrot tools across three screens"
 tags:
   - "AI"
   - "Reflection"

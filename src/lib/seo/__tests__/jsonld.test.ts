@@ -258,18 +258,18 @@ describe("seo jsonld builders", () => {
 
   it("includes generated cover variants in blog posting image metadata", () => {
     const posting = buildBlogPostingSchema({
-      slug: "everyone-is-a-builder",
-      title: "Everyone Is a Builder",
+      slug: "a-desktop-for-my-website",
+      title: "A Desktop for My Website",
       description: "A post with generated cover variants",
-      coverImage: "/assets/blog/everyone-is-a-builder/cover.webp",
-      date: "2026-02-16",
-      tags: ["ai"],
+      coverImage: "/assets/blog/a-desktop-for-my-website/cover.webp",
+      date: "2026-12-15",
+      tags: ["Next.js"],
     });
 
     expect(posting.image).toEqual([
-      "https://alexleung.ca/assets/blog/everyone-is-a-builder/cover.webp",
-      "https://alexleung.ca/assets/blog/everyone-is-a-builder/cover-hero.webp",
-      "https://alexleung.ca/assets/blog/everyone-is-a-builder/cover-card.webp",
+      "https://alexleung.ca/assets/blog/a-desktop-for-my-website/cover.webp",
+      "https://alexleung.ca/assets/blog/a-desktop-for-my-website/cover-hero.webp",
+      "https://alexleung.ca/assets/blog/a-desktop-for-my-website/cover-card.webp",
     ]);
   });
 });

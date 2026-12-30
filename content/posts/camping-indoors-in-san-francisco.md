@@ -2,9 +2,7 @@
 title: "Camping Indoors in San Francisco"
 date: "2026-04-27"
 updated: "2026-08-29"
-excerpt: "My first week in San Francisco: paperwork, an unfurnished apartment, two cats, Bay Trail runs, and waiting for furniture."
-coverImage: "/assets/blog/camping-indoors-in-san-francisco/cover.webp"
-coverAlt: "Illustration of Alex sitting on the floor of an unfurnished apartment with moving boxes and two cats"
+excerpt: "The cats have their trees and beds, and I have a sleeping pad."
 tags:
   - "Reflection"
   - "Lifestyle"

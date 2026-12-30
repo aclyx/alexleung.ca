@@ -3,8 +3,6 @@ title: "Dropout as Shared-Parameter Bagging"
 date: "2026-03-07"
 updated: "2026-10-12"
 excerpt: "With dropout, you can approximate the average prediction of many neural networks without training each one separately. They share the same weights."
-coverImage: "/assets/blog/dropout-as-implicit-bagging/cover.webp"
-coverAlt: "Illustration of Alex drawing glowing neural network diagrams beside an open Deep Learning book"
 tags:
   - "Deep Learning"
   - "Book Notes"
