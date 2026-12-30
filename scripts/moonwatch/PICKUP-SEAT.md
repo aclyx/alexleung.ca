@@ -8,13 +8,31 @@ The [loaded pickup review](PICKUP-REVIEW.md) tests slide travel, rephasing and t
 
 [DTK 19](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/76/02/j/o1080060715760513400.jpg) shows the thin rim, stepped center and long shaft obliquely. Orient the long shaft horizontally to the right. With the port, near wall and rib provisionally identified, the simulated pickup projects above the shaft while the extra gray shoulder projects below it. The [forked friction spring](REVISION-39.md) points toward this axis in another service. Its loaded position here is inferred. Neither view resolves the pickup's shape, fastening, preload or release on reset. Both views come from one service.
 
+## Clock the port from the rim
+
+[Measure the same service frame as the port test](evidence/runner_clock.py). At [07:01](https://www.bilibili.com/video/BV1dUZ4B2EYr/?t=421) fit the exposed hammer edge opposite the seconds heart. Vary the red cutoff from 145 to 160 and trim the ends of rows 166–189. After the rim ellipse correction the normal runs 148.52–149.21° clockwise from image right. Subtract the separately fitted port bearing of 30.87–31.64°. **If the hammer is seated**, the port leads the heart tip by 116.88–118.34°.
+
+Leave the staff ends out of the fit. Taking their centers as (284,184) and (539,222), with both at equal height and the heart at the model reset angle, gives 116.44–117.22°. Allowing one pixel either way on each coordinate gives 115.88–117.79°. These checks share a single rectified frame. The tilt correction assumes scaled orthography. Neither bevel highlights, depth differences nor optical distortion are calibrated. A whole web thickness of depth difference between the rim and port picks could shift the bearing another 1.82°.
+
+The original DTK 18 estimate was 111–112°. [The cam fit](evidence/cam_registration.py) uses (551,361) and (595,331) at native scale. The 800 px print picks above give an origin about 6 px lower at native scale, consistent with the web lying below the raised staff. Using both print picks in place of the native pair gives 116.87–117.87° before allowing for tilt. This is a sensitivity check on existing picks.
+
+Use 117° at nominal reset. Maximum discrepancy against the hammer fit falls from 6.84° to 1.34° and against the unperturbed staff baseline from 5.72° to 0.56°. Rotate the port, crescent, rib, backing and pads together. Keep the tooth phase and bore orientation. A photograph at one stop cannot distinguish the installed angle from take-up under load. The 2.42° web play follows from the bore chosen to clear the displayed tooth correction. Neither that play nor the shape of the hidden seat is established by the images.
+
+The pad nearest the axis now projects close to the bar centerline at rest, 0.00103 model mm away instead of 0.14428. This does not supply a drive. The pad sits 0.069 above the bar, the backing 0.049 above the bar and 0.003 above the collar. The pad stays over 0.459 radially clear of the collar throughout the slide. With both flats taken up in either direction the pad center projects 0.06455 or 0.06662 across a bar of half-width 0.055. Even allowing 0.000625 lateral motion, a point on the pad axis would miss the bar by at least 0.00892 at both limits. Radial travel along the slot cannot close a transverse gap. The 63 loaded misses remain.
+
+```sh
+pdfimages -j "$AUDIT" /tmp/ref
+python scripts/moonwatch/evidence/runner_clock.py /tmp/ref-040.jpg
+python scripts/moonwatch/evidence/pickup_shoulder.py /tmp/ref-042.jpg
+```
+
 ## Two bright edges below the heart
 
 In the [upright caseback](https://github.com/nmkr321/watchwireco/blob/af83392462460f79659637b1e5cdc50e8784a26b/watch-wire-engine/library/img/speedmaster-310/06.png), look through the large opening on either side of the heart tip. Two short, bright edges line up parallel to the two modeled posts in that opening. They also appear [at 07:01 in the second service](https://www.bilibili.com/video/BV1dUZ4B2EYr/?t=421), with the upper bridge off.
 
 ![The former circular outline crosses each streak at an angle. A flat edge on the revised runner follows the measured points in both views.](evidence/pickup-facets.png)
 
-[Register the two images](evidence/pickup_facets.py) on the toothed rim and round port alone. The runner changes orientation by 48.3–49.2° between image frames. The estimated camera rotation using the fixed runner and transfer axes is −168°. The highlights follow the runner. With the same nominal registration, both outer sample points project at least 0.14 model mm outside the heart, 0.29 outside the brass web and 1.28 outside the modeled pickup. The heart and pickup checks allow ±2.5° in 0.1° steps with the pickup centered.
+[Register the two images](evidence/pickup_facets.py) on the toothed rim and round port alone. The runner changes orientation by 48.3–49.2° between image frames. The estimated camera rotation using the fixed runner and transfer axes is −168°. The highlights follow the runner. With the same nominal registration, both outer sample points project at least 0.11 model mm outside the heart, 0.29 outside the brass web and 1.28 outside the modeled pickup. The heart and pickup checks allow ±2.5° in 0.1° steps with the pickup centered.
 
 Use pixel centers and count from (0, 0) at upper left. In the native 1600 × 2000 image, take X 772–779 at Y 1021 and X 827–833 at Y 1019. Each pixel is the local red maximum within two rows. Fit a line parallel to the post centers and a circle centered on the runner. Each gets one fitted distance. Hold both fixed in the 891 × 501 service frame. At each of the 15 projected positions, find peak red across ±4 upright pixels, wide enough to include both predictions. Vary the port thresholds and the upright tilt correction. Across 24 registrations the line gives **0.011–0.027 mm RMS** error against **0.046–0.052 mm** for the circle. The upright fit places the line 0.494–0.505 mm beyond the post centers, with a median of 0.500.
 
@@ -42,7 +60,7 @@ python scripts/moonwatch/evidence/pickup_facets.py /path/to/06.png /tmp/ref-040.
 
 ### Could this edge move with the pickup?
 
-[Test the revised backing](evidence/pickup_backing.py) against the exported staff, finger and transfer. The straight edge sits 19.01° from the slide direction. A full reset withdrawal of 0.018987 model mm would move that line by only 0.00618 mm in its normal direction, about 0.16 upright pixel. Static alignment cannot determine whether the edge follows the finger.
+[Test the revised backing](evidence/pickup_backing.py) against the exported staff, finger and transfer. The straight edge sits 13.51° from the slide direction. A full reset withdrawal of 0.018987 model mm would move that line by only 0.00443 mm in its normal direction, about 0.12 upright pixel. Static alignment cannot determine whether the edge follows the finger.
 
 The circular bore allows the modeled backing to shift at most 0.001501 mm either way from concentric along the slot. This bound allows arbitrary backing rotation, lateral offset and ±0.1° of collar play. Translating the backing by the reset withdrawal or the 0.024986 mm outward limit intersects the staff. Even granting the entire slide, the backing, rim, pads and caps fall at least 0.19165 mm short of the transfer at every angle.
 
@@ -80,7 +98,7 @@ This rules out the free, rigid interpretation at the displayed phases. Different
 
 ## What is the gray edge in DTK 19?
 
-[The photo test](evidence/pickup_shoulder.py) uses the 800 × 450 print JPEG with the shaft pointing right. It fits the rim at 76–115 px above and below (378,134) and uses the port, wall and rib to set rotation. Varying roll, two grayscale cutoffs and the rim thickness constraint gives 96 registrations. The 90th percentile rim residual ranges from 0.32 to 1.23 px. Even allowing ±2.42° of web play, the modeled tip projects 56–66 px above the reference. The gray edge lies 20–48 px below.
+[The photo test](evidence/pickup_shoulder.py) uses the 800 × 450 print JPEG with the shaft pointing right. It fits the rim at 76–115 px above and below (378,134) and uses the port, wall and rib to set rotation. Varying roll, two grayscale cutoffs and the rim thickness constraint gives 96 registrations. The 90th percentile rim residual ranges from 0.32 to 1.23 px. Before the port correction, allowing ±2.42° of web play placed the tip 56–66 px above the reference. With the revised registration and the audit’s ref-042.jpg resized to 800 × 450, the same test places it 63–72 px above. The gray edge lies 20–48 px below.
 
 Two trial arcs explain that edge equally well. Each uses a radius read from the model and one fitted depth on the near side. Fit on 14 odd rows and check 15 even rows. Z assumes the modeled web underside as a datum. The rows and registrations are correlated. These are sensitivity checks on one oblique view.
 
@@ -89,7 +107,7 @@ Two trial arcs explain that edge equally well. Each uses a radius read from the 
 | 2.075, extent of a dark pad    | 2.272–2.298 | 0.228 px              | At least 0.217 mm short of the transfer at every phase     |
 | 2.311, reach of the pickup tip | 2.336–2.361 | 0.229 px              | Interference while the transfer should still be stationary |
 
-The longer arc enters the exported tooth outline at 23.5–27.7 s, well before pickup near 59 s. Each of its 29 points intrudes on at least two sampled beats in every registration at all nine start phases. A far-side fit would pass below the wheel. This excludes a fixed, full-reach pickup at that edge and height in this model. The edge could belong to another surface. A view of the hidden face registered to the port and heart, ideally during drive and reset, would help identify it.
+The longer arc enters the exported tooth outline at 23.5–27.7 s in the earlier registration, 22.5–26.8 s in the revised trial, well before pickup near 59 s. Each of its 29 points intrudes on at least two sampled beats in every registration at all nine start phases. A far-side fit would pass below the wheel. This excludes a fixed, full-reach pickup at that edge and height in this model. The edge could belong to another surface. A view of the hidden face registered to the port and heart, ideally during drive and reset, would help identify it.
 
 ## Offline checks
 

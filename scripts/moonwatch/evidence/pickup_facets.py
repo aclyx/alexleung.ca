@@ -180,6 +180,13 @@ def evaluate(scene, first, second, previous=None):
     mark, rim_radius, b, n, outlines = model(scene)
     if previous is not None:
         pm, pr, pb, pn, old = model(previous)
+        # Keep both profiles in the port frame, including earlier
+        # exports with a different web-to-heart registration. Constrain
+        # the radius and both post coordinates exactly as before.
+        turn = 5.5 if angle(mark) - angle(pm) > 2 else 0
+        rot = frame_transform(ray(0), ray(np.radians(turn)))
+        pm, pb, pn = pm @ rot, pb @ rot, pn @ rot
+        old = [rotate(shape, turn, (0, 0)) for shape in old]
         np.testing.assert_allclose(
             np.r_[pm, pr, pb, pn], np.r_[mark, rim_radius, b, n], atol=1e-6, rtol=0
         )

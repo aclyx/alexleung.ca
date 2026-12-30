@@ -1591,11 +1591,12 @@ function wheels() {
   part("runner", 2);
   // Two openings in the brass web. The eccentric round port and long
   // curved opening also appear in the uncased oblique photograph.
-  // DTK 18 places the round port 111–112 degrees ahead of the
-  // seconds cam normal. Clock the entire web, including the posts
-  // underneath it. Preserve the engagement phase of the teeth.
+  // Fit the port from the rim center in the plane of the web.
+  // The seated hammer at 07:01 suggests 117 degrees from the heart.
+  // Turn the openings, rib, backing and pads. Keep both the working
+  // tooth phase and the inferred bore fixed. See PICKUP-SEAT.
   const portAngle = Math.atan2(0.39, 1.74);
-  const webAngle = rearSeatAngle + (111.5 * tau) / 360 - portAngle;
+  const webAngle = rearSeatAngle + (117 * tau) / 360 - portAngle;
   const port = new Path();
   port.absarc(1.74, 0.39, 0.744, 0, tau, true);
   const sector = new Path();
@@ -1622,8 +1623,8 @@ function wheels() {
   }
   sector.absarc(0, 0, 2.48, portAngle - MathUtils.degToRad(180), farWall, true);
   sector.absarc(0, 0, 1.605, farWall, nearWall, false);
-  // Leave room for the fine rim to index by up to one tooth pitch
-  // against the staff. The bore still arrests larger relative turns.
+  // Inferred clearance for the display correction of up to one tooth
+  // pitch. The port fit cannot measure the real web-to-staff play.
   const staffBore = new Path(runnerProfile(0.3215, 0.2714, webAngle));
   sector.closePath();
   gear(

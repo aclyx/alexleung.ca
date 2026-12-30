@@ -35,7 +35,7 @@ The drive and coupling retain a worst-case axial overlap of 0.056. With the coup
 
 [Trace rays from the lower hub](evidence/heart_visibility.py) toward the camera to a section through the heart at Z 2.88001. The actual staff fills the only opening to within 0.0000005 mm of its outline. At [07:01](https://www.bilibili.com/video/BV1dUZ4B2EYr/?t=421) the fitted runner ellipse gives a tilt cosine of 0.87442. In scaled orthography the center of the projected hub shifts at most 0.05383 mm at this section. Even at the narrowest part of the heart, its 0.520 mm radius covers the 0.360 mm hub with 0.10617 mm to spare. The separate 0.110 mm change at the upper staff shoulder projects to 2.08 px using the port scale. Reflections overlap the shoulder and collar.
 
-[DTK 19](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/76/02/j/o1080060715760513400.jpg) looks almost edge-on. Repeat the rim, port, wall and rib registration for four rolls, four gray cuts, three port cutoffs and three rim thickness choices (free, 0.102 mm web, 0.220 mm including the rib). Allow ±2.42° of relative rotation. Across 144 fits the direction toward the camera is 13.15–22.49° in the heart frame. The shift is at most 0.48009 mm, placing the projected center in the square from 0 to 0.5 mm on both axes. Every point in that square sits at least 0.520 mm inside the outer contour, leaving 0.160 mm of coverage.
+[DTK 19](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/76/02/j/o1080060715760513400.jpg) looks almost edge-on. Repeat the rim, port, wall and rib registration for four rolls, four gray cuts, three port cutoffs and three rim thickness choices (free, 0.102 mm web, 0.220 mm including the rib). Allow ±2.42° of relative rotation. Across 144 fits the direction toward the camera is 18.65–27.99° in the heart frame after the [port correction](PICKUP-SEAT.md#clock-the-port-from-the-rim). The shift is at most 0.48009 mm, placing the projected center in the square from 0 to 0.5 mm on both axes. Every point in that square sits at least 0.520 mm inside the outer contour, leaving 0.160 mm of coverage.
 
 Neither view can distinguish the modeled boss from an empty gap under these registrations. The loose trial assumes the same seating as in the assembly. The inferred boss and running clearance need a section or a close view from the opposite face with the wheel removed.
 
@@ -67,9 +67,13 @@ python scripts/moonwatch/evidence/runner_thrust.py
 
 The old shoulder often extended into the bright field beyond the rim. The 72 exceptions in the second trial favor the old silhouette by at most 0.306 px. They use the 0.102 mm web thickness and the lightest two cutoffs. These are correlated tests of one outer contour. Lowering the shoulder improves the typical fit, but once the rim sets the edge, further changes can be invisible. The image cannot establish exact height, endshake or the jewel profile.
 
+Keep the web and rib identical for that paired test. Repeating the same 432 projections after [turning the port by 5.5°](PICKUP-SEAT.md#clock-the-port-from-the-rim) increases median RMS to 1.347 px at the web datum and 0.796 px at the raised ring. This costs 0.044 and 0.022 px on the loose shoulder contour while improving the direct port registration in the assembled service view.
+
 ```sh
 git show c2c71b7:public/assets/moonwatch/movement.glb > /tmp/runner-before.glb
-python scripts/moonwatch/evidence/runner_silhouette.py /tmp/ref-042.jpg --before /tmp/runner-before.glb
+git show 55f3cc8:public/assets/moonwatch/movement.glb > /tmp/runner-thrust.glb
+python scripts/moonwatch/evidence/runner_silhouette.py /tmp/ref-042.jpg --before /tmp/runner-before.glb --model /tmp/runner-thrust.glb
+python scripts/moonwatch/evidence/runner_silhouette.py /tmp/ref-042.jpg
 ```
 
 ### Can the coupling clear the raised runner by leaning?

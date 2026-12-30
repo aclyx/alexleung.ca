@@ -1,11 +1,12 @@
 """Bound two possible radii for the extra edge of the loose runner in DTK 19.
 
 Run at the repo root with a directory containing the embedded img-035.jpg.
-The optional second argument is a GLB. No test surface is added to the watch.
+Alternatively pass the audit ref-042.jpg. The optional second argument is a GLB.
 """
 
 import itertools
 import sys
+from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
@@ -194,6 +195,13 @@ def compare(scene, im):
 
 if __name__ == "__main__":
     folder = Path(sys.argv[1])
-    rgb = image(folder, 35, "2c7b05155adea143ae4999692a68948ef06859579733a63aa34d8fe266b36151")
-    gray = np.asarray(Image.fromarray(rgb.astype(np.uint8)).convert("L"), float)
+    if folder.is_file():
+        digest = "094550fb8cce342ab97967703dbe39bd5db894db52aa0e8b7be4244146c8f940"
+        assert sha256(folder.read_bytes()).hexdigest() == digest
+        with Image.open(folder) as source:
+            small = source.convert("L").resize((800, 450), Image.Resampling.LANCZOS)
+            gray = np.asarray(small, float)
+    else:
+        rgb = image(folder, 35, "2c7b05155adea143ae4999692a68948ef06859579733a63aa34d8fe266b36151")
+        gray = np.asarray(Image.fromarray(rgb.astype(np.uint8)).convert("L"), float)
     compare(trimesh.load_scene(sys.argv[2] if len(sys.argv) > 2 else MODEL, process=False), gray)

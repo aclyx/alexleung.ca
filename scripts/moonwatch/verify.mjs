@@ -619,8 +619,8 @@ function checkRunnerRib() {
   // Probe both radial end walls in the rest assembly, at two distances
   // from the staff. Cast from inside the opening toward the solid web.
   for (const [degrees, side] of [
-    [117.32, 1],
-    [-41.43, -1],
+    [122.82, 1],
+    [-35.93, -1],
   ]) {
     const angle = (degrees * Math.PI) / 180;
     const radial = new Vector3(Math.cos(angle), Math.sin(angle), 0);
@@ -642,9 +642,9 @@ function checkRunnerRib() {
   }
   // The end nearest the far wall turns inward, then opens again.
   for (const [degrees, radius] of [
-    [-10.93, 2.48],
-    [-18.93, 2.155],
-    [-26.93, 2.48],
+    [-5.43, 2.48],
+    [-13.43, 2.155],
+    [-21.43, 2.48],
   ]) {
     const a = (degrees * Math.PI) / 180;
     const d = new Vector3(Math.cos(a), Math.sin(a), 0);
@@ -652,7 +652,7 @@ function checkRunnerRib() {
     const hit = new Raycaster(origin, d).intersectObjects(brass)[0];
     assert(hit && Math.abs(hit.distance + 1.9 - radius) < 0.001);
   }
-  const axis = new Vector3(0.81905086, 0.5737209, 0).normalize();
+  const axis = new Vector3(0.7602914, 0.64958215, 0).normalize();
   for (const along of [-0.25, 0, 0.25]) {
     for (const side of [-1, 1]) {
       const normal = new Vector3(-axis.y, axis.x, 0).multiplyScalar(side);
@@ -661,7 +661,7 @@ function checkRunnerRib() {
         [2.67, 0.1652],
         [2.5601, 0.1401],
       ]) {
-        const start = new Vector3(1.671722, 1.198518, z)
+        const start = new Vector3(1.54915286, 1.35322771, z)
           .addScaledVector(axis, along)
           .addScaledVector(normal, 0.25);
         const ray = new Raycaster(start, normal.clone().negate());
@@ -1568,7 +1568,7 @@ console.log("Open fork, 33 sight lines");
 // Rotate the heart and web together, leaving the seat tests at zero.
 const webParts = ["heart", "runner"].map((name) => scene.getObjectByName(name));
 const previousWeb = webParts.map((q) => q.rotation.z);
-const portRotation = Math.atan2(0.39, 1.74) - ((41.57 + 111.5) * Math.PI) / 180;
+const portRotation = Math.atan2(0.39, 1.74) - ((41.57 + 117) * Math.PI) / 180;
 for (const part of webParts) {
   part.rotation.z = portRotation;
   part.updateMatrixWorld(true);
