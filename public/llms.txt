@@ -1,29 +1,32 @@
 # Alex Leung
 
-> Personal website and writing archive by Alex Leung, a software engineer and writer.
+> Alex Leung is a software engineer and writer. His personal site opens on a desktop inspired by the classic Macintosh.
 
-## Site Map
+## Site map
 
-- [Home](https://alexleung.ca/): Alex's software engineering work, writing, and interests
-- [Now](https://alexleung.ca/now/): a dated snapshot of Alex's reading and everyday life
-- [Writing](https://alexleung.ca/blog/): essays, technical notes, book notes, and personal reflections
-- [Mandelbrot Explorer](https://alexleung.ca/experimental/mandelbrot/): an interactive fractal explorer with arbitrary-precision viewport coordinates and bounded deep zoom
-- [PID Controller Simulator](https://alexleung.ca/experimental/pid-controller/): tune a heated plate, spring–mass system, or draining tank; watch its motion alongside the response curve and compare snapshots
-- [Load Flow Analysis](https://alexleung.ca/experimental/load-flow/): adjust electrical loads and inspect active/reactive power, bus voltages, and phase angles on a single-line diagram
-- [Ray-tracing Room](https://alexleung.ca/experimental/ray-tracing/): move a light, change materials, and inspect sampled paths through reflections and refractions
-- [Content-aware Resizing](https://alexleung.ca/experimental/seam-carving/): compare seam carving with scaling and cropping, with painted protection and local image uploads
+- [Home](https://alexleung.ca/) opens Alex’s desktop. [Simple View](https://alexleung.ca/?view=page) shows a directory without the desktop.
+- Browse [Writing](https://alexleung.ca/blog/) for essays on software projects and AI tools, book notes, and stories about moving, travel, and study.
+- Open [Photos](https://alexleung.ca/#photos) for portraits and albums from San Francisco, Southern Utah, and Desolation Wilderness.
+- The [Applications](https://alexleung.ca/#tools) folder holds the browser tools, games, and radio listed below.
+- [Now](https://alexleung.ca/now/) is a dated snapshot of what Alex is reading and doing.
+- [Contact](https://alexleung.ca/contact/) lists ways to reach Alex and follow his writing.
+
+## Tools and games
+
+- [Mandelbrot Explorer](https://alexleung.ca/experimental/mandelbrot/) uses arbitrary-precision coordinates for deep zooms into the Mandelbrot set.
+- [PID Controller Simulator](https://alexleung.ca/experimental/pid-controller/) lets you tune a controller for a heated plate, spring–mass system, or draining tank and compare response curves.
+- [Load Flow Analysis](https://alexleung.ca/experimental/load-flow/) shows how changes in electrical load affect active and reactive power, bus voltages, and phase angles on a single-line diagram.
+- In [Ray-tracing Room](https://alexleung.ca/experimental/ray-tracing/), move a light or change materials to see how rays reflect and refract.
+- [Content-aware Resizing](https://alexleung.ca/experimental/seam-carving/) compares seam carving, scaling, and cropping. Open a local photo and paint over the areas you want to protect.
 - [Omega Speedmaster Professional](https://alexleung.ca/experimental/moonwatch/) lets you wind calibre 3861, separate the movement into layers, and trace the drive to each hand in 3D.
 - [Speedmaster model notes](https://alexleung.ca/experimental/moonwatch/notes/) document the service photos, measurements, and revisions behind the model, including the limits of the reconstruction.
-- [aclyx FM](https://alexleung.ca/experimental/aclyx-fm/): a four-station radio with synthesized soundscapes, instrumental beats, and game music
-- [Contact](https://alexleung.ca/contact/): ways to reach Alex and follow new writing
-
-## Writing
-
-The blog covers software projects, AI tools and workflows, book notes, and personal notes on moving, travel, and study.
+- [aclyx FM](https://alexleung.ca/experimental/aclyx-fm/) has four stations with synthesized soundscapes, instrumental beats, and game music.
+- [Last Local](https://alexleung.ca/experimental/last-local/) is a timing game. Swing from peg to peg to reach the double diamond.
+- [Patch Bay](https://alexleung.ca/experimental/patch-bay/) is a puzzle game. Collect chips and find the exit on each circuit board.
 
 ## Background
 
-Alex's software work has spanned embedded systems, distributed systems, AI product development, and full-stack product engineering. His previous work includes home electrification, AR/AI hardware, and consumer finance.
+Alex’s software work has spanned embedded systems, distributed systems, AI product development, and full-stack product engineering. His previous work includes home electrification, AR/AI hardware, and consumer finance.
 
 He holds a Master of Science in Electrical and Computer Engineering from Georgia Institute of Technology and a Bachelor of Applied Science in Electrical Engineering from the University of Waterloo. He is a licensed Professional Engineer (P.Eng.) through Professional Engineers Ontario.
 

@@ -18,7 +18,7 @@ import "./globals.css";
 
 const title = "Alex Leung | Software Engineer and Writer";
 const description =
-  "Alex Leung's personal website, with his writing, a Now page, and a handful of browser tools.";
+  "Welcome to Alex Leung’s desktop, inspired by the classic Mac. Read an essay, browse photos, or open Applications for tools and games.";
 
 const googleAnalyticsId =
   process.env.NEXT_PUBLIC_ENABLE_ANALYTICS === "true"
