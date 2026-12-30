@@ -1,0 +1,89 @@
+# Can drag on the runner return the minute pickup?
+
+**There is a conditional route back to the outer end of the slot.** The fixed fork under the collar sweeps different portions of the rotating face. Near the end of a turn its drag can push the collar outward. The same friction that keeps the collar out under a passing tooth can also jam a stationary reset. The result depends on both the loading and the relative motion.
+
+This calculation takes the pickup angle as its input. It leaves open [which tooth space the coupling selects](PICKUP-LAP.md). Seating all the forward contacts in the displayed space still leaves gaps of 0.043558 to 0.127655 model mm in all 63 loaded configurations. Setting the pickup to the displayed angle instead produces a coupling clash in all 63. A later or earlier contact with the transfer would also change the counter and jumper phases. No changes to the simulated counter motion follow from this trial.
+
+## From fully withdrawn to the outer stop
+
+Start at 310° with both forward flats seated. Grant continuous rotation, parallel axes, an axially closed [thrust path](RUNNER-THRUST.md), a backing turning with the staff and uniform pressure over the two actual fork patches. Grant one unit of axial compression. The GLB has running clearances. There is no measured force or spring rate. Neither a step in the viewer nor time spent stationary supplies the rotation in this calculation.
+
+[Slide the collar](evidence/pickup_sliding.py) from −0.02498594 toward +0.02498594 model mm. The profile swept over all intermediate slides remains at least 0.03684 from either initial bank of the transfer through 350°. The loaded nose could first reach the transfer near 351.553° in the extended trial.
+
+In rotating slot coordinates let X point outward and let v be the derivative of slide with respect to angle in radians. At positive angular speed the velocity relative to the fixed fork, divided by that speed, is (v − y, x). Integrate friction in the opposite direction over both contact patches. With r = hypot(x, y − v), the area integrals reduce to the following sums around the oriented boundaries, divided by the combined area.
+
+- The normalized in-plane force is the negative line integral of r times (dx, dy).
+- The moment about (0, v) is the negative line integral of r times (x dy − (y − v) dx) divided by three. Subtract v times the X force to refer it to the staff.
+
+At each step solve the two tilt moments for the backing pressure centre, then balance the lateral force and torque with positive reactions on the two flats. The remaining outward force gives a scalar equation for v. During slip the two flats and backing exert inward friction. If the outward force at rest with these shears is nonpositive, try a static balance with reduced shear. This constructs an admissible sticking solution. It does not establish uniqueness.
+
+The [backing check](evidence/backing_support.py) finds a common flat annulus from 0.38 to 0.58 through ±0.025 of motion. Two opposite 90° sectors can support any pressure centre up to 0.43840 from the axis. At a flat coefficient of 0.10 and a backing coefficient one tenth of the fork coefficient, all 1,107 trials across fork coefficients 0.10, 0.20 and 0.30 leave both sectors in compression. The smaller share exceeds 18.1%. This balances the collar. The reaction on the web and any bending of the loaded parts need separate measurements.
+
+| Flat coefficient | Backing coefficient | Result at fork coefficient 0.20 |
+| ---------------: | ------------------: | ------------------------------- |
+|             0.10 |                   0 | Outer stop at 325.39234°        |
+|             0.10 |                0.02 | Outer stop at 333.54314°        |
+|             0.10 |                0.06 | Stays withdrawn                 |
+|             0.15 |                   0 | +0.023544 at 350°               |
+|             0.15 |                0.02 | −0.015005 at 350°               |
+|          0.23256 |                   0 | Stays withdrawn                 |
+
+Doubling the quadrature order from 16 to 32, tightening integration tolerances and reducing the step limit moved either arrival by less than 0.00001°. The 0.10/0.02 case also reached the stop from −0.019, zero and +0.019. These are sensitivity trials with unmeasured coefficients.
+
+## After reaching the outward stop
+
+`pickup_extended.py` checks the extended collar at +0.024986 mm. At the loaded angle only two flats and one face of the rounded end touch the staff. In slot coordinates that face pushes (−0.999628, −0.027269) with a +0.008195 mm moment arm about the staff. It can oppose outward fork drag. The reaction on the loaded nose points inward, so the end cannot hold it out on its own.
+
+Assume uniform fork pressure, positive rotation and fork and flat friction coefficients of 0.20 and 0.10. After outward slip ends the backing co-rotates and may carry zero shear for any friction ratio. As a sensitivity check, also impose inward backing shear of 10% of the total fork friction. With unit axial compression, zero shear at the three staff contacts suffices in either case. Sampled flat loads are 0.23136–0.27774 and 0.26035–0.32018, end load 0.05612–0.10667 and required torque 0.09521–0.10185 mm per unit force. From 310° through 360° the lower bound on each load exceeds 0.04973. Balancing both tilt moments leaves over 0.13635 mm of pressure-centre reserve on the two backing sectors. The bounds include motion between 0.1° samples using the area swept by the fork perimeter and midpoint and trapezoid bounds on each boundary integral.
+
+On the loaded flank, any additional compressive nose load can be balanced by adding a solution on the two flats alone, preserving the end reaction. This assumes normal contact with all side reactions at collar mid-height. The 145 sampled poses from first touch to jumper crest require 0.03824–0.07068 flat friction and another 1.69455–2.05172 mm of staff torque per unit nose force. Between poses the possible supporting vertices stay over 0.0065 mm inside the same transfer flank. Opposite signs of the two gap derivatives give a continuous contact, and the flat friction requirement stays below 0.071. The nose load can fall to zero at release. With the finger held, the gap to that supporting plane opens at over 0.8245 mm per radian of forward transfer rotation and all faces protruding beyond it stay more than 0.0375 mm away throughout the rest of the step.
+
+Forcing a residual inward backing shear at zero nose load eventually defeats this construction. At the sampled angles the limit is 0.6063–0.7071 of total fork friction. Both flats saturate outward as the end unloads. The ratio describes an imposed shear at rest. The backing is free to carry less. The GLB still has axial gaps. These conditional force balances establish neither spring preload, available drive torque, engagement phase nor a dynamic handoff at the crest.
+
+## Can the transfer push an extended pickup inward?
+
+[Hold the sweep at −5°](evidence/pickup_retract.py) and give the collar the full +0.02498594 model mm extension. At the displayed stopped counter angle, a transfer vertex would already lie at least 0.00327 model mm inside the nose, even allowing the transfer its angular backlash and the collar 0.10° of yaw. A physically timed counter could have advanced farther before Stop.
+
+Allow a different starting counter angle. Approach from a clear transfer position in each reset direction. At first touch, the minute 16 transfer turns clockwise and applies a positive moment to the pickup. The minute 6 transfer turns counterclockwise and applies a negative moment. Check the sign at both limits of the collar's angular play, then use the corresponding pair of staff corners. The minute 16 counter position lies within its reset arc. The minute 6 contact requires the counter to begin 0.201° beyond the displayed stop.
+
+| Reset     | Pickup angle | Nose moment arm, model mm | Flat friction needed to hold without fork shear |
+| --------- | -----------: | ------------------------: | ----------------------------------------------: |
+| Minute 16 |    −4.90484° |                  +1.87599 |                                         0.05437 |
+| Minute 6  |    −5.09516° |                  −1.88930 |                                         0.05316 |
+
+With flat friction 0.10 **both starts self-lock in this trial**. For pure inward slip, friction on the flats, fork and backing points outward. Balance both forces and the moment about the staff under one unit of axial compression. At fork friction 0.20 and backing friction 0 or 0.02, the equations require a tensile tooth force in either direction. The tooth can only push.
+
+Lower the flat coefficient and keep backing friction 0.02. These are required nose forces divided by the axial load, assuming the stationary sweep and purely radial motion. Each cell gives the entry value and the highest sampled value.
+
+| Reset     | Flat friction 0.04 | Flat friction 0.05 |
+| --------- | -----------------: | -----------------: |
+| Minute 16 |      1.389 / 1.434 |      4.509 / 4.996 |
+| Minute 6  |      1.652 / 1.717 |      6.948 / 8.126 |
+
+At minute 16, one staff reaction turns tensile between slides −0.018343 and −0.018422 model mm. A different contact or motion would be needed before the limiting corner at −0.018699. At minute 6 both reactions stay compressive through the last approach sample. The first corner permits withdrawal to −0.01865895, within 0.00000006 of the all-angle tangency at −0.01865900. That difference is comparable to rounding of the exported teeth. It leaves no demonstrated positive margin. These calculations establish neither the available hammer force nor a passive return.
+
+## Can the lower coefficients also carry the forward load?
+
+[Check all 145 incoming stations](evidence/pickup_capacity.py) at the lower flat coefficients. Use the same unit compression and fork coefficient of 0.20. The reported load is the largest constant nose normal that can be supported at every sampled station with the stated shear. Apply the shear at the backing pressure centre. During outward slip the backing opposes outward motion. At rest the shear can have either sign. The rightmost column allows the backing to oppose inward motion.
+
+| Flat coefficient | Arrives with backing coefficient 0.02 | Inward shear 0.02 | No shear | Outward shear 0.02 |
+| ---------------: | ------------------------------------: | ----------------: | -------: | -----------------: |
+|             0.04 |                              322.514° |             0.274 |    0.346 |              0.417 |
+|             0.05 |                              323.446° |             0.434 |    0.541 |              0.648 |
+
+For each flat coefficient μ let x and y be the positive extents of the two seated contact points in the slot frame. Dot the wrench (force X, force Y, moment) with (1, −μ²y/x, −μ/x). This vanishes on both limiting outward friction rays. It is nonpositive on the other rays and negative on the inward end reaction. Every negative projection of the nose load then gives an upper bound. The tightest occurs at 358.352°. Check it by solving for three nonnegative contact forces at zero load and the common limit, then increasing the load by 0.00001 to violate the bound at that station. Intermediate loads follow by linear interpolation. Side forces are still applied at mid-height. These sampled limits allow a different contact force at each station. They do not bound every possible time-varying load.
+
+The two lower coefficients allow extension and a finite forward load. Reset may require several times that force. The hammer and going train are different actuators, so the ratios alone cannot exclude either case. A stiff enough hammer would still need to negotiate the change in contact and the clearance at the corner.
+
+## Discriminating evidence
+
+Track the collar and web relative to the heart through a reset in each direction, the first subsequent turn and a stop before contact. Measure the time and direction of any radial motion while the staff is stationary. An outward return in that interval needs a source beyond the rotating fork calculation. A side view of the leaf, web and upper bearing under load, free and installed leaf heights, torque versus angle and a close view of the counter jumper would test the assumptions about thrust, drive and release. Repeat across beat phases and record the coupling at engagement. A single frame of an extended collar cannot resolve these alternatives.
+
+Run from the repository root with the assembly dependencies installed.
+
+```sh
+python scripts/moonwatch/evidence/pickup_sliding.py
+python scripts/moonwatch/evidence/pickup_extended.py
+python scripts/moonwatch/evidence/pickup_retract.py
+python scripts/moonwatch/evidence/pickup_capacity.py
+```

@@ -258,3 +258,7 @@ These results give sampled paths and a local force balance. They leave the trans
 ```sh
 python scripts/moonwatch/evidence/pickup_flanks.py
 ```
+
+## What happens to the radial position on the next turn?
+
+A [sliding and reset trial](PICKUP-RETURN.md) gives conditional outward motion from a fully withdrawn collar under the existing fork. It also tests continuous flank contact, release, the loaded force limit and the risk of locking up on either reset approach. The free measurements needed to select a starting space, pressure and coefficients remain open.
