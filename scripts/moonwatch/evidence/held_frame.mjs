@@ -14,11 +14,19 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   const files = new Map();
-  for (const name of ["mechanism", "finishes", "parts", "viewer"]) {
+  // These module URLs belong to the intercepted page. Pass the same routes
+  // to the browser that serve the stripped TypeScript below.
+  const modules = {
+    mechanism: "/mechanism",
+    finishes: "/finishes",
+    parts: "/parts",
+    viewer: "/viewer",
+  };
+  for (const [name, url] of Object.entries(modules)) {
     const file =
       (name === "viewer" && process.argv[2]) ||
       "src/features/moonwatch/" + name + ".ts";
-    files.set("/" + name, stripTypeScriptTypes(await readFile(file, "utf8")));
+    files.set(url, stripTypeScriptTypes(await readFile(file, "utf8")));
   }
   await page.route("**/*", async (route) => {
     const path = new URL(route.request().url()).pathname;
@@ -43,11 +51,11 @@ try {
   });
   await page.goto("https://moonwatch.test/");
   page.on("pageerror", (e) => console.error(e));
-  const results = await page.evaluate(async () => {
-    const { mount } = await import("/viewer");
-    const { initialView } = await import("/parts");
+  const results = await page.evaluate(async (urls) => {
+    const { mount } = await import(urls.viewer);
+    const { initialView } = await import(urls.parts);
     const { advance, initialClock, pose, push, selectCrown, tau } =
-      await import("/mechanism");
+      await import(urls.mechanism);
     const { Scene } = await import("three");
     const clock = initialClock();
     push(clock, "toggle", 54);
@@ -99,7 +107,7 @@ try {
     const frames = [60000, 60020, 60040, 60080, 60120].map(sample);
     model.destroy();
     return frames;
-  });
+  }, modules);
   console.table(results);
   assert(results[0].expected > 0.8 && results[0].expected < 0.82);
   for (const r of results) {
