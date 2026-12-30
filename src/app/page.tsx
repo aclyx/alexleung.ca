@@ -112,6 +112,12 @@ export default function Page() {
               ))}
             </div>
           </FragmentDetails>
+          <DirectoryLink
+            href="#photos"
+            name="Photos"
+            icon="photos"
+            detail="Portraits and trips"
+          />
           <DirectoryLink href="/now/" name="Now" icon="now" detail={updated} />
           <DirectoryLink
             href="/contact/"
