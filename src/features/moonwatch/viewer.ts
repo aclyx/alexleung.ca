@@ -1997,6 +1997,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
   let lastArm = -1;
   let lastHammer = 0;
   let lastPause = false,
+    lastMinuteCarry = -1,
     lastRelease = -1;
   function draw(v: View, c: Clock, now: number) {
     // A below-the-fold control can change a cutaway while the canvas is
@@ -2014,6 +2015,8 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       !transition &&
       (c.paused || c.setting) &&
       c.releases === lastRelease &&
+      // The jumper can finish a step after the crown stops the train.
+      c.minuteCarry === lastMinuteCarry &&
       c.stroke === lastStroke &&
       c.turns === lastTurns &&
       c.offset === lastOffset &&
@@ -2028,6 +2031,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
     const opening = animateCamera(now);
     if (
       lastStroke !== c.stroke ||
+      lastMinuteCarry !== c.minuteCarry ||
       lastTurns !== c.turns ||
       lastLift !== c.lift ||
       lastOffset !== c.offset
@@ -2263,6 +2267,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       shadowDirty = true;
     lastArm = c.engaged;
     lastHammer = c.hammer;
+    lastMinuteCarry = c.minuteCarry;
     lastRelease = c.releases;
     lastPause = c.paused || c.setting;
     if (shadowDirty && !v.study && !v.dial && !v.spread && !scales.visible) {

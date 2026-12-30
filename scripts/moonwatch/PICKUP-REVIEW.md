@@ -115,6 +115,16 @@ Allow the jumper to use the remaining fraction of that illustrative beat after t
 
 [Check the exported nose and transfer](evidence/pickup_seat.py) with the staff held at 62 positions partway through the last release. In 4,030 samples through the remaining step, their separation spans 0.000457–0.152208 model mm without sliding the finger. Four starts still lie within 0.0006 of the loaded flank. Every later sample at those stops opens a larger gap. This verifies clearance along the prescribed path. The missing radial reaction at 035 is still required for the initial lift.
 
+### Does the rendered hand follow the released jumper?
+
+After #456 the model could complete the step during a crown pull while the viewer reused the last frame. The escape count, crown position, pusher stroke and clutch were all stationary. The [WebGL check](evidence/held_frame.mjs) holds the camera and view object fixed and reads the minute hand and counter from the scene after each screen render. With 360 releases throughout, both used to stay at 0.814436 pitch. Including the spring's remaining travel in the redraw decision gives 0.894198 at 20 ms, 0.957028 at 40 ms and 1 at 80 ms. At 120 ms the seated frame is reused. The independent visual test uses the same clock for both viewers.
+
+Run after `yarn moonwatch:pack` with Playwright Chromium or set `CHROMIUM_PATH` to the local executable. Pass the previous `viewer.ts` as an optional argument to reproduce the stale hand.
+
+```sh
+node scripts/moonwatch/evidence/held_frame.mjs
+```
+
 ## A stationary runner between beats
 
 A fractional clutch entry exposes the same interruption during ordinary running. Start at 54 ms with the balance running. At 60 s the finger locks at 359.573031° and the minute counter is already past the crest. In #454, pulling the crown to reach full travel at precisely that lock allowed the counter to finish. Leaving the crown alone held the counter at 0.814436 pitch for the full 160 ms lock. The same finger position cannot account for the two different outcomes. At that position the outgoing transfer tooth is already 0.114434 model mm clear of the finger.
