@@ -101,7 +101,7 @@ def check(scene):
     assert 1.204 < aspect < 1.207 and 1.557 < bound < 1.560
     cannon = group("cannon")
     aspect, bound = profile(cannon, 2)
-    assert 1.081 < aspect < 1.084 and 1.341 < bound < 1.344
+    assert 1.691 < aspect < 1.694 and 1.891 < bound < 1.894
     (teeth,) = (m for m in solids(scene, "cannon") if m.extents[0] > 2)
     np.testing.assert_allclose(teeth.bounds[:, 2], [-2.29, -1.884], atol=2e-6, rtol=0)
 
@@ -123,10 +123,10 @@ def check(scene):
 
     hour = group("hourWheel")
     minute = group("minute")
-    for z, expected in [(-2.61, 0.658), (-3.10, 0.578), (-3.55, 0.650), (-4.23, 0.535)]:
+    for z, expected in [(-2.61, 0.658), (-3.50, 0.578), (-4.55, 0.650), (-5.58, 0.535)]:
         radius = radii(cannon, z)[1]
         assert abs(radius - expected) < 2e-6, (z, radius)
-        sleeve = minute if z < -4 else hour
+        sleeve = minute if z < -5.35 else hour
         play = radii(sleeve, z)[0] - radius
         print(f"Tube radius and radial play at {z}", radius, play)
         if sleeve is minute:

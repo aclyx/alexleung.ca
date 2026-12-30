@@ -889,8 +889,8 @@ for (const z of [-3.16, -2.94, -2.71]) {
 // Resolve the steps independently on the exported solids. A thin
 // wire reaches both hands but misses most of the receiving surfaces.
 for (const [name, z, radius] of [
-  ["runner", -4.16, 0.097],
-  ["runner", -4.08, 0.133],
+  ["runner", -5.51, 0.097],
+  ["runner", -5.43, 0.133],
   ["runner", -2.52, 0.133],
   ["runner", -2.44, 0.21],
   ["runner", -0.45, 0.21],
@@ -911,8 +911,8 @@ for (const [name, z, radius] of [
 console.log("Stepped counter, runner and center arbor inside cannon pinion");
 // Measure the exposed pipe ends separately from the full tooth rings.
 // The service photograph gives proportions, not a scale in millimetres.
-const cannonTip = radialSpan("cannon", -4.13).outer;
-const hourLip = radialSpan("hourWheel", -3.88).outer;
+const cannonTip = radialSpan("cannon", -5.48).outer;
+const hourLip = radialSpan("hourWheel", -5.23).outer;
 const cannonRatio = cannonTip / radialSpan("cannon", -2.23).outer;
 const collarRatio = hourLip / radialSpan("hourWheel", -2.44).outer;
 assert(cannonRatio > 0.438 && cannonRatio < 0.538, "Cannon end width");
@@ -920,12 +920,12 @@ assert(collarRatio > 0.326 && collarRatio < 0.359, "Hour collar width");
 // Bracket each of the three DTK 5 shoulders on the exported body.
 // A passing lip ratio alone cannot distinguish the two short bands.
 for (const [z, radius] of [
-  [-4.07, 0.535],
-  [-4.03, 0.65],
-  [-3.28, 0.65],
-  [-3.24, 0.578],
-  [-2.78, 0.578],
-  [-2.74, 0.658],
+  [-5.255, 0.535],
+  [-5.215, 0.65],
+  [-3.96, 0.65],
+  [-3.92, 0.578],
+  [-3.094, 0.578],
+  [-3.054, 0.658],
 ]) {
   nearSurface(radialSpan("cannon", z).outer, radius, "Cannon band at " + z);
 }
@@ -946,7 +946,7 @@ for (const [name, radius] of [
   const body = scene.getObjectByName(name);
   for (let i = 0; i < 180; i++) {
     const a = (Math.PI * i) / 90;
-    pass.ray.origin.set(Math.cos(a) * radius, Math.sin(a) * radius, -5);
+    pass.ray.origin.set(Math.cos(a) * radius, Math.sin(a) * radius, -6.5);
     assert.equal(pass.intersectObject(body, true).length, 0, name + " passage");
   }
 }
@@ -2953,8 +2953,8 @@ for (const [name, length, tail] of [
 // Check the exported tips separately from the inlays. Both silhouettes
 // include their bevels, and the minute insert also follows the blade bend.
 for (const [name, tip, halfWidth, endZ] of [
-  ["hour", 9.627919, 0.198895, -4.065],
-  ["minute", 14.184493, 0.168518, -4.205882],
+  ["hour", 9.627919, 0.198895, -5.415],
+  ["minute", 14.184493, 0.168518, -5.555882],
 ]) {
   const hand = scene.getObjectByName(name);
   const span = (finish) =>
@@ -3041,6 +3041,25 @@ for (const [id, drop] of [
     assert(gap > 0);
   }
 }
+// The long pipes raise all three hands into the curved crystal.
+// Compare complete radial envelopes, including both bent ends,
+// bezels and inserts. Cover all rotation angles, even reversals.
+const glass = radialBands("frontGlass");
+for (const [id, bands] of Object.entries(profiles)) {
+  const gap = Math.min(
+    ...bands.flatMap((band, k) => band.min.z - glass[k].max.z)
+  );
+  console.log("Glass to rotating", id, gap.toFixed(4));
+  assert(Number.isFinite(gap) && gap > 0, id + " inside front sapphire");
+}
+for (const target of ["second", "minutes", "hours", "dial"]) {
+  assert(bounds(target).min.z - bounds("hour").max.z > 0);
+}
+nearSurface(
+  bounds("second").min.z - bounds("sweep").min.z,
+  2.098,
+  "Center cap above registers"
+);
 // Check the visible register discs independently of the smaller center
 // pins and the sockets underneath. Aim at facet midpoints of the 28-sided
 // rim, 0.0001 mm inside each end of the bevel.
@@ -3136,7 +3155,7 @@ for (const [id, drive, radius] of [
   assert(smallest > 0 && largest < 0.0023, id + " loose fit");
   console.log("Hand socket", id, drive, overlap, smallest, largest);
 }
-// The hour socket descends below the highest register cap. Only compare
+// Also test the hour hand independently of central socket depth. Compare
 // axial limits where their full swept radial envelopes also overlap.
 for (const id of ["hours", "minutes", "second"]) {
   const hand = scene.getObjectByName(id);

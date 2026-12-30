@@ -85,6 +85,7 @@ import {
   add,
   bar,
   bearing,
+  centerHandRise,
   cockMount,
   disc,
   fitting,
@@ -1656,8 +1657,18 @@ function wheels() {
     // DTK 19. Step down near three quarters of the distance from
     // the upper pivot, then again to the existing hand socket.
     ring(0, 0, -2.48, 0.21, 0, 4.663, "polish", 0.009, 64);
-    ring(0, 0, -4.104, 0.133, 0, 1.644, "polish", 0.006, 64);
-    disc(0, 0, -4.437, 0.097, 0.351, "polish", 0.004);
+    ring(
+      0,
+      0,
+      -4.104 - centerHandRise,
+      0.133,
+      0,
+      1.644 + centerHandRise,
+      "polish",
+      0.006,
+      64
+    );
+    disc(0, 0, -4.437 - centerHandRise, 0.097, 0.351, "polish", 0.004);
   });
 
   part("counter", 2, p.counter);

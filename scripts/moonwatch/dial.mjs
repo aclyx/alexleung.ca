@@ -17,6 +17,7 @@ import {
 import {
   add,
   cannonProfile,
+  centerHandRise,
   disc,
   omegaMark,
   part,
@@ -130,14 +131,14 @@ export function dial() {
     disc(0, 0, -3.899, 0.092, 0.018, "dark");
   }
   for (const [id, z] of [
-    ["hour", -4.065],
-    ["minute", -4.298],
+    ["hour", -4.065 - centerHandRise],
+    ["minute", -4.298 - centerHandRise],
   ]) {
     const profile = handProfile(id);
     const l = Math.max(...profile.map(([, y]) => y));
     const w = Math.max(...profile.map(([x]) => x));
     part(id, -3.45, [0, 0], 0, "dial");
-    // The forward band of the cannon projects inside the hour hub.
+    // The forward band sets the through clearance of the hour hub.
     // Keep even the bevel of the blade root outside its through hole.
     const hourEye = cannonProfile.forward + 0.02;
     const root = id === "hour" ? (hourEye + 0.01) / u : 8;
@@ -166,7 +167,17 @@ export function dial() {
     );
     if (id === "hour") {
       ring(0, 0, z - 0.04, 1.44, hourEye, 0.157, "rhodium", 0.045, 96);
-      ring(0, 0, -3.97, 1.19, 1.0975, 0.11, "steel", 0.005, 192);
+      ring(
+        0,
+        0,
+        -3.97 - centerHandRise,
+        1.19,
+        1.0975,
+        0.11,
+        "steel",
+        0.005,
+        192
+      );
     } else {
       // Seat the longer cannon inside the minute hub. Preserve the
       // visible top, outside bevel, central opening and blade height.
@@ -182,7 +193,7 @@ export function dial() {
           [0.595, -4.287],
           [0.127, -4.287],
           [0.127, -4.338],
-        ].map(([r, h]) => new Vector2(r, h)),
+        ].map(([r, h]) => new Vector2(r, h - centerHandRise)),
         39
       );
       // Match the turned annuli on the other hands. Smooth lathe
@@ -198,14 +209,24 @@ export function dial() {
         else normal.setXYZ(i, -Math.sin(a), 0, -Math.cos(a));
       }
       add(cap.rotateX(Math.PI / 2), "rhodium");
-      ring(0, 0, -4.292, 0.62, 0.5355, 0.163, "steel", 0.005, 192);
+      ring(
+        0,
+        0,
+        -4.292 - centerHandRise,
+        0.62,
+        0.5355,
+        0.163,
+        "steel",
+        0.005,
+        192
+      );
     }
   }
   part("sweep", -3.45, [0, 0], 0, "dial");
   // In the catalogue image the chronograph is stopped near 37 s.
   // The lume sits on the long pointer. A narrow needle continues beyond
   // it to the seconds track. The short opposite end is solid metal.
-  hand(handProfile("sweep"), -4.54, 0.09, "rhodium", "sweep");
+  hand(handProfile("sweep"), -4.54 - centerHandRise, 0.09, "rhodium", "sweep");
   hand(
     [
       [0, 116],
@@ -213,15 +234,15 @@ export function dial() {
       [0, 145],
       [-4.82, 122],
     ],
-    -4.559,
+    -4.559 - centerHandRise,
     0.019,
     "lume"
   );
-  ring(0, 0, -4.468, 0.16, 0.0975, 0.096, "steel", 0.005, 120);
-  disc(0, 0, -4.585, 0.67, 0.13, "polish");
-  disc(0, 0, -4.62, 0.39, 0.038, "steel");
-  disc(0, 0, -4.638, 0.242, 0.025, "chrome");
-  disc(0, 0, -4.647, 0.09, 0.012, "dark");
+  ring(0, 0, -4.468 - centerHandRise, 0.16, 0.0975, 0.096, "steel", 0.005, 120);
+  disc(0, 0, -4.585 - centerHandRise, 0.67, 0.13, "polish");
+  disc(0, 0, -4.62 - centerHandRise, 0.39, 0.038, "steel");
+  disc(0, 0, -4.638 - centerHandRise, 0.242, 0.025, "chrome");
+  disc(0, 0, -4.647 - centerHandRise, 0.09, 0.012, "dark");
 }
 // The 3861 oblique comparison in WebChronos 66767/2 shows both long
 // pointers turning down. These drops are estimates for the steel .004.

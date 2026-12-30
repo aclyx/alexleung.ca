@@ -36,11 +36,27 @@ def check(scene):
         gap = distance(cannon, body(receiver))
         assert minimum < play <= gap + 1e-6, (name, play, gap)
         print("058 inside", name, "guaranteed radial gap and rest gap", play, gap)
-        # For the hand this also catches a blade root protruding into
-        # the aperture. Test the actual joined solids in both directions.
-        for sign in (-1, 1):
-            shifted = receiver.copy().apply_translation([sign * (gap + 0.002), 0, 0])
-            assert distance(cannon, body(shifted)) <= 0, name
+        # The wider band now ends below the hour hub. At rest the
+        # closest surfaces meet diagonally. Test the radial limit on
+        # the lip and repeat on the wider band with the hub centred
+        # over it. Keep the two-sided 0.002 overtravel in each case.
+        tests = [(receiver, play)]
+        if name == "hour":
+            (lip,) = [
+                m for m in solids(scene, "cannon") if abs(m.extents[0] - 1.07) < 2e-6
+            ]
+            hole = through_radius(receiver, np.zeros(2))
+            offset = front.bounds[:, 2].mean() - receiver.bounds[:, 2].mean()
+            tests = [
+                (receiver, hole - radii(lip, np.zeros(2)).max()),
+                (receiver.copy().apply_translation([0, 0, offset]), play),
+            ]
+            assert 0.090 < gap < 0.091
+        for part, limit in tests:
+            for sign in (-1, 1):
+                for delta in (-0.002, 0.002):
+                    shifted = part.copy().apply_translation([sign * (limit + delta), 0, 0])
+                    assert (distance(cannon, body(shifted)) <= 0) == (delta > 0), name
 
     # Pipe and cap. The small 0.0005 hand clearance is radial. Measure
     # the axial ceiling independently on a ray through the end annulus.
