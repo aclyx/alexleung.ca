@@ -53,3 +53,44 @@ git show 570a002:public/assets/moonwatch/movement.glb >/tmp/earlier.glb
 python scripts/moonwatch/evidence/runner_thrust.py --prior /tmp/earlier.glb
 python scripts/moonwatch/evidence/runner_thrust.py
 ```
+
+### Does the upper shoulder protrude past the fine rim?
+
+![Held-out silhouette rows on the original service image with the earlier and revised runner projections](evidence/3861-review/runner-silhouette.png)
+
+[Measure the loose runner in DTK 19](evidence/runner_silhouette.py) with the long staff pointing right. Use the same 144 registrations as the visibility check. Hold out eight rows at offsets ±7, ±8, ±9 and ±10 px from the staff in the 800 × 450 coordinate frame. They avoid the slender pivot. Sample the original 1080 × 607 JPEG. Apply the rim's gray cutoff to the first dark edge on each row. Compare with the first projected edge of the actual web, rib, raised ring, staff and heart. Repeat with the staff and heart centered and turned by ±2.42° relative to the rim.
+
+| Depth assigned to rear rim | Median RMS before | Median RMS after | Improved pairs |
+| -------------------------- | ----------------: | ---------------: | -------------: |
+| Z 2.780, tooth plate       |          3.278 px |         1.303 px |      432 / 432 |
+| Z 2.820, raised ring       |          1.720 px |         0.774 px |      360 / 432 |
+
+The old shoulder often extended into the bright field beyond the rim. The 72 exceptions in the second trial favor the old silhouette by at most 0.306 px. They use the 0.102 mm web thickness and the lightest two cutoffs. These are correlated tests of one outer contour. Lowering the shoulder improves the typical fit, but once the rim sets the edge, further changes can be invisible. The image cannot establish exact height, endshake or the jewel profile.
+
+```sh
+git show c2c71b7:public/assets/moonwatch/movement.glb > /tmp/runner-before.glb
+python scripts/moonwatch/evidence/runner_silhouette.py /tmp/ref-042.jpg --before /tmp/runner-before.glb
+```
+
+### Can the coupling clear the raised runner by leaning?
+
+[Use the restart pose](evidence/coupling_lean.py). Displace the coupling 0.039 down and raise the web 0.042. Both retain 0.001 before the parallel stops. Turning the runner by half a tooth at fixed coupling now causes interference. Restore the original phase. Lean the coupling's upper pivot toward the runner by 0.008 rad (0.46°) about Z 2.596 while raising its centre by a further 0.00256. On each of 48 equal intervals subtract the longest possible vertex arc and translation from the midpoint clearance. At least 0.000309 remains to the drive and 0.000785 to the carrier throughout the lean. The web and seven other nearby groups clear too.
+
+At the end a forced half-pitch now clears by 0.003843. Even allowing every runner angle, a point on the tilted wheel that could reach the web must project at least the centre spacing minus the web radius toward the runner. At that distance the tilted top plane is below Z 2.716157, leaving **at least 0.003840 mm** below the web. The underlying rib and backing are too short to reach. This is a local counterexample, starting with the parts displaced. The calculation neither predicts the wheel moving there under load nor proves the full path to that starting position.
+
+A side-on movie of 023 under reversing loads and measurements of both journals, endshake and tooth heights are needed. The visible hub is insufficient to justify a tighter bearing or a thicker wheel.
+
+```sh
+python scripts/moonwatch/evidence/coupling_lean.py
+```
+
+### What is visible above the coupling?
+
+[At 06:18](https://www.bilibili.com/video/BV1dUZ4B2EYr/?t=378), [fit separate ellipses](evidence/coupling_parallax.py) to 25–28 exposed gold tooth tips and the dark surround of the jewel. Three color cuts on the wheel and four gray cuts on the surround give 12.33–12.86 px between centers along the wheel's projected axis. Scaled orthography at the modeled tip radius gives a surround radius of 0.604–0.646 mm and a height difference of 0.810–0.842 mm. The outer setting radius is 0.608 mm. The range from either wheel face to the top of the setting or stone is 0.616–0.852 mm.
+
+This is a broad consistency check on one image. The exact reflecting edges and depth of the tooth tips are uncertain. The oiler obscures the pivot and the assembly hides both shoulders. These observations cannot establish the 0.040 mm clearances.
+
+```sh
+pdfimages -j "$AUDIT" /tmp/ref
+python scripts/moonwatch/evidence/coupling_parallax.py /tmp/ref-036.jpg
+```
