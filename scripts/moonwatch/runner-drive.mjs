@@ -28,3 +28,53 @@ export function recorderBore(radius, rotation = 0) {
     })
   );
 }
+
+// Paired highlights in the open sector track the runner in two views.
+// Infer one flat behind the heart and tangent returns to the unobserved
+// circular back. The height, staff seat and web contact are unchanged.
+// See PICKUP-SEAT for the registration and its limits.
+export const backingPosts = [
+  [1.47, 0.27],
+  [1.23, -1.08],
+  [-1.39, -0.94],
+];
+
+export function faceBacking(geometry) {
+  const [, b, c] = backingPosts.map(([x, y]) => new Vector2(x, y));
+  const t = c.clone().sub(b).normalize();
+  const n = new Vector2(-t.y, t.x);
+  const face = n.dot(b) + 0.5;
+  const halfSpan = 1.4;
+  const corner = Math.atan2(halfSpan, face);
+  const tangent = corner + Math.acos(1.791 / Math.hypot(halfSpan, face));
+  const { position, normal } = geometry.attributes;
+  const step = (2 * Math.PI) / geometry.parameters.segments;
+  const axis = Math.atan2(n.y, n.x);
+  for (let i = 0; i < position.count; ++i) {
+    const x = position.getX(i),
+      y = position.getY(i);
+    const r = Math.hypot(x, y);
+    if (r < 1.7) continue; // hub and central bore
+    const a = Math.atan2(-x * t.x - y * t.y, x * n.x + y * n.y);
+    if (Math.abs(a) >= tangent) continue;
+    // Put a station on each corner. Offset the bevels and inner steel
+    // edge along the face normal to preserve their section throughout.
+    const angle =
+      Math.abs(Math.abs(a) - corner) < step / 2 ? Math.sign(a) * corner : a;
+    const flat = Math.abs(angle) <= corner;
+    const direction = flat ? 0 : Math.sign(a) * tangent;
+    const reach = (flat ? face + r - 1.791 : r) / Math.cos(angle - direction);
+    position.setXY(
+      i,
+      reach * Math.cos(axis + angle),
+      reach * Math.sin(axis + angle)
+    );
+    const radial = (x * normal.getX(i) + y * normal.getY(i)) / r;
+    normal.setXY(
+      i,
+      radial * Math.cos(axis + direction),
+      radial * Math.sin(axis + direction)
+    );
+  }
+  return geometry;
+}

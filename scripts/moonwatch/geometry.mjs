@@ -270,7 +270,7 @@ export function ring(
   add(turned(outer, inner, h, edge, segments), finish, x, y, z, angle);
 }
 
-function turned(
+export function turned(
   outer,
   inner,
   h,

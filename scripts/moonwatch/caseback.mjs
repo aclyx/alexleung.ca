@@ -105,9 +105,15 @@ import {
   slabGeometry,
   slottedHead,
   contact as tagMesh,
+  turned,
   wheelWindows,
 } from "./geometry.mjs";
-import { recorderBore, runnerProfile } from "./runner-drive.mjs";
+import {
+  backingPosts,
+  faceBacking,
+  recorderBore,
+  runnerProfile,
+} from "./runner-drive.mjs";
 import {
   boltMouth,
   bridgeBlank,
@@ -1613,13 +1619,15 @@ function wheels() {
     ].map(([r, z]) => new Vector2(r, z)),
     80
   );
-  add(backing.rotateX(Math.PI / 2), "silver");
-  ring(0, 0, 2.496, 1.791, 1.721, 0.044, "steel");
-  for (const [u, v] of [
-    [1.47, 0.27],
-    [1.23, -1.08],
-    [-1.39, -0.94],
-  ]) {
+  add(faceBacking(backing.rotateX(Math.PI / 2)), "silver");
+  add(
+    faceBacking(turned(1.791, 1.721, 0.044, 0.045, 80)),
+    "steel",
+    0,
+    0,
+    2.496
+  );
+  for (const [u, v] of backingPosts) {
     disc(u, v, 2.494, 0.399, 0.054, "dark");
     disc(u, v, 2.548, 0.319, 0.012, "polish");
   }

@@ -8,6 +8,38 @@ The [loaded pickup review](PICKUP-REVIEW.md) tests slide travel, rephasing and t
 
 [DTK 19](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/76/02/j/o1080060715760513400.jpg) shows the thin rim, stepped center and long shaft obliquely. Orient the long shaft horizontally to the right. With the port, near wall and rib provisionally identified, the simulated pickup projects above the shaft while the extra gray shoulder projects below it. The [forked friction spring](REVISION-39.md) points toward this axis in another service. Its loaded position here is inferred. Neither view resolves the pickup's shape, fastening, preload or release on reset. Both views come from one service.
 
+## Two bright edges below the heart
+
+In the [upright caseback](https://github.com/nmkr321/watchwireco/blob/af83392462460f79659637b1e5cdc50e8784a26b/watch-wire-engine/library/img/speedmaster-310/06.png), look through the large opening on either side of the heart tip. Two short, bright edges line up parallel to the two modeled posts in that opening. They also appear [at 07:01 in the second service](https://www.bilibili.com/video/BV1dUZ4B2EYr/?t=421), with the upper bridge off.
+
+![The former circular outline crosses each streak at an angle. A flat edge on the revised runner follows the measured points in both views.](evidence/pickup-facets.png)
+
+[Register the two images](evidence/pickup_facets.py) on the toothed rim and round port alone. The runner changes orientation by 48.3–49.2° between image frames. The estimated camera rotation using the fixed runner and transfer axes is −168°. The highlights follow the runner. With the same nominal registration, both outer sample points project at least 0.14 model mm outside the heart, 0.29 outside the brass web and 1.28 outside the modeled pickup. The heart and pickup checks allow ±2.5° in 0.1° steps with the pickup centered.
+
+Use pixel centers and count from (0, 0) at upper left. In the native 1600 × 2000 image, take X 772–779 at Y 1021 and X 827–833 at Y 1019. Each pixel is the local red maximum within two rows. Fit a line parallel to the post centers and a circle centered on the runner. Each gets one fitted distance. Hold both fixed in the 891 × 501 service frame. At each of the 15 projected positions, find peak red across ±4 upright pixels, wide enough to include both predictions. Vary the port thresholds and the upright tilt correction. Across 24 registrations the line gives **0.011–0.027 mm RMS** error against **0.046–0.052 mm** for the circle. The upright fit places the line 0.495–0.506 mm beyond the post centers, with a median of 0.501.
+
+Use a 0.500 mm offset for the steel rim. Carry the same flat into the silver backing, keeping its outer edge 0.004 mm inside the rim. The straight span of 2.80 mm, tangent returns to the retained arcs and continuity behind the heart are inferred. The two highlights could mark bevels or different surfaces. The photos do not establish depth, flexure or attachment to the pickup.
+
+### Check against the exported surfaces
+
+Project the actual triangles and measure the shortest distance from each sampled point to the outer boundary. The combined outline includes both parts, the three pads and caps, and the rib. The nominal comparison uses port thresholds 35 and 120, a face-on upright view, a rectified service frame and scale from the port center distance.
+
+| RMS distance in model mm | Upright before | Upright after | Service before | Service after |
+| ------------------------ | -------------: | ------------: | -------------: | ------------: |
+| Silver backing           |         0.0714 |        0.0062 |         0.0751 |        0.0144 |
+| Steel rim                |         0.0699 |        0.0074 |         0.0734 |        0.0134 |
+| Combined outline         |         0.0646 |        0.0074 |         0.0682 |        0.0134 |
+
+Repeat with a second scale from the fine-tooth contrast radius. All three outlines improve in both images across the 48 combinations. The highest combined error drops from 0.1095 to 0.0452 mm upright and from 0.1100 to 0.0540 mm in the service frame. These are sensitivity checks on two images. The samples and registrations are correlated. Reflections, compression, parallax below the web and possible retouching of the caseback limit the interpretation. The projection assumes a common plane.
+
+The [script](evidence/pickup_facets.py) verifies the two image hashes. With the previous GLB as the positional model argument it fails the centered-ring regression. With that file supplied via `--before` it checks both exports at identical registrations.
+
+```sh
+pdfimages -j "$AUDIT" /tmp/ref
+git show 337942d:public/assets/moonwatch/movement.glb > /tmp/runner-before.glb
+python scripts/moonwatch/evidence/pickup_facets.py /path/to/06.png /tmp/ref-040.jpg --before /tmp/runner-before.glb
+```
+
 ## One possible drive interface
 
 The previous web and backing were solid through the staff. They intersected it even when the display applied a different angle to the fine teeth. Below them, the pickup could rotate freely around a circular staff through a complete turn. The new model cuts two flats into the existing staff. They run parallel to the pickup bar. The web fits over the staff with enough angular room for the model's tooth alignment correction. The pierced backing now has a raised center seated against the web. The pickup collar fits the same flats more closely, with room to slide radially along them. These are inferred surfaces in existing solids. There is no new pin, key or separate clutch.
