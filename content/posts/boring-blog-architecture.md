@@ -3,8 +3,6 @@ title: "Static Markdown Inside This Next.js Site"
 date: "2026-01-31"
 updated: "2026-10-12"
 excerpt: "I publish these notes the same way I ship code. Next.js builds the HTML from Markdown, and GitHub Pages serves it without a database or CMS."
-coverImage: "/assets/blog/boring-blog-architecture/cover.webp"
-coverAlt: "Illustration of Alex wearing headphones while working at a laptop under a desk lamp"
 tags:
   - "Next.js"
 ---

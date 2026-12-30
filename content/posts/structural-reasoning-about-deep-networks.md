@@ -3,8 +3,6 @@ title: "Structure and Optimization in Deep Networks"
 date: "2026-02-15"
 updated: "2026-10-25"
 excerpt: "Adding layers to a neural network can sometimes reduce the number of parameters it needs to represent the same function."
-coverImage: "/assets/blog/structural-reasoning-about-deep-networks/cover.webp"
-coverAlt: "Illustration of Alex studying neural network diagrams beside a lake"
 tags:
   - "Deep Learning"
   - "Book Notes"

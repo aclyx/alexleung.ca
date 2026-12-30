@@ -3,8 +3,6 @@ title: "An 11-Inch M3 iPad Air for Studying"
 date: "2026-03-05"
 updated: "2026-08-29"
 excerpt: "We picked last year’s iPad Air for reading and taking notes. When my wife needs a full computer, she can connect to one remotely."
-coverImage: "/assets/blog/ipad-air-m3-11-inch-first-impressions/cover.webp"
-coverAlt: "Illustration of Alex and his wife using an iPad and remote development setup at a desk"
 tags:
   - "Lifestyle"
 ---
