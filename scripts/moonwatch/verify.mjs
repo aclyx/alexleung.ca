@@ -917,16 +917,30 @@ const cannonRatio = cannonTip / radialSpan("cannon", -2.23).outer;
 const collarRatio = hourLip / radialSpan("hourWheel", -2.44).outer;
 assert(cannonRatio > 0.438 && cannonRatio < 0.538, "Cannon end width");
 assert(collarRatio > 0.326 && collarRatio < 0.359, "Hour collar width");
+// Bracket each of the three DTK 5 shoulders on the exported body.
+// A passing lip ratio alone cannot distinguish the two short bands.
+for (const [z, radius] of [
+  [-4.07, 0.535],
+  [-4.03, 0.65],
+  [-3.28, 0.65],
+  [-3.24, 0.578],
+  [-2.78, 0.578],
+  [-2.74, 0.658],
+]) {
+  nearSurface(radialSpan("cannon", z).outer, radius, "Cannon band at " + z);
+}
 
 // A static clearance at the neck can hide an assembly that cannot pass
 // over its own flared lip. Test the approach along the axis as well.
 const pass = new Raycaster(new Vector3(), new Vector3(0, 0, 1));
 for (const [name, radius] of [
   ["hourWheel", 0.602],
+  ["hourWheel", 0.663],
   ["dialSupport", hourLip + 0.02],
   ["subplate", hourLip + 0.02],
   ["dial", hourLip + 0.02],
   ["hour", cannonTip + 0.02],
+  ["hour", 0.66],
   ["minute", 0.105],
 ]) {
   const body = scene.getObjectByName(name);
@@ -937,7 +951,7 @@ for (const [name, radius] of [
   }
 }
 console.log(
-  "Hand stack, 1080 insertion rays, pipe ratios",
+  "Hand stack, 1440 insertion rays, pipe ratios",
   cannonRatio,
   collarRatio
 );
@@ -2150,6 +2164,35 @@ console.log("Exported pitch circles, model units");
 trainContact("barrel", "center", "gold", "silver", 86, 12, 0.21);
 trainContact("center", "third", "gold", "silver", 80, 10, 0.12);
 trainContact("third", "fourth", "brass", "silver", 75, 10, 0.15);
+// DTK 33. Probe both edges of each third-wheel spoke away from
+// the hub and tooth ring. A thinner web can still pass both mesh tests.
+{
+  const third = wheel("third", "brass", trainLevels.third, 75);
+  const web = scene
+    .getObjectByName("third")
+    .children.find((m) => m.material.name === "brass");
+  const ray = new Raycaster();
+  ray.ray.direction.set(0, 0, -1);
+  for (let i = 0; i < 5; i++) {
+    const angle = (2 * Math.PI * i) / 5;
+    const c = Math.cos(angle),
+      s = Math.sin(angle);
+    for (const radius of [0.51, 0.56, 0.61]) {
+      for (const offset of [-0.0751, -0.0749, 0, 0.0749, 0.0751]) {
+        ray.ray.origin.set(
+          third.center.x + third.outer * (radius * c - offset * s),
+          third.center.y + third.outer * (radius * s + offset * c),
+          third.base + 0.2
+        );
+        assert.equal(
+          ray.intersectObject(web, false).length > 0,
+          Math.abs(offset) < 0.075,
+          "Third wheel spoke " + i + " at " + [radius, offset]
+        );
+      }
+    }
+  }
+}
 trainContact("fourth", "intermediate", "gold", "steel", 60, 16, 0.15);
 contact(
   wheel("intermediate", "brass", trainLevels.intermediate, 78),
@@ -2840,7 +2883,7 @@ function envelope(mesh) {
 // Check the actual hands in the zero pose in reference photo pixels.
 for (const [name, length, tail] of [
   ["sweep", 205, 55],
-  ["minute", 204, 0],
+  ["minute", 196, 0],
   ["hour", 133, 0],
   ["minutes", 56, 9],
   ["hours", 56, 9],
@@ -2858,7 +2901,7 @@ for (const [name, length, tail] of [
 // include their bevels, and the minute insert also follows the blade bend.
 for (const [name, tip, halfWidth, endZ] of [
   ["hour", 9.627919, 0.198895, -4.065],
-  ["minute", 14.763106, 0.168518, -4.188396],
+  ["minute", 14.184493, 0.168518, -4.205882],
 ]) {
   const hand = scene.getObjectByName(name);
   const span = (finish) =>

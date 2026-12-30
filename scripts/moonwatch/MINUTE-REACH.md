@@ -1,0 +1,29 @@
+# 091 minute hand reach
+
+The 204-unit pointer now reaches **196 catalogue units** (14.18 model mm). The hub, blade width, terminal taper, bare-metal allowance and terminal drop are unchanged. The luminous insert and bend endpoint follow the new point. This is a photographic fit to the visible track, with several units of systematic uncertainty. It does not establish a factory dimension.
+
+| Source        | Fitted point, px | Local outer tick radius, px | Fraction reached | Reach via 203.7 printed radius | Via register axes |
+| ------------- | ---------------: | --------------------------: | ---------------: | -----------------------------: | ----------------: |
+| catalogue     |           194.84 |                      202.55 |           96.19% |                          196.0 |             195.3 |
+| Monochrome 04 |           405.12 |                      424.01 |           95.54% |                          194.6 |             198.0 |
+| old model     |                  |                             |          100.15% |                            204 |               204 |
+| refit         |                  |                             |           96.22% |                            196 |               196 |
+
+The point should appear near the inner ends of the short 197.2–203.7 ticks. The old point overshoots the fitted radius by 8.0 and 9.4 units on the printed scale. At 196 the residuals are 0.0 and +1.4. Relative to the register scales the residuals change from +8.7 and +6.0 to +0.7 and −2.0. The four estimates have median 195.64, but two estimates per image are correlated.
+
+## Independent measurement
+
+The axis comes from the boss and straight blade, independently of the marked point brackets. For each image, sample bilinear PIL L intensity on a rotated grid. Origin is the hand cap. Positive d runs toward the pointer, positive u runs clockwise across it. The image sampling scales are 1 and 2.01 pixels per grid step. The axes are −41.37° and −15.09° from image +x at (409.5, 483.6) and (1019.9, 998.4). Sample d in steps of 0.2 and u from −8 to 8 in steps of 0.02. These subpixel intervals interpolate the data without adding resolution.
+
+- Catalogue. A bright printed tick extends the apparent point. Fit the width between the first and last samples above 95 over d = 185.5 to 192.5. The straight-line zero of the width is 194.84. Thresholds 70 and 120 yield 195.33 and 194.36.
+- Monochrome. Adjacent white printing merges into the positive-u edge of the dark metal taper. At threshold 30, estimate the blade center as the mean of both edge midpoints for d = 191.5 to 193.3 (u = −0.57). Extrapolate only the uncontaminated negative-u edge from d = 191.5 to 199.5 to that center. The result is d = 201.55. Thresholds 20 and 40 yield 201.94 and 201.11. Fitting both edges before overlap, stopping at 192.9 or 193.5, independently gives 200.84 or 201.20. The 389–396 px manual brackets appear to fall on the taper short of the point.
+- Sample the adjacent tick peaks in polar coordinates, angles every 0.025°, radial step 0.1, using the local outer edge above 110–145 intensity and excluding the bezel. Peaks at −2.15° and +1.90° relative to the catalogue blade end near 202.3–202.7. The review peaks at −1.27° and +0.58° end near 210.7–211.1 grid units. Neighboring marks change radius smoothly with angle. A secondary check is the luminous centerline dropping to metal at half contrast at d = 176.65 and 183.5, respectively, equivalent to 177.65 and 177.19 on the printed scale. Expected insert reach changes from 186.5 to 178.5.
+- For the register estimate transform the hand vector by the inverse of the matrix with columns (right − midpoint) / 93.7 and (six − midpoint) / 93.7, where midpoint bisects the lateral registers. Register picks in left, right, six order are (316,486), (503,486), (410,580) and (858,929), (1197,1092), (940,1179). Perturbing a single coordinate at a time by ±2 px changes inferred reach by at most 2.3 and 1.5 units, respectively. That sensitivity excludes correlated picking errors, perspective and refraction.
+
+## Counterevidence and limits
+
+Using reverse_panda.py register picks at 85, 86, 91 and 101 seconds gives 202.92, 199.22, 201.28 and 188.74 units from the visible cap. Measuring instead from the register midpoint gives 200.32, 196.37, 194.53 and 198.81. The second center is a sensitivity check, not a replacement for the visible hub. The cap-based mean absolute error falls from 5.96 to 5.67 units. Do not claim improvement in every view or relax an existing bound. The four oblique views share a source and their cap-to-dial offsets reflect height, perspective and optics. The local mark ratio cancels much of the radial distortion shared by adjacent features, but stepped printing, crystal curvature, the bent blade and cap height remain sources of bias. An undistorted orthographic dial plate and a separate hand photographed against a physical scale would distinguish a true hand-length error from a dial-radius error.
+
+## Regression
+
+Run `python scripts/moonwatch/evidence/minute_reach.py` from the repository root, optionally followed by the folder containing the two native .004 photographs linked in DIAL-FIT.md named catalog.png and omega-monochrome-watches-04.jpg. The default compares the exported metal and luminous extrema to archived image picks. Exported extents include bevel, so they differ slightly from the nominal body lengths above. The original GLB gives 204.117 and 186.560 units. The six signed residuals against the resampled metal, lume and register targets in each view were +8.17, +8.91, +8.79, +9.49, +9.37 and +6.12, all outside the four-unit allowance. The revised export measures 196.117 and 178.560. Residuals are +0.17, +0.91, +0.79, +1.49, +1.37 and −1.88. These are photographic consistency checks. They do not establish manufacturing tolerances. Pass `--model /path/to/old.glb` to reproduce the failure with the earlier asset.

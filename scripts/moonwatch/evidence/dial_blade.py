@@ -5,15 +5,14 @@ The 800 px JPEGs are two views of the same service. The loose blade uses
 its own scale. Area ratios and pixel residuals test projections only.
 """
 
-import sys
+import argparse
 from pathlib import Path
 
 import numpy as np
 import trimesh
+from chrono_bridge import MODEL, axis, body, distance, solids
 from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
-
-from chrono_bridge import MODEL, axis, body, distance, solids
 
 # Native DTK 0 and 1. Fit the three screw centers and the central port.
 # Hold out the window, service ports, and the large screw beside the spacer.
@@ -127,7 +126,118 @@ def nearest(holes, xy):
     return min(holes, key=lambda h: np.linalg.norm(xy - center(h)))
 
 
-def spacer(scene):
+# 08:09 in BV1dUZ4B2EYr. Picks in the audit's 891 x 501 player frame.
+# The stem is to the right. The installed hour tube hides part of the
+# central port, so use the visible rim at the level of the spacer.
+MOVIE_CONTROLS = [[341, 111], [355, 354], [513, 92], [487, 271]]
+MOVIE_WINDOW = [
+    [338, 163],
+    [341, 143],
+    [344, 136],
+    [354, 130],
+    [363, 122],
+    [373, 119],
+    [405, 122],
+    [440, 127],
+    [452, 130],
+    [461, 135],
+    [465, 144],
+    [466, 155],
+    [461, 164],
+    [449, 173],
+    [425, 176],
+    [405, 181],
+    [381, 182],
+    [350, 178],
+    [341, 174],
+]
+
+
+def project_window(window, fit):
+    xy = np.asarray(window.exterior.coords)
+    return Polygon(xy @ fit[:2] + fit[2])
+
+
+def paired_cameras(before, after, design):
+    """Vary the same four controls on both assets. Keep the targets fixed."""
+    from itertools import product
+
+    (deck,) = (m for m in solids(before, "dialSupport", "silver") if m.extents[0] > 10)
+    previous = max(through(outline(deck)), key=lambda h: h.area)
+    x, y = design[:, :2].T
+    controls = x + 1j * y
+    centered = controls - controls.mean()
+    for label, pixels, trace in zip(
+        ("DTK 0", "DTK 1", "08:09"),
+        [*FIXINGS, MOVIE_CONTROLS],
+        [*WINDOW, MOVIE_WINDOW],
+        strict=True,
+    ):
+        target = Polygon(trace)
+
+        def overlap(window, fit, target=target):
+            shape = project_window(window, fit)
+            return shape.intersection(target).area / shape.union(target).area
+
+        u, v = np.asarray(pixels).T
+        image = u + 1j * v
+        k = np.vdot(centered, image - image.mean()) / np.vdot(centered, centered)
+        b = image.mean() - k * controls.mean()
+        similarity = np.array([[k.real, k.imag], [-k.imag, k.real], [b.real, b.imag]])
+        scores = [overlap(w, similarity) for w in (previous, after)]
+        gains = []
+        for signs in product((-1, 1), repeat=8):
+            perturbed = pixels + np.reshape(signs, (4, 2))
+            fit = np.linalg.lstsq(design, perturbed, rcond=None)[0]
+            gains.append(overlap(after, fit) - overlap(previous, fit))
+        print(
+            label,
+            "similarity IoU",
+            np.round(scores, 4),
+            "affine wins",
+            sum(g > 0 for g in gains),
+            "of",
+            len(gains),
+            "gain range",
+            np.round([min(gains), max(gains)], 5),
+        )
+
+
+def window_check(scene, window, design, ports):
+    # Measure through the entire wall. The aperture on the front face
+    # alone is larger than the throat by the width of the bevel.
+    balance = axis(scene, "balance")
+    tongues = [
+        outline(m)
+        for m in solids(scene, "plate", "polish")
+        if m.bounds[0, 2] < -2.15 and np.linalg.norm(m.bounds.mean(0)[:2] - balance) < 1
+    ]
+    assert len(tongues) == 2
+    hidden = [t.difference(window).area / t.area for t in tongues]
+    print("Hidden fractions of balance retainers", np.round(hidden, 5))
+    for name, radius in (("balance", 0.919), ("fork", 0.600), ("escape", 0.600)):
+        point = Point(axis(scene, name))
+        gap = window.exterior.distance(point) - radius
+        print(name, "through-window margin", round(gap, 6))
+        assert window.contains(point) and gap > 0, name
+    assert all(window.contains(t) for t in tongues)
+
+    # Use a second service to test the rim. Fit the three screws and
+    # central port, leaving out the window and all three smaller ports.
+    fit = np.linalg.lstsq(design, MOVIE_CONTROLS, rcond=None)[0]
+    predicted = project_window(window, fit)
+    observed = Polygon(MOVIE_WINDOW)
+    overlap = predicted.intersection(observed).area / predicted.union(observed).area
+    ratio = predicted.area / observed.area
+    port_centers = np.c_[list(map(center, ports)), np.ones(3)] @ fit
+    errors = np.linalg.norm(port_centers - [[343, 215], [348, 277], [410, 311]], axis=1)
+    print(
+        f"08:09 area x{ratio:.4f}, IoU {overlap:.4f}, port errors px", errors.round(2)
+    )
+    assert ratio < 1.22 and overlap > 0.71
+
+
+def spacer(scene, before=None):
     (deck,) = (m for m in solids(scene, "dialSupport", "silver") if m.extents[0] > 10)
     holes = through(outline(deck))
     assert len(holes) == 8
@@ -146,9 +256,7 @@ def spacer(scene):
         prediction = np.c_[list(map(center, ports)), np.ones(3)] @ fit
         errors = np.linalg.norm(prediction - PORTS[i], axis=1)
         observed = Polygon(WINDOW[i])
-        projected = Polygon(
-            np.c_[window.exterior.coords, np.ones(len(window.exterior.coords))] @ fit
-        )
+        projected = project_window(window, fit)
         ratio = projected.area / observed.area
         overlap = projected.intersection(observed).area / projected.union(observed).area
         print(
@@ -163,11 +271,14 @@ def spacer(scene):
         # Require the whole setting to be visible, including between vertices.
         assert port.contains(Point(xy)) and port.exterior.distance(Point(xy)) > radius
         assert 0.73 < np.sqrt(port.area / np.pi) < 0.78
+    if before is not None:
+        paired_cameras(before, window, design)
+    window_check(scene, window, design, ports)
     return installed
 
 
-def check(scene):
-    fit = spacer(scene)
+def check(scene, before=None):
+    fit = spacer(scene, before)
     assert "dialBlade" in scene.graph.nodes, "Missing curved blade and fixing"
     (blade,) = solids(scene, "dialBlade", "brushed")
     face = outline(blade)
@@ -242,8 +353,13 @@ def check(scene):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("model", nargs="?", type=Path, default=MODEL)
+    parser.add_argument(
+        "--before", type=Path, help="Compare two windows at unchanged screw centres"
+    )
+    args = parser.parse_args()
     check(
-        trimesh.load_scene(
-            Path(sys.argv[1]) if len(sys.argv) > 1 else MODEL, process=False
-        )
+        trimesh.load_scene(args.model, process=False),
+        trimesh.load_scene(args.before, process=False) if args.before else None,
     )

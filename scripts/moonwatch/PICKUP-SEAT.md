@@ -1,5 +1,7 @@
 # Runner, staff and minute pickup
 
+The [loaded pickup review](PICKUP-REVIEW.md) tests slide travel, rephasing and the remaining gap with both flats seated.
+
 ## What the teardown resolves
 
 [DTK 18](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/36/bd/j/o1080086415760513397.jpg) shows the installed runner and transfer. The outer wall of the large opening turns inward near its far end. Register the 800 px print at the staff (408,272) and round port (440,245). The gold edge turns in by about 7.4–7.8 px near 172° clockwise from the port. This compares the local minimum radius with the shoulders at 148–158° and 183–186° using three red-minus-blue thresholds. The inside strip turns gold again near 193–196°. Glare and small changes in the center shift these estimates. The model gives the tongue 0.325 of inward reach and continues the opening to 194.5°. Cutting this profile through the full web is an inference. The dark area could include a shallow recess or shadow.

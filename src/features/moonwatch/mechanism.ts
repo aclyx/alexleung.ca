@@ -139,7 +139,7 @@ const registerProfile: readonly Point[] = [
 export function handProfile(id: string): readonly Point[] {
   if (id === "sweep") return sweepProfile;
   if (id !== "hour" && id !== "minute") return registerProfile;
-  const [l, w] = id === "hour" ? [133, 6.35] : [204, 5.35];
+  const [l, w] = id === "hour" ? [133, 6.35] : [196, 5.35];
   return [
     [-w, 0],
     [-w, l - 13],
@@ -834,6 +834,7 @@ export const clickArm = {
   axis: clickAxis,
   nose: clickNose,
   radius: noseRadius,
+  noseSides: 20,
   anchor: clickAnchor,
   heel: clickHeel,
   heelRadius: 0.245,
@@ -940,6 +941,49 @@ export const clickAngle = pitchLookup(
     ),
   54
 );
+// First reverse contact changes from lifting the click to seating it
+// when the flank normal passes through the pivot. Find that normal on
+// the actual flank segments. The farthest nose vertex is the support
+// point on this line. A smooth disc would give a different threshold.
+function clickDeadCenter() {
+  const step = tau / clickArm.noseSides;
+  const phi = Math.round(Math.atan2(clickNose[1], clickNose[0]) / step) * step;
+  const x = clickNose[0] + noseRadius * Math.cos(phi);
+  const y = clickNose[1] + noseRadius * Math.sin(phi);
+  const span = Math.hypot(vx, vy);
+  const points = toothFlanks(pawlPair.leaves).map(([a, r]) => [
+    pawlPair.pinion * r * Math.cos(a),
+    pawlPair.pinion * r * Math.sin(a),
+  ]);
+  for (let i = 1; i < points.length; i++) {
+    const [u, v] = points[i - 1];
+    const dx = points[i][0] - u,
+      dy = points[i][1] - v;
+    const length = Math.hypot(dx, dy);
+    const distance = (u * dy - v * dx) / length + Math.hypot(x, y);
+    if (distance > span) continue;
+    // Tangential coordinate of the foot along the reverse flank.
+    const along =
+      -Math.sqrt(span ** 2 - distance ** 2) - (u * dx + v * dy) / length;
+    if (along < 0 || along > length) continue;
+    return Math.atan2(vy, vx) + Math.acos(distance / span) - Math.atan2(-y, -x);
+  }
+  throw Error("Missing ratchet locking flank");
+}
+// Use the falling side of the existing finite-rate click trajectory.
+// This is a geometric capture criterion, not a measured recoil time.
+export const clickCapture = (() => {
+  const critical = clickDeadCenter();
+  const pitch = tau / pawlPair.leaves;
+  let lo = 0.5,
+    hi = 1;
+  for (let i = 0; i < 40; i++) {
+    const t = (lo + hi) / 2;
+    if (clickAngle(-t * pitch) > critical) lo = t;
+    else hi = t;
+  }
+  return hi;
+})();
 // A short rotation about the observed post approximates leaf bending.
 // Keep the working edge tangent to the moving heel throughout a pitch.
 // The exposed shape constrains the lever, not spring stiffness or preload.
@@ -962,26 +1006,46 @@ const dx = jumper.axis[0] - counter[0],
   dy = jumper.axis[1] - counter[1];
 const jx = dx * Math.cos(normal) + dy * Math.sin(normal),
   jy = -dx * Math.sin(normal) + dy * Math.cos(normal);
+// The parked rocker and leaf were registered with the shoe center on
+// the pitch circle before the rocker turned. Preserve their fitted pose.
+function jumperContact(phase: number, radius: number) {
+  return toothFollower(
+    phase,
+    minuteIndex.wheel,
+    minuteIndex.teeth,
+    jumper.radius,
+    (a) => [
+      jx * (1 - Math.cos(a)) + (jy + radius) * Math.sin(a),
+      jy - (jy + radius) * Math.cos(a) - jx * Math.sin(a),
+    ],
+    0.07,
+    -0.12
+  );
+}
+const valley = Math.PI / minuteIndex.teeth;
+export const jumperRest = jumperContact(valley, minuteIndex.wheel);
+// A pivoting shoe also moves tangentially. Locate its center on the
+// valley bisector *after* seating, where both flanks support the shoe.
+// Use the same tooth profile and running clearance as the moving fit.
+const seatRadius = toothFollower(
+  valley,
+  minuteIndex.wheel,
+  minuteIndex.teeth,
+  jumper.radius,
+  (r) => [0, -r],
+  minuteIndex.wheel * (1 - dedendum / minuteIndex.teeth),
+  minuteIndex.wheel * (1 + addendum / minuteIndex.teeth) + jumper.radius
+);
+const seatX = seatRadius * Math.cos(jumper.bearing) - dx,
+  seatY = seatRadius * Math.sin(jumper.bearing) - dy;
 export const jumperTip: Point = [
-  counter[0] + minuteIndex.wheel * Math.cos(jumper.bearing) - jumper.axis[0],
-  counter[1] + minuteIndex.wheel * Math.sin(jumper.bearing) - jumper.axis[1],
+  seatX * Math.cos(jumperRest) + seatY * Math.sin(jumperRest),
+  seatY * Math.cos(jumperRest) - seatX * Math.sin(jumperRest),
 ];
 export const jumperAngle = pitchLookup(
   minuteIndex.teeth,
   counterPhase - jumper.bearing,
-  (phase) =>
-    toothFollower(
-      phase,
-      minuteIndex.wheel,
-      minuteIndex.teeth,
-      jumper.radius,
-      (a) => [
-        jx * (1 - Math.cos(a)) + (jy + minuteIndex.wheel) * Math.sin(a),
-        jy - (jy + minuteIndex.wheel) * Math.cos(a) - jx * Math.sin(a),
-      ],
-      0.07,
-      -0.12
-    )
+  (phase) => jumperRest + jumperContact(phase, seatRadius)
 );
 export const pusherSlope = 0.431;
 export const pusherDirection = (side: number): Point => [
@@ -1087,15 +1151,17 @@ function upperLink(
 // DTK 31 and 34–36 show an independent pivot and a horn beside the
 // sliding pinion. The groove engagement, pivot depth and bend are inferred.
 export const balanceRadius = 5.56;
-export const stopPivot: Point = [-9.12, 3.13];
+// DTK 31 and 34. Fit the post to the local stem scale, independently
+// of the terminal. Solve the post height and face normal together for
+// the retained rim clearances. See KEYLESS-REVIEW.md for the fit.
+export const stopPivot: Point = [-9.49, 3.157116];
 export const stopHorn: Point = [
   keyless.slidingAxis + keyless.grooveOffset - stopPivot[0],
-  // Retain the terminal sweep. A 0.600 lateral change needs a rise
-  // of 0.600 tan(0.20776 / 2) to keep the same axial excursion.
-  0.55655 - stopPivot[1],
+  // At full pull the centre reaches 0.564, inside the 0.565 land.
+  0.52 - stopPivot[1],
 ];
 export const stopHalfThickness = 0.055;
-export const stopFace = Math.acos(0.72);
+export const stopFace = Math.acos(0.738119);
 export const settingPivot: Point = [-12.43, 2.12];
 // Register the exposed yoke and its spring to the two setting wheels.
 // The stem release plunger in the detached rear bridge is separate.
@@ -1244,14 +1310,25 @@ const hourExponent = 4.3;
 function hourRadius(a: number) {
   return 0.405 + hourRise * (1 - (1 - a / Math.PI) ** hourExponent);
 }
-export const heartOutline: Point[] = Array.from(
-  { length: 144 },
-  (_, i): Point => {
-    const a = tau * (i / 144 - 0.5);
-    const r = hourRadius(Math.abs(a));
-    return [Math.max(-seat, -r * Math.cos(a)), r * Math.sin(a)];
+// Preserve the 2.5° vertices on the lower profile. Over the two high
+// flanks the reset solver follows the continuous tangent. Subdivide
+// those chords so that the exported heart stays against the hammer.
+const hourHalfSegments = 72;
+const hourArcSegment = 48;
+const hourArcStart = (Math.PI * hourArcSegment) / hourHalfSegments;
+function hourCam(): Point[] {
+  const outline: Point[] = [];
+  for (let i = -hourHalfSegments; i < hourHalfSegments; i++) {
+    const slices = i < -hourArcSegment || i >= hourArcSegment ? 16 : 1;
+    for (let j = 0; j < slices; j++) {
+      const a = (Math.PI * (i + j / slices)) / hourHalfSegments;
+      const r = hourRadius(Math.abs(a));
+      outline.push([Math.max(-seat, -r * Math.cos(a)), r * Math.sin(a)]);
+    }
   }
-);
+  return outline;
+}
+export const heartOutline = hourCam();
 // DTK 18 shows a short flat on the central cam and a longer one
 // on the minute cam. Fit a convex outline to each within the travel
 // of its arm. These radii are model dimensions. Keep the dial-side
@@ -1259,14 +1336,19 @@ export const heartOutline: Point[] = Array.from(
 // The projected seat is 0.42–0.50 in DTK 18. The two installed
 // ends in DTK 9 put it slightly farther out. Use a common fit.
 export const rearSeat = 0.52;
+// The last four 2.5° intervals meet the corner of the hammer face.
+// Near the high point the radius gained in one interval is smaller
+// than the sag of its chord. A polygon then has extra local maxima.
+const halfSegments = 72;
+const arcStartSegment = halfSegments - 4;
+const rearArcStart = arcStartSegment / halfSegments;
 function rearCam(radius: number, halfFlat: number) {
   // Interpolate the distance h to the tangent with normal (-cos a,
   // sin a). Its derivative is the coordinate along that tangent. The
   // two samples at a=0 bound one straight edge across the whole seat.
   const rise = radius - rearSeat;
-  const half = Array.from({ length: 73 }, (_, i): Point => {
-    const u = i / 72,
-      a = u * Math.PI,
+  function at(u: number): Point {
+    const a = u * Math.PI,
       q = 1 - u;
     const h = rearSeat + rise * u * u * (3 - 2 * u) + halfFlat * a * q * q;
     const d = (6 * rise * u * q) / Math.PI + halfFlat * q * (1 - 3 * u);
@@ -1274,23 +1356,37 @@ function rearCam(radius: number, halfFlat: number) {
       -h * Math.cos(a) + d * Math.sin(a),
       h * Math.sin(a) + d * Math.cos(a),
     ];
-  });
-  return [
-    ...half,
-    ...half
-      .slice(0, -1)
-      .reverse()
-      .map(([x, y]): Point => [x, -y]),
-  ];
+  }
+  // Keep the original vertices, including the join. Subdivide only the
+  // corner-contact arc to bound the clearance to the continuous cam.
+  const half: Point[] = [];
+  for (let i = 0; i < halfSegments; i++) {
+    const slices = i < arcStartSegment ? 1 : 16;
+    for (let j = 0; j < slices; j++)
+      half.push(at((i + j / slices) / halfSegments));
+  }
+  half.push(at(1));
+  return {
+    at,
+    radius,
+    join: Math.hypot(...at(rearArcStart)),
+    outline: [
+      ...half,
+      ...half
+        .slice(0, -1)
+        .reverse()
+        .map(([x, y]): Point => [x, -y]),
+    ],
+  };
 }
 const secondsCam = rearCam(1.82, 0.5);
 const minutesCam = rearCam(1.82, 0.82);
 export const secondsEdge = { start: -0.56, end: 1.15, angle: rearSeatAngle };
 export const minutesEdge = { start: -0.9, end: 1.13, angle: minuteSeatAngle };
 export function camOutline(axis: Point) {
-  if (axis[0] === pivots.counter[0]) return minutesCam;
+  if (axis[0] === pivots.counter[0]) return minutesCam.outline;
   if (axis[0] === pivots.center[0] && axis[1] === pivots.center[1])
-    return secondsCam;
+    return secondsCam.outline;
   return heartOutline;
 }
 export function heartReach(angle: number, axis: Point = pivots.hourRecorder) {
@@ -1395,6 +1491,31 @@ function turnLimit(axis: Point) {
 }
 const secondsLimit = turnLimit(pivots.center);
 const minutesLimit = turnLimit(pivots.counter);
+// On both rear cams the near corner still contacts the high arc at
+// the join. In the hammer frame it is (-distance, low). Match radii
+// first, then turn that point of the continuous cam onto the corner.
+// Keep the initial reading until contact on its own return branch.
+function rearArc(axis: Point, initial: number, opening: number) {
+  const cam = axis === pivots.center ? secondsCam : minutesCam;
+  const distance = faceDistance(axis, opening);
+  const { low } = edgeFrame(axis, opening);
+  const r = Math.hypot(distance, low);
+  if (low <= 0 || r < cam.join) return null;
+  if (r >= cam.radius) return initial;
+  let lo = rearArcStart,
+    hi = 1;
+  for (let i = 0; i < 32; i++) {
+    const u = (lo + hi) / 2;
+    if (Math.hypot(...cam.at(u)) < r) lo = u;
+    else hi = u;
+  }
+  const [x, y] = cam.at(lo);
+  const angle = Math.atan2(y, x);
+  const corner = opening + Math.atan2(low, -distance);
+  return initial > 0
+    ? Math.min(initial, corner - angle)
+    : Math.max(initial, corner + angle - tau);
+}
 // At the high end of the hour heart, successive polygon corners
 // create local peaks in the support distance. Follow the tangent of
 // the same radius law used to cut the outline. Its normal lags the
@@ -1409,7 +1530,6 @@ function hourTangent(a: number) {
 }
 // Join on the 120° vertex, before the first local peak at 122.5°.
 // Here the tangent supports the polygon and analytic curve together.
-const hourArcStart = tau / 3;
 const hourArcDistance = hourTangent(hourArcStart).distance;
 function hourArc(initial: number, opening: number, distance: number) {
   if (distance >= hourRadius(Math.PI)) return initial;
@@ -1438,18 +1558,17 @@ function resetAngle(
   const distance = front ? faceDistance(axis, opening, pivot) : 0;
   if (front && distance >= hourArcDistance)
     return hourArc(initial, opening, distance);
+  if (!front) {
+    const angle = rearArc(axis, initial, opening);
+    if (angle !== null) return angle;
+  }
   const gap = (angle: number) =>
     front
       ? distance - heartReach(angle - opening)
       : rearContact(axis, angle, opening).gap;
   if (gap(initial) >= 0) return initial;
-  const limit = axis[0] === pivots.counter[0] ? minutesLimit : secondsLimit;
   let lo = 0,
     hi = initial;
-  if (!front) {
-    if (hi > limit) hi -= tau;
-    if (hi < limit - tau) hi += tau;
-  }
   for (let i = 0; i < 26; i++) {
     const mid = (hi + lo) / 2;
     if (gap(mid) < 0) hi = mid;
@@ -2123,14 +2242,15 @@ export function heartReset(
   const drop = hammerDrop(progress),
     opening = hammerSwing * (1 - drop);
   const hourOpening = hourHammerAngle(resetStroke(progress));
-  const shortest = (turns: number) => (((turns + 0.5) % 1) - 0.5) * tau;
+  // The finite seconds face reaches the high point before half a turn.
+  // Choose its branch before contact, as for the other two hearts.
+  const turns = elapsed / 60;
+  const seconds = (turns - Math.ceil(turns - secondsLimit / tau)) * tau;
   return {
     drop,
     opening,
     seconds:
-      progress >= rearSeated
-        ? 0
-        : resetAngle(pivots.center, shortest(elapsed / 60), opening),
+      progress >= rearSeated ? 0 : resetAngle(pivots.center, seconds, opening),
     minutes:
       progress >= rearSeated
         ? 0
@@ -2435,6 +2555,8 @@ export type Clock = {
   lift: number;
   turns: number;
   turnsTarget: number;
+  // The click can drop into a space before the next exact pitch.
+  clickSeatedThrough: number;
   offset: number;
   offsetTarget: number;
   settingOrigin: number;
@@ -2474,6 +2596,7 @@ export function initialClock(hours: number = calibre.reserveHours): Clock {
     lift: 0,
     turns: 0,
     turnsTarget: 0,
+    clickSeatedThrough: 0,
     offset: 0,
     offsetTarget: 0,
     settingOrigin: 0,
@@ -2531,6 +2654,26 @@ export function energy(clock: Clock) {
   };
 }
 
+// After the crest the jumper can finish even with a stationary runner.
+// Use the remaining fraction of the existing one-beat settling curve.
+// The elapsed beats here are a duration, never extra train releases.
+function carryMinute(clock: Clock, elapsed: number) {
+  const from = Math.max(clock.indicated, clock.minuteCarry);
+  const seat = Math.ceil(from / beatsPerLap) * beatsPerLap;
+  if (from <= seat - 1 + 1e-8 || from >= seat) return false;
+  clock.minuteCarry = Math.min(seat, from + elapsed);
+  return clock.minuteCarry < seat;
+}
+// A stopped train cannot supply another beat. Wait for any released
+// minute to settle before auto-pausing. An explicit pause freezes both.
+function holdTrain(clock: Clock, elapsed: number) {
+  const settling = carryMinute(clock, elapsed);
+  if (!settling && !reserveSeconds(clock)) {
+    clock.paused = true;
+    clock.draining = false;
+  }
+}
+
 // A frame can span a shift, the end of winding and exhaustion. Integrate
 // each constant-rate interval separately. The mean of the endpoint
 // torques integrates the linear spring law exactly, even while winding.
@@ -2548,16 +2691,9 @@ function driveTrain(clock: Clock, duration: number, wind: number) {
       available,
       clock.releases + duration * rate * beatsPerSecond
     );
-    // After separation the finger can no longer drive the last part of
-    // a released step. Let the jumper finish on the same one-beat curve.
-    // Keep its lead through restart until the runner catches up. At or
-    // before half pitch the finger still holds the tooth.
-    if (!transmitting(clock) || clock.minuteCarry > clock.indicated) {
-      const from = Math.max(clock.indicated, clock.minuteCarry);
-      const seat = Math.ceil(from / beatsPerLap) * beatsPerLap;
-      if (from > seat - 1 + 1e-8 && from < seat)
-        clock.minuteCarry = Math.min(seat, from + (clock.releases - start));
-    }
+    // Keep the lead through restart until the finger catches up.
+    if (!transmitting(clock) || clock.minuteCarry > clock.indicated)
+      carryMinute(clock, clock.releases - start);
     if (transmitting(clock)) {
       // A frame can cross a lock and end partway into the next recoil.
       // Include that peak even if no frame happened to land on it.
@@ -2574,8 +2710,11 @@ function driveTrain(clock: Clock, duration: number, wind: number) {
       clock.releases >= available &&
       clock.turns >= clock.turnsTarget - 1e-12
     ) {
-      clock.paused = true;
-      clock.draining = false;
+      const spentBeats = clock.releases - start;
+      holdTrain(
+        clock,
+        Math.max(0, duration * rate * beatsPerSecond - spentBeats)
+      );
     }
   }
   const after = energy(clock);
@@ -2660,22 +2799,37 @@ export function advance(clock: Clock, now: number) {
   }
   stepClock(clock, delta);
 }
-// A released click can hold only a tooth the winding train has passed.
+// A released click can hold once its nose passes the locking normal.
 // Treat take-up as an event. No recoil duration is measured. The spring
 // cannot return energy it has already delivered to the escapement.
 function releaseWind(clock: Clock) {
   const n = keyless.windingLeaves;
-  const seat = Math.floor(clock.turns * n + 1e-10) / n;
+  const teeth = clock.turns * n;
+  const whole = Math.floor(teeth + 1e-10);
   const before = energy(clock);
-  clock.turns = Math.max(seat, clock.turns - before.turns / turnsPerWind);
+  if (teeth - whole >= clickCapture) {
+    // The reverse load now seats the nose. Let the click finish its
+    // drop at the attained angle within the available play. Any travel
+    // to the next whole pitch still requires additional winding.
+    clock.clickSeatedThrough = (whole + 1) / n;
+  } else {
+    clock.turns = Math.max(
+      whole / n,
+      clock.turns - before.turns / turnsPerWind
+    );
+  }
   clock.turnsTarget = clock.turns;
   clock.work.returned += Math.max(0, before.stored - energy(clock).stored);
-  if (!reserveSeconds(clock)) clock.paused = true;
+  if (!reserveSeconds(clock)) holdTrain(clock, 0);
 }
 
 export function fullyWound(clock: Clock) {
   const n = keyless.windingLeaves;
-  const next = (Math.floor(clock.turns * n + 1e-10) + 1) / n;
+  const whole = Math.floor(clock.turns * n + 1e-10);
+  const next =
+    clock.turns < clock.clickSeatedThrough
+      ? clock.clickSeatedThrough
+      : (whole + clickCapture) / n;
   return (
     springTurns(clock) + (next - clock.turns) * turnsPerWind > capacity + 1e-12
   );
@@ -2703,6 +2857,10 @@ function advanceMovement(clock: Clock, delta: number) {
   }
   const rest = runningTime - seating - turning;
   if (rest > 0) driveTrain(clock, rest, 0);
+  // At full pull the balance stops. Only the time after contact is
+  // available for the jumper to finish independently of the runner.
+  if (!clock.paused && delta > runningTime)
+    holdTrain(clock, (delta - runningTime) * clock.speed * beatsPerSecond);
   clock.lift = approach(clock.lift, Number(clock.setting), delta / 0.32);
   clock.offset = approach(
     clock.offset,
@@ -2818,7 +2976,7 @@ export function dialReading(clock: Clock) {
     60 * clock.offset;
   return reading(((seconds % 86400) + 86400) % 86400).time;
 }
-// Wind to the nominal ceiling, then let the last complete tooth hold.
+// Wind to the nominal ceiling, then let the click hold the last captured tooth.
 export function wind(clock: Clock, now: number) {
   advance(clock, now);
   if (!clock.setting) turnCrown(clock, fullWind, now);
@@ -3148,7 +3306,9 @@ export function pose(clock: Clock, replay?: number) {
     wheel: driver,
     ratchet,
   } = windingTrain(clock.turns);
-  const click = clickAngle(ratchet);
+  const click = clickAngle(
+    clock.turns < clock.clickSeatedThrough ? 0 : ratchet
+  );
   const cannon = a.cannon;
   // The inward stroke lasts for the entire switch throw. The lever
   // then returns without reversing the indexed cam.

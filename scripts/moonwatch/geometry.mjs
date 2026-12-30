@@ -698,6 +698,9 @@ export function slottedHead(x, y, z, r, angle, slotWidth) {
 // The three 3861 subdial hands use the same fitting. The absolute
 // diameter is an estimate. Retain the previous hour recorder size.
 export const registerPostRadius = 0.129;
+// DTK 5, from the hand end towards the teeth. Both the hour pipe
+// and the pierced hour hand must pass over the forward band.
+export const cannonProfile = { forward: 0.65, waist: 0.578, rear: 0.658 };
 
 // DTK 16 and 17 show light through all three bearings. The support
 // carries only the setting and jewel. Each pivot belongs to its wheel.
@@ -818,7 +821,9 @@ export function wheelWindows(hub, rim, halfWidth, spokePhase) {
 // of the outer tooth radius. The five windows span the full web depth.
 const webs = {
   center: [0.32, 0.8, 0.06],
-  third: [0.36, 0.75, 0.06],
+  // DTK 33 isolates the third spokes from the overlapping mounted
+  // train. Use the spoke across the long axis of the projected rim.
+  third: [0.36, 0.75, 0.075],
   fourth: [0.27, 0.77, 0.065],
   intermediate: [0.36, 0.79, 0.06],
 };

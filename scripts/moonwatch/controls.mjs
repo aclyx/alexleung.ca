@@ -45,6 +45,7 @@ import {
   ring,
   screw,
   slab,
+  slabGeometry,
 } from "./geometry.mjs";
 import { housing } from "./housing.mjs";
 
@@ -561,7 +562,7 @@ function winding() {
   pivot.absarc(0, 0, 0.302, 0, tau, true);
   arm.holes.push(pivot);
   slab(arm, 0.321, 0.125, "steel", 0.011);
-  disc(nx, ny, 0.153, radius, 0.308, "polish", 0.005);
+  ring(nx, ny, 0.153, radius, 0, 0.308, "polish", 0.005, clickArm.noseSides);
   disc(...clickArm.heel, 0.354, clickArm.heelRadius, 0.165, "brushed", 0.008);
   fixedHead(() => {
     // Slot visible on the underside. Leave room above the barrel lid.
@@ -760,9 +761,16 @@ function winding() {
   section("keyless", "balanceStop", stopPivot, 0, "balanceStop");
   const [hx, hy] = stopHorn;
   const [tx, ty] = stopTipAt(0);
-  const x = tx - stopPivot[0],
-    y = ty - stopPivot[1];
   const face = stopFace - stopAngle(1);
+  // The bright bend in DTK 34 lies short of the working face. Project
+  // the vector from the face to that line onto the normal and tangent.
+  // The bend radius and the cut of the tongue between them are inferred.
+  const bendRadius = 0.67,
+    inset = 0.25;
+  const x =
+      tx - stopPivot[0] - bendRadius * Math.cos(face) + inset * Math.sin(face),
+    y =
+      ty - stopPivot[1] - bendRadius * Math.sin(face) - inset * Math.cos(face);
   const sx = 0.22 * Math.sin(face),
     sy = 0.22 * Math.cos(face);
   const rocker = new Shape();
@@ -772,20 +780,27 @@ function winding() {
   // a short flare (DTK 35). Retain the working edge in the groove.
   rocker.lineTo(hx + 0.134, hy + 0.2);
   rocker.lineTo(hx + 0.134, -1.03);
-  rocker.bezierCurveTo(-0.26, -0.75, -0.03, -0.5, 0.81, -0.44);
-  rocker.lineTo(4.18, -1.11);
-  rocker.lineTo(6.52, -1.62);
-  rocker.quadraticCurveTo(6.76, -1.69, 6.94, -1.53);
+  // Register the loose DTK 35 blade on the post and fold of DTK 34.
+  // Preserve the flare and the angle of the upright independently.
+  rocker.bezierCurveTo(0.074, -0.63, 0.45, -0.22, 0.92, -0.26);
+  // The installed upper edge falls near a plate lip. Weight the
+  // unobstructed loose view more heavily there (KEYLESS-REVIEW).
+  rocker.lineTo(2.77, -0.8);
+  rocker.lineTo(4.18, -1.26);
+  rocker.lineTo(6.53, -1.82);
+  rocker.quadraticCurveTo(6.82, -1.89, 6.98, -1.67);
   rocker.lineTo(x + sx, y - sy);
   rocker.lineTo(x - sx, y + sy);
-  rocker.lineTo(6.66, -1.14);
-  rocker.quadraticCurveTo(6.57, -1.27, 6.37, -1.22);
-  rocker.lineTo(4.85, -0.91);
-  rocker.lineTo(4.9, -0.64);
-  rocker.lineTo(4.43, -0.54);
-  rocker.lineTo(4.38, -0.82);
-  rocker.lineTo(0.81, -0.11);
-  rocker.bezierCurveTo(0.57, -0.05, 0.58, 0.59, 0.04, 0.64);
+  rocker.lineTo(6.69, -1.34);
+  rocker.quadraticCurveTo(6.56, -1.42, 6.39, -1.39);
+  rocker.lineTo(5.11, -1.05);
+  rocker.lineTo(5.13, -0.79);
+  rocker.quadraticCurveTo(5.14, -0.71, 5.05, -0.69);
+  rocker.lineTo(4.71, -0.59);
+  rocker.quadraticCurveTo(4.62, -0.56, 4.6, -0.65);
+  rocker.lineTo(4.54, -0.93);
+  rocker.lineTo(0.98, 0.08);
+  rocker.bezierCurveTo(0.57, 0.19, 0.58, 0.59, 0.04, 0.64);
   rocker.bezierCurveTo(-0.45, 0.69, -0.59, 0.41, -0.96, 0.39);
   rocker.lineTo(-1.66, 0.33);
   rocker.bezierCurveTo(-1.97, 0.3, -1.99, -0.11, -1.64, -0.16);
@@ -798,24 +813,33 @@ function winding() {
   // fit of its lower journal in the plate are unknown.
   disc(0, 0, -1.093, 0.211, 0.48, "polish", 0.008);
   disc(0, 0, -0.993, 0.34, 0.188, "steel", 0.009);
-  // Turn the terminal up into the balance well, with its broad face
-  // tangent to the rim at full pull. This fold height is illustrative.
+  // Form the return as one continuous sheet. In the radial-height
+  // section both arcs have a common centre. Finish with a flat upright
+  // tangent to the rim at full pull, in the original contact band.
   const d = stopHalfThickness - 0.007;
-  slab(
-    [
-      [-d, -0.22],
-      [d, -0.22],
-      [d, 0.22],
-      [-d, 0.22],
-    ],
-    -0.908,
-    2.608,
-    "steel",
-    0.007,
-    x,
-    y,
-    face
-  );
+  const z = -0.908 + stopHalfThickness + bendRadius;
+  const fold = new Shape();
+  fold.moveTo(-0.02, z - bendRadius - d);
+  fold.lineTo(0, z - bendRadius - d);
+  fold.absarc(0, z, bendRadius + d, -Math.PI / 2, 0);
+  fold.lineTo(bendRadius + d, 1.693);
+  fold.lineTo(bendRadius - d, 1.693);
+  fold.lineTo(bendRadius - d, z);
+  fold.absarc(0, z, bendRadius - d, 0, -Math.PI / 2, true);
+  fold.lineTo(-0.02, z - bendRadius + d);
+  fold.closePath();
+  const { geo } = slabGeometry(fold, 0.454, 0.007, 12);
+  geo.rotateX(Math.PI / 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const angle = Math.atan2(
+      Math.max(0, pos.getX(i)),
+      Math.max(0, z - pos.getZ(i))
+    );
+    pos.setY(i, pos.getY(i) + 0.22 + (inset * angle) / (Math.PI / 2));
+  }
+  geo.computeVertexNormals();
+  add(geo, "steel", x, y, 0, face);
 }
 export function controls() {
   shell();

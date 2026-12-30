@@ -1,0 +1,137 @@
+# Seconds stop, sliding pinion and selector
+
+The short horn of 083 now reaches the groove almost directly below its post in the caseback view. Its journal sits in a relocated blind seat. The long arm follows the installed blade to a curved fold whose upper face reaches the same balance envelope as before. **Hacking remains prescribed.** Both shoulders can reach the horn, but taking up the actual play leaves the stop short of the rim.
+
+## What moved and what constrained it
+
+All lengths below are model mm. The baseline is `74bd398`. The observations come from [dtK’s 3861 service](https://ameblo.jp/t-watch-blog/entry-12959707282.html) and [BV1dUZ4B2EYr](https://www.bilibili.com/video/BV1dUZ4B2EYr/), via the images embedded on pages 3–6 of the audit, and the [earlier registration data](KEYLESS-AUDIT.md). The frame measurements below use the 891 × 501 player images. They do not establish filming angles, load or order of contact.
+
+- **073 and 081.** The groove centre stays at X −9.547 in winding and −9.007 when setting. The two thrust planes are 0.364 apart. The 0.348 yoke toe has 0.048 axial purchase and 0.183 edge margin under the blade. The 0.666 stem stroke acts in the opposite direction to the 0.540 pinion stroke.
+- **083 post and horn.** Divide each measured post-to-neck distance by the local scale between the 078 bearing and the 072 tooth band. The two axial offsets are 0.029 and 0.079. Adding their mean to groove X and rounding to hundredths gives −9.49. The vertical coordinate depends on the horn. A winding horn centre at Y 0.520 brings it to 0.564 at full pull, just inside the 0.565 end of the straight thrust land before the chamfer. The audit trial at 0.535 ends at about 0.579. These are centre positions. The swept flare and bevel determine the actual closest approach.
+- **Rim and lever.** With the face tangent at full pull and gap 0.002, solve for post Y and face angle by preserving the former winding and halfway clearances to the nominal 5.56 circle. In the frame of the face, project the balance centre onto its normal and tangent. Subtract the half thickness 0.055 from the normal distance and clip the absolute tangential distance by the half width 0.227. The norm of the two remainders minus 5.56 must be 1.09932 and 0.50358. This gives Y 3.157116 and face cosine 0.738119. The digits preserve calculated motion. The photos cannot locate a post to this precision.
+- **Fold.** The visible edge in DTK 34 runs near (625,388) to (643,396) on the 1080 px image. Registering its middle near (635,391) against the current plate places it about 0.67 behind the solved upright along its normal and 0.25 across the strip. The generator forms a quarter bend of constant section with that lateral change distributed along the arc. These are inferred dimensions. A different fold radius, angle or perspective could explain the observed edge. The return overlaps the flat at its root, rises to Z 1.700 and preserves a 0.110 × 0.454 upper face. The plate and bridge cuts already follow the moving tip. The seat follows the pivot.
+- **082 and 080.** The return follower and yoke arc are unchanged. The short leg stays against the plate wall with a 0.00966 gap. The return wire clears the post by 0.00973–0.00976. The setting lever and return toe approach the follower to 0.00536–0.00782 and 0.00901–0.01228 respectively. Flexure and preload remain inferred.
+
+## Two registrations of the same installed lever
+
+The stem scale uses the winding tooth band outside radius 1 and the inferred setting bearing. For the plate fit, exclude the post, pinion and entire lever. Use seven staff axes and six fixing centres, first at the frozen plate positions and then with the current exported train and three bridge fixings. DTK 31 inherits fixed marks from 46. The two photographs show the same watch. The plate landmarks provide an independent camera fit.
+
+| Error in 800 px print, unless stated                 |     Baseline |     Revised |
+| ---------------------------------------------------- | -----------: | ----------: |
+| DTK 31 axial spacing, target 0.637                   |        8.596 |       0.596 |
+| DTK 34 axial spacing, target 1.721                   |        7.591 |       0.478 |
+| 31 / 34 post, frozen similarity                      | 10.88 / 9.90 | 2.50 / 1.72 |
+| 31 / 34 post, current similarity                     |  8.92 / 7.97 | 1.87 / 2.18 |
+| 31 / 34 post, current affine                         |  7.57 / 8.71 | 3.96 / 3.15 |
+| 34 terminal bounds centre, frozen similarity         |         8.60 |        6.48 |
+| 34 terminal bounds centre, current similarity        |         8.79 |        7.44 |
+| 34 terminal bounds centre, current affine            |        11.07 |        8.42 |
+| 34 terminal hull overlap / union, current similarity |        0.013 |       0.369 |
+
+The old bounds centre represented a vertical wall. It now lies between the root and the wall. The same projected test improves, and the visible bend is within a pixel, but the **high working face alone** moves farther from the same imprecise mark (about 10.4 px against 8.8 on the current similarity). A camera fitted to the plate cannot tell which height the mark represents. The six-vertex silhouette includes the shadow and is a coarse comparison. The bend informed the fit, so neither its residual nor the higher overlap independently validates its depth.
+
+[The regression](evidence/stop_joint.py) screens both stem spacings to 1 px. In both similarities it also checks the post within 3 px, the bounds centre within 8 px, the bend within 2 px and overlap above 0.30. Those are regression bands on these same picks. Reprojection of the unmodified asset fails both spacings, both post fits, the terminal checks and the transferred neck checks.
+
+### Sensitivity to plate controls
+
+Repeating the page 25 counterexample with **only seven bearing axes** gives similarity post errors of 5.90 and 6.37 px in 31 and 34, down from 13.10 and 13.48. Allowing shear reverses the preference. The seven-axis affine errors rise from 5.13 and 4.69 to 8.42 and 6.90. But the same affine camera misses the nearby inner train-bridge fixing by 10.04 and 10.12 px. A similarity using the remaining twelve controls predicts that fixing within 4.06 and 7.51. Omitting each control in turn gives similarity errors at the post of 0.98–3.12 and 0.88–4.54 for the revision, against 7.78–10.17 and 7.43–8.81 before. The more flexible affine camera in 31 can give up to 9.46 px even after the change. The case for moving the post rests on the local stem distances and the more distributed camera controls. There is no unique three-dimensional solution.
+
+## The long arm and side tab
+
+The first post and fold fit still left the tab too close to the post. The [blade check](evidence/stop_blade.py) compares both edges on the loose part with the earlier upper-edge measurement on the installed part. Register the current plate as above, then map the post and bend from (837, 295) and (635, 391) in DTK 34 to (625, 170) and (280, 500) in DTK 35. Only the two endpoints determine this second similarity. These are estimates from the audit JPEGs. The post pick is within two pixels of the earlier mark at this resolution.
+
+In DTK 35, trace the top and bottom of the blade below row 185 at gray cutoff 155. Sections every 20 px from column 320 through 560 locate the change of slope. Invert the mapping at the tab to locate its two rounded corners. The model retains the previous stock thickness, horn, pivot, root of the fold and high face. The extra ten-pixel sections test interpolation on the same image. They share compression, glare and camera errors with the fitted columns.
+
+The loose fit puts the upper edge near local (2.77, −0.77) and (4.18, −1.24). At DTK 34 columns 750 and 710 the first 150-gray crossings instead map to (2.78, −1.03) and (4.09, −1.44). The plate lip makes the installed edge less reliable. Give the installed estimates about one eighth of the weight, retaining the loose stations and rounding Y to −0.80 and −1.26. The weighting is inferred. The loose-only trial gave smaller DTK 35 upper-edge errors (1.57 and 1.58 px), but the frozen DTK 34 mean reached 6.08 px at cutoff 170.
+
+| Mean absolute edge error in px                |      Baseline | Post and fold only |     Revised |
+| --------------------------------------------- | ------------: | -----------------: | ----------: |
+| DTK 34 frozen camera, cutoff 150              |          6.42 |              11.52 |        5.20 |
+| DTK 34 current camera, cutoff 150             |          6.08 |               9.95 |        4.26 |
+| DTK 35 upper / lower, 13 sections             | 12.16 / 12.04 |        6.24 / 6.68 | 2.99 / 2.24 |
+| DTK 35 upper / lower, 14 interleaved sections | 12.86 / 11.71 |        6.09 / 9.31 | 2.94 / 2.34 |
+
+For DTK 34 use the four archived columns and the original connected-section rule on an 800 × 640 bicubic copy of the embedded photograph. At column 530 the first revised tab contributed a detached sliver to the projected section. That exaggerated the change in the mean. The adjacent plate lip can also supply the first dark edge. The regression tests three gray cutoffs and retains the loose-view tab in the measured outline. The comparison does not separate tilt from lens distortion or establish what the tab touches.
+
+## Cross-check on the other service
+
+The frame picks are independent of the audit's player measurements. Register the bearing and openings around the stem channel onto DTK 34, withholding both ends of each measured distance. Use six features for 02:26 and 02:52, nine for 05:32. The first two measurements are projections along the stem. The third is a length from the free post to the visible end of the short horn.
+
+| Frame                       | Similarity | Affine | Projective | Full omission range |
+| --------------------------- | ---------: | -----: | ---------: | ------------------: |
+| 02:26 installed spacing     |       1.87 |   1.56 |       1.45 |           0.80–2.77 |
+| 02:52 possible bore to neck |       2.28 |   1.52 |       1.45 |          −0.26–3.33 |
+| 05:32 free horn reach       |      49.84 |  49.58 |      49.57 |         48.60–50.35 |
+
+Values are in DTK 34 print pixels. Dropping one control at a time exposes the instability of the small projective fits. The revised local prediction of 1.24 falls within 1.5 px of all six complete spacing transfers. The raw frame comparison disagrees. A line through the bearing and distant stem gives 5.78 and 13.07 player pixels. In particular, the second is closer to the old prediction of 16.76 than the new 2.24. The exposed bore and high neck lie at different depths. A planar transfer cannot undo parallax or establish the bore identity. The available local features do not separate lens distortion from camera pose.
+
+At 05:32 the observed reach remains shorter than the approximately 61 px projection. The revised horn radius is 2.638. Moving a fixed point by 0.540 at 11.789° requires at least 2.629. Shortening to the video reach would lose the present stroke. The loose horn-to-bend ratio is about 0.38 at 03:22 and 0.239 in DTK 35, against 0.365 here. Different tilt and occlusion, the picked working corner and a sliding contact point remain plausible explanations.
+
+A second unresolved discrepancy concerns the whole pinion stack. The model's groove fraction from the setting bearing to the winding teeth remains 0.617 versus about 0.69 in 02:26, 0.66 in 02:52 and 0.68 at the yoke crossing in 08:04. Moving only the groove 0.318 toward the crown would take it to 30.1% of the loose body. Keeping its present 44.4% would instead require extending the dog end about 0.572. The available space between the winding collar and the tooth band is only about 0.305. That change would also move the post away from the plate fit and force a different toe attachment. The [pinion profile](PINION-STACK.md), seam, gear phases, square and yoke mounting therefore stay in place.
+
+## Contact versus motion
+
+The [contact check](evidence/keyless_contact.py) covers the original 360 poses and 532 samples at 2.5 ms spacing with four partial-stroke reversals around a hand-setting operation. At each additional sample the toe and horn rotate on their respective posts in both directions through chords of 0.012 and 0.020. All 2,128 probes reach the intended shoulder while clearing the floor and opposite shoulder. The toe gaps span 0.00800–0.00867, the horn gaps 0.00724–0.01064. The original two 33-position sweeps retain neutral samples 9–22. The blind-seat floor clears the journal by 0.007.
+
+The [continuous sweep](evidence/groove_sweep.py) bounds the intervals between poses. For each rider the advance along the groove equals the X displacement of a specified point on its circular path. Both arcs are monotone, so the same intervals cover travel in either direction and any partial reversal. The check reads both pivots and verifies the two formulae against the viewer. Relative axial displacement is bounded using the radius about the rider’s centring point. Transverse displacement uses the radius about its pivot.
+
+For each angle interval, enclose the exported pinion triangles by their axial faces, maximum radii and supporting cones through the chamfers. These bounds allow any pinion rotation. Split the interval until every rider triangle clears the floor and opposite rim by over 0.005 throughout the free-play probe. Test reach separately. A vertex must travel from in front of the flat to behind it while remaining inside its inscribed annulus. This ensures a crossing somewhere on the arc even if another point contacts the shoulder earlier.
+
+| Rider      | Intervals | Floor lower bound | Winding side lower bound | Setting side lower bound | Test chord |
+| ---------- | --------: | ----------------: | -----------------------: | -----------------------: | ---------: |
+| Yoke toe   |       256 |           0.00699 |                  0.00796 |                  0.00796 |      0.012 |
+| Stop blank |        72 |           0.04800 |                  0.00669 |                  0.00695 |      0.020 |
+
+The side bounds cover the prescribed arc and the extra probe **away** from that side. Each probe **toward** a side reaches it. The bounds cover the two riders and three groove solids. Plate, spring, teeth and balance remain separate sampled checks.
+
+A kinematically centred horn need not follow the active shoulder under load. Seat the horn against the winding-side shoulder by rotating it backwards from the prescribed full-pull orientation to first contact. The stop lags by 0.228° and its upper face misses the faceted balance by 0.02257 in that phase. Even the nominal centred state retains a small drawing clearance. The simulation still halts and releases the train according to the crown stroke. No hidden preload has been added.
+
+### Can the pulling shoulder actually hold the stop against the balance?
+
+The [drive check](evidence/stop_drive.py) separates three geometries in the same fully pulled frame. Distances use the complete exported fold and balance. For a conservative lower bound, project the fold to its convex hull and enclose all balance vertices by a cylinder about the live staff axis. The cylinder allows the most favourable possible rim phase, including the bevels and screws.
+
+| Full pull                                   | Slider X relative to playback | Gap to enclosing cylinder | Gap to held mesh |
+| ------------------------------------------- | ----------------------------: | ------------------------: | ---------------: |
+| Centred playback                            |                             0 |                   0.00200 |          0.00474 |
+| Seat the horn alone                         |                             0 |                   0.02048 |          0.02257 |
+| Take up play from the stem through the horn |                      −0.02881 |                   0.07091 |          0.07259 |
+
+**Reach is possible within the groove. Sustained thrust is missing.** Relative to the centred stop angle, the pulling shoulder limits the horn at −0.22788°, cylinder tangency occurs at +0.02453°, the actual rim at +0.06044° and the return shoulder at +0.21401°. Holding the stop at the actual rim and advancing just the slider would require another 0.01312 to take up the gap to its driving shoulder. The slider would intersect both the yoke toe and the setting gear. Even at the earlier cylinder tangency, the supporting planes of the shoulder and bevel leave at least 0.01140 of axial separation for any pinion roll with the post centred.
+
+The journal can also float. At Z −1.03, a disk of radius 0.20840 fits inside the journal and a disk of radius 0.218995 contains the bore. Allowing for section rounding gives a conservative upper bound of 0.0105931 on translation with the journal parallel to Z. Moving the post to favour one contact can cost reach at the other.
+
+The check divides the rotation from 0.03 rad before winding to 0.03 rad beyond setting into 1,500 intervals. It bounds vertex motion by arc length on each side of the midpoint. For simultaneous contact, the signed shoulder separation of some blade triangle and the tip separation along the face normal must both be nonpositive. Write these lower bounds as `f + u·d` and `g − n·d` for a common post shift `d`. For any nonnegative weight `w`, contact therefore requires `f + w g ≤ |u − w n| |d|`. Either the rim alone excludes an interval or, for every candidate triangle, at least one supporting plane violates this inequality with `w` equal to 0 or 0.55. The second weight approximates the ratio of contact speeds. The smallest violation over the remaining intervals is 0.00253. This excludes simultaneous drive and rim contact throughout that arc with the slider at or behind its nominal setting position and on its assigned axis, for any pinion roll or balance phase. Post tilt, radial motion of the pinion and elastic deformation remain untested.
+
+### What would the return stroke do?
+
+The second experiment replays 812 samples at 2.5 ms spacing, including four partial reversals and 700 ms for a 15-minute hand adjustment. Keep the live stem travel, pinion roll and train phases. On the nominal axes, bracket both sides of the stem groove against the setting stud. Seat the yoke follower against the lever flank, assuming the existing spring can maintain that contact. Find the slider limits against the toe and the stop limits against the two shoulders. In each free interval retain the preceding coordinate until a wall reaches it. Start seated from the preceding insertion. This is a rigid lost-motion experiment. The spring force, jumper snap, inertia, friction and available torque are unknown.
+
+| Stroke from rest  | First lever motion | First pinion slide | First stop motion |
+| ----------------- | -----------------: | -----------------: | ----------------: |
+| Pull from winding |              30 ms |            47.5 ms |           57.5 ms |
+| Push from setting |              30 ms |            47.5 ms |             60 ms |
+
+The threshold for reporting motion is 0.00001 rad or model mm. After the four intermediate reversals, stop motion resumes after 27.5, 25, 22.5 and 22.5 ms respectively. The tip stays at least 0.07091 from the moving balance in the sampled trace. Both pinion pairs remain clear, and a forced 6% pitch turn each way still catches the setting teeth in all 280 dwell samples. The viewer stops after the full 320 ms of net pull and advances on the first 2.5 ms of insertion. The script compares its train timing with one large step per stroke. **The measured delay describes this hypothetical linkage only.** It cannot supply the missing stop contact or establish when the real watch releases.
+
+To resolve the remaining drive question, record a continuous pull, dwell and return with both shoulders, pivot, balance and spring visible. A second oblique view of the same poses and a calibrated loose side view of the pinion and folded strip would distinguish the active corner, lift, lost motion and physical clearance.
+
+From the repository root, with the [assembly dependencies](evidence/assembly.py), Shapely, SciPy and Pillow installed, run the following checks.
+
+```sh
+python scripts/moonwatch/evidence/stop_joint.py
+python scripts/moonwatch/evidence/stop_blade.py
+python scripts/moonwatch/evidence/keyless_contact.py
+python scripts/moonwatch/evidence/groove_sweep.py
+python scripts/moonwatch/evidence/stop_drive.py
+python scripts/moonwatch/evidence/stop_horn.py
+python scripts/moonwatch/evidence/selector.py
+python scripts/moonwatch/evidence/assembly.py
+```
+
+To remeasure the two JPEGs, set `AUDIT` to the path of the 26-page audit and run the following commands. Both `stop_joint.py` and `stop_blade.py` also accept the baseline GLB as a positional argument.
+
+```sh
+work=$(mktemp -d)
+pdfimages -f 3 -l 5 -j "$AUDIT" "$work/stop"
+python scripts/moonwatch/evidence/stop_blade.py --dtk34 "$work/stop-004.jpg" --dtk35 "$work/stop-007.jpg"
+```

@@ -1,5 +1,7 @@
 # Dial geometry compared with photographs
 
+The [minute-hand review](MINUTE-REACH.md) updates the total reach and bend. The exposed metal length measured below is preserved.
+
 ## Hour markers beside the registers
 
 ![Matched views of the inner ends beside the three white registers. The band of black dial widens in the right column.](evidence/register-markers.jpg)

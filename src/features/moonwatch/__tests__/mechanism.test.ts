@@ -17,6 +17,7 @@ import {
   chronoTip,
   clickAngle,
   clickArm,
+  clickCapture,
   clickSpringAngle,
   clutchAngle,
   clutchDuration,
@@ -1384,10 +1385,10 @@ it("moves the upright pin between the two seats on the setting spring", () => {
     if (i === 32) expect(rotation.settingBridge).toBeCloseTo(-0.0195, 10);
   }
 });
-it("holds the oscillator only once the stop spring has reached the balance", () => {
+it("prescribes a hold at full pull with a small terminal clearance", () => {
   const c = initialClock();
-  // The flat terminal contacts the rim along its edge first. Measure
-  // from the nearest point of the rotating rectangle, including corners.
+  // Measure from the nearest point of the rotating rectangle, including
+  // its corners. The contact experiment in stop_drive.py tracks the play.
   const gap = () => {
     const [x, y] = stopTipAt(0);
     const angle = pose(c).rotation.balanceStop;
@@ -1468,6 +1469,51 @@ it("turns the hands only when the hammer faces reach the hearts", () => {
     }
   }
 });
+it("resets across both rear cam tips without jumping between contact roots", () => {
+  // Each pair straddles the measured change of return direction. The
+  // former 2.5° chords jumped between two roots over these intervals.
+  for (const [beat, phase, hand, direction] of [
+    [145, 0.26005195, "seconds", -1],
+    [146, 0.26003634, "seconds", 1],
+    [5756, 0.30458963, "minutes", -1],
+    [5757, 0.30459264, "minutes", 1],
+  ] satisfies [number, number, "seconds" | "minutes", number][]) {
+    const c = initialClock(36);
+    const stop = (beat * 1000) / 6;
+    push(c, "toggle", 0);
+    push(c, "toggle", stop);
+    push(c, "reset", stop + 350);
+    const start = pose(c).rotation;
+    const seconds = hand === "seconds";
+    const axis = seconds ? pivots.center : pivots.counter;
+    const reading = seconds ? "finger" : "counter";
+    expect(Math.sign(start[reading])).toBe(-direction);
+    const at = (p: number) => {
+      advance(c, stop + 350 + 1000 * resetTime(p));
+      const r = pose(c).rotation;
+      const opening = hammerSwing + r.hammerFeet;
+      const contact = rearContact(axis, r[reading], opening);
+      expect(contact.gap).toBeGreaterThanOrEqual(-1e-7);
+      expect(contact.gap).toBeLessThan(0.000003);
+      expect(r.finger).toBe(r.sweep);
+      expect(r.counter).toBe(r.minutes);
+      expect(r.counter).toBe(r.minuteHeart);
+      return r;
+    };
+    const a = at(phase - 1e-8);
+    const b = at(phase + 1e-8);
+    const step = (b[reading] - a[reading]) * direction;
+    expect(step).toBeGreaterThan(0);
+    expect(step).toBeLessThan((0.001 * tau) / 360);
+    expect(b.transfer - a.transfer).toBeCloseTo(
+      -(b.counter - a.counter) * minuteIndex.ratio,
+      9
+    );
+    advance(c, stop + 350 + 1000 * resetTime(0.61));
+    expect(pose(c).rotation[reading]).toBeCloseTo(0, 8);
+  }
+});
+
 it("reports Reset until the rear hammer seats, even at slow speed", () => {
   const c = initialClock();
   push(c, "toggle", 0);
@@ -1529,6 +1575,31 @@ it("keeps the third heart clear until contact, including on release", () => {
       if (i >= 80) expect(hours).toBe(0);
       if (i <= 84 && hours !== initial) expect(gap).toBeLessThan(0.00001);
     }
+  }
+});
+
+it("keeps the hour heart under its hammer across both high flanks", () => {
+  // The complete high arc passes between adjacent 1% stroke samples.
+  // The two stopped readings straddle the branch at first contact.
+  for (const elapsed of [22_369, 22_371]) {
+    let previous = heartReset(elapsed, 0).hours;
+    let moving = 0;
+    for (let i = 0; i <= 256; ++i) {
+      const { hours, hourOpening } = heartReset(
+        elapsed,
+        0.7271 + (0.0014 * i) / 256
+      );
+      if (hours === previous) continue;
+      expect(Math.abs(hours)).toBeLessThan(Math.abs(previous));
+      const gap =
+        faceDistance(pivots.hourRecorder, hourOpening, pivots.hourHammer) -
+        heartReach(hours - hourOpening);
+      expect(gap).toBeGreaterThanOrEqual(-1e-7);
+      expect(gap).toBeLessThan(0.000002);
+      previous = hours;
+      moving++;
+    }
+    expect(moving).toBeGreaterThan(250);
   }
 });
 
@@ -2324,6 +2395,24 @@ it("seats the jumper once per tooth and follows the counter back to zero", () =>
   }
 });
 
+it("returns the jumper furthest at the indicated minute from both flanks", () => {
+  // A positive spring moment rotates the rocker toward increasing angles.
+  // An earlier seat would pull the counter back off the indicated mark.
+  const pitch = tau / minuteIndex.teeth;
+  for (let n = 0; n < minuteIndex.teeth; n++) {
+    const mark = n * pitch;
+    const seated = jumperAngle(mark);
+    for (const side of [-1, 1]) {
+      let previous = seated;
+      for (let i = 1; i <= 8; i++) {
+        const lift = jumperAngle(mark + (side * i * pitch) / 512);
+        expect(lift).toBeLessThan(previous);
+        previous = lift;
+      }
+    }
+  }
+});
+
 it("moves the selector, yoke and sliding pinion together throughout the pull", () => {
   const c = initialClock();
   for (let i = 0; i <= 64; i++) {
@@ -2788,6 +2877,83 @@ it("uses the incoming flank before the last beat, then lets the jumper seat", ()
   expect(recordedSeconds(c)).toBe(60);
 });
 
+it("advances one tooth per lap after stopping on every loaded pickup pose", () => {
+  const beat = 1000 / 6;
+  // Nine start beats cover the fine rim's 160/360 phase cycle. Change
+  // the phase again on resume without changing the held staff angle.
+  for (let phase = 0; phase < 9; phase++) {
+    for (let n = 353; n <= 359; n++) {
+      const c = initialClock(36);
+      const stop = (phase + n) * beat;
+      const resume = stop + (4 + phase) * beat;
+      push(c, "toggle", phase * beat);
+      push(c, "toggle", stop);
+      const loaded = pose(c).rotation;
+      expect(loaded.minutes).toBeGreaterThan(0);
+      expect(loaded.minutes).toBeLessThanOrEqual(tau / 60 + 1e-10);
+      push(c, "toggle", resume);
+      const held = pose(c).rotation;
+      expect(held.minutes).toBeCloseTo(loaded.minutes, 10);
+      expect(held.finger).toBeCloseTo(loaded.finger, 10);
+      const first = resume + (360 - n) * beat;
+      const check = (turns: number) => {
+        const r = pose(c).rotation;
+        expect(r.finger).toBeCloseTo(turns * tau, 8);
+        expect(r.minutes).toBeCloseTo((turns * tau) / 30, 8);
+        expect(r.transfer - c.transferHome).toBeCloseTo((-turns * tau) / 20, 8);
+        expect(r.minutes).toBe(r.counter);
+        expect(r.minutes).toBe(r.minuteHeart);
+        expect(pose(c).translation.finger).toEqual([0, 0]);
+      };
+      advance(c, first);
+      check(1);
+      advance(c, first + 60000);
+      check(2);
+      // Cross a complete minute-register turn. On reset its meshed
+      // transfer retains half a turn, including through the next start.
+      const final = first + 29 * 60000;
+      push(c, "toggle", final);
+      check(30);
+      push(c, "reset", final + 350);
+      push(c, "toggle", final + 1000);
+      check(0);
+      expect(Math.abs(c.transferHome)).toBeCloseTo(Math.PI, 8);
+      advance(c, final + 61000);
+      check(1);
+    }
+  }
+});
+
+it("counts complete runner laps from engagement partway through a release", () => {
+  const beat = 1000 / 6;
+  for (let phase = 0; phase < 9; phase++) {
+    for (const fraction of [0.01, 0.25, 0.5, 0.75, 0.99]) {
+      const c = initialClock(36);
+      const entry = (phase + 1 - impulseWindow * (1 - fraction)) * beat;
+      push(c, "toggle", entry - 1000 * clutchDuration * toothEntry);
+      advance(c, (phase + 352) * beat);
+      expect(pose(c).rotation.minutes).toBe(0);
+      let previous = 0;
+      for (let n = 353; n <= 360; n++) {
+        advance(c, (phase + n) * beat);
+        const step = (pose(c).rotation.minutes * 30) / tau;
+        expect(step).toBeGreaterThanOrEqual(previous - 1e-9);
+        expect(step).toBeLessThanOrEqual(1 + 1e-9);
+        previous = step;
+      }
+      // The same point of the same impulse type recurs 360 beats
+      // later. Measure a lap on the staff rather than at button press.
+      for (const lap of [1, 2, 30]) {
+        advance(c, entry + 60000 * lap);
+        const r = pose(c).rotation;
+        expect(r.finger).toBeCloseTo(lap * tau, 8);
+        expect((r.minutes * 30) / tau).toBeCloseTo(lap, 8);
+        expect((-r.transfer * 20) / tau).toBeCloseTo(lap, 8);
+      }
+    }
+  }
+});
+
 it("holds each partly indexed reading through stop and the start of reset", () => {
   for (const minute of [0, 1, 14, 15, 28, 29, 30, 719]) {
     for (let beat = 352; beat <= 359; beat++) {
@@ -2849,6 +3015,56 @@ it("finishes a released minute on Stop while the sweep stays put", () => {
   expect(pose(skipped).rotation.minutes).toBeCloseTo(seat.minutes, 9);
   advance(skipped, skipped.last + 500);
   expect(pose(skipped).rotation.minutes).toBe(0);
+});
+
+it("finishes only released minutes when hacking or exhausting the train", () => {
+  for (const hack of [true, false]) {
+    // A fractional start leaves the runner beyond the crest at 60 s.
+    // A whole-beat start at the preceding lock holds exactly half pitch.
+    for (const released of [true, false]) {
+      const held = released ? 60000 : 59850;
+      const c = initialClock(hack ? 1 : held / 3600000);
+      push(c, "toggle", released ? 54 : 0);
+      if (hack) selectCrown(c, true, held - 320);
+      const skipped = { ...c };
+      advance(c, held);
+      const start = pose(c).rotation;
+      const reserve = reserveSeconds(c);
+      const staff = c.recorded;
+      if (released) {
+        expect(start.counter).toBeGreaterThan(tau / 60);
+        expect(start.counter).toBeLessThan(tau / 30);
+      } else expect(start.counter).toBeCloseTo(tau / 60, 8);
+      advance(c, held + 30);
+      const mid = pose(c).rotation;
+      if (released) {
+        expect(mid.counter).toBeGreaterThan(start.counter);
+        expect(mid.counter).toBeLessThan(tau / 30);
+        c.paused = true;
+        advance(c, held + 1030);
+        expect(pose(c).rotation.counter).toBe(mid.counter);
+        c.paused = false;
+      }
+      advance(c, held + 1250);
+      advance(skipped, held + 250);
+      const seat = pose(c).rotation;
+      const index = released ? 1 : 0.5;
+      expect(seat.counter).toBeCloseTo((index * tau) / 30, 9);
+      expect(seat.transfer).toBeCloseTo((-index * tau) / 20, 9);
+      expect(seat.counter).toBeCloseTo(pose(skipped).rotation.counter, 9);
+      expect(seat.sweep).toBe(start.sweep);
+      expect(seat.finger).toBe(start.finger);
+      expect(c.recorded).toBe(staff);
+      expect(reserveSeconds(c)).toBe(reserve);
+      expect(c.paused).toBe(!hack);
+      if (hack) selectCrown(c, false, c.last);
+      else turnCrown(c, 1, c.last);
+      advance(c, c.last + 750);
+      expect(pose(c).rotation.counter).toBeCloseTo(tau / 30, 9);
+      advance(c, c.last + 60000);
+      expect(pose(c).rotation.counter).toBeCloseTo(tau / 15, 9);
+    }
+  }
 });
 
 it("inspects the next reachable point even if the tooth is already moving", () => {
@@ -3124,6 +3340,77 @@ it("returns only unheld wind, with both gears, arbor, click and reserve linked",
     expect(energy(c).residual).toBeCloseTo(0, 10);
     expect(fullyWound(c)).toBe(hours === 49 || amount === fullWind);
   }
+});
+
+it("keeps a captured winding tooth on release without borrowing the next pitch", () => {
+  // Bracket the sign reversal measured on the exported flanks. Check
+  // natural release, a stem pull and a run-down command at every tooth.
+  expect(clickCapture).toBeGreaterThan(0.991);
+  expect(clickCapture).toBeLessThan(0.992);
+  for (let tooth = 0; tooth < 56; tooth++) {
+    for (const fraction of [0.991, 0.992, 0.995]) {
+      const requested = (tooth + fraction) / 14;
+      const time = requested * 250;
+      const held = fraction > 0.991 ? requested : tooth / 14;
+      for (const interrupt of ["end", "pull", "drain"]) {
+        const c = initialClock(1);
+        turnCrown(c, requested + (interrupt === "end" ? 0 : 1), 0);
+        advance(c, time / 2);
+        if (interrupt === "pull") selectCrown(c, true, time);
+        else if (interrupt === "drain") runDown(c, time);
+        else advance(c, time);
+        expect(c.turns).toBeCloseTo(held, 11);
+        expect(c.turnsTarget).toBe(c.turns);
+        const { rotation: r, axial } = pose(c);
+        expect(r.ratchet).toBeCloseTo((-held * tau) / 4, 10);
+        expect(r.arbor).toBe(r.ratchet);
+        expect(r.windingWheel).toBeCloseTo((held * tau * 14) / 43, 10);
+        expect(axial.crown).toBeCloseTo(held * tau, 10);
+        expect(r.click).toBeCloseTo(clickAngle(0), 10);
+        expect(r.clickSpring).toBeCloseTo(clickSpringAngle(clickAngle(0)), 10);
+        expect(reserveSeconds(c)).toBeCloseTo(
+          3600 + held * 6450 - time / 1000,
+          7
+        );
+        expect(energy(c).residual).toBeCloseTo(0, 10);
+        if (held === requested) expect(c.work.returned).toBe(0);
+        else expect(c.work.returned).toBeGreaterThan(0);
+      }
+    }
+  }
+});
+
+it("can capture a final tooth when the capacity falls just short of a whole pitch", () => {
+  const toothHours = 6450 / (14 * 3600);
+  const c = initialClock(50 - toothHours * 0.995);
+  expect(fullyWound(c)).toBe(false);
+  wind(c, 0);
+  advance(c, 100);
+  expect(c.turns * 14).toBeCloseTo(0.995, 9);
+  expect(fullyWound(c)).toBe(true);
+  expect(reserveSeconds(c)).toBeCloseTo(50 * 3600 - 0.1, 8);
+  expect(energy(c).residual).toBeCloseTo(0, 10);
+  expect(fullyWound(initialClock(50 - toothHours * 0.99))).toBe(true);
+});
+
+it("keeps the click down through the remaining play on a second wind", () => {
+  const c = initialClock(0);
+  turnCrown(c, 1.995 / 14, 0);
+  advance(c, 100);
+  expect(c.turns * 14).toBeCloseTo(1.995, 10);
+  turnCrown(c, 0.005 / 14, 100);
+  for (let i = 1; i <= 16; i++) {
+    advance(c, 100 + (250 * 0.005 * i) / (14 * 16));
+    expect(pose(c).rotation.click).toBeCloseTo(clickAngle(0), 10);
+  }
+  advance(c, 200);
+  expect(c.turns * 14).toBeCloseTo(2, 10);
+  turnCrown(c, 1 / 14, 200);
+  advance(c, 208);
+  expect(pose(c).rotation.click).toBeGreaterThan(clickAngle(0) + 0.04);
+  advance(c, 300);
+  expect(c.turns * 14).toBeCloseTo(3, 10);
+  expect(energy(c).residual).toBeCloseTo(0, 10);
 });
 
 it("seats before shifting the stem or starting an accelerated run down", () => {
