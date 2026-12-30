@@ -3,6 +3,18 @@ import { readFile } from "node:fs/promises";
 
 import { Vector3 } from "three";
 
+import {
+  flexLockSpring,
+  flexMinuteLeaf,
+  flexSelectorSpring,
+  flexSettingFinger,
+  initialClock,
+  jumperAngle,
+  pose,
+  primerClock,
+  settingAngle,
+  tau,
+} from "../../src/features/moonwatch/mechanism.ts";
 import { original, pack, viewer } from "./pack.mjs";
 
 // A fresh pack also catches stale files when the source or encoder changes.
@@ -61,6 +73,45 @@ function normals(a, b, packed) {
   return max;
 }
 
+// Static parity cannot detect loss of precision or overflow while
+// Three accumulates face normals into the existing vertex buffer.
+function checkFlexingSprings(before, after) {
+  const springs = [
+    ["settingBridge", flexSettingFinger, settingAngle],
+    [
+      "yokeSpring",
+      flexSelectorSpring,
+      (lift) => pose({ ...initialClock(), lift }).rotation.yokeSpring,
+    ],
+    [
+      "lockSpring",
+      flexLockSpring,
+      (u) => pose(primerClock(u)).rotation.lockSpring,
+    ],
+    ["minuteLeaf", flexMinuteLeaf, (u) => jumperAngle((u * tau) / 30)],
+  ];
+  for (const [name, flex, drive] of springs) {
+    const pair = [before, after].map((scene) => {
+      const group = scene.getObjectByName(name);
+      const moving = group.children.find((m) => !m.userData.fixed);
+      const geometry = moving.geometry.clone();
+      return { geometry, rest: geometry.attributes.position.array.slice() };
+    });
+    for (const u of [0, 0.125, 0.25, 0.5, 0.85, 1, 0.5, 0]) {
+      const angle = drive(u);
+      for (const { geometry, rest } of pair) {
+        flex(rest, angle, geometry.attributes.position.array);
+        geometry.computeVertexNormals();
+        geometry.computeBoundingSphere();
+        assert(Number.isFinite(geometry.boundingSphere.radius), name);
+      }
+      const [a, b] = pair.map((p) => p.geometry.attributes);
+      identical(a.position, b.position);
+      normals(a.normal, b.normal, false);
+    }
+  }
+}
+
 export function compareScenes(source, candidate, exact) {
   const a = source.parser.json,
     b = candidate.parser.json;
@@ -110,7 +161,9 @@ export function compareScenes(source, candidate, exact) {
     "spring",
     "boltSpring",
     "tripSpring",
+    "lockSpring",
     "yokeSpring",
+    "minuteLeaf",
   ]);
   const geometries = new Set();
   function visit(left, right) {
@@ -123,6 +176,14 @@ export function compareScenes(source, candidate, exact) {
     if (right.name === "tripSpring") {
       assert.equal(right.children.length, 1);
       assert(right.children[0].isMesh);
+    }
+    if (right.name === "lockSpring") {
+      // The flexing strip precedes the rigid circular contact.
+      const free = right.children.filter((m) => !m.userData.fixed);
+      assert.deepEqual(
+        free.map((m) => m.material.name),
+        ["steel", "silver"]
+      );
     }
     if (right.name === "yokeSpring") {
       const wires = right.children.filter((m) => !m.userData.fixed);
@@ -150,7 +211,9 @@ export function compareScenes(source, candidate, exact) {
     );
     identical(x.attributes.position, y.attributes.position);
     if (x.attributes.uv) identical(x.attributes.uv, y.attributes.uv);
-    const packed = !exact && !mutable.has(right.parent.name);
+    const finger =
+      right.parent.name === "settingBridge" && !right.userData.fixed;
+    const packed = !exact && !mutable.has(right.parent.name) && !finger;
     max = Math.max(
       max,
       normals(x.attributes.normal, y.attributes.normal, packed)
@@ -160,6 +223,7 @@ export function compareScenes(source, candidate, exact) {
     triangles += y.index.count / 3;
   }
   visit(source.scene, candidate.scene);
+  checkFlexingSprings(source.scene, candidate.scene);
   assert.equal(meshes, a.meshes.length);
   console.log("Viewer parity", {
     meshes,

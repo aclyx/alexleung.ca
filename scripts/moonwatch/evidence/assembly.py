@@ -14,6 +14,7 @@ import subprocess
 import fcl
 import numpy as np
 import trimesh
+from catch_leg import JOINT, catch_shapes, check_join
 
 MODEL = Path("public/assets/moonwatch/movement.glb")
 POSES = Path("scripts/moonwatch/evidence/poses.mjs")
@@ -172,6 +173,19 @@ def audit():
     returns = leaf_shapes(wire, centers["yokeSpring"], (
         p for table in (frames, samples["controls"], samples["clutch"]) for p in table.values()
     ), driver="yokeSpring")
+    blade, = groups["minuteLeaf"]
+    minute_shapes = leaf_shapes(blade, centers["minuteLeaf"], (
+        p for table in (frames, samples["controls"], samples["clutch"]) for p in table.values()
+    ), driver="minuteJumper")
+    hour_leaf = trimesh.util.concatenate(groups["lockSpring"])
+    hour_bends = leaf_shapes(hour_leaf, centers["lockSpring"], (
+        p for table in (frames, samples["controls"], samples["clutch"]) for p in table.values()
+    ), driver="lockSpring")
+    guide, = groups["boltGuide"]
+    legs, leg_faces = catch_shapes(
+        p["rotation"]["boltSpring"]
+        for table in (frames, samples["controls"], samples["clutch"]) for p in table.values()
+    )
     mounts_at = {}
     def transform(pose):
         # Reassemble the bending wire and stationary post into one
@@ -187,6 +201,12 @@ def audit():
             vertices = np.vstack([returns[angle], pin.vertices - centers["yokeSpring"]])
             objects["yokeSpring"] = fcl.CollisionObject(shape(vertices, part.faces))
             objects["yokeSpring"].setTranslation(centers["yokeSpring"])
+        leg = legs[pose["rotation"]["boltSpring"]]
+        objects["boltSpring"] = fcl.CollisionObject(shape(leg, leg_faces))
+        objects["boltSpring"].setTranslation(centers["boltSpring"])
+        vertices = minute_shapes[pose["rotation"]["minuteJumper"]]
+        objects["minuteLeaf"] = fcl.CollisionObject(shape(vertices, blade.faces))
+        objects["minuteLeaf"].setTranslation(centers["minuteLeaf"])
         vertices = fingers[pose["rotation"]["settingLever"]]
         objects["settingBridge"] = fcl.CollisionObject(shape(vertices, finger.faces))
         objects["settingBridge"].setTranslation(centers["settingBridge"])
@@ -206,7 +226,10 @@ def audit():
             section = trimesh.util.concatenate(mounts[name])
             section.apply_transform(trimesh.transformations.rotation_matrix(angle, [0, 0, 1], centers[name]))
             part = trimesh.util.concatenate([*groups[name], section])
-            objects[name] = fcl.CollisionObject(shape(part.vertices - centers[name], part.faces))
+            vertices = part.vertices - centers[name]
+            if name == "lockSpring":
+                vertices[:len(hour_leaf.vertices)] = hour_bends[-angle]
+            objects[name] = fcl.CollisionObject(shape(vertices, part.faces))
             objects[name].setTranslation(centers[name])
         for name, angle in pose["rotation"].items():
             c, s = math.cos(angle), math.sin(angle)
@@ -216,6 +239,7 @@ def audit():
             objects[name].setRotation(np.array([[1,0,0],[0,c,-s],[0,s,c]]))
         for name, xy in (pose["translation"] | {"coupling":pose["coupling"]}).items():
             objects[name].setTranslation(np.array([*xy, centers[name][2]]))
+        check_join(objects["boltGuide"], objects["boltSpring"], guide, leg, leg_faces)
 
     def seated(pose):
         return (pose["rotation"]["hammerFeet"] == frames["ready"]["rotation"]["hammerFeet"]
@@ -581,7 +605,10 @@ def audit():
             for pair in checks:
                 a,b = pair
                 distance = fcl.distance(objects[a],objects[b],fcl.DistanceRequest(),fcl.DistanceResult())
-                if distance <= 0:
+                if pair == JOINT:
+                    # transform already verified both sides of the common end plane.
+                    assert distance == 0
+                elif distance <= 0:
                     raise ValueError(f"{label}: check {a} against {b}")
                 if pair == ("upperPusherRod", "plate") and distance < .035:
                     raise ValueError(f"{label}: upper plunger entering the recess wall {distance}")
@@ -624,7 +651,7 @@ def audit():
             if fcl.collide(objects[a], objects[b], fcl.CollisionRequest(), fcl.CollisionResult()):
                 counts[(a, b)].append(label)
     for pair, states in sorted(counts.items()):
-        kind = "flat" if pair in BRIDGE_SEATS else "shared" if pair in SHARED else "seat" if pair in (("hammerFeet", "heart"), ("hammerFeet", "minuteHeart")) else "NEW"
+        kind = "catch seam" if pair == JOINT else "flat" if pair in BRIDGE_SEATS else "shared" if pair in SHARED else "seat" if pair in (("hammerFeet", "heart"), ("hammerFeet", "minuteHeart")) else "NEW"
         print(kind, " + ".join(pair), len(states), states[0], states[-1])
     print(len(counts), "pairs with surface contacts, including shared hubs.")
     print("A sampled surface test cannot detect full containment or exclude collisions between samples.")
@@ -636,6 +663,7 @@ def audit():
         if any(label != "reset" and not seated(frames[label]) for label in hits):
             raise ValueError(f"Hammer face touching {point} outside reset: {hits[:4]}")
     assert all(len(counts[pair]) == len(frames) for pair in BRIDGE_SEATS)
+    assert len(counts.pop(JOINT)) == len(frames)
     new = set(counts) - SHARED - BRIDGE_SEATS.keys()
     if new:
         raise ValueError(f"Unexpected surface intersections: {sorted(new)}")

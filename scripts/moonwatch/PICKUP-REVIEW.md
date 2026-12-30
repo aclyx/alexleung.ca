@@ -27,6 +27,30 @@ The required correction lies between zero and two 160-tooth spaces. Also test th
 
 This excludes these discrete alternatives with the centered, rigid pickup, given the existing angles and profile. Crossing a tooth space in mesh would itself require disengagement. Backlash in other parts of the movement, a different joint or a yielding tip would require independent evidence.
 
+### Could the counter still advance once on time?
+
+The 63 poses ask whether the finger can follow seven particular positions. [Relax that requirement](evidence/pickup_crest.py). Grant an outward reaction and let the counter follow any path that reaches its crest by one full drive revolution, without forcing the sweep hand past one revolution. Require only a forward, quasistatic drive on fixed axes with the web seated against the staff under load. Ignore the additional time to settle after the crest. These are necessary conditions for this trial. A successful angle alone would not establish a working drive.
+
+At the deadline, seat the coupling and fine rim against the resisting load. Call the resulting web advance beyond a complete turn _x_. The web can lead the staff by 2.41982° before it forces the hand forward. With the collar centered and both drive flats seated, the finger trails the staff by another 0.09516°. Seat the transfer against the counter just as it reaches half pitch. The transfer then leads its nominal angle by 0.15862° in its direction of travel. The incoming nose reaches it at 359.22188° of finger travel, using a numerical contact gap of 0.0000001 model mm. This requires _x_ of at least 1.73686° and at most 2.41982°.
+
+| Fine rim spaces advanced | Can reach crest by a lap | Would force the hand ahead | Pass both angle limits |
+| -----------------------: | -----------------------: | -------------------------: | ---------------------: |
+|                        0 |                    0 / 9 |                      0 / 9 |                  0 / 9 |
+|                        1 |                    6 / 9 |                      4 / 9 |                  2 / 9 |
+|                        2 |                    9 / 9 |                      9 / 9 |                  0 / 9 |
+
+Now allow any common change of clocking between the web flats and the rim teeth. Each start can also use any fine gap. Reduce the nine leads modulo the 2.25° fine pitch. Their shortest covering arc is the pitch minus the largest cyclic gap, **1.99916°**. Changing the common clocking turns that arc without changing its length. Even accepting a 0.0006 model mm gap, the centered finger's permitted interval spans only 0.73546°, covering at most three starts.
+
+Grant the full outward and inward slide independently at every instant. The convex hull of the bar at ±0.025001 model mm includes the intervening positions. Allow an additional 0.000625 in any direction for lateral play. At ±0.1° the projected staff width already exceeds the separation of the flats, even with translation. Nevertheless, let the finger lead the staff by 0.1°. Bound continuous approach by subtracting the maximum displacement of any vertex from the midpoint gap on each angular interval, subdividing uncertain intervals. With the counter still on its mark, no loaded pickup is possible through 351°. At the crest even this enlarged envelope stays clear from 350° through 358.3111°. Swapping collar flanks cannot reverse the finger by a degree. The early contact with the adjacent tooth cannot contribute to this stroke.
+
+The enlarged interval spans at most **1.78890°**, covering at most eight starts. That still leaves at least 0.21026° unresolved. The trial excludes a simple change of rim registration with the existing axes, profiles and seated web. A hand jump, eccentric bearing motion, a yielding part or inertial carry could change the result. A synchronized view of the rim, hand and pickup at engagement and across the first minute would test the assumed absence of a hand jump and the timing of the crest.
+
+Run from the repository root with the assembly dependencies and SciPy.
+
+```sh
+python scripts/moonwatch/evidence/pickup_crest.py
+```
+
 ### Could the flats hold by friction?
 
 First grant the missing angular registration at each beat independently. Center the sliding finger, turn the staff forward to seat both corners in its collar, and bring the nose to within 0.0000001 model mm of the transfer. Apply a unit reaction along the measured nose normal. This is a static planar trial with a frictionless nose and two potentially sticking collar contacts. It excludes other restraints, axial forces and inertia.
@@ -70,8 +94,18 @@ At #453 the mark was stable but the flat end of each counter tooth introduced a 
 Use an arc tangent to the last two flanks with the existing tip radius. Its radius is 0.08076 model mm. Keep the observed rocker pivot, parked web, spring and wheel phases. Solve the circular shoe as an **inference** conditional on the existing half-pitch release. At rest the shoe center sits on the valley bisector. At the crest the common normal passes through the counter axis, so the shoe center returns to that radial line. Both centers follow one orbit around the pivot. Their midpoint must lie at the pivot projection onto the line, 2.61043 model mm from the counter axis. For a trial shoe radius, solve the two-flank seated distance and add the crest distance (tip radius plus shoe radius plus the existing 0.006 clearance). Setting the sum to twice that projection gives a shoe radius of 0.24849, seated distance 2.55137 and crest distance 2.66950. Peak lift changes from 5.73° to 2.56°.
 
 - Freeze the shoe at each of 510 interior positions, excluding the two seats and the crest. Nudge the exported counter ±1/1024 pitch. Before the crest a positive nudge should close the gap and a negative one should open it. After the crest the signs reverse. The old export and its own motion fail at 69 positions. The new pair passes all 510. The runtime also lifts and returns strictly in both directions, including reverse movement during reset.
-- The 513 sampled gaps are 0.0059999–0.0060100 model mm. At all 30 marks the ±0.001 rad probe reduces the gap from 0.006007 to 0.004157 on either side. With the shoe raised, the same probe opens the gap on both sides of all 30 crests, from 0.006010 to 0.006013–0.006014. The spring moment arm stays positive at 0.2134–0.2372. The DTK 16 and 17 mean rocker errors are unchanged.
+- The 513 sampled gaps are 0.0059999–0.0060100 model mm. At all 30 marks the ±0.001 rad probe reduces the gap from 0.006007 to 0.004157 on either side. With the shoe raised, the same probe opens the gap on both sides of all 30 crests, from 0.006010 to 0.006013–0.006014. The spring moment arm stays positive at 0.2134–0.2365. The DTK 16 and 17 mean rocker errors are unchanged.
 - [Check the 20:30 mesh](evidence/gears.py) over three transfer turns and two counter turns. At 960 poses the gap is 0.0033169–0.0037793 model mm. All 1,920 flank probes close. This supports a geometric route for spring return after the crest. It does not provide the missing restraint at 035 or show where the real mechanism releases. A side view of the contacting profiles and synchronized runner and counter marks through a change would test the half-pitch assumption.
+
+## Minute spring at the clamp
+
+DTK 17 shows a long steel strip (029) and a separate gold seat (030). In #456 the whole strip rotated as the jumper rose. The front of the clamp is 0.930 model mm from the root. A rigid swing of 0.001663 rad moves the centreline there by 0.00155 model mm. The distance checks could miss this slip because both jaws have drawing clearance.
+
+Keep the registered seated strip through the front of the jaws. Apply the small-deflection cantilever solution to the free span. For a deflection _d_ at distance _L_ from the clamp, the slope there is 3*d*/(2*L*). Iterate the point of support along the circular heel's normal. The span beyond that point is unloaded and follows the end tangent. Use the same 32 free sections for rendering, collision checks and reset in both directions. The seated DTK 17 centreline still has a mean residual of 0.95 px at five marks.
+
+The [exported mesh check](evidence/minute_jumper.py) includes the 513 pitch samples as well as the previous control and reset poses. Across 656 distinct positions the clamp stays fixed, the end moves 0.010594 model mm and the largest incremental centreline strain is 0.00000434. The heel gap stays between 0.006000 and 0.006055 model mm. The moment arm remains positive throughout. A rigid blade fails the stationary clamp and moving tip checks.
+
+The fixed root is an inferred boundary condition. The seated shape already includes any preload. It cannot tell us the unloaded curvature, whether the hidden root is staked, or the force on the shoe. To test the bend, compare the blade at rest and at the tooth crest with the clamp and heel in the same focal plane. This check concerns the jumper after release. It supplies no radial restraint for the pickup.
 
 ## Interruption after release
 
@@ -80,6 +114,16 @@ Start at 54 ms and pull the crown at 59,680 ms. At full pull (60,000 ms), the ru
 Allow the jumper to use the remaining fraction of that illustrative beat after the train stops. The example reaches 0.928292 pitch at 30 ms after interruption and one pitch after about 71 ms. The runner, barrel and recorded time hold still. Half a pitch or less stays on the finger. An explicit pause freezes the spring as well. The tests compare a single frame through the stop with short advances, a pause, restart and a second minute. This uses the existing assumed release point and duration. The service photographs do not resolve either.
 
 [Check the exported nose and transfer](evidence/pickup_seat.py) with the staff held at 62 positions partway through the last release. In 4,030 samples through the remaining step, their separation spans 0.000457–0.152208 model mm without sliding the finger. Four starts still lie within 0.0006 of the loaded flank. Every later sample at those stops opens a larger gap. This verifies clearance along the prescribed path. The missing radial reaction at 035 is still required for the initial lift.
+
+### Does the rendered hand follow the released jumper?
+
+After #456 the model could complete the step during a crown pull while the viewer reused the last frame. The escape count, crown position, pusher stroke and clutch were all stationary. The [WebGL check](evidence/held_frame.mjs) holds the camera and view object fixed and reads the minute hand and counter from the scene after each screen render. With 360 releases throughout, both used to stay at 0.814436 pitch. Including the spring's remaining travel in the redraw decision gives 0.894198 at 20 ms, 0.957028 at 40 ms and 1 at 80 ms. At 120 ms the seated frame is reused. The independent visual test uses the same clock for both viewers.
+
+Run after `yarn moonwatch:pack` with Playwright Chromium or set `CHROMIUM_PATH` to the local executable. Pass the previous `viewer.ts` as an optional argument to reproduce the stale hand.
+
+```sh
+node scripts/moonwatch/evidence/held_frame.mjs
+```
 
 ## A stationary runner between beats
 
@@ -94,6 +138,28 @@ Once past the crest at lock, allow the jumper to use elapsed time on the existin
 For each locked runner, also check the entire interval of transfer angles between the first and last lock samples. Subtract the maximum travel of a transfer vertex from the midpoint gap and bisect inconclusive intervals. All 310 resulting intervals have a positive lower bound, at least 0.00000389 model mm. The next impulse is sampled.
 
 This establishes that the exported teeth have room to follow the assigned motion. The 71.2 ms finish for the illustrated start comes from the existing interpolation. An underside high-speed recording synchronized to escapement lock and the jumper crest would be needed to measure the actual duration.
+
+## Stopping exactly on the crest after a long run
+
+Engage and disengage the coupling at the same fractional impulse angle 359 beats apart. The finger should hold the counter at half a pitch. An actual advance past the crest should let the jumper finish. In #456 repeated additions of small frame intervals to hours of elapsed beats could move the stop across this boundary. At one hour, even a 24 Hz replay at impulse phase 0.964 could release a full minute while a single advance held half.
+
+Carry the rounding remainder of each addition into the next running interval. This preserves time through a pause, stop or crown pull. At exhaustion discard the portion beyond the available wind. The tooth profile, spring curve and release threshold are unchanged.
+
+[Compare display rates](evidence/pickup_stops.mjs) of 24, 30, 60, 90, 120 and 144 Hz with single advances. Over 1,254 trials through hour 49, the number of differences larger than a tenth of a pitch falls from 408 to zero. Over another 3,240 comparisons including repeated resumes, full pulls and stops 1 microsecond either side of the target, it falls from 450 to zero. The largest remaining difference is below 1.4 × 10⁻¹³ pitch. This is agreement at identical input timestamps. Constructing many nominally equal intervals in floating point can still put the specified stop just beyond the crest.
+
+```sh
+node scripts/moonwatch/evidence/pickup_stops.mjs
+```
+
+## Inspecting the crest after a long session
+
+At 900× the remaining fraction of an impulse may be too short to add accurately to the browser timestamp. Start after 24 hours at impulse phase 0.962, select 900× one second later, then inspect the next minute. The first press used to stop at 358.999999793 beats. Further presses tried to reach the same crest and never offered “Finish the step”.
+
+Advance both inspection controls by the computed duration, retaining the current display timestamp. The normal clutch, queued presses, reserve and release calculations still run. The [inspection replay](evidence/inspection.mjs) compares 200 engagement phases at seven session ages and all five speeds. Of 7,000 first presses, 570 missed the halfway indication. Of the second presses, 388 failed to finish the step. Both counts fall to zero with the original thresholds. The largest remaining error at the crest is below 0.00000000005 pitch.
+
+```sh
+node scripts/moonwatch/evidence/inspection.mjs
+```
 
 ## Playback and contact checks
 

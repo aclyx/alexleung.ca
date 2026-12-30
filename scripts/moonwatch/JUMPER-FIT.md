@@ -25,7 +25,7 @@ Map the observed west center back into the model plane in each view. Across the 
 
 ## Contact checks
 
-The new working arc addresses the adjacent valley, one whole pitch from the previous one. The switch keeps the counter phase and pickup timing. Across 1,052 poses the rotations of the counter, runner, transfer, finger, minute heart and minute indication match the preceding export’s animation exactly. The rocker and leaf angles change. The spring still rocks at its root as a flexure approximation.
+The new working arc addresses the adjacent valley, one whole pitch from the previous one. The switch keeps the counter phase and pickup timing. Across 1,052 poses the rotations of the counter, runner, transfer, finger, minute heart and minute indication match the preceding export’s animation exactly. The rocker and leaf angles change. This earlier fit rocked the strip as a unit. The [current spring](PICKUP-REVIEW.md#minute-spring-at-the-clamp) keeps the same seated registration and bends outside the jaws. The following gap measurements describe the earlier fit.
 
 All distances below are model mm. Over 513 positions spanning one pitch, the shoe clears the teeth by 0.006000–0.006068 and the web clears the counter body by at least 0.11689. Holding the jumper down and forcing half a pitch makes the shoe intersect a tooth. The wider pickup and reset sweep measures 0.005993–0.006347 between the complete rocker and counter over 68,900 samples.
 

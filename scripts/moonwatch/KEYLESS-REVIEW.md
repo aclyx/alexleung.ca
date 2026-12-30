@@ -32,6 +32,14 @@ The [finger check](evidence/setting_finger.py) covers 892 poses including four i
 
 At the winding and setting endpoints, rock 080 outward until the first collision with each separate restraint. Its upper pin meets the pocket at 0.003731 and 0.003819 rad respectively. The lower stud meets the stem shoulders at 0.003774 and 0.003982 rad. These margins are tiny and depend on the model facets. On reversal the stem shoulder banks first, with 0.00803 and 0.00864 mm still open at the upper pin. The pockets can limit overtravel. The clearances alone cannot establish that the finger pulls the lever through the reversal.
 
+### Does the compressed finger shade correctly under load?
+
+The stationary cover and moving finger share group 069. On the packed model the original surface normals matched the reference at rest, but Three.js also used the normalized 16-bit buffer to sum new face normals after bending. Some sums reversed direction. Across eight positions during a pull and return, 1,684 of 9,440 vertex comparisons differed from the uncompressed calculation by more than 1°. The worst error was 180°.
+
+Keep the moving finger's normal buffer at full precision and leave the cover compressed. This costs 1,148 bytes for the same geometry. All deformed positions and normals now match exactly on the four flexing meshes in [the viewer comparison](verify-viewer.mjs). The 0.002° limit on static normals remains in place. The change affects shading alone.
+
+![Detent shading halfway through crown travel](evidence/3861-review/setting-normals.png)
+
 ## Continuity of the bent blade
 
 The loose DTK 35 part appears to be one strip. In the export through #454 the 0.110 blank ran from Z −0.920 to −0.810, but the return began at −0.908 and −0.798. The [centre section through the fold](evidence/3861-review/stop-fold.png) shows the 0.012 step and 0.033 overlap along the bend normal. Both disappear when the two extrusions share one bevelled section. The horn and upright retain their working positions. Neither photo resolves the thickness or proves the radius.
@@ -161,6 +169,20 @@ Neither example seats the bearing. Even granting a single arbitrary support forc
 
 This last calculation tests two pairs of nearest-point normals under static, frictionless contact. Distributed reactions, other active faces, a measured axial constraint or bending of the blade could change it. A loaded side view resolving the post shoulders, plate and upright during a full pull and reversal would distinguish these alternatives. The axial lift and tilt in the examples are experimental inputs only.
 
+### Can the stop hold when the post actually seats?
+
+The two tilted examples above leave the post unsupported. The [seated stop check](evidence/stop_support.py) brings five pairs of surfaces together at the first full pull. Recompute the slider from the active stem stud, lever flank and yoke toe. At X −8.288811, fix the direction of journal shift at −40°, −35°, −30°, −25° or −20° from +X. Solve for its magnitude, lift, two lean angles and yaw. The bore wall, boss seat, underside of the bend against the plate, pulling shoulder and balance rim each retain a numerical gap of 0.0000002 model mm to estimate the contact normals from the free side. The [roll replay](evidence/selector_reversals.mjs) advances the hands five minutes at full pull and then reverses to the original reading. This gives one 30° pitch of the sliding pinion and 25.714° of opposite rotation at the setting wheel. The same 16 roll positions recur in reverse order. At every 2° interval, solve the five shifted journal positions again with the held balance and the new gear angles. All 80 configurations require 0.00706–0.00763 lateral shift, 0.00482–0.00494 lift and 2.050–2.069° lean. The assembled stop clears the plate, bridge, pinion and balance. These are local geometric solutions. A path into them under load has yet to be demonstrated.
+
+Test the reactions on the rigid stop alone. For each contact use the nearest point and unit normal into the stop. Permit compression and Coulomb friction, with no gravity, inertia, joint torque, preload or external restraint. For a virtual rigid velocity `u = v + ω × r` the minimum power per unit normal force is `u·n − μ |u × n|`. A strictly positive value at every contact rules out equilibrium under any nonzero combination of these reactions. The script gives explicit velocities so this exclusion does not depend on an optimizer failing.
+
+- **At rest** the five normals exclude a static hold for any coefficients up to 0.334. At 0.34 a linear program using 64 directions inside each friction cone finds balanced loads resisting either sign of balance torque. It checks both resultant force and moment and tests the returned forces against the circular cones. These examples normalize total normal force to one. The available force in the watch is unknown.
+- **With distributed reactions** allow any number of forces within 0.05 of each trial point with its normal unchanged. The possible loss per unit normal force is at most `0.05 |ω| sqrt(1 + μ²)`. Even with that allowance the exclusion holds through 0.29.
+- **When turning the pinion about −X** hold the stop still and project the shoulder velocity into the contact tangent plane. Its unit direction has Z below −0.99. Friction on the horn must follow this slip, so it cannot provide an arbitrary tangential reaction. At that instant the five contacts exclude a static hold even with a coefficient cap of 0.90. The same separating velocity gives strictly positive virtual power at every sampled position.
+- **When turning the pinion about +X** reverse the horn friction direction. Use a sliding coefficient of 0.35 at the horn and allow up to 0.40 at the four other contacts. In all 80 trials the resulting forces can balance the stop against either sign of rim torque. With summed normal load normalized to one, the most negative torques found range from −0.09883 to −0.09226 and the most positive from 0.36947 to 0.39271, in model mm after dividing torque by the sum of the normal loads. These are examples with separate load distributions for each sign. They cannot establish a braking capacity without a measured load.
+- **On insertion** freeze the seated stop and withdraw the pinion without rolling it. The opposing shoulder reaches the horn after 0.01832–0.01839 model mm of travel. The trial seats the yoke toe on its return flank at 16 stations and checks the slider against the stop, setting wheel and winding pinion. While both shoulders are clear, the same virtual velocity excludes support from the four remaining contacts through 0.90. This local trial does not time the upstream linkage or the actual release.
+
+These bounds apply only at the sampled rolls, journal shifts and contact normals. The sign test imposes the local slip velocity at a stationary stop. It does not integrate the motion from one pose to another or through a reversal. No coefficient was measured. The rigid contact result is sensitive to facet edges, elasticity and additional supports. A loaded view resolving the bend against the plate and the journal as the crown turns both ways could test this alternative. Hacking remains prescribed.
+
 ### What would the return stroke do?
 
 The second experiment replays 812 samples at 2.5 ms spacing, including four partial reversals and 700 ms for a 15-minute hand adjustment. Keep the live stem travel, pinion roll and train phases. On the nominal axes, bracket both sides of the stem groove against the setting stud. Seat the yoke follower against the lever flank, assuming the existing spring can maintain that contact. Find the slider limits against the toe and the stop limits against the two shoulders. In each free interval retain the preceding coordinate until a wall reaches it. Start seated from the preceding insertion. This is a rigid lost-motion experiment. The spring force, jumper snap, inertia, friction and available torque are unknown.
@@ -193,6 +215,7 @@ python scripts/moonwatch/evidence/keyless_contact.py
 python scripts/moonwatch/evidence/setting_finger.py
 python scripts/moonwatch/evidence/groove_sweep.py
 python scripts/moonwatch/evidence/stop_drive.py --offset --tilt
+python scripts/moonwatch/evidence/stop_support.py
 python scripts/moonwatch/evidence/stop_horn.py
 python scripts/moonwatch/evidence/selector.py
 python scripts/moonwatch/evidence/assembly.py

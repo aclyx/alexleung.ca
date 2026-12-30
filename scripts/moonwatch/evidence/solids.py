@@ -14,6 +14,7 @@ from collections import Counter
 import numpy as np
 import trimesh
 from assembly import MODEL, POSES
+from catch_leg import catch_shapes
 from ribbon import ribbons
 from yoke_leaf import leaf_shapes
 
@@ -62,10 +63,14 @@ def screen():
         extra = scene.graph.transforms.edge_data[parent, node]["metadata"]
         if parent == "tripSpring":
             leaf = mesh
+        if parent == "minuteLeaf":
+            blade = mesh
         if parent == "settingBridge" and not extra.get("fixed"):
             finger = mesh
         if parent == "yokeSpring" and not extra.get("fixed"):
             wire = mesh
+        if parent == "lockSpring" and not extra.get("fixed") and mesh.visual.material.name == "steel":
+            hour_leaf, hour_key = mesh, key
         spans = extra["solidFaces"]
         assert sum(spans) == len(mesh.faces)
         center = scene.graph[parent][0][:3, 3]
@@ -107,7 +112,12 @@ def screen():
     bends = leaf_shapes(leaf, scene.graph["tripSpring"][0][:3, 3], frames)
     fingers = leaf_shapes(finger, scene.graph["settingBridge"][0][:3, 3], frames, driver="settingLever")
     returns = leaf_shapes(wire, scene.graph["yokeSpring"][0][:3, 3], frames, driver="yokeSpring")
+    minute_shapes = leaf_shapes(blade, scene.graph["minuteLeaf"][0][:3, 3], frames, driver="minuteJumper")
+    hour_bends = leaf_shapes(hour_leaf, scene.graph["lockSpring"][0][:3, 3], frames, driver="lockSpring")
     strips, faces, _ = ribbons([p["compaction"] for p in frames])
+    # Close the isolated moving leg for the parity test only. In the
+    # surface sweeps its open root meets the fixed arc of boltGuide.
+    legs, leg_faces = catch_shapes((p["rotation"]["boltSpring"] for p in frames), closed=True)
     candidates = 0
     for state, frame, strip in zip(states, frames, strips, strict=True):
         triangles, lo, hi = [], [], []
@@ -118,9 +128,16 @@ def screen():
                 if meta.get("fixed")
                 else frame["axial" if axial else "rotation"].get(parent, 0)
             )
+            if parent == "boltSpring":
+                assert len(meta["solidFaces"]) == 1
+                pts = legs[angle][leg_faces]
+            if parent == "minuteLeaf":
+                pts = minute_shapes[frame["rotation"]["minuteJumper"]][blade.faces]
             if parent == "tripSpring":
                 assert start == 0 and len(pts) == len(leaf.faces)
                 pts = bends[frame["rotation"]["resetTrip"]][leaf.faces]
+            if parent == "lockSpring" and key == hour_key:
+                pts = hour_bends[angle][hour_leaf.faces[start : start + len(pts)]]
             if parent == "yokeSpring" and not meta.get("fixed"):
                 pts = returns[angle][wire.faces[start : start + len(pts)]]
             if parent == "settingBridge" and not meta.get("fixed"):

@@ -64,6 +64,7 @@ import {
   latch,
   lockHeel,
   lockHook,
+  lockLeafPath,
   lockLink,
   lockPort,
   lockProfile,
@@ -86,7 +87,6 @@ import {
   reserveSeconds,
   resetFace,
   resetStroke,
-  returnLeaf,
   returnPin,
   returnPinRadius,
   runDown,
@@ -700,7 +700,6 @@ const svgLock = (profile: LockPath) =>
     .join("") + "Z";
 const lockOutline = svgLock(lockProfile);
 const driveOutline = svgLock(frictionLeaf) + svgLock(frictionWindow);
-const leafOutline = svgLock(returnLeaf);
 const shoePoints = [shoeRadius, shoeRadius + shoeArc.width]
   .flatMap((r, j) =>
     Array.from({ length: 17 }, (_, i) => {
@@ -852,7 +851,7 @@ function HourDrive({ clock }: { clock: Clock }) {
             data-motion="return"
             fill="#245187"
           >
-            <path d={leafOutline} />
+            <path d={svgLock(lockLeafPath(r.lockSpring))} />
             <circle cx={lockHook[0]} cy={lockHook[1]} r={hookRadius} />
           </g>
           <g

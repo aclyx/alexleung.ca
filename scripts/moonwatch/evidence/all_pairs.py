@@ -1,6 +1,6 @@
 """All co-installed physical groups, including usually isolated cutaways.
 
-Use the viewer transforms and fixed screw flags. Both spring ribbons
+Use the viewer transforms and fixed screw flags. The spring ribbons
 use their actual deformed vertices at the selected time and reserve.
 """
 
@@ -13,6 +13,7 @@ import fcl
 import numpy as np
 import trimesh
 from assembly import BRIDGE_SEATS, MODEL, POSES, SHARED, shape, verify_bridge_seats
+from catch_leg import JOINT, catch_shapes, check_join
 from ribbon import ribbons
 from yoke_leaf import leaf_shapes
 from scipy.spatial import ConvexHull
@@ -170,14 +171,33 @@ finger, = pieces["settingBridge", False]
 fingers = leaf_shapes(finger, origins["settingBridge"], (
     p for table in ("frames", "controls") for p in samples[table].values()
 ), driver="settingLever")
+hour_leaf = trimesh.util.concatenate(pieces["lockSpring", False])
+hour_bends = leaf_shapes(hour_leaf, origins["lockSpring"], (
+    p for table in ("frames", "controls") for p in samples[table].values()
+), driver="lockSpring")
 wire, = pieces["yokeSpring", False]
 returns = leaf_shapes(wire, origins["yokeSpring"], (
     p for table in ("frames", "controls") for p in samples[table].values()
 ), driver="yokeSpring")
+blade, = pieces["minuteLeaf", False]
+minute_shapes = leaf_shapes(blade, origins["minuteLeaf"], (
+    p for table in ("frames", "controls") for p in samples[table].values()
+), driver="minuteJumper")
+guide, = pieces["boltGuide", False]
+legs, leg_faces = catch_shapes(
+    p["rotation"]["boltSpring"] for table in ("frames", "controls") for p in samples[table].values()
+)
+seams = []
 for source in ["frames", "controls"]:
     for label, pose in samples[source].items():
+        objects["minuteLeaf"][False] = fcl.CollisionObject(
+            shape(minute_shapes[pose["rotation"]["minuteJumper"]], blade.faces)
+        )
         objects["settingBridge"][False] = fcl.CollisionObject(
             shape(fingers[pose["rotation"]["settingLever"]], finger.faces)
+        )
+        objects["lockSpring"][False] = fcl.CollisionObject(
+            shape(hour_bends[pose["rotation"]["lockSpring"]], hour_leaf.faces)
         )
         objects["yokeSpring"][False] = fcl.CollisionObject(
             shape(returns[pose["rotation"]["yokeSpring"]], wire.faces)
@@ -188,6 +208,8 @@ for source in ["frames", "controls"]:
         objects["coil"][False] = fcl.CollisionObject(
             shape(strips[pose["compaction"]].astype(float), strip_faces)
         )
+        leg = legs[pose["rotation"]["boltSpring"]]
+        objects["boltSpring"][False] = fcl.CollisionObject(shape(leg, leg_faces))
         if "hair" in pose:
             k = pose["hair"]
             if k not in springs:
@@ -223,6 +245,9 @@ for source in ["frames", "controls"]:
                 elif not fixed:
                     body.setRotation(r)
                 body.setTranslation(np.array([*xyz, pivot[2]]))
+        seams.append(check_join(
+            objects["boltGuide"][False], objects["boltSpring"][False], guide, leg, leg_faces
+        ))
         returning = (source == "controls" and label.startswith("zero")) or (
             source == "frames" and label.startswith("partialReset")
         )
@@ -265,6 +290,8 @@ for pair, hits in sorted(counts.items()):
 
 assert closed_hours > 0
 assert all(len(counts[p]) == len(samples["frames"]) + len(samples["controls"]) for p in BRIDGE_SEATS)
+assert len(counts.pop(JOINT)) == len(seams) == len(samples["frames"]) + len(samples["controls"])
+print("Catch root contacts", len(seams), "maximum corner error", max(seams))
 verified = set(counts) - SHARED - BRIDGE_SEATS.keys()
 if closed_gaps:
     verified.add(front)

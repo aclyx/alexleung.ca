@@ -10,6 +10,8 @@ import {
   escapeLevels,
   escapementPhase,
   fingerTip,
+  flexLockSpring,
+  flexMinuteLeaf,
   flexSelectorSpring,
   flexSettingFinger,
   hairspring,
@@ -254,14 +256,14 @@ function mountSpring(node: T.Object3D) {
   };
 }
 
-function mountKeylessSpring(node: T.Object3D, flex: typeof flexSelectorSpring) {
+function mountFlexingSpring(node: T.Object3D, flex: typeof flexSelectorSpring) {
   const wire = node.children.find((m) => !m.userData.fixed);
-  if (!(wire instanceof T.Mesh)) throw Error("Missing selector spring");
+  if (!(wire instanceof T.Mesh)) throw Error("Missing spring strip");
   const geo: T.BufferGeometry = wire.geometry;
   const positions = geo.getAttribute("position");
   const xyz = positions.array;
   if (!(positions instanceof T.BufferAttribute && xyz instanceof Float32Array))
-    throw Error("Expected a float position buffer on the selector spring");
+    throw Error("Expected a float position buffer on the spring strip");
   positions.setUsage(T.DynamicDrawUsage);
   const rest = xyz.slice();
   let previous = NaN;
@@ -443,7 +445,9 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
   const meshes: T.Mesh<T.BufferGeometry, T.ShaderMaterial>[] = [];
   let anchor: T.Mesh;
   let updateYokeSpring: (angle: number, lift: number) => void;
+  let updateMinuteLeaf: (angle: number) => void;
   let updateSelectorSpring: (angle: number) => void;
+  let updateLockSpring: (angle: number) => void;
   let updateSettingFinger: (angle: number) => void;
   let updateCatch: (angle: number) => void;
   let updateHair: (angle: number) => void;
@@ -660,14 +664,16 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       updateSpring = mountSpring(nodes.coil);
       updateHair = mountRibbon(nodes.spring, balanceRibbon);
       updateYokeSpring = mountYokeSpring(nodes.tripSpring);
-      updateSelectorSpring = mountKeylessSpring(
+      updateMinuteLeaf = mountFlexingSpring(nodes.minuteLeaf, flexMinuteLeaf);
+      updateSelectorSpring = mountFlexingSpring(
         nodes.yokeSpring,
         flexSelectorSpring
       );
-      updateSettingFinger = mountKeylessSpring(
+      updateSettingFinger = mountFlexingSpring(
         nodes.settingBridge,
         flexSettingFinger
       );
+      updateLockSpring = mountFlexingSpring(nodes.lockSpring, flexLockSpring);
       updateCatch = mountRibbon(nodes.boltSpring, catchRibbon);
       anchor = new T.Mesh(
         new T.CylinderGeometry(0.116, 0.116, 0.056, 24),
@@ -1991,6 +1997,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
   let lastArm = -1;
   let lastHammer = 0;
   let lastPause = false,
+    lastMinuteCarry = -1,
     lastRelease = -1;
   function draw(v: View, c: Clock, now: number) {
     // A below-the-fold control can change a cutaway while the canvas is
@@ -2008,6 +2015,8 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       !transition &&
       (c.paused || c.setting) &&
       c.releases === lastRelease &&
+      // The jumper can finish a step after the crown stops the train.
+      c.minuteCarry === lastMinuteCarry &&
       c.stroke === lastStroke &&
       c.turns === lastTurns &&
       c.offset === lastOffset &&
@@ -2022,6 +2031,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
     const opening = animateCamera(now);
     if (
       lastStroke !== c.stroke ||
+      lastMinuteCarry !== c.minuteCarry ||
       lastTurns !== c.turns ||
       lastLift !== c.lift ||
       lastOffset !== c.offset
@@ -2138,8 +2148,10 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
         rotation.resetTrip,
         nodes.resetTrip.position.z - nodes.tripSpring.position.z
       );
+    if (nodes.minuteLeaf.visible) updateMinuteLeaf(rotation.minuteJumper);
     if (nodes.yokeSpring.visible) updateSelectorSpring(rotation.yokeSpring);
     if (nodes.settingBridge.visible) updateSettingFinger(rotation.settingLever);
+    if (nodes.lockSpring.visible) updateLockSpring(rotation.lockSpring);
     if (nodes.boltSpring.visible) updateCatch(rotation.boltSpring);
     if (nodes.coil.visible) updateSpring(compaction, springRelease);
     const activeStroke = c.stroke > 0 && !v.spread;
@@ -2255,6 +2267,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       shadowDirty = true;
     lastArm = c.engaged;
     lastHammer = c.hammer;
+    lastMinuteCarry = c.minuteCarry;
     lastRelease = c.releases;
     lastPause = c.paused || c.setting;
     if (shadowDirty && !v.study && !v.dial && !v.spread && !scales.visible) {

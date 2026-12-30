@@ -9,8 +9,9 @@ import subprocess
 
 import numpy as np
 import trimesh
-from shapely.geometry import LineString, MultiLineString
+from catch_leg import catch_shapes
 from chrono_bridge import MODEL, axis, body, distance, solids
+from shapely.geometry import LineString, MultiLineString
 
 DRIVER = """
 import {advance,initialClock,pose,push,resetTime} from './src/features/moonwatch/mechanism.ts';
@@ -104,14 +105,16 @@ def check():
     frozen = body(group("hammerBolt"))
     pin = body(next(iter(solids(scene, "lowerPusherRod", "chrome"))))
     bend = axis(scene, "boltSpring")
-    wire = body(group("boltSpring"))
-    # Put the moving leg back at its previous height without changing
-    # the new bearing angle. It would run straight through the collar.
-    raised = body(group("boltSpring").apply_translation([0, 0, 0.405]))
+    legs, leg_faces = catch_shapes(s[-1] for s in states)
     gaps = []
     for rod, tip, bolt, fold, angle, spring in states:
-        move(wire, bend, bend, spring)
-        move(raised, bend, bend, spring)
+        # Lift the same bent leg to its previous height in the negative
+        # control. It would run straight through the collar.
+        leg = trimesh.Trimesh(legs[spring], leg_faces, process=False)
+        wire = body(leg)
+        raised = body(leg.apply_translation([0, 0, 0.405]))
+        move(wire, bend, [0, 0], spring)
+        move(raised, bend, [0, 0], spring)
         assert np.allclose(np.subtract(rod, rod0), tip, rtol=0, atol=1e-10)
         move(b, bolt, bolt0)
         move(ramp, tip, end0)

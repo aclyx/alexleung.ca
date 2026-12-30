@@ -1,5 +1,6 @@
 import { difference, intersection, union } from "polyclip-ts";
 import {
+  BoxGeometry,
   BufferGeometry,
   ExtrudeGeometry,
   Float32BufferAttribute,
@@ -1771,19 +1772,21 @@ function wheels() {
   );
   disc(...jumper.heel, 2.694, jumper.heelRadius, 0.146, "steel");
   part("minuteLeaf", 2, jumper.root, 0, "counter");
-  const r = jumper.halfWidth;
-  slab(
-    [
-      [-0.18, -r],
-      [6.24, -r],
-      [6.24, r],
-      [-0.18, r],
-    ],
-    2.788,
-    0.05,
-    "steel",
-    0
-  );
+  // Keep one rigid bay inside the clamp, then sample both edges of
+  // the flexing span. A single extruded rectangle cannot bend.
+  const bays = 32;
+  const blade = new BoxGeometry(bays + 1, 2 * jumper.halfWidth, 0.05, bays + 1);
+  const points = blade.getAttribute("position");
+  for (let i = 0; i < points.count; i++) {
+    const station = Math.round(points.getX(i) + (bays + 1) / 2) - 1;
+    points.setX(
+      i,
+      station < 0
+        ? -0.18
+        : jumper.clampEnd + ((6.24 - jumper.clampEnd) * station) / bays
+    );
+  }
+  add(blade, "steel", 0, 0, 2.788 + 0.025);
   // The split oblong at the spring root in DTK 17 is distinct from
   // the jumper pivot. Model a fixed seat and two lips straddling the
   // full spring excursion. The recess depths and post lengths are estimates.
@@ -1813,7 +1816,7 @@ function wheels() {
     [-0.175, -0.21],
     [-0.055, -0.324],
     [0.81, -0.324],
-    [0.93, -0.21],
+    [jumper.clampEnd, -0.21],
   ];
   const base = new Shape(
     [...outlines, ...outlines.map(([x, y]) => [x, -y]).reverse()].map(
@@ -1825,7 +1828,7 @@ function wheels() {
     const jaw = new Shape();
     jaw.moveTo(-0.175, side * 0.06);
     for (const [x, y] of outlines) jaw.lineTo(x, -side * y);
-    jaw.lineTo(0.93, side * 0.06);
+    jaw.lineTo(jumper.clampEnd, side * 0.06);
     jaw.closePath();
     const mark = new Path();
     mark.absarc(side < 0 ? 0.65 : 0.06, side * 0.137, 0.055, 0, tau, true);

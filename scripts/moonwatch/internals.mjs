@@ -27,6 +27,7 @@ import {
   keyless,
   lockHeel,
   lockHook,
+  lockLeafSteps,
   lockLink,
   lockPort,
   lockProfile,
@@ -875,9 +876,8 @@ export function dialWorks() {
   const [tx, ty] = lockHook;
   // Keep one thickness of stock around the screw. Both locating marks
   // are in the stationary heel. The free span starts beyond the studs.
-  // A narrow overlap keeps the flexure continuous during the small
-  // rotation of the span about the mounting axis.
-  const spring = path(outline(returnLeaf));
+  // The heel overlaps the clamped first chord of the flexing span.
+  const spring = path(outline(returnLeaf), lockLeafSteps);
   const [[free]] = intersection(spring, [
     [
       [-15, -15],

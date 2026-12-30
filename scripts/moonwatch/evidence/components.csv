@@ -27,7 +27,7 @@ number,group,part,counterpart,shape,status,reference,comments
 026,runner,runner,Chronograph seconds runner,"Fine rim, curved tongue, rib, bored web and backing on a stepped staff",composite,DTK 18/19,"Separate heart in 031. The 160 points, phase adjustment and fitted drive flats are reconstructed."
 027,counter,counter,Chronograph minute counter,"Toothed rim, recessed underside, slotted upper deck and tall hand post",composite,DTK 18/19,"Thirty indexed positions. The heart in 032 covers much of the deck. Inset depth, slot extent and fastening are uncertain."
 028,minuteJumper,counter,Minute jumper,Hooked rocking arm with a broad return,physical,DTK 16/17,Indexes 027. The working shoe and pivot shoulder are inferred. No separate pin is resolved at the tip.
-029,minuteLeaf,counter,Minute jumper spring,Long thin strip pressing on the jumper,physical,DTK 17,Separate from 028. Moving straight span approximates the loaded bend.
+029,minuteLeaf,counter,Minute jumper spring,Long thin strip pressing on the jumper,physical,DTK 17,Separate from 028. The free span bends between the fixed jaws and the moving heel. Preload is unknown.
 030,jumperSeat,bridge,Jumper pivot and spring clamp,Stepped pivot and split oblong spring clamp,composite,DTK 17,Both post caps seat on 033. Fastening and post heights are inferred.
 031,heart,runner,Chronograph seconds heart,"Rounded cam with central bore, working flat and secondary blind mark",physical,DTK 18/19,Flat and recess depth reconstructed. The line and dot are teaching marks.
 032,minuteHeart,counter,Minute counter heart,"Central bore, extended reset flat and secondary blind mark",physical,DTK 18/19,Gray circular mark in DTK 18. Its depth and function remain uncertain. Teaching marks as on 031.

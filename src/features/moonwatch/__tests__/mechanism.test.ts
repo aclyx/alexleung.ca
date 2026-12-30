@@ -2079,6 +2079,85 @@ it.each([0.96, 0.98, 0.9999])(
     expect(pose(c).rotation.sweep).toBeGreaterThanOrEqual(before.sweep);
   }
 );
+it("keeps the jumper on the same side of the crest across display cadences", () => {
+  // Enter and leave at the same point in an impulse. Four intervals
+  // transmit exactly 359 beats. A microsecond extra must still release it.
+  const beat = 1000 / 6;
+  const entry = 1000 * clutchDuration * toothEntry;
+  const exit = 1000 * clutchDuration - entry;
+  const start = 3600000;
+  const run = (fps: number, hack: boolean, extra: number) => {
+    const c = initialClock();
+    advance(c, start);
+    let n = 0;
+    const spans = [342, 7, 5, 5];
+    for (const [index, beats] of spans.entries()) {
+      const begin = start + (n + 0.97) * beat - entry;
+      n += beats;
+      const last = index === spans.length - 1;
+      const pull = hack && last;
+      const end =
+        start + (n + 0.97) * beat - (pull ? 320 : exit) + (last ? extra : 0);
+      push(c, "toggle", begin);
+      if (fps) {
+        for (let i = 1; begin + (i * 1000) / fps < end; i++)
+          advance(c, begin + (i * 1000) / fps);
+      }
+      if (pull) selectCrown(c, true, end);
+      else push(c, "toggle", end);
+      advance(c, end + 800);
+      n += 7;
+    }
+    return c;
+  };
+  for (const hack of [false, true]) {
+    for (const extra of [0, -0.001, 0.001]) {
+      const single = run(0, hack, extra);
+      if (!extra) expect(single.recorded).toBeCloseTo(359, 8);
+      const fraction = (angles(single).counter * 30) / tau;
+      if (extra < 0) expect(fraction).toBeLessThan(0.5);
+      else expect(fraction).toBeCloseTo(extra > 0 ? 1 : 0.5, 9);
+      for (const fps of [24, 144]) {
+        const fine = run(fps, hack, extra);
+        expect(angles(fine).counter).toBeCloseTo(angles(single).counter, 9);
+        expect(angles(fine).transfer).toBeCloseTo(angles(single).transfer, 9);
+        expect(fine.recorded).toBeCloseTo(single.recorded, 8);
+      }
+    }
+  }
+});
+
+it("seeks the crest and finishes the minute at high speed after a long session", () => {
+  const c = initialClock();
+  const day = 24 * 3600000;
+  advance(c, day);
+  const press = day + 0.962 * (1000 / 6) - toothEntry * clutchDuration * 1000;
+  push(c, "toggle", press);
+  const now = press + 1000;
+  advance(c, now);
+  c.speed = 900;
+  inspectMinute(c, now, 1);
+  expect(minuteInspection(c)).toMatchObject({ halfway: true, finish: true });
+  expect(c.recorded).toBeCloseTo(359, 8);
+  expect(c.last).toBe(now);
+  inspectMinute(c, now, 1);
+  expect(c.recorded).toBeCloseTo(360, 8);
+  expect(angles(c).counter).toBeCloseTo(tau / 30, 9);
+  expect(c.last).toBe(now);
+  expect(c.paused).toBe(true);
+});
+
+it("seeks a partial beat at high speed without advancing the display timestamp", () => {
+  const c = initialClock();
+  const day = 24 * 3600000;
+  advance(c, day);
+  c.speed = 900;
+  inspectBeat(c, "Direct", day);
+  expect(escapementPhase(c).travel).toBeCloseTo(0.5, 8);
+  expect(c.last).toBe(day);
+  expect(c.paused).toBe(true);
+});
+
 it("preserves a partial impulse across Stop, resume and both minute inspections", () => {
   const c = initialClock();
   push(c, "toggle", 0);

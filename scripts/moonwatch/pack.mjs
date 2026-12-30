@@ -16,7 +16,9 @@ const dynamic = new Set([
   "spring",
   "boltSpring",
   "tripSpring",
+  "lockSpring",
   "yokeSpring",
+  "minuteLeaf",
 ]);
 const align = (n) => Math.ceil(n / 4) * 4;
 
@@ -118,7 +120,12 @@ function layout({ scenes, scene, nodes, meshes, accessors, bufferViews }) {
             a.count === accessors[POSITION].count,
           "Unsupported " + semantic
         );
-        const normal = semantic === "NORMAL" && !dynamic.has(group.name);
+        // The finger shares a group with the stationary cover. The
+        // viewer accumulates face normals only on the bending mesh.
+        const finger =
+          group.name === "settingBridge" && !nodes[child].extras?.fixed;
+        const normal =
+          semantic === "NORMAL" && !dynamic.has(group.name) && !finger;
         add(index, uv ? 8 : 12, "ATTRIBUTES", normal);
       }
       const a = accessors[p.indices];

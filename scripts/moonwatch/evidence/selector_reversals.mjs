@@ -63,6 +63,40 @@ travel(true, 103);
 travel(false, 78);
 travel(true, 103);
 assert.equal(clock.lift, 1);
+// A separate replay through one pitch of the 12-leaf sliding pinion.
+// Reverse the setting turn at full pull, keeping the balance phase fixed.
+if (process.argv.includes("--roll")) {
+  const trial = { ...clock, work: { ...clock.work } };
+  const phases = [pose(trial)];
+  const duration = (5 * 1000) / 24;
+  let t = now;
+  for (const sign of [1, -1]) {
+    turnCrown(trial, sign * 5, t);
+    for (let i = 1; i <= 15; i++) {
+      advance(trial, t + (i * duration) / 15);
+      phases.push(pose(trial));
+      assert.equal(trial.releases, clock.releases);
+    }
+    t += duration;
+  }
+  assert.ok(Math.abs(trial.offset) < 1e-10);
+  for (let i = 0; i <= 15; i++) {
+    const a = phases[i];
+    const b = phases[30 - i];
+    const roll = a.axial.slidingPinion;
+    assert.ok(Math.abs(roll - b.axial.slidingPinion) < 1e-10);
+    assert.ok(
+      Math.abs(roll - phases[0].axial.slidingPinion - (i * Math.PI) / 90) <
+        1e-10
+    );
+    assert.ok(
+      Math.abs(a.rotation.settingGear - b.rotation.settingGear) < 1e-10
+    );
+    assert.equal(a.rotation.balance, phases[0].rotation.balance);
+    assert.equal(a.rotation.balanceStop, b.rotation.balanceStop);
+  }
+  console.log(JSON.stringify(phases.slice(0, 16)));
+}
 turnCrown(clock, 15, now);
 if (trace) {
   const start = clock.releases;
@@ -84,4 +118,4 @@ travel(false, 95);
 travel(true, 57);
 travel(false, 90);
 assert.equal(clock.lift, 0);
-console.log(JSON.stringify(samples));
+if (!process.argv.includes("--roll")) console.log(JSON.stringify(samples));
