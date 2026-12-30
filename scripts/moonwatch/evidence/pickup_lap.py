@@ -75,7 +75,7 @@ def extension(scene, collar, along, lag):
     return stop
 
 
-def trial(scene, samples, extended):
+def trial(scene, samples, extended, *, observe=None):
     (bar,) = solids(scene, "finger", "chrome")
     (collar,) = solids(scene, "finger", "silver")
     along = slide_axis(collar, bar)
@@ -152,6 +152,9 @@ def trial(scene, samples, extended):
         local = rotation(root, False)[:2, :2] @ frame
         load = wrench(a @ local, normal @ local)
         arm = wrench(b - transfer.center[:2], -normal)[2]
+        if observe is not None:
+            # Both angles and the actual nose reaction about the staff.
+            observe(root, advance, load)
         sweep.append(root + lag)
         mu = static_limit(faces, load)
         if not extended:

@@ -38,7 +38,7 @@ def check(scene):
     assert (polar(after - pivot) - polar(arm)) / turn > 0.0275
     tips, r, cz = profile(scene, "coupling", "gold", 60)
     rim, rr, wz = profile(scene, "runner", "brass", 160)
-    driver, outer, dz = profile(scene, "drive", "brass", 80)
+    driver, _outer, dz = profile(scene, "drive", "brass", 80)
     assert min(cz[1], wz[1]) > max(cz[0], wz[0])
     assert min(cz[1], dz[1]) > max(cz[0], dz[0])
     fixed = shapely.Polygon(driver + fourth)
