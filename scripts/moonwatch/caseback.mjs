@@ -113,6 +113,7 @@ import {
   faceBacking,
   recorderBore,
   runnerProfile,
+  transferSeat,
 } from "./runner-drive.mjs";
 import {
   boltMouth,
@@ -316,7 +317,7 @@ function machineDeck(
   clear(p.counter, minuteIndex.wheel + 0.14, 2.27, 2.47);
   // The round side port already cut through bridgeBlank clears the
   // entire hour stud stroke. Do not add a second offset drilling.
-  clear(p.transfer, 0.27, 1.4, 3.36);
+  if (z !== 3.37) clear(p.transfer, 0.27, 1.4, transferSeat.shoulder);
   // DTK 17 shows the full stones on the underside. Compensate for
   // the inward miter of the 80-sided cut so the walls meet the rubies.
   if (z === 3.37)
@@ -1191,7 +1192,13 @@ function chronographPlate(path, z, h, metal, edge) {
 const recorderBearings = [
   { at: p.center, stone: 0.623, bore: 0.101, rim: 0.957, top: 4.036 },
   { at: p.counter, stone: 0.623, bore: 0.101, rim: 0.957, top: 4.036 },
-  { at: p.transfer, stone: 0.48, bore: 0.074, rim: 0.548, top: 4.003 },
+  {
+    at: p.transfer,
+    stone: 0.48,
+    bore: 0.074,
+    rim: 0.548,
+    top: transferSeat.top,
+  },
 ];
 
 // DTK 16 and 17 show the same three pierced rubies from opposite
@@ -1205,17 +1212,28 @@ function bridgeBearing({ at, stone, bore, rim, top }) {
     );
     add(lathe.rotateX(Math.PI / 2), material, ...at, 0);
   };
+  // The small transfer shoulder could pass through the large flared
+  // entrance before its lower pivot left the opposite bearing. Give
+  // this cup the same opening as its top oil sink. Preserve the bore,
+  // the two taper stations and the outer wall of the stone.
+  const small = at === p.transfer;
+  const underside = small ? transferSeat.underside : 3.42;
+  const mouth = small ? bore * 1.8 : stone * 0.59;
+  const flare = (ratio) =>
+    small
+      ? bore + ((mouth - bore) * (stone * ratio - bore)) / (stone * 0.59 - bore)
+      : stone * ratio;
   turn("ruby", [
-    [stone * 0.59, 3.42],
-    [stone - 0.024, 3.42],
+    [mouth, underside],
+    [stone - 0.024, underside],
     [stone, 3.444],
     [stone, top - 0.037],
     [stone - 0.04, top],
     [bore * 1.8, top],
     [bore, top - 0.043],
     [bore, top - 0.23],
-    [stone * 0.43, 3.579],
-    [stone * 0.56, 3.503],
+    [flare(0.43), 3.579],
+    [flare(0.56), 3.503],
   ]);
   // The two large polished surrounds and the much narrower third
   // one are contiguous with the bridge face. No stacked washers.

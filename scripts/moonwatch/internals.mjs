@@ -87,7 +87,7 @@ import {
   trainWheel,
   wingPost,
 } from "./geometry.mjs";
-import { recorderBore, runnerProfile } from "./runner-drive.mjs";
+import { recorderBore, runnerProfile, transferSeat } from "./runner-drive.mjs";
 import { thread } from "./train-fasteners.mjs";
 
 export function regulator(blindSeats) {
@@ -513,9 +513,10 @@ export function indexWheel() {
     { windows: [recorderBore(0.25)] }
   );
   // A reduced pivot enters each of the two independent bridges.
-  disc(0, 0, 2.162, 0.25, 1.198, "chrome");
+  const pilot = transferSeat.shoulder - 0.015;
+  disc(0, 0, 2.162, 0.25, transferSeat.shoulder - 2.162, "chrome");
   disc(0, 0, 2.068, 0.056, 0.112, "polish", 0.006);
-  disc(0, 0, 3.345, 0.056, 0.658, "polish", 0.006);
+  disc(0, 0, pilot, 0.056, transferSeat.top - pilot, "polish", 0.006);
   part("finger", 2, p.center, 0, "transfer");
   // The open collar permits the prescribed radial travel on reset.
   // Between the fork (2.257) and the runner backing (2.474), retain

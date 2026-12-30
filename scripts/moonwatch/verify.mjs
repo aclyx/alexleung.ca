@@ -3400,6 +3400,56 @@ console.log(
   minSeat.toFixed(6),
   maxSeat.toFixed(6)
 );
+// A radial seat at rest cannot detect a pivot escaping during endshake.
+// Probe the two actual thrust gaps, then recheck the opposite straight
+// bearing in the wheel frame at each limit. The upper shoulder used to
+// clear the lower entrance of the stone altogether.
+{
+  const wheel = scene.getObjectByName("transfer");
+  const upper = scene.getObjectByName("works");
+  const lower = scene.getObjectByName("centerBridge");
+  const along = (mesh, pt, direction) => {
+    journalRay.set(pt, direction);
+    return journalRay.intersectObject(mesh, true)[0]?.distance ?? Infinity;
+  };
+  let rise = 0,
+    fall = 0;
+  for (let i = 0; i < 120; ++i) {
+    const a = (i * Math.PI) / 60;
+    const radial = new Vector3(Math.cos(a), Math.sin(a), 0);
+    const at = (r, z) =>
+      new Vector3(wheel.position.x, wheel.position.y, z).addScaledVector(
+        radial,
+        r
+      );
+    const hi = at(0.18, 3.4);
+    const lo = at(0.18, 2.15);
+    const up = along(wheel, hi, shallow) + along(upper, hi, deep);
+    const down = along(wheel, lo, deep) + along(lower, lo, shallow);
+    assert(
+      up > 0.038 && up < 0.041 && down > 0.028 && down < 0.03,
+      "Transfer thrust faces"
+    );
+    rise = Math.max(rise, up);
+    fall = Math.max(fall, down);
+    for (const [seat, z, dz] of [
+      [lower, 2.12, up],
+      [upper, 3.91, -down],
+    ]) {
+      const shaft = along(wheel, at(0.065, z - dz), radial.clone().negate());
+      const wall = along(seat, at(0.065, z), radial);
+      assert(
+        shaft > 0.0089 && shaft < 0.01 && wall > 0.0088 && wall < 0.0091,
+        "Transfer pivot leaves bearing"
+      );
+    }
+  }
+  console.log(
+    "Transfer endshake toward upper and lower jewels",
+    rise.toFixed(6),
+    fall.toFixed(6)
+  );
+}
 // The single groove changes direction with the wheel. Look outward at
 // its lower end and compare the upper plane of the same tube.
 const boreChecks = [];

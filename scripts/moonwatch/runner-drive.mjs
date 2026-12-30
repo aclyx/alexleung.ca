@@ -2,6 +2,15 @@ import { Path, Vector2 } from "three";
 
 import { fingerTip } from "../../src/features/moonwatch/mechanism.ts";
 
+// With the lower pivot in the straight bearing land through 0.051 mm
+// of lift, allow about the same upper clearance as the adjacent runner.
+// The two thrust faces and their spacing are inferred. See TRANSFER-FACE.
+export const transferSeat = {
+  underside: 3.42,
+  shoulder: 3.42 - 0.04,
+  top: 4.003,
+};
+
 // The transfer wheel requires a radial escape on Reset. Two flats along
 // that direction give the pickup a sliding fit without adding a fastener.
 // This concealed interface is a mechanical interpretation, see PICKUP-SEAT.
