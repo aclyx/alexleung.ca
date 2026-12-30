@@ -73,7 +73,7 @@ The numbers follow pages 20–24 of the geometry audit and the [source inventory
 | 032 | `minuteHeart` · Minute counter heart         | Z         | Fixed                 | Minute heart now returns smoothly on either side of the peak. Keep its distinct wider flat. The grey spot could be a plug or recess.                                                                |
 | 033 | `works` · Chronograph bridge and fixing      | fixed     | Unresolved            | Transfer jewel projects within 3.55 px in two rear photos with only the other two jewels held. The edge by the clamp misses by 8.28 px with 0.057 backing in the bridge study.                      |
 | 034 | `transfer` · Minute transfer wheel           | Z         | Fixed                 | [Revised thrust faces](TRANSFER-FACE.md) retain both pivots through tilt and lift. Twenty repeats in all 27 registrations. A [rounder crown](TRANSFER-CROWNS.md) still falls short at 0.4612 pitch. |
-| 035 | `finger` · Minute pickup finger              | Z + slide | Unresolved            | All 63 loaded poses miss even with collar tilt. [Opposite resets](PICKUP-RESET.md) expose the need for recovery on one path. Initial tooth capture and restraint need a loaded view.                |
+| 035 | `finger` · Minute pickup finger              | Z + slide | Unresolved            | All 63 miss with [both clearances](PICKUP-LAP.md#can-the-transfer-shift-to-meet-the-pickup). [Reset](PICKUP-RESET.md) needs recovery on one path. Record restraint and initial capture.             |
 
 ## Switching, operating levers and retention
 

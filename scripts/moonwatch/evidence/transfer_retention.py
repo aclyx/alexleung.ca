@@ -223,6 +223,7 @@ def check(path):
     )
     assert counter.bounds[0, 2] < bottom < mid < top < counter.bounds[1, 2]
     assert top - bottom > 0.048
+    return cuts, limit, bottom, top
 
 
 if __name__ == "__main__":

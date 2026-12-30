@@ -169,3 +169,31 @@ These bounds are conditional on the modeled bearings, rigid parts and installed 
 ```sh
 python scripts/moonwatch/evidence/pickup_rock.py
 ```
+
+## Can the transfer shift to meet the pickup?
+
+[Search both clearances together](evidence/pickup_float.py). Keep the runner and minute counter axes fixed and the same initial gap in the fine teeth. Take up drive clearance through the coupling, web and staff. Hold each of the 63 indicated counter angles. Release the constraints on the transfer's location and clocking. Allow it to shift and lean in its two jewels and turn anywhere within one pitch centered on the displayed phase. Independently allow the pickup to yaw, slide, rise and rock on the staff. No particular coefficient or restoring force is assumed.
+
+**All 63 positions are excluded.** No start can reproduce the seven prescribed beats by taking up these clearances. The closest centered miss is beat 359 at the second start. Bounding yaw and tilt separately leaves that case undecided. Checking the two flats over the collar thickness resolves it. Different timing still permits a [conditional drive](#one-sweep-of-the-hand). This test cannot supply the missing restraint, radial return or initial choice of tooth space.
+
+### How the two bearings constrain a tooth
+
+Use the [retention test](TRANSFER-FACE.md#can-the-transfer-staff-escape-if-it-tilts) to find two heights, 2.123 and 3.900, where the straight pivots always pass through the bores. Contract each oblique cut by the cosine of the tilt along the lean direction. The pivot becomes its original polygon. The contracted hole still fits in its original circumscribed disk. A supporting vertex in any direction projects at least the polygon's inradius _a_. Its distance to the axis is at least the minimum vertex radius _r_. For a bore of outer radius _R_, the contracted displacement therefore cannot exceed √(*a*² + *R*² − *r*²) − _a_. Restore the maximum possible secant factor. The bound _u_ at each cut is less than 0.01818 model mm.
+
+At height _z_ between the cuts _l_ and _h_, the squared lateral offset plus (_z_ − _l_)(_h_ − _z_) tan²(tilt) is the linearly interpolated squared offset at the two cuts. It cannot exceed *u*². This prevents counting full lean a second time at maximum displacement. Use the collar center section at 2.36550, inside the common tooth band. At that height the transfer section stretches by at most the secant factor. At any other possible contact height, include axis drift and the actual height ranges of the bar and counter.
+
+### How the two flats constrain the pickup
+
+In the plane of each flat, take two cuts just inside the ends of the collar. The same straight staff crosses both. Across the slot, both cuts must accommodate the lateral shift plus or minus the cut height from the midplane times the transverse slope. A large tilt leaves less room to slide sideways. For each of 64 yaw intervals, bound the projections of staff vertices on each flat from below using their values at the endpoints. A positive projection is concave throughout each short interval. Include the oblique stretch of the shaft as an uncertainty. Apply the remaining clearance at the heights of the bar vertices. Enclose the resulting bar in a convex hull with an allowance for the yaw arc, projection and rounding.
+
+### What counts as a possible drive
+
+For normal pressure to turn the counter forward, its inward normal must exert positive torque. Orient every boundary with metal on the left. The signed moment per unit normal force has the sign of the dot product of radius and edge tangent. Keep the entire segment whenever either endpoint permits that sign, including shared corners. This leaves more options than the actual load can use.
+
+Subdivide boxes in the two lateral offsets and transfer angle. Reject a box only if it leaves the bearing envelope, cannot approach the bar, cannot reach a forward counter edge, or must penetrate the counter. For the last test, find a common interior point at the central rotation and displacement. Draw an inscribed disk there in each section. If the maximum change in relative position is less than the sum of the radii, the disks overlap throughout that box. The tilted transfer section can only stretch its disk. Stop with an undecided result if all half-widths, expressed as lengths at the tooth extremity, fall below 0.00005 without a rejection.
+
+The proximity criterion stays at 0.0006 on both contacts. The [centered counter-lift trial](#one-sweep-of-the-hand) at a staff angle of 352.260° survives as a positive control, checked independently on the triangles. The bound covers one displayed sequence with forward pressure on a working edge. A different capture phase, a moving runner or counter bearing, tooth friction, a compliant bar or a different timing law could change the result.
+
+```sh
+python scripts/moonwatch/evidence/pickup_float.py
+```
