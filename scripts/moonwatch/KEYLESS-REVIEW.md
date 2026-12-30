@@ -484,3 +484,20 @@ The [four-contact test](evidence/stop_thrust.py) also checks the 1,824 neighbori
 ```sh
 python scripts/moonwatch/evidence/stop_thrust.py
 ```
+
+## Can a bent upper finger hold as the pull falls to zero?
+
+[Seat the lever, stem and bent lip together](evidence/stop_bend.py). Keep the Y lean at −0.020 rad. Solve the remaining five coordinates against the follower, upper lip, bore, shoulder and pulling wall at full stem travel. Use the exported finger as the stress-free shape. Its neck is 0.43189–0.43356 wide and 0.05100 thick. Integrate small-strain cantilever bending in both planes, strip extension and approximate rectangular torsion between the existing clamp and rigid lip. In-plane bending under a transverse load reproduces the viewer at 98% pull within 0.00000168 mm per vertex. The axial bending and torsion are additional hypotheses. Playback keeps Z fixed.
+
+**Static unloading is possible with a sufficiently small opposing torque.** Take a common friction coefficient of 0.45. Express the follower normal after unloading as a force divided by the finger's Young's modulus E. At 3 × 10⁻⁹ mm² the solution moves the lip 0.000360 across the neck and 0.01069 in −Z. It stores bending energy without assumed preload. At the most restrictive sampled roll, reduce the stem normal from 0.10 of that follower load to zero. Both endpoints balance all six lever force and moment components with the same finger force and yoke torque. Convex interpolation retains both at every intermediate pull. This is a change of reactions at rest. The bent mesh and lever clear 3,649 mounted pairs across 16 rolls. Reversing the stem 0.01350 mm reaches the other wall. With the same opposing torque and finger force, inscribed and circumscribed friction cones bracket the maximum sustained inward push at 0.9767–0.9783 per unit follower load.
+
+Two checks limit this interpretation.
+
+- **Arrival.** Starting relaxed and growing these same forces would give positive relative work at the follower or the lip for every lever velocity with nonnegative pull and yoke rates. At the loaded endpoint the follower shear ratio is 0.159, so it must stick under the trial friction law. The follower and two bearing contacts then impose seven independent velocity conditions on the six lever rates and yoke rate. Even a previously bent lip cannot move the lever into this seat while those limiting reactions persist. A change of contacts or reaction directions remains possible.
+- **Return load.** At the tested contact sites, axial compliance limits the torque before the stud runs off the lip. Relax all four friction cones to circumscribed polygons and minimize axial travel for unit yoke torque. The first-order torque/E ceiling stays below 2.07 × 10⁻⁸ mm³ at all three trial seats and Poisson ratios 0, 0.30 and 0.49. For 082 assume a linear in-plane bending mode with the exported shape initially relaxed. A 0.120 × 0.038 section fits along the 6.3925 mm strip path. Integrating squared curvature at fixed relative end rotation gives a stiffness/E floor of Iₘᵢₙ/6.4. The seated bend of 0.0740 rad and bend change of 0.9191 per yoke radian require at least 5.81 × 10⁻⁸ mm³ of return torque/E. With equal moduli this already exceeds the finger's local capacity before loading the stop.
+
+These bounds apply to the stated beam modes and contact sites. The yoke uses an ideal pivot. The check does not measure actual spring set, stiffness, friction, support from the dial or other undeformed parts, or the entry and release path. A side view through full pull and reversal, both relaxed profiles, and relative spring force measurements would distinguish these cases.
+
+```sh
+python scripts/moonwatch/evidence/stop_bend.py
+```
