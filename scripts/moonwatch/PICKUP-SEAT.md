@@ -86,6 +86,28 @@ Relative rotation now has geometric stops in both directions. Motion is still pr
 
 The [nominal nose dimensions](PICKUP-REVIEW.md#contact-at-the-rounded-nose), pivots, minute ratios, timing and hand positions are unchanged. During forward recoil the nose backs off the tooth while the counter holds. During reset the entire pickup can move inward by up to 0.019 as the two hearts return independently.
 
+### Does a photograph distinguish different staff fits?
+
+[Change only the hidden hole at neutral registration](evidence/runner_bore.py). A copy of the fitted heart seat admits no play. A 0.001 radian turn already puts a corner outside it. A copy of the backing bore allows a full revolution with at least 0.001252 model mm of radial clearance. The present web clears by 0.001342 at neutral and stops on the flats at +2.41983° and −2.41982°.
+
+None of those changes is directly visible from the three fitted directions, assuming the surrounding geometry in the export. All three cuts lie inside a radius of 0.321501. The staff and boss fill a disk of radius 0.35922 at Z 2.784, hiding the cut from rear views within 83.94° of the axis. Under scaled orthography the fitted rim ellipses give 9.53° upright and 29.02° at 07:01. From below, a ray through the backing would have to cross 0.204 in height while staying inside the bore and outside the 0.264 staff radius across the flats. The longest projected chord grazes that inner disk. This blocks views above 60.93° from the underside axis. The 32 DTK 19 fits give 75.56–78.58°.
+
+A registered port can show relative rotation across two exposures. One exposure cannot determine the free angle. At a rectified port radius of 69.4 pixels, moving between the present stops would displace its center by about 5.86 pixels. Track port and heart together from the same camera after both reset directions and through initial tooth contact. A section of the unloaded parts and a torque measurement under axial load would distinguish clearance, elastic interference and clamping.
+
+### Can radial friction drive the staff before the flats engage?
+
+Keep the web at the loaded mesh position and let the straight staff shift laterally inside the bore. Assume frictionless tooth pressure and only the radial bearing reactions on the web. Allow any distribution of those reactions. Even a static coefficient of 0.94 is insufficient throughout ±1.5° of relative rotation in the 63 loaded poses.
+
+- In any shift direction the supporting staff corner projects at least 0.26399 model mm and lies at radius 0.320. Keeping it in the backing limits center shift to 0.001817. The flat gap remains above 0.00094, leaving only the round walls.
+- The unshifted radial gap is at least 0.001252. Reaching a wall requires a projection of the shift at least that large. Each reaction normal therefore lies within 46.42° of the shift. Its moment arm is at most 0.01263, from the largest bore radius and shortest wall distance.
+- The smallest positive tooth moment per unit force is 2.78356. Call it _m_. For any unit direction _e_, equilibrium requires the sum of _M_ + _m_ (_e_ · _F_) over bearing forces _F_ and their moments _M_ to be nonpositive. The tooth must cancel the resultant force and applies at least _m_ times its magnitude in positive torque. Choose _e_ to equalize the two worst bounds at opposite limits of friction. At 0.94 the sum is positive by at least 0.01078 per unit normal load. Testing the two limits covers intermediate tangential forces by linearity. At 1.00 the bound is inconclusive.
+
+This is a necessary condition for one rigid load path. No coefficient is measured. Axial pressure, staff lean, interference fits, loaded flats, impact and other supports need separate tests.
+
+```sh
+python scripts/moonwatch/evidence/runner_bore.py /path/to/06.png /tmp/ref-040.jpg /tmp/ref-042.jpg
+```
+
 ## Does the modeled drive work without prescribed motion?
 
 The flats can carry torque once seated. The illustrated angles leave them unloaded. [The drive test](evidence/pickup_drive.py) separates three questions using the exported surfaces. Each trial assumes rigid parts without friction or preload.
