@@ -1212,15 +1212,15 @@ function bridgeBearing({ at, stone, bore, rim, top }) {
     );
     add(lathe.rotateX(Math.PI / 2), material, ...at, 0);
   };
-  // The small transfer shoulder could pass through the large flared
-  // entrance before its lower pivot left the opposite bearing. Give
-  // this cup the same opening as its top oil sink. Preserve the bore,
-  // the two taper stations and the outer wall of the stone.
-  const small = at === p.transfer;
-  const underside = small ? transferSeat.underside : 3.42;
-  const mouth = small ? bore * 1.8 : stone * 0.59;
+  // Both narrow shoulders must land on the jewel face. A bell
+  // wide enough to admit the runner shoulder lets the sweep hand
+  // hit the minute cap first. Retain both taper stations and the
+  // metering bore. The minute counter has its own wider shoulder.
+  const narrow = at === p.transfer || at === p.center;
+  const underside = at === p.transfer ? transferSeat.underside : 3.42;
+  const mouth = narrow ? bore * 1.8 : stone * 0.59;
   const flare = (ratio) =>
-    small
+    narrow
       ? bore + ((mouth - bore) * (stone * ratio - bore)) / (stone * 0.59 - bore)
       : stone * ratio;
   turn("ruby", [
@@ -1423,18 +1423,36 @@ function wheels() {
     0,
     couplingPhase,
     {
-      bore: 0.204,
-      windows: wheelWindows(
-        0.78,
-        0.802 * couplingTip,
-        0.065 * couplingTip,
-        0.67
-      ),
+      windows: [
+        recorderBore(0.208),
+        ...wheelWindows(0.78, 0.802 * couplingTip, 0.065 * couplingTip, 0.67),
+      ],
       flanks: chronoTooth("coupling"),
     }
   );
-  disc(0, 0, 2.196, 0.208, 0.696, "silver");
-  disc(0, 0, 2.886, 0.103, 0.527, "polish", 0.006);
+  // Carry thrust on the lower bushing and the upper ruby in place of
+  // the spokes or the underside of the cock. Infer 0.040 endshake
+  // each way as on the central runner. The wheel sits on the turned
+  // shoulder with its bore matching the 20 sides of the axle.
+  const lower = 2.481 + 0.04;
+  const upper = 3.234 - 0.04;
+  const axleProfile = new LatheGeometry(
+    [
+      [0, 2.196],
+      [0.163, 2.196],
+      [0.208, 2.241],
+      [0.208, lower],
+      [0.32, lower],
+      [0.32, 2.56],
+      [0.208, 2.56],
+      [0.208, upper - 0.045],
+      [0.163, upper],
+      [0, upper],
+    ].map(([r, z]) => new Vector2(r, z)),
+    20
+  );
+  add(axleProfile.rotateX(Math.PI / 2), "silver");
+  disc(0, 0, upper, 0.103, 3.413 - upper, "polish", 0.006);
   // Detached yoke at 2:24. The split bearing, curved spine, open
   // shoulder-screw hole, cap foot and cam nose form one rigid carrier.
   part("arm", 2, clutchPivot, 0, "coupling");
@@ -1669,7 +1687,11 @@ function wheels() {
       bevelEnabled: false,
     });
     const positions = shaft.attributes.position;
-    const levels = [0, 0.045, 1.29, 1.335];
+    // Infer the same endshake as the neighboring transfer. Leave
+    // the journal end flush with the stone, preserving its full land.
+    const shoulder = transferSeat.shoulder;
+    const height = shoulder - 2.155;
+    const levels = [0, 0.045, height - 0.045, height];
     for (let i = 0; i < positions.count; i++) {
       const level = positions.getZ(i);
       const scale = level === 0 || level === 3 ? 0.275 / 0.32 : 1;
@@ -1682,7 +1704,8 @@ function wheels() {
     }
     shaft.computeVertexNormals();
     add(shaft, "steel", 0, 0, 2.155);
-    disc(0, 0, 3.476, 0.083, 0.56, "polish", 0.007);
+    const pivot = shoulder - 0.014;
+    disc(0, 0, pivot, 0.083, 4.036 - pivot, "polish", 0.007);
     // DTK 19. Step down near three quarters of the distance from
     // the upper pivot, then again to the existing hand socket.
     ring(0, 0, -2.48, 0.21, 0, 4.663, "polish", 0.009, 64);
@@ -1889,6 +1912,10 @@ function wheels() {
     hub.absarc(0, 0, 0.36, 0, tau);
     hub.holes.push(seat());
     slab(hub, 3.11, 0.19, "chrome", 0, 0, 0, 0, 24);
+    // Continue the fitted heart boss below the cam, with the same
+    // inferred axial freedom as the two faces below the web. Its
+    // underside can take thrust without clamping the web to the staff.
+    if (!minute) slab(hub, 2.783, 0.097, "steel", 0, 0, 0, 0, 24);
   }
 }
 // Cut the paired shallow impressions into the upper face. Retain one
@@ -2283,7 +2310,10 @@ function controls() {
     };
     const a = at(left, 0.18),
       b = at(right, 0.18);
-    slab([a, at(left, 0), at(right, 0), b], 2.86, 0.5, "brushed", 0);
+    // The seconds foot clears the raised rim through endshake.
+    // Keep the top and the entire working height of both hearts.
+    const base = x === 0 ? 2.88 : 2.86;
+    slab([a, at(left, 0), at(right, 0), b], base, 3.36 - base, "brushed", 0);
     const crop = ([u, v]) => [
       365.5 + ((u + p.hammer[0]) * 343) / (502 * unit),
       371 - ((v + p.hammer[1]) * 343) / (502 * unit),
