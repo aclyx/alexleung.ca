@@ -98,6 +98,19 @@ Sample the 1080 × 607 audit JPEG at the prior 800 × 450 coordinate scale. Fit 
 
 To resolve the joint, record the underside with marks on the port, staff, finger, transfer and fixed plate during engagement, a full change and resets in both directions. A second, inclined view should separate a radial guide from axial support. Track which surfaces stop relative rotation, what reacts the inward load and what makes the pickup re-engage on the next lap.
 
+## What is visible through the round port?
+
+[At 07:01 in the second service](https://www.bilibili.com/video/BV1dUZ4B2EYr/?t=421) the upper bridge is off and the hammer is present. Use the 891 × 501 JPEG from page 13 of the audit, with (0, 0) at the upper left pixel center. The [port check](evidence/pickup_port.py) fits the fine rim’s local contrast band without assuming a tooth count. The fitted center is (283.69, 193.23). Restoring the ellipse to a circle and fitting the upper and left edges of the port puts it 69.4–69.6 px from this center, 30.87–31.64° clockwise from rectified image right. The transformation preserves horizontal lengths. It does not correct depth differences between the wheels.
+
+Two gold spots in that port are consistent with adjacent tips of the 20-tooth transfer. Fit an affine projection of 20 equally spaced peaks using 14 exposed tips and hold out the port. The nominal fit predicts (345.89, 247.90) and (360.13, 235.07), against observed (345.54, 247.95) and (360.97, 235.02). Vary two edge thresholds and the near-peak band across 36 trials. Median held-out errors are 1.19 and 1.37 px, maxima 6.00 and 2.18 px. Every alternative tooth is at least 12.71 px away. All trials reuse one frame. The first peak partly blends with the port wall.
+
+Median red minus blue in 3 × 3 patches just inside the two spots is 57 and 80, compared with 108 on the exposed transfer, 1 on the dark circle and −1 on the adjacent bright strip. These colors do not identify material or plating. This view offers a sightline for tracking tooth passage. It leaves the direction of load, attachment and return unresolved. Even at the model’s port scale, 0.019 model mm of withdrawal projects to less than one pixel. A close-up through this opening synchronized to the transfer and the port during rollover and reset could test whether the narrow strip moves relative to the web.
+
+```sh
+pdfimages -j "$AUDIT" /tmp/ref
+python scripts/moonwatch/evidence/pickup_port.py /tmp/ref-040.jpg
+```
+
 ## Where does the counter settle?
 
 The following measurements describe the first seating correction in #453.
