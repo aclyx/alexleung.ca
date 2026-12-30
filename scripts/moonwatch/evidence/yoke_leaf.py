@@ -6,6 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
+REAR_LEAVES = ("camJumper", "hammerSpring")
+
 
 def leaf_shapes(mesh, origin, poses, *, free=False, driver="resetTrip"):
     angles = sorted({pose["rotation"][driver] for pose in poses})

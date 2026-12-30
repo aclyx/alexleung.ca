@@ -455,6 +455,184 @@ export const rearLeaves = {
   radius: 0.14,
   gap: 0.006,
 };
+export const rearLeafSteps = 40;
+export function rearLeafProfile(lower: boolean) {
+  const toe = lower ? rearLeaves.camToe : rearLeaves.hammerToe;
+  const u = toe[0] - rearLeaves.root[0],
+    v = toe[1] - rearLeaves.root[1];
+  return lower
+    ? [
+        [-1.31, -2.36],
+        [-2.8, -3.22, -6.42, -4.28, -9.35, -4.14],
+        [u - 0.36, v - 1.24],
+        [u - 0.82, v - 1.19, u - 0.88, v - 0.86, u - 0.67, v - 0.58],
+        [u - 0.14, v - 0.04],
+        [u + 0.06, v - 0.02],
+        [u + 0.27, v - 0.61, u + 0.58, v - 0.92, u + 1.28, v - 0.91],
+        [-6.28, -3.79, -3.35, -2.97, -1.4, -2.09],
+      ]
+    : [
+        [-1.58, -2.64],
+        [-5.07, -5.13, -10.22, -5.24, -13.43, -4.02],
+        [u - 1.32, v - 0.19],
+        [u - 1.66, v - 0.07, u - 1.5, v + 0.39, u - 1.22, v + 0.31],
+        [u - 0.5, v + 0.12],
+        [u - 0.16, v + 0.05],
+        [u + 0.07, v - 0.03],
+        [u + 0.18, v - 0.66, u + 0.39, v - 0.87, u + 1.02, v - 0.98],
+        [-8.65, -4.94, -4.49, -4.35, -1.74, -2.29],
+      ];
+}
+
+// The two rear leaves share three fixing points. Only the free span
+// can bend. The circular end fixes a trajectory but does not impose
+// a tangent. Use the in-plane bending modes of two unit loads at its
+// centre, and solve for their amplitudes at each prescribed position.
+function rearBlade(lower: boolean) {
+  const edge = rearLeafProfile(lower);
+  const toe = lower ? rearLeaves.camToe : rearLeaves.hammerToe;
+  const xTip = toe[0] - rearLeaves.root[0],
+    yTip = toe[1] - rearLeaves.root[1];
+  function sample(i: number, u: number, k: number) {
+    const p = edge.at(i - 1)!.slice(-2),
+      q = edge.at(i)!;
+    const v = 1 - u;
+    return (
+      v * v * v * p[k] +
+      3 * v * v * u * q[k] +
+      3 * v * u * u * q[k + 2] +
+      u * u * u * q[k + 4]
+    );
+  }
+  // Follow the paired cubic edges from the first full section past
+  // the lap to the last before the broadened head.
+  const start = lower ? 5 : 3;
+  const end = rearLeafSteps - 2;
+  const rows = Array.from({ length: end - start + 1 }, (_, i) => {
+    const u = (i + start) / rearLeafSteps;
+    const ax = sample(1, u, 0),
+      ay = sample(1, u, 1),
+      bx = sample(-1, 1 - u, 0),
+      by = sample(-1, 1 - u, 1);
+    return { x: (ax + bx) / 2, y: (ay + by) / 2, wx: bx - ax, wy: by - ay };
+  });
+  let fx = 0,
+    fy = 0;
+  const chords = rows.map(({ x, y, wx, wy }, i) => {
+    const next = rows[i + 1] ?? { x: xTip, y: yTip };
+    const dx = next.x - x,
+      dy = next.y - y;
+    if (i) {
+      const a = rows[i - 1],
+        b = rows[i + 1] ?? rows[i];
+      const tx = b.x - a.x,
+        ty = b.y - a.y,
+        ds = Math.hypot(tx, ty);
+      const width = Math.abs(wx * ty - wy * tx) / ds;
+      // Incremental curvature scales with moment arm and inverse
+      // second moment. Gauge and modulus cancel for this blade.
+      const weight = ds / 2 / width ** 3;
+      fx += (xTip - x) * weight;
+      fy += (yTip - y) * weight;
+    }
+    return { x, y, dx, dy, fx, fy };
+  });
+  // Cache the closest neutral-axis station for each material vertex.
+  const cache = new WeakMap<
+    Float32Array,
+    { index: number; x: number; y: number }[]
+  >();
+  function bind(rest: Float32Array) {
+    return Array.from({ length: rest.length / 3 }, (_, i) => {
+      const x = rest[3 * i],
+        y = rest[3 * i + 1];
+      let index = 0,
+        best = Infinity;
+      for (const [j, p] of chords.entries()) {
+        const u = x - p.x,
+          v = y - p.y;
+        const t = Math.max(
+          0,
+          Math.min(1, (u * p.dx + v * p.dy) / (p.dx * p.dx + p.dy * p.dy))
+        );
+        const d = (u - t * p.dx) ** 2 + (v - t * p.dy) ** 2;
+        if (d < best) {
+          index = j;
+          best = d;
+        }
+      }
+      return { index, x: x - chords[index].x, y: y - chords[index].y };
+    });
+  }
+  // The strip and the circular contact use separate materials but
+  // follow one set of frames, even when drawn in separate calls.
+  const frames = chords.map(() => ({ x: 0, y: 0, c: 0, s: 0 }));
+  let previous = NaN;
+  function solve(angle: number) {
+    const c = Math.cos(angle),
+      s = Math.sin(angle);
+    const root = chords[0];
+    let u = 0,
+      v = 0;
+    // Keep every neutral-axis chord inextensible. Work in the turning
+    // group frame where the round end stays at (xTip,yTip). Newton's
+    // two equations preserve its centre while the head turns freely.
+    for (let k = 0; k < 6; k++) {
+      let x = root.x * c + root.y * s,
+        y = -root.x * s + root.y * c;
+      let a = 0,
+        b = 0,
+        d = 0,
+        e = 0;
+      for (const [j, p] of chords.entries()) {
+        const t = p.fx * u + p.fy * v - angle,
+          ct = Math.cos(t),
+          st = Math.sin(t);
+        const dx = ct * p.dx - st * p.dy,
+          dy = st * p.dx + ct * p.dy;
+        const frame = frames[j];
+        frame.x = x;
+        frame.y = y;
+        frame.c = ct;
+        frame.s = st;
+        x += dx;
+        y += dy;
+        a -= dy * p.fx;
+        b -= dy * p.fy;
+        d += dx * p.fx;
+        e += dx * p.fy;
+      }
+      const rx = xTip - x,
+        ry = yTip - y;
+      if (Math.hypot(rx, ry) < 1e-10) {
+        previous = angle;
+        return;
+      }
+      const det = a * e - b * d;
+      u += (rx * e - ry * b) / det;
+      v += (a * ry - d * rx) / det;
+    }
+    throw Error("Unreachable rear spring toe");
+  }
+  return (rest: Float32Array, angle: number, xyz: Float32Array) => {
+    let vertices = cache.get(rest);
+    if (!vertices) {
+      vertices = bind(rest);
+      cache.set(rest, vertices);
+    }
+    if (angle !== previous) solve(angle);
+    for (let i = 0; i < vertices.length; i++) {
+      const { index, x, y } = vertices[i];
+      const p = frames[index];
+      xyz[3 * i] = p.x + x * p.c - y * p.s;
+      xyz[3 * i + 1] = p.y + x * p.s + y * p.c;
+      xyz[3 * i + 2] = rest[3 * i + 2];
+    }
+  };
+}
+export const flexCamJumper = rearBlade(true);
+export const flexHammerSpring = rearBlade(false);
+
 function springToe(toe: Point, a: number): Point {
   const [x, y] = rearLeaves.root;
   const dx = toe[0] - x,
@@ -464,8 +642,8 @@ function springToe(toe: Point, a: number): Point {
     y + dx * Math.sin(a) + dy * Math.cos(a),
   ];
 }
-// The curved blade is clamped at the root. Model the small change
-// in curvature by turning the free span until its toe meets the pad.
+// The curved blade is clamped at the root. Solve the position of
+// its toe on the existing contact path. rearBlade bends the span.
 function hammerSpringAngle(hammer: number) {
   const { hammerPad, hammerToe, root, radius, hammerRadius, gap } = rearLeaves;
   const [x, y] = pivots.hammer;

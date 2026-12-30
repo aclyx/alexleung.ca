@@ -59,6 +59,8 @@ import {
   pivots as p,
   pawlPivot,
   plunger,
+  rearLeafProfile,
+  rearLeafSteps,
   rearLeaves,
   rearSeatAngle,
   returnShape,
@@ -2077,38 +2079,41 @@ function rearSprings() {
     const [u, v] = at(toe);
     // The widened metal behind each working radius is visible on the
     // tray. Retain the same tangent between that radius and its follower.
-    const leaf = outline(
-      lower
-        ? [
-            [-1.31, -2.36],
-            [-2.8, -3.22, -6.42, -4.28, -9.35, -4.14],
-            [u - 0.36, v - 1.24],
-            [u - 0.82, v - 1.19, u - 0.88, v - 0.86, u - 0.67, v - 0.58],
-            [u - 0.14, v - 0.04],
-            [u + 0.06, v - 0.02],
-            [u + 0.27, v - 0.61, u + 0.58, v - 0.92, u + 1.28, v - 0.91],
-            [-6.28, -3.79, -3.35, -2.97, -1.4, -2.09],
-          ]
-        : [
-            [-1.58, -2.64],
-            [-5.07, -5.13, -10.22, -5.24, -13.43, -4.02],
-            [u - 1.32, v - 0.19],
-            [u - 1.66, v - 0.07, u - 1.5, v + 0.39, u - 1.22, v + 0.31],
-            [u - 0.5, v + 0.12],
-            [u - 0.16, v + 0.05],
-            [u + 0.07, v - 0.03],
-            [u + 0.18, v - 0.66, u + 0.39, v - 0.87, u + 1.02, v - 0.98],
-            [-8.65, -4.94, -4.49, -4.35, -1.74, -2.29],
-          ]
-    );
+    const leaf = outline(rearLeafProfile(lower));
     // Both feet fit under the hour yoke. The longer spring rises to the
     // hammer pin while the jumper stays in the plane of the lower cam.
     const span = new ExtrudeGeometry(leaf, {
       depth: h - 0.016,
       bevelEnabled: false,
-      curveSegments: 40,
+      curveSegments: rearLeafSteps,
     });
     const vertices = span.attributes.position;
+    // Earcut can span the full curve with a narrow triangle that
+    // reverses orientation when the root is held still. Lay the caps
+    // across the blade, keeping the outline and the extruded walls.
+    const edge = leaf.getPoints(rearLeafSteps);
+    if (edge.at(-1).equals(edge[0])) edge.pop();
+    const end = edge.length - 1;
+    const head = edge.slice(rearLeafSteps, edge.length - rearLeafSteps);
+    const cap = ShapeUtils.triangulateShape(head, []).map((face) =>
+      face.map((i) => i + rearLeafSteps)
+    );
+    for (let i = 0; i < rearLeafSteps; i++) {
+      const j = end - i;
+      cap.push([i, j, i + 1], [i + 1, j, j - 1]);
+    }
+    if (span.groups[0].count !== 6 * cap.length)
+      throw Error("Unexpected rear blade cap");
+    const n = cap.length * 3;
+    for (const [i, index] of cap.flat().entries()) {
+      const { x, y } = edge[index];
+      // ExtrudeGeometry writes the reversed bottom, then the top.
+      const j = i + 2 - 2 * (i % 3);
+      vertices.setXY(j, x, y);
+      vertices.setXY(n + i, x, y);
+      span.attributes.uv.setXY(j, x, y);
+      span.attributes.uv.setXY(n + i, x, y);
+    }
     const rise = name === "hammerSpring" ? 0.71 : 0;
     for (let i = 0; i < vertices.count; i++) {
       const k = Math.max(

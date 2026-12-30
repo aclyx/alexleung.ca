@@ -15,6 +15,7 @@ import numpy as np
 import trimesh
 from assembly import MODEL, shape
 from catch_leg import catch_shapes
+from yoke_leaf import leaf_shapes
 
 sequence = """
 import{initialClock, push,advance,pose,resetDuration} from "./src/features/moonwatch/mechanism.ts"
@@ -137,6 +138,8 @@ states = defaultdict(set)
 prev = {}
 cache = {}
 legs, leg_faces = catch_shapes(p["rotation"]["boltSpring"] for p in frames)
+spring = trimesh.util.concatenate(pieces["hammerSpring", False])
+bends = leaf_shapes(spring, origins["hammerSpring"], frames, driver="hammerSpring")
 for frame in frames:
     step, ms, r, t = (frame[k] for k in ["step", "i", "rotation", "translation"])
     a = r["hammer"]
@@ -145,6 +148,8 @@ for frame in frames:
     for k, (theta, x, y) in ts.items():
         if prev.get(k) == (theta, x, y):
             continue
+        if k == "hammerSpring":
+            bodies[k][False] = fcl.CollisionObject(shape(bends[theta], spring.faces))
         if k == "boltSpring":
             bodies[k][False] = fcl.CollisionObject(shape(legs[theta], leg_faces))
         c, s = np.cos(theta), np.sin(theta)

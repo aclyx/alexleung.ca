@@ -16,7 +16,7 @@ import trimesh
 from assembly import MODEL, POSES
 from catch_leg import catch_shapes
 from ribbon import ribbons
-from yoke_leaf import leaf_shapes
+from yoke_leaf import REAR_LEAVES, leaf_shapes
 
 
 def inside(triangles, point, direction):
@@ -56,6 +56,7 @@ def screen():
         ]
     )
     names, pieces = [], []
+    rear_spans = {}
     for node in scene.graph.nodes_geometry:
         parent = scene.graph.transforms.parents[node]
         transform, key = scene.graph[node]
@@ -71,6 +72,8 @@ def screen():
             wire = mesh
         if parent == "lockSpring" and not extra.get("fixed") and mesh.visual.material.name == "steel":
             hour_leaf, hour_key = mesh, key
+        if parent in REAR_LEAVES and not extra.get("fixed"):
+            rear_spans[key] = (parent, mesh)
         spans = extra["solidFaces"]
         assert sum(spans) == len(mesh.faces)
         center = scene.graph[parent][0][:3, 3]
@@ -109,6 +112,10 @@ def screen():
     # With real eyes in the ribbon, the stored 36-hour mesh would give
     # spurious containment of the hook at other winding angles.
     frames = [data["frames"].get(k) or data["controls"][k] for k in states]
+    rear_bends = {
+        k: leaf_shapes(m, scene.graph[n][0][:3, 3], frames, driver=n)
+        for k, (n, m) in rear_spans.items()
+    }
     bends = leaf_shapes(leaf, scene.graph["tripSpring"][0][:3, 3], frames)
     fingers = leaf_shapes(finger, scene.graph["settingBridge"][0][:3, 3], frames, driver="settingLever")
     returns = leaf_shapes(wire, scene.graph["yokeSpring"][0][:3, 3], frames, driver="yokeSpring")
@@ -131,6 +138,9 @@ def screen():
             if parent == "boltSpring":
                 assert len(meta["solidFaces"]) == 1
                 pts = legs[angle][leg_faces]
+            if key in rear_bends:
+                span = rear_spans[key][1]
+                pts = rear_bends[key][angle][span.faces[start : start + len(pts)]]
             if parent == "minuteLeaf":
                 pts = minute_shapes[frame["rotation"]["minuteJumper"]][blade.faces]
             if parent == "tripSpring":

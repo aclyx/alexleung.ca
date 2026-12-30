@@ -20,9 +20,9 @@ import numpy as np
 import trimesh
 
 sys.path.insert(0, str(Path("scripts/moonwatch/evidence").resolve()))
-from assembly import SEAT_PLANES, MODEL, shape
+from assembly import MODEL, SEAT_PLANES, shape
 from ribbon import ribbons
-from yoke_leaf import leaf_shapes
+from yoke_leaf import REAR_LEAVES, leaf_shapes
 
 scene = trimesh.load_scene(MODEL, process=False)
 samples = json.loads(
@@ -47,6 +47,10 @@ leaf, = pieces["tripSpring", "tripSpring"]
 bends = leaf_shapes(leaf[1], scene.graph["tripSpring"][0][:3, 3], samples["states"].values())
 
 
+rear_bends = {
+    id(m): leaf_shapes(m, scene.graph[n][0][:3, 3], samples["states"].values(), driver=n)
+    for n in REAR_LEAVES for meta, m in pieces[n, n] if not meta.get("fixed")
+}
 finger, = [m for meta, m in pieces["settingBridge", "settingBridge"] if not meta.get("fixed")]
 fingers = leaf_shapes(finger, scene.graph["settingBridge"][0][:3, 3], samples["states"].values(), driver="settingLever")
 (_, blade), = pieces["minuteLeaf", "minuteLeaf"]
@@ -94,6 +98,8 @@ def assembled(p, catch_only=False):
             if name == "boltSpring":
                 local = np.reshape(p["catchLeg"], (-1, 3))
                 faces = catch_faces
+            elif id(mesh) in rear_bends:
+                local = rear_bends[id(mesh)][angle]
             elif name == "minuteLeaf":
                 local = minute_shapes[p["rotation"]["minuteJumper"]]
             elif mesh is hour_leaf:
