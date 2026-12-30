@@ -105,3 +105,17 @@ python scripts/moonwatch/evidence/pickup_orbit.py
 python scripts/moonwatch/evidence/counter_load.py
 python scripts/moonwatch/evidence/pickup_cycle.py
 ```
+
+### Is the straight leaf angle fixed by the seat?
+
+[Inspect the jaw clearances and seat the rocker journal](evidence/counter_journal.py). The straight strip in the viewer follows the heel with a deliberate drawing clearance. The brass post starts 0.066 model mm above the strip and the bed starts 0.006 above it. With a fixed rocker axis, a 0.001121 rad turn about the spring root would close the seated heel gap. Both jaw gaps would remain open at 0.01008 and 0.00620. A transverse shift of 0.006782 would also close it. In the registered DTK 17 frame the turn moves the tip by 0.292 px and changes the mean error at five marks from 0.95 to 1.01 px. These changes are too small to establish the free shape.
+
+Clearance alone cannot produce a restoring moment. Try seating the straight strip between the lips, keeping its longitudinal position. To carry a heel load beyond the clamp the upward reaction must be nearer the heel. The corresponding diagonal puts the contacts at stations 0.940 and −0.179, but opens the heel gap to 0.14218 model mm.
+
+The pivot also matters. Let the rocker shift until the actual post supports two faces of its 16-sided bore. Solve for both contacts, the shoe and the bent heel at 69 stations. Both journal reactions and the tooth force are compressive per unit hypothetical spring force. The straight playback strip would miss the heel by 0.01412–0.02457 model mm throughout these samples. An inferred 0.004058 rad turn just reaches this valley. In this trial the valley and crest are at 0.023254 and 0.522482 pitch. The gold bushing remains clear by at least 0.00036 model mm.
+
+These are local alternative fits. The final trial grants a fixed spring root, and a free shape just reaching the valley has zero force there. It does not establish how the strip is held, select a loaded tooth phase or predict preload. To distinguish the trials, measure the rocker center against the post while indexing and the strip at both the jaws and heel before and after unloading.
+
+```sh
+python scripts/moonwatch/evidence/counter_journal.py
+```
