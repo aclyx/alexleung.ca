@@ -83,3 +83,17 @@ A path with decreasing elastic energy exists in these samples. Following the sta
 ```sh
 python scripts/moonwatch/evidence/pickup_flex.py
 ```
+
+## Can the staff itself withdraw?
+
+[Section the assembled stack](evidence/pickup_play.py) assuming the runner stays in its straight journals. In a bore bounded by radius _R_, some staff vertex of radius at least _r_ lies within angle _d_ of the displacement direction. The largest possible offset is bounded by √(*R*² − *r*² sin² _d_) − _r_ cos _d_. For an oblique cut, contract along the tilt direction to recover the original staff polygon. The bore still fits inside the same disk. Bound the sine of tilt from the contracted offsets at Z −3.00 and +3.84 divided by 6.84. Restore the secant factor and interpolate between the last narrow center bore at +1.27 and the ruby at +3.84.
+
+With both axes fixed, the offset anywhere across the collar height is at most **0.01810 model mm** from concentric. The required peak is 0.018987. The minute hand has more clearance. The closer sweep socket moves with the staff.
+
+Now allow the center, cannon and minute hand to move together. Freeze the train at sample 617 of 2000 on the 16-minute reset. At the collar midplane displace the staff and sweep by the displayed withdrawal. Tilt both assemblies 0.00085 radian toward the nominal axis at the upper jewel. With no center displacement the staff intersects the center pipe. Moving the center 0.0014 mm inward clears the pipe but hits the barrel teeth. Add 0.0011 mm perpendicular to the withdrawal, 90° counterclockwise from it. All twelve tested pairs clear by at least 0.000238 mm, including the two center meshes and the upper jewel.
+
+These are local clearance trials at one pose. The offsets are trial values. The calculation leaves the runner web, heart, brake, reset forces and return path unresolved. Movement of the transfer or an initial eccentricity also changes the comparison.
+
+```sh
+python scripts/moonwatch/evidence/pickup_play.py
+```
