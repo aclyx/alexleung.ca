@@ -2,7 +2,6 @@ export type ArticleDocument = {
   html: string;
   previous?: string;
   next?: string;
-  related: string[];
 };
 
 // A tab only needs a few recent posts. Open windows keep their own references.
