@@ -472,3 +472,15 @@ With the stem unloaded, take moments about the upper contact in the direction (�
 ```sh
 python scripts/moonwatch/evidence/stop_float.py
 ```
+
+### Can a thrust reaction hold 080 after the stem unloads?
+
+In a different, tilted seat, the existing shoulder can reach the annular bearing face while the shaft bears on its bore and both stem flanks are clear. Hold a +0.008975 rad yaw correction and −0.020 rad Y lean. Solve translation and X lean against the actual follower, unbent lip, shaft and shoulder. The latter is a −Z thrust. Across 16 rolls the stem clearances are at least 0.00448 and 0.00901 mm. This is a candidate static endpoint with no known selection path.
+
+A unit normal on the follower can balance at a common friction limit of 0.40 with 1.183 units of pressure on the lip, 1.838 on the bore and 0.0695 on the shoulder. A separating twist excludes all circular cones at 0.39 for these four contact sites. Removing the finger also excludes 0.40. Even relaxing the friction cones to circumscribed 32-sided polygons, the required axial reaction at the lip is at least 0.4397 per unit follower load. An in-plane finger deflection alone does not establish that axial capacity. The trial lip starts unbent and unpreloaded. A passive rigid shoulder cannot store release energy. Neither the pressure source, the path into that seat nor an automatic return follows from this result.
+
+The [four-contact test](evidence/stop_thrust.py) also checks the 1,824 neighboring pairs and the lever against each of the 16 stop positions. The friction exclusions describe only the measured set of contacts for that seat. A different lean, pressure distribution or deflected finger could change the result.
+
+```sh
+python scripts/moonwatch/evidence/stop_thrust.py
+```
