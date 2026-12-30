@@ -555,3 +555,19 @@ This exclusion applies to one linear mode and the tested contacts. Different rea
 ```sh
 python scripts/moonwatch/evidence/stop_set.py
 ```
+
+### Could torque on the square help retain the stop?
+
+[Seat the stem inside the pinion](evidence/stop_square.py) while keeping the original 16 pinion rolls. The straight portions of the exported flats have half-widths of 0.219 and 0.225 mm outside the bevels. The first corner contacts a flat at 1.59207° of relative turn in either direction. Playback assigns the same angle to both parts and leaves 0.006 mm open.
+
+**Under drive, the square can carry an existing axial load.** A sticking corner can push the pinion in +X while pulling the stem in −X. Take unit horn normal, a sliding friction coefficient of 0.35 at the horn, toe and lower stud, and a static ceiling of 0.45. Use ideal rocker pivots and ideal radial stem support. Omit hand-setting gear loads. Balance the two rocker moments and the axial forces on the stem with no outward pull. At two sites on each of the four contact lines, solve for compression and friction that balance all six components of the pinion load. Check both signs of rim torque on the lifted stop.
+
+All 16 rolls admit these reactions for both drive directions. With zero added return torque the stud pressure is 0.46874–0.46959 for −X and 0.40544–0.40613 for +X. The required crown torque per unit horn force is 0.42679–0.45494 and 0.43741–0.46229 mm respectively. A separate sensitivity check adds an opposing yoke torque of 1 mm per unit horn force. It also admits a solution, with as little as 0.000619 of compression at one site.
+
+**The same mechanism cannot sustain the load at zero torque on these supports.** At each corner the normal has torque arm _a_ = 0.21283 mm. Circumferential friction has arm _b_ = 0.225 mm. For axial force _P_ the circular friction cone requires torque in the drive direction of at least `|P|√((a/μ)² − b²)` by Cauchy–Schwarz. All corners act in the same sense, giving at least 0.41600 mm per unit net axial force at μ = 0.45. Static friction on the stud can counter at most 0.45 × 0.618 = 0.27810 mm. Crossing to the opposite bank also opens the square through 3.18414° of relative turn.
+
+This is a conditional balance of forces. Straight flats alone supply no axial preload. The calculation cannot show how the initial pull establishes pressure or how the stop stays loaded through a pause or reversal. A measured crown torque, actual radial bearing and seal reactions, and simultaneous stem and slider angles through reversal would test these assumptions.
+
+```sh
+python scripts/moonwatch/evidence/stop_square.py
+```
