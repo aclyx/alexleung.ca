@@ -1,4 +1,12 @@
-import { flexSelectorSpring, initialClock, pose } from "../mechanism";
+import {
+  flexSelectorSpring,
+  flexSettingFinger,
+  initialClock,
+  pose,
+  settingAngle,
+  settingJumperCenter,
+  settingSpringAngle,
+} from "../mechanism";
 
 it("shares the angular stroke between both legs and the loop", () => {
   // Material stations at the fixed bend, the two ends of the
@@ -30,5 +38,23 @@ it("shares the angular stroke between both legs and the loop", () => {
     for (const share of shares) expect(share / angle).toBeGreaterThan(0);
     expect(Math.abs((left - right) / Math.PI)).toBeLessThan(0.006);
     expect(xyz.slice(-3)).toEqual(rest.slice(-3));
+  }
+});
+
+it("keeps the spring heel fixed and the pin in its formed pocket", () => {
+  for (const lift of [0, 0.4, 0.5, 0.8, 1, 0.5, 0.1, 0]) {
+    const [u, v] = settingJumperCenter(lift);
+    const rest = Float32Array.of(0.1, -0.232, 0, 0.078, 0.224, 0, u, v, 0);
+    const xyz = rest.slice();
+    flexSettingFinger(rest, settingAngle(lift), xyz);
+    const a = settingSpringAngle(lift);
+    for (const i of [0, 3]) {
+      const x = xyz[i],
+        y = xyz[i + 1];
+      expect(x * Math.cos(a) - y * Math.sin(a)).toBeCloseTo(rest[i], 6);
+      expect(x * Math.sin(a) + y * Math.cos(a)).toBeCloseTo(rest[i + 1], 6);
+    }
+    expect(xyz[6]).toBeCloseTo(u, 6);
+    expect(xyz[7]).toBeCloseTo(v, 6);
   }
 });

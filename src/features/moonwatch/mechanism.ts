@@ -1306,6 +1306,88 @@ export function settingJumperCenter(lift: number): Point {
     v * Math.cos(deflection) - u * Math.sin(deflection),
   ];
 }
+// The lower edge sets the beam direction. The fixed part of the
+// cover overlaps the heel through station 0.253 including its bevel.
+// End the free span where the lower edge starts to curve into the lip.
+export const settingBeam = (() => {
+  const start: Point = [-7.32, 2.484];
+  const finish: Point = [-10.55, 3.423];
+  const x = finish[0] - start[0],
+    y = finish[1] - start[1];
+  const length = Math.hypot(x, y);
+  const dx = x / length,
+    dy = y / length;
+  const station = (u: number, v: number) =>
+    (u - settingJumper.root[0]) * dx + (v - settingJumper.root[1]) * dy;
+  return {
+    start,
+    finish,
+    dx,
+    dy,
+    station,
+    clamp: 0.26,
+    end: station(...finish),
+  };
+})();
+
+// Work in the nominal moving frame used to cut the two pockets. Keep
+// the heel fixed to the plate and the pin at the same local point on
+// the rigid lip. Only the straight neck between them bends.
+export function flexSettingFinger(
+  rest: Float32Array,
+  lever: number,
+  xyz: Float32Array
+) {
+  const lift = (-Math.sin(lever) * settingPivot[1]) / keyless.stemTravel;
+  const angle = settingSpringAngle(lift);
+  const [px, py] = settingJumperCenter(lift);
+  const { dx, dy, clamp, end } = settingBeam;
+  const length = end - clamp;
+  const pin = px * dx + py * dy;
+  const height = py * dx - px * dy;
+
+  // Small deflection of a uniform cantilever under a transverse force
+  // through the stud. Integrating the moment arm (reach - s) gives tip
+  // slope, and integrating its square gives compliance at the stud.
+  // Divide to eliminate force and stiffness. The prescribed transverse
+  // travel gives no information about preload or the axial force.
+  const reach = pin - clamp;
+  const slope =
+    (angle * pin * (reach - length / 2)) /
+    (reach * reach - length * reach + (length * length) / 3);
+  const c0 = Math.cos(-angle),
+    s0 = Math.sin(-angle);
+  const c1 = Math.cos(slope - angle),
+    s1 = Math.sin(slope - angle);
+  const x0 = clamp * c0,
+    y0 = clamp * s0;
+  const x1 = pin + (end - pin) * c1 + height * s1;
+  const y1 = height + (end - pin) * s1 - height * c1;
+
+  // Cubic interpolation between the two end positions and tangents.
+  // Extend the end tangents rigidly outside the beam, rotating each
+  // section with the local normal so it keeps its full width.
+  const ax = 3 * (x1 - x0) - length * (2 * c0 + c1);
+  const ay = 3 * (y1 - y0) - length * (2 * s0 + s1);
+  const bx = 2 * (x0 - x1) + length * (c0 + c1);
+  const by = 2 * (y0 - y1) + length * (s0 + s1);
+  for (let i = 0; i < rest.length; i += 3) {
+    const u = rest[i] * dx + rest[i + 1] * dy;
+    const v = rest[i + 1] * dx - rest[i] * dy;
+    const t = Math.max(0, Math.min(1, (u - clamp) / length));
+    const tail = u - clamp - t * length;
+    const tx = length * c0 + t * (2 * ax + 3 * t * bx);
+    const ty = length * s0 + t * (2 * ay + 3 * t * by);
+    const norm = Math.hypot(tx, ty);
+    const x =
+      x0 + t * (length * c0 + t * (ax + t * bx)) + (tx * tail - ty * v) / norm;
+    const y =
+      y0 + t * (length * s0 + t * (ay + t * by)) + (ty * tail + tx * v) / norm;
+    xyz[i] = x * dx - y * dy;
+    xyz[i + 1] = x * dy + y * dx;
+    xyz[i + 2] = rest[i + 2];
+  }
+}
 export const yokeAngle = (lift: number) => {
   const x = keyless.slidingAxis + keyless.grooveOffset - yokePivot[0];
   return (

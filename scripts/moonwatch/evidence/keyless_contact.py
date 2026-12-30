@@ -148,7 +148,7 @@ def check_return(scene, controls, rigid):
     (wire,) = wire
     pivot = scene.graph[name][0][:3, 3]
     rest = wire.vertices - pivot
-    shapes = leaf_shapes(wire, pivot, controls.values(), selector=True)
+    shapes = leaf_shapes(wire, pivot, controls.values(), driver="yokeSpring")
     # The bent strip and its rounded end are two spans in one mesh.
     (strip,) = [m for m in pieces(scene, name) if m.extents[1] > 3]
     strip.merge_vertices()

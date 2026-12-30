@@ -62,6 +62,8 @@ def screen():
         extra = scene.graph.transforms.edge_data[parent, node]["metadata"]
         if parent == "tripSpring":
             leaf = mesh
+        if parent == "settingBridge" and not extra.get("fixed"):
+            finger = mesh
         if parent == "yokeSpring" and not extra.get("fixed"):
             wire = mesh
         spans = extra["solidFaces"]
@@ -103,7 +105,8 @@ def screen():
     # spurious containment of the hook at other winding angles.
     frames = [data["frames"].get(k) or data["controls"][k] for k in states]
     bends = leaf_shapes(leaf, scene.graph["tripSpring"][0][:3, 3], frames)
-    returns = leaf_shapes(wire, scene.graph["yokeSpring"][0][:3, 3], frames, selector=True)
+    fingers = leaf_shapes(finger, scene.graph["settingBridge"][0][:3, 3], frames, driver="settingLever")
+    returns = leaf_shapes(wire, scene.graph["yokeSpring"][0][:3, 3], frames, driver="yokeSpring")
     strips, faces, _ = ribbons([p["compaction"] for p in frames])
     candidates = 0
     for state, frame, strip in zip(states, frames, strips, strict=True):
@@ -120,6 +123,8 @@ def screen():
                 pts = bends[frame["rotation"]["resetTrip"]][leaf.faces]
             if parent == "yokeSpring" and not meta.get("fixed"):
                 pts = returns[angle][wire.faces[start : start + len(pts)]]
+            if parent == "settingBridge" and not meta.get("fixed"):
+                pts = fingers[frame["rotation"]["settingLever"]][finger.faces[start : start + len(pts)]]
             if parent == "coil":
                 assert len(pts) == len(faces)
                 pts = strip[faces]

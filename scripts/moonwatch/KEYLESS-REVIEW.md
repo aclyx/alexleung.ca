@@ -20,6 +20,18 @@ The [contact check](evidence/keyless_contact.py) tracks paired edges at 42 mater
 
 These are strains relative to the exported strip. Its unloaded profile, preload, bending stiffness and sliding friction against the post are unknown. In particular, the retained positive stud gap leaves the return force and reversal timing unproved.
 
+### Can the setting finger bend with its heel attached?
+
+The [installed and loose bridge observations](REVISION-23.md) place the two notches and the stud on 080. They do not establish a force curve. The 069 setting finger shares 0.14208 mm² of its heel section with the fixed cover at Z −3.14. Rotating the whole finger rigidly moved material through the clamped end. The fixed blank reaches station 0.2531 along the lower edge from the nominal pivot. Hold through 0.26 and bend the straight span up to the start of the formed lip at 3.203.
+
+For the slope estimate, treat the neck as a uniform cantilever with a rigid overhang. Measure distance from the clamp to the projected stud along the beam. Integrating the remaining lever arm over the free span gives slope per unit transverse load, up to a common stiffness factor. Integrating its square gives transverse travel at the stud with the same factor. Their ratio converts the existing pocket travel into an estimated lip slope. A cubic joining the two end positions and tangents preserves the clamped heel and the stud position in the rigid lip. This remains a prescribed stroke. Oblique force, preload and a deformed photograph would be needed to validate the slope.
+
+![Before and after at the same spring stations on the setting bridge and yoke](evidence/3861-review/keyless-flex.png)
+
+The [finger check](evidence/setting_finger.py) covers 892 poses including four intermediate reversals. Replaying the rigid motion on the same stations with `--rigid` moves the clamp up to 0.00686 mm. The revised clamp stays within 0.000001 mm, peak centreline strain is 0.0255% and no face inverts. The pin gap ranges from 0.00789 to 0.01024 mm. A completely stationary finger would intersect the pin at pull samples 7 through 25 of 32.
+
+At the winding and setting endpoints, rock 080 outward until the first collision with each separate restraint. Its upper pin meets the pocket at 0.003731 and 0.003819 rad respectively. The lower stud meets the stem shoulders at 0.003774 and 0.003982 rad. These margins are tiny and depend on the model facets. On reversal the stem shoulder banks first, with 0.00803 and 0.00864 mm still open at the upper pin. The pockets can limit overtravel. The clearances alone cannot establish that the finger pulls the lever through the reversal.
+
 ## Continuity of the bent blade
 
 The loose DTK 35 part appears to be one strip. In the export through #454 the 0.110 blank ran from Z −0.920 to −0.810, but the return began at −0.908 and −0.798. The [centre section through the fold](evidence/3861-review/stop-fold.png) shows the 0.012 step and 0.033 overlap along the bend normal. Both disappear when the two extrusions share one bevelled section. The horn and upright retain their working positions. Neither photo resolves the thickness or proves the radius.
@@ -164,6 +176,7 @@ From the repository root, with the [assembly dependencies](evidence/assembly.py)
 python scripts/moonwatch/evidence/stop_joint.py
 python scripts/moonwatch/evidence/stop_blade.py
 python scripts/moonwatch/evidence/keyless_contact.py
+python scripts/moonwatch/evidence/setting_finger.py
 python scripts/moonwatch/evidence/groove_sweep.py
 python scripts/moonwatch/evidence/stop_drive.py --offset --tilt
 python scripts/moonwatch/evidence/stop_horn.py

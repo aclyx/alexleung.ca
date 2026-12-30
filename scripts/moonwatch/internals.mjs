@@ -1,7 +1,14 @@
 // Functional reconstructions. Center distances outside the observed
 // chronograph pivots are not service dimensions. See README for the evidence.
 import { difference, intersection, union } from "polyclip-ts";
-import { Path, Shape, Vector2 } from "three";
+import {
+  BufferGeometry,
+  Float32BufferAttribute,
+  Path,
+  Shape,
+  ShapeUtils,
+  Vector2,
+} from "three";
 
 import {
   centerHandRise,
@@ -37,6 +44,7 @@ import {
   returnPinRadius,
   rollerPin,
   seat,
+  settingBeam,
   settingJumper,
   settingJumperCenter,
   shoeArc,
@@ -1226,8 +1234,28 @@ function settingFinger() {
     settingJumperCenter(i / 64)
   );
   const lip = new Shape();
-  lip.moveTo(-7.32 - rx, 2.484 - ry);
-  lip.lineTo(-10.55 - rx, 3.423 - ry);
+  // Keep the traced edges. Pair material stations across the neck so
+  // the two sides can flex together between the clamp and the lip.
+  const { start, finish, clamp, end, station } = settingBeam;
+  function edge(a, b) {
+    const lo = station(...a),
+      hi = station(...b);
+    const row = [new Vector2(a[0] - rx, a[1] - ry)];
+    const steps = 12;
+    for (let i = 0; i <= steps; i++) {
+      const t = (clamp + ((end - clamp) * i) / steps - lo) / (hi - lo);
+      row.push(
+        new Vector2(
+          a[0] - rx + t * (b[0] - a[0]),
+          a[1] - ry + t * (b[1] - a[1])
+        )
+      );
+    }
+    return row;
+  }
+  const lower = edge(start, finish);
+  const upper = edge([-7.342, 2.94], [-10.548, 3.874]);
+  lip.moveTo(finish[0] - rx, finish[1] - ry);
   lip.quadraticCurveTo(-10.982 - rx, 3.598 - ry, -11.176 - rx, 3.803 - ry);
   for (let i = 64; i >= 0; i--) {
     const [x, y] = centers[i],
@@ -1247,9 +1275,38 @@ function settingFinger() {
     4.731 - ry
   );
   lip.quadraticCurveTo(-11.612 - rx, 4.918 - ry, -10.548 - rx, 3.874 - ry);
-  lip.lineTo(-7.342 - rx, 2.94 - ry);
-  lip.closePath();
-  slab(lip, -3.16, 0.051, "brushed", 0, 0, 0, 0, 16);
+  lip.lineTo(...upper.at(-1).toArray());
+
+  // Ear clipping across the whole blank could span the neck with a
+  // long triangle or invert a collinear sliver under load. Triangulate
+  // the formed tip separately and connect each pair of stations.
+  const vertices = [];
+  const h = 0.051;
+  function face(a, b, c, za, zb, zc) {
+    vertices.push(a.x, a.y, za, b.x, b.y, zb, c.x, c.y, zc);
+  }
+  function caps(a, b, c) {
+    face(a, b, c, h, h, h);
+    face(c, b, a, 0, 0, 0);
+  }
+  const tip = lip.getPoints(16);
+  for (const [a, b, c] of ShapeUtils.triangulateShape(tip, []))
+    caps(tip[a], tip[b], tip[c]);
+  for (let i = 1; i < lower.length; i++) {
+    caps(lower[i - 1], upper[i - 1], upper[i]);
+    caps(lower[i - 1], upper[i], lower[i]);
+  }
+  const rim = [...lower.slice(0, -1), ...tip, ...upper.slice(0, -1).reverse()];
+  for (let i = 0; i < rim.length; i++) {
+    const a = rim[i],
+      b = rim[(i + 1) % rim.length];
+    face(a, a, b, 0, h, h);
+    face(b, b, a, h, 0, 0);
+  }
+  const geo = new BufferGeometry();
+  geo.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+  geo.computeVertexNormals();
+  add(geo, "brushed", 0, 0, -3.16);
 }
 
 function dialBridges() {

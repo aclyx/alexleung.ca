@@ -30,7 +30,13 @@ function travel(setting, steps) {
   const before = pose(clock);
   selectCrown(clock, setting, now);
   const after = pose(clock);
-  for (const name of ["yoke", "yokeSpring", "balanceStop", "settingLever"])
+  for (const name of [
+    "yoke",
+    "yokeSpring",
+    "balanceStop",
+    "settingLever",
+    "settingBridge",
+  ])
     assert.equal(after.rotation[name], before.rotation[name]);
   assert.deepEqual(
     after.translation.slidingPinion,
