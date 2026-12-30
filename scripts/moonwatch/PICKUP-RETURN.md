@@ -87,3 +87,17 @@ python scripts/moonwatch/evidence/pickup_extended.py
 python scripts/moonwatch/evidence/pickup_retract.py
 python scripts/moonwatch/evidence/pickup_capacity.py
 ```
+
+## Can one remaining corner guide the pickup?
+
+[Continue the minute 16 trial](evidence/pickup_yaw.py) after one staff reaction vanishes. The other corner permits clockwise yaw with a transverse shift of −0.18040 model mm per radian in the reflected slot frame. At 1.83° of clockwise transfer travel, yaw alone closes the gap by 0.19690 model mm per radian. With the tooth held still this would require an extra 0.19781 model mm of inward slide per radian.
+
+Allow both motions. At each pressure point oppose its local slip, combining translation and rotation. Use the same uniform fork pressure and two backing sectors. Update the backing pressure center to balance the tilt moments. Solve for the slide speed, the remaining corner force and the tooth force, then advance yaw from equality of the normal velocities.
+
+This gives a compressive solution locally. In four trials with flat friction 0.04 or 0.05, transfer steps of 0.005° or 0.002° and starting positions 1.825° or 1.823°, the remaining corner would need tension by 1.915°. The pickup has turned about 0.0054° and slid to −0.018619 model mm. Even granting ±0.10° yaw and ±0.000625 model mm of transverse motion, at least one bar point remains more than 0.00003 model mm inside the transfer's swept disk. No single resting pose at that withdrawal clears every transfer angle.
+
+Release the second corner in both trials with flat friction 0.04, keeping the sweep and backing stationary. At 1.915° the solution with free transverse and radial velocities opens a gap at the departing corner at 0.03668 model mm per radian of clockwise pickup yaw. The tooth force is 0.20553 per unit axial load. Subsequent samples clear all staff flats up to the change in sign of the opposing transfer moment. The finer trial brackets that change between 2.005° and 2.007° of transfer travel, reaching 0.01008° yaw and −0.0186987 model mm of slide. The residual overlap with the swept disk in that sample falls below the 0.000000095 model mm proximity allowance. This is evidence for a possible escape near tangency. Neither the exact corner transition, positive clearance for all subsequent teeth nor the actual pressure distribution is established.
+
+```sh
+python scripts/moonwatch/evidence/pickup_yaw.py
+```
