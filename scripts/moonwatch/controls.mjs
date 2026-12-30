@@ -562,7 +562,7 @@ function winding() {
   pivot.absarc(0, 0, 0.302, 0, tau, true);
   arm.holes.push(pivot);
   slab(arm, 0.321, 0.125, "steel", 0.011);
-  disc(nx, ny, 0.153, radius, 0.308, "polish", 0.005);
+  ring(nx, ny, 0.153, radius, 0, 0.308, "polish", 0.005, clickArm.noseSides);
   disc(...clickArm.heel, 0.354, clickArm.heelRadius, 0.165, "brushed", 0.008);
   fixedHead(() => {
     // Slot visible on the underside. Leave room above the barrel lid.

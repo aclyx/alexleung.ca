@@ -32,6 +32,8 @@ The comparison is against `74bd398`, the head of main at review, including [#451
 
 The eight p. 18 repeat scans use 1,440 angular samples, 35 radial tracks and 27 perturbations per ring. The 20-period transfer wins every trial. The motion rim favours 36 in 17 trials. A two-pixel change of centre reverses the motion pinion preference from 12 in 24 trials to 11 in 21. Another service view at 03:04 favours 12 in 72/81. The two setting wheels favour 14 in 18 and 21 trials. The coupling favours 59 in just nine, against seven each for 60 and 61. The runner has no stable peak. These are sensitivity checks on repeated intensities. Tooth counts on hidden or partial rims still need stronger evidence.
 
+[Winding click](CLICK-CAPTURE.md) release now tests whether the reverse reaction lifts or seats the nose. At 1.995 pitches the clock retains 1.995 instead of 1.000. A new wind supplies the last 0.005. Recoil dynamics and actual preload remain unknown.
+
 ### What the motion tests mean
 
 1. **Prescribed** means the clock function sets a pose. A stopped balance, a minute jump and a returning pusher can all pass this test with a missing mechanical link.
@@ -61,7 +63,7 @@ python "$e/component_coverage.py"
 python "$e/third_spokes.py"
 python "$e/group_sections.py" | diff -u "$e/group-sections.csv" -
 python "$e/service_frames.py"
-for test in stop_joint stop_blade keyless_contact groove_sweep stop_drive center_profile center_stack hands minute_reach minute_jumper pickup_drive pickup_limits pickup_seat recorder_faces hour_contact chrono_states reset_input hour_release dial_blade; do
+for test in stop_joint stop_blade keyless_contact groove_sweep stop_drive center_profile center_stack hands minute_reach click click_capture minute_jumper pickup_drive pickup_limits pickup_seat recorder_faces hour_contact chrono_states reset_input hour_release dial_blade; do
   python "$e/$test.py" || exit 1
 done
 node "$e/work.mjs" > /tmp/3861-work.csv

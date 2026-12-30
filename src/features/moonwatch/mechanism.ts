@@ -834,6 +834,7 @@ export const clickArm = {
   axis: clickAxis,
   nose: clickNose,
   radius: noseRadius,
+  noseSides: 20,
   anchor: clickAnchor,
   heel: clickHeel,
   heelRadius: 0.245,
@@ -940,6 +941,49 @@ export const clickAngle = pitchLookup(
     ),
   54
 );
+// First reverse contact changes from lifting the click to seating it
+// when the flank normal passes through the pivot. Find that normal on
+// the actual flank segments. The farthest nose vertex is the support
+// point on this line. A smooth disc would give a different threshold.
+function clickDeadCenter() {
+  const step = tau / clickArm.noseSides;
+  const phi = Math.round(Math.atan2(clickNose[1], clickNose[0]) / step) * step;
+  const x = clickNose[0] + noseRadius * Math.cos(phi);
+  const y = clickNose[1] + noseRadius * Math.sin(phi);
+  const span = Math.hypot(vx, vy);
+  const points = toothFlanks(pawlPair.leaves).map(([a, r]) => [
+    pawlPair.pinion * r * Math.cos(a),
+    pawlPair.pinion * r * Math.sin(a),
+  ]);
+  for (let i = 1; i < points.length; i++) {
+    const [u, v] = points[i - 1];
+    const dx = points[i][0] - u,
+      dy = points[i][1] - v;
+    const length = Math.hypot(dx, dy);
+    const distance = (u * dy - v * dx) / length + Math.hypot(x, y);
+    if (distance > span) continue;
+    // Tangential coordinate of the foot along the reverse flank.
+    const along =
+      -Math.sqrt(span ** 2 - distance ** 2) - (u * dx + v * dy) / length;
+    if (along < 0 || along > length) continue;
+    return Math.atan2(vy, vx) + Math.acos(distance / span) - Math.atan2(-y, -x);
+  }
+  throw Error("Missing ratchet locking flank");
+}
+// Use the falling side of the existing finite-rate click trajectory.
+// This is a geometric capture criterion, not a measured recoil time.
+export const clickCapture = (() => {
+  const critical = clickDeadCenter();
+  const pitch = tau / pawlPair.leaves;
+  let lo = 0.5,
+    hi = 1;
+  for (let i = 0; i < 40; i++) {
+    const t = (lo + hi) / 2;
+    if (clickAngle(-t * pitch) > critical) lo = t;
+    else hi = t;
+  }
+  return hi;
+})();
 // A short rotation about the observed post approximates leaf bending.
 // Keep the working edge tangent to the moving heel throughout a pitch.
 // The exposed shape constrains the lever, not spring stiffness or preload.
@@ -2511,6 +2555,8 @@ export type Clock = {
   lift: number;
   turns: number;
   turnsTarget: number;
+  // The click can drop into a space before the next exact pitch.
+  clickSeatedThrough: number;
   offset: number;
   offsetTarget: number;
   settingOrigin: number;
@@ -2550,6 +2596,7 @@ export function initialClock(hours: number = calibre.reserveHours): Clock {
     lift: 0,
     turns: 0,
     turnsTarget: 0,
+    clickSeatedThrough: 0,
     offset: 0,
     offsetTarget: 0,
     settingOrigin: 0,
@@ -2752,14 +2799,25 @@ export function advance(clock: Clock, now: number) {
   }
   stepClock(clock, delta);
 }
-// A released click can hold only a tooth the winding train has passed.
+// A released click can hold once its nose passes the locking normal.
 // Treat take-up as an event. No recoil duration is measured. The spring
 // cannot return energy it has already delivered to the escapement.
 function releaseWind(clock: Clock) {
   const n = keyless.windingLeaves;
-  const seat = Math.floor(clock.turns * n + 1e-10) / n;
+  const teeth = clock.turns * n;
+  const whole = Math.floor(teeth + 1e-10);
   const before = energy(clock);
-  clock.turns = Math.max(seat, clock.turns - before.turns / turnsPerWind);
+  if (teeth - whole >= clickCapture) {
+    // The reverse load now seats the nose. Let the click finish its
+    // drop at the attained angle within the available play. Any travel
+    // to the next whole pitch still requires additional winding.
+    clock.clickSeatedThrough = (whole + 1) / n;
+  } else {
+    clock.turns = Math.max(
+      whole / n,
+      clock.turns - before.turns / turnsPerWind
+    );
+  }
   clock.turnsTarget = clock.turns;
   clock.work.returned += Math.max(0, before.stored - energy(clock).stored);
   if (!reserveSeconds(clock)) holdTrain(clock, 0);
@@ -2767,7 +2825,11 @@ function releaseWind(clock: Clock) {
 
 export function fullyWound(clock: Clock) {
   const n = keyless.windingLeaves;
-  const next = (Math.floor(clock.turns * n + 1e-10) + 1) / n;
+  const whole = Math.floor(clock.turns * n + 1e-10);
+  const next =
+    clock.turns < clock.clickSeatedThrough
+      ? clock.clickSeatedThrough
+      : (whole + clickCapture) / n;
   return (
     springTurns(clock) + (next - clock.turns) * turnsPerWind > capacity + 1e-12
   );
@@ -2914,7 +2976,7 @@ export function dialReading(clock: Clock) {
     60 * clock.offset;
   return reading(((seconds % 86400) + 86400) % 86400).time;
 }
-// Wind to the nominal ceiling, then let the last complete tooth hold.
+// Wind to the nominal ceiling, then let the click hold the last captured tooth.
 export function wind(clock: Clock, now: number) {
   advance(clock, now);
   if (!clock.setting) turnCrown(clock, fullWind, now);
@@ -3244,7 +3306,9 @@ export function pose(clock: Clock, replay?: number) {
     wheel: driver,
     ratchet,
   } = windingTrain(clock.turns);
-  const click = clickAngle(ratchet);
+  const click = clickAngle(
+    clock.turns < clock.clickSeatedThrough ? 0 : ratchet
+  );
   const cannon = a.cannon;
   // The inward stroke lasts for the entire switch throw. The lever
   // then returns without reversing the indexed cam.

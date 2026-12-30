@@ -17,6 +17,7 @@ import {
   chronoTip,
   clickAngle,
   clickArm,
+  clickCapture,
   clickSpringAngle,
   clutchAngle,
   clutchDuration,
@@ -3339,6 +3340,77 @@ it("returns only unheld wind, with both gears, arbor, click and reserve linked",
     expect(energy(c).residual).toBeCloseTo(0, 10);
     expect(fullyWound(c)).toBe(hours === 49 || amount === fullWind);
   }
+});
+
+it("keeps a captured winding tooth on release without borrowing the next pitch", () => {
+  // Bracket the sign reversal measured on the exported flanks. Check
+  // natural release, a stem pull and a run-down command at every tooth.
+  expect(clickCapture).toBeGreaterThan(0.991);
+  expect(clickCapture).toBeLessThan(0.992);
+  for (let tooth = 0; tooth < 56; tooth++) {
+    for (const fraction of [0.991, 0.992, 0.995]) {
+      const requested = (tooth + fraction) / 14;
+      const time = requested * 250;
+      const held = fraction > 0.991 ? requested : tooth / 14;
+      for (const interrupt of ["end", "pull", "drain"]) {
+        const c = initialClock(1);
+        turnCrown(c, requested + (interrupt === "end" ? 0 : 1), 0);
+        advance(c, time / 2);
+        if (interrupt === "pull") selectCrown(c, true, time);
+        else if (interrupt === "drain") runDown(c, time);
+        else advance(c, time);
+        expect(c.turns).toBeCloseTo(held, 11);
+        expect(c.turnsTarget).toBe(c.turns);
+        const { rotation: r, axial } = pose(c);
+        expect(r.ratchet).toBeCloseTo((-held * tau) / 4, 10);
+        expect(r.arbor).toBe(r.ratchet);
+        expect(r.windingWheel).toBeCloseTo((held * tau * 14) / 43, 10);
+        expect(axial.crown).toBeCloseTo(held * tau, 10);
+        expect(r.click).toBeCloseTo(clickAngle(0), 10);
+        expect(r.clickSpring).toBeCloseTo(clickSpringAngle(clickAngle(0)), 10);
+        expect(reserveSeconds(c)).toBeCloseTo(
+          3600 + held * 6450 - time / 1000,
+          7
+        );
+        expect(energy(c).residual).toBeCloseTo(0, 10);
+        if (held === requested) expect(c.work.returned).toBe(0);
+        else expect(c.work.returned).toBeGreaterThan(0);
+      }
+    }
+  }
+});
+
+it("can capture a final tooth when the capacity falls just short of a whole pitch", () => {
+  const toothHours = 6450 / (14 * 3600);
+  const c = initialClock(50 - toothHours * 0.995);
+  expect(fullyWound(c)).toBe(false);
+  wind(c, 0);
+  advance(c, 100);
+  expect(c.turns * 14).toBeCloseTo(0.995, 9);
+  expect(fullyWound(c)).toBe(true);
+  expect(reserveSeconds(c)).toBeCloseTo(50 * 3600 - 0.1, 8);
+  expect(energy(c).residual).toBeCloseTo(0, 10);
+  expect(fullyWound(initialClock(50 - toothHours * 0.99))).toBe(true);
+});
+
+it("keeps the click down through the remaining play on a second wind", () => {
+  const c = initialClock(0);
+  turnCrown(c, 1.995 / 14, 0);
+  advance(c, 100);
+  expect(c.turns * 14).toBeCloseTo(1.995, 10);
+  turnCrown(c, 0.005 / 14, 100);
+  for (let i = 1; i <= 16; i++) {
+    advance(c, 100 + (250 * 0.005 * i) / (14 * 16));
+    expect(pose(c).rotation.click).toBeCloseTo(clickAngle(0), 10);
+  }
+  advance(c, 200);
+  expect(c.turns * 14).toBeCloseTo(2, 10);
+  turnCrown(c, 1 / 14, 200);
+  advance(c, 208);
+  expect(pose(c).rotation.click).toBeGreaterThan(clickAngle(0) + 0.04);
+  advance(c, 300);
+  expect(c.turns * 14).toBeCloseTo(3, 10);
+  expect(energy(c).residual).toBeCloseTo(0, 10);
 });
 
 it("seats before shifting the stem or starting an accelerated run down", () => {

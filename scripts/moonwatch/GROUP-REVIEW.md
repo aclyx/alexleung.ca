@@ -4,11 +4,11 @@ The numbers follow pages 20–24 of the geometry audit and the [source inventory
 
 | Disposition           | Groups | Meaning                                                                      |
 | --------------------- | -----: | ---------------------------------------------------------------------------- |
-| Fixed                 |     12 | This branch changes a specific measured defect.                              |
+| Fixed                 |     13 | This branch changes a specific measured defect.                              |
 | Already resolved      |     22 | The baseline already contains the named feature or correction.               |
 | Verified accurate     |      6 | A named observation, count or relationship agrees within the cited evidence. |
 | Unresolved            |     30 | A discrepancy, incompatible fit or missing force path remains.               |
-| Insufficient evidence |     33 | The available views do not identify the stated detail.                       |
+| Insufficient evidence |     32 | The available views do not identify the stated detail.                       |
 
 ## Reading the measurements
 
@@ -135,7 +135,7 @@ The numbers follow pages 20–24 of the geometry audit and the [source inventory
 | 073 | `slidingPinion` · Sliding pinion                 | X + slide | Unresolved            | The 0.364 groove accepts both riders over 0.540 travel. Bearing-to-teeth fraction 0.617 still falls short of the three video readings. Fit the seam and length together.                         |
 | 074 | `windingWheel` · Crown wheel and central support | Z         | Insufficient evidence | Offset wheel with fixed support drives 075. Intermediate count cancels from reduction. Need a perpendicular count and evidence for sleeve depth around the counter.                              |
 | 075 | `ratchet` · Ratchet wheel                        | Z         | Insufficient evidence | The square shares 010 phase. The 14/56 reduction yields a quarter turn per full engaged turn. Measure cap and axial freedom under load.                                                          |
-| 076 | `click` · Ratchet click                          | Z         | Insufficient evidence | Nose rocks through about 0.127 rad in the survey. A marked ratchet tooth is needed to measure actual release and reseating.                                                                      |
+| 076 | `click` · Ratchet click                          | Z         | Fixed                 | [Locking direction](CLICK-CAPTURE.md) now determines release near a whole pitch. A marked ratchet tooth is needed to measure actual recoil and reseating.                                        |
 | 077 | `clickSpring` · Click spring                     | Z         | Insufficient evidence | Small angle about a fixed end represents leaf bending. Confirm section, clamp and contact on both flanks of 076.                                                                                 |
 | 078 | `settingGear` · Setting wheel                    | Z         | Already resolved      | Pierced setting wheel remains on the counter axis. Fourteen repeats lead 18 of 27 scans. The order of the loose pair and face orientation are tentative.                                         |
 | 079 | `settingIdler` · Setting idler                   | Z         | Unresolved            | Fourteen repeats lead 21 scans. Held-out centre misses by 11.91–12.12 px at 08:04. Moving only this axis would disturb both neighbouring meshes.                                                 |
