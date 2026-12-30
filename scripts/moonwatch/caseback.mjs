@@ -105,9 +105,16 @@ import {
   slabGeometry,
   slottedHead,
   contact as tagMesh,
+  turned,
   wheelWindows,
 } from "./geometry.mjs";
-import { recorderBore, runnerProfile } from "./runner-drive.mjs";
+import {
+  backingPosts,
+  faceBacking,
+  recorderBore,
+  runnerProfile,
+  transferSeat,
+} from "./runner-drive.mjs";
 import {
   boltMouth,
   bridgeBlank,
@@ -310,7 +317,7 @@ function machineDeck(
   clear(p.counter, minuteIndex.wheel + 0.14, 2.27, 2.47);
   // The round side port already cut through bridgeBlank clears the
   // entire hour stud stroke. Do not add a second offset drilling.
-  clear(p.transfer, 0.27, 1.4, 3.36);
+  if (z !== 3.37) clear(p.transfer, 0.27, 1.4, transferSeat.shoulder);
   // DTK 17 shows the full stones on the underside. Compensate for
   // the inward miter of the 80-sided cut so the walls meet the rubies.
   if (z === 3.37)
@@ -505,6 +512,62 @@ function aperture(x, y) {
   return [500 + ((x - 365.5) * 502) / 343, 500 + ((y - 371) * 502) / 343];
 }
 const runnerSpringEye = [-4.16, -2.17];
+
+// Sample the rise across the neck before bending the spring. The extrusion's
+// cap triangles span from the fixed heel into the flat contact face. Moving
+// only their corners would cut a diagonal through the bearing surface.
+function bendRunnerSpring(geo) {
+  const { position } = geo.attributes;
+  const start = -3.18,
+    span = 2.02;
+  // The second derivative of the 0.060 mm cubic in normalized coordinates
+  // is bounded by 0.36. Linear interpolation over 1/16 errs by <0.00018 mm.
+  const intervals = 16;
+  const vertices = [];
+  function emit(face) {
+    for (let i = 2; i < face.length; i++)
+      for (const [x, y, z] of [face[0], face[i - 1], face[i]]) {
+        const t = Math.max(0, Math.min(1, (x - start) / span));
+        vertices.push(x, y, z + 0.06 * t * t * (3 - 2 * t));
+      }
+  }
+  for (let i = 0; i < position.count; i += 3) {
+    let face = [i, i + 1, i + 2].map((j) => [
+      position.getX(j),
+      position.getY(j),
+      position.getZ(j),
+    ]);
+    const lo = Math.min(...face.map((v) => v[0])),
+      hi = Math.max(...face.map((v) => v[0]));
+    for (let j = 0; j <= intervals; j++) {
+      const x = start + (span * j) / intervals;
+      if (x <= lo || x >= hi) continue;
+      const left = [],
+        right = [];
+      for (let k = 0; k < face.length; k++) {
+        const a = face[k],
+          b = face[(k + 1) % face.length];
+        if (a[0] <= x) left.push(a);
+        if (a[0] >= x) right.push(a);
+        if ((a[0] - x) * (b[0] - x) >= 0) continue;
+        // Use the same order on each copy of a shared edge.
+        const [p, q] = a[0] < b[0] ? [a, b] : [b, a];
+        const f = (x - p[0]) / (q[0] - p[0]);
+        const point = [x, p[1] + f * (q[1] - p[1]), p[2] + f * (q[2] - p[2])];
+        left.push(point);
+        right.push(point);
+      }
+      emit(left);
+      face = right;
+    }
+    emit(face);
+  }
+  geo.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+  geo.deleteAttribute("uv");
+  geo.deleteAttribute("normal");
+  geo.computeVertexNormals();
+}
+
 const photoPoint = (x, y) => onBack(...aperture(x, y));
 // DTK 12, 14, 18, 21, 23 and 29. Use the two operating-guide centers
 // to register the screw and the receiving pocket together. Its axis is
@@ -1130,6 +1193,7 @@ function beveledPlate(path, z, h, metal, edge, inset, drop, step) {
   for (const face of faces)
     for (const j of face) vertices.push(corners[j].x, corners[j].y, top);
   geo.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+  geo.deleteAttribute("uv");
   if (step) geo.deleteAttribute("normal");
   geo.computeVertexNormals();
   add(geo, metal, 0, 0, z + bevel);
@@ -1185,7 +1249,13 @@ function chronographPlate(path, z, h, metal, edge) {
 const recorderBearings = [
   { at: p.center, stone: 0.623, bore: 0.101, rim: 0.957, top: 4.036 },
   { at: p.counter, stone: 0.623, bore: 0.101, rim: 0.957, top: 4.036 },
-  { at: p.transfer, stone: 0.48, bore: 0.074, rim: 0.548, top: 4.003 },
+  {
+    at: p.transfer,
+    stone: 0.48,
+    bore: 0.074,
+    rim: 0.548,
+    top: transferSeat.top,
+  },
 ];
 
 // DTK 16 and 17 show the same three pierced rubies from opposite
@@ -1199,17 +1269,28 @@ function bridgeBearing({ at, stone, bore, rim, top }) {
     );
     add(lathe.rotateX(Math.PI / 2), material, ...at, 0);
   };
+  // Both narrow shoulders must land on the jewel face. A bell
+  // wide enough to admit the runner shoulder lets the sweep hand
+  // hit the minute cap first. Retain both taper stations and the
+  // metering bore. The minute counter has its own wider shoulder.
+  const narrow = at === p.transfer || at === p.center;
+  const underside = at === p.transfer ? transferSeat.underside : 3.42;
+  const mouth = narrow ? bore * 1.8 : stone * 0.59;
+  const flare = (ratio) =>
+    narrow
+      ? bore + ((mouth - bore) * (stone * ratio - bore)) / (stone * 0.59 - bore)
+      : stone * ratio;
   turn("ruby", [
-    [stone * 0.59, 3.42],
-    [stone - 0.024, 3.42],
+    [mouth, underside],
+    [stone - 0.024, underside],
     [stone, 3.444],
     [stone, top - 0.037],
     [stone - 0.04, top],
     [bore * 1.8, top],
     [bore, top - 0.043],
     [bore, top - 0.23],
-    [stone * 0.43, 3.579],
-    [stone * 0.56, 3.503],
+    [flare(0.43), 3.579],
+    [flare(0.56), 3.503],
   ]);
   // The two large polished surrounds and the much narrower third
   // one are contiguous with the bridge face. No stacked washers.
@@ -1399,18 +1480,36 @@ function wheels() {
     0,
     couplingPhase,
     {
-      bore: 0.204,
-      windows: wheelWindows(
-        0.78,
-        0.802 * couplingTip,
-        0.065 * couplingTip,
-        0.67
-      ),
+      windows: [
+        recorderBore(0.208),
+        ...wheelWindows(0.78, 0.802 * couplingTip, 0.065 * couplingTip, 0.67),
+      ],
       flanks: chronoTooth("coupling"),
     }
   );
-  disc(0, 0, 2.196, 0.208, 0.696, "silver");
-  disc(0, 0, 2.886, 0.103, 0.527, "polish", 0.006);
+  // Carry thrust on the lower bushing and the upper ruby in place of
+  // the spokes or the underside of the cock. Infer 0.040 endshake
+  // each way as on the central runner. The wheel sits on the turned
+  // shoulder with its bore matching the 20 sides of the axle.
+  const lower = 2.481 + 0.04;
+  const upper = 3.234 - 0.04;
+  const axleProfile = new LatheGeometry(
+    [
+      [0, 2.196],
+      [0.163, 2.196],
+      [0.208, 2.241],
+      [0.208, lower],
+      [0.32, lower],
+      [0.32, 2.56],
+      [0.208, 2.56],
+      [0.208, upper - 0.045],
+      [0.163, upper],
+      [0, upper],
+    ].map(([r, z]) => new Vector2(r, z)),
+    20
+  );
+  add(axleProfile.rotateX(Math.PI / 2), "silver");
+  disc(0, 0, upper, 0.103, 3.413 - upper, "polish", 0.006);
   // Detached yoke at 2:24. The split bearing, curved spine, open
   // shoulder-screw hole, cap foot and cam nose form one rigid carrier.
   part("arm", 2, clutchPivot, 0, "coupling");
@@ -1549,11 +1648,12 @@ function wheels() {
   part("runner", 2);
   // Two openings in the brass web. The eccentric round port and long
   // curved opening also appear in the uncased oblique photograph.
-  // DTK 18 places the round port 111–112 degrees ahead of the
-  // seconds cam normal. Clock the entire web, including the posts
-  // underneath it. Preserve the engagement phase of the teeth.
+  // Fit the port from the rim center in the plane of the web.
+  // The seated hammer at 07:01 suggests 117 degrees from the heart.
+  // Turn the openings, rib, backing and pads. Keep both the working
+  // tooth phase and the inferred bore fixed. See PICKUP-SEAT.
   const portAngle = Math.atan2(0.39, 1.74);
-  const webAngle = rearSeatAngle + (111.5 * tau) / 360 - portAngle;
+  const webAngle = rearSeatAngle + (117 * tau) / 360 - portAngle;
   const port = new Path();
   port.absarc(1.74, 0.39, 0.744, 0, tau, true);
   const sector = new Path();
@@ -1580,8 +1680,8 @@ function wheels() {
   }
   sector.absarc(0, 0, 2.48, portAngle - MathUtils.degToRad(180), farWall, true);
   sector.absarc(0, 0, 1.605, farWall, nearWall, false);
-  // Leave room for the fine rim to index by up to one tooth pitch
-  // against the staff. The bore still arrests larger relative turns.
+  // Inferred clearance for the display correction of up to one tooth
+  // pitch. The port fit cannot measure the real web-to-staff play.
   const staffBore = new Path(runnerProfile(0.3215, 0.2714, webAngle));
   sector.closePath();
   gear(
@@ -1613,13 +1713,15 @@ function wheels() {
     ].map(([r, z]) => new Vector2(r, z)),
     80
   );
-  add(backing.rotateX(Math.PI / 2), "silver");
-  ring(0, 0, 2.496, 1.791, 1.721, 0.044, "steel");
-  for (const [u, v] of [
-    [1.47, 0.27],
-    [1.23, -1.08],
-    [-1.39, -0.94],
-  ]) {
+  add(faceBacking(backing.rotateX(Math.PI / 2)), "silver");
+  add(
+    faceBacking(turned(1.791, 1.721, 0.044, 0.045, 80)),
+    "steel",
+    0,
+    0,
+    2.496
+  );
+  for (const [u, v] of backingPosts) {
     disc(u, v, 2.494, 0.399, 0.054, "dark");
     disc(u, v, 2.548, 0.319, 0.012, "polish");
   }
@@ -1643,7 +1745,11 @@ function wheels() {
       bevelEnabled: false,
     });
     const positions = shaft.attributes.position;
-    const levels = [0, 0.045, 1.29, 1.335];
+    // Infer the same endshake as the neighboring transfer. Leave
+    // the journal end flush with the stone, preserving its full land.
+    const shoulder = transferSeat.shoulder;
+    const height = shoulder - 2.155;
+    const levels = [0, 0.045, height - 0.045, height];
     for (let i = 0; i < positions.count; i++) {
       const level = positions.getZ(i);
       const scale = level === 0 || level === 3 ? 0.275 / 0.32 : 1;
@@ -1656,7 +1762,8 @@ function wheels() {
     }
     shaft.computeVertexNormals();
     add(shaft, "steel", 0, 0, 2.155);
-    disc(0, 0, 3.476, 0.083, 0.56, "polish", 0.007);
+    const pivot = shoulder - 0.014;
+    disc(0, 0, pivot, 0.083, 4.036 - pivot, "polish", 0.007);
     // DTK 19. Step down near three quarters of the distance from
     // the upper pivot, then again to the existing hand socket.
     ring(0, 0, -2.48, 0.21, 0, 4.663, "polish", 0.009, 64);
@@ -1863,6 +1970,10 @@ function wheels() {
     hub.absarc(0, 0, 0.36, 0, tau);
     hub.holes.push(seat());
     slab(hub, 3.11, 0.19, "chrome", 0, 0, 0, 0, 24);
+    // Continue the fitted heart boss below the cam, with the same
+    // inferred axial freedom as the two faces below the web. Its
+    // underside can take thrust without clamping the web to the staff.
+    if (!minute) slab(hub, 2.783, 0.097, "steel", 0, 0, 0, 0, 24);
   }
 }
 // Cut the paired shallow impressions into the upper face. Retain one
@@ -2257,7 +2368,10 @@ function controls() {
     };
     const a = at(left, 0.18),
       b = at(right, 0.18);
-    slab([a, at(left, 0), at(right, 0), b], 2.86, 0.5, "brushed", 0);
+    // The seconds foot clears the raised rim through endshake.
+    // Keep the top and the entire working height of both hearts.
+    const base = x === 0 ? 2.88 : 2.86;
+    slab([a, at(left, 0), at(right, 0), b], base, 3.36 - base, "brushed", 0);
     const crop = ([u, v]) => [
       365.5 + ((u + p.hammer[0]) * 343) / (502 * unit),
       371 - ((v + p.hammer[1]) * 343) / (502 * unit),
@@ -2691,12 +2805,7 @@ function controls() {
     leaf.closePath();
     leaf.holes.push(new Path().absarc(root, 0, 0.353, 0, tau, true));
     const { geo, bevel } = slabGeometry(leaf, 0.056, 0.005, 24);
-    const pos = geo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const t = Math.max(0, Math.min(1, (pos.getX(i) + 3.18) / 2.02));
-      pos.setZ(i, pos.getZ(i) + 0.06 * t * t * (3 - 2 * t));
-    }
-    geo.computeVertexNormals();
+    bendRunnerSpring(geo);
     add(geo, "brushed", 0, 0, 2.141 + bevel, direction);
     disc(...foot, 2.143, 0.321, 0.057, "steel", 0.004);
     screw(

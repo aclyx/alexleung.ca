@@ -12,10 +12,9 @@ from pathlib import Path
 import fcl
 import numpy as np
 import trimesh
-from shapely.geometry import Polygon
-
 from assembly import MODEL, POSES, shape
 from keyless_contact import gap, pieces
+from shapely.geometry import Polygon
 from yoke_leaf import leaf_shapes
 
 
@@ -41,7 +40,7 @@ def check_banks(scene, axis, stud, frozen, controls):
         c, s = np.cos(pose["axial"]["stem"]), np.sin(pose["axial"]["stem"])
         slot.setRotation(np.array([[1, 0, 0], [0, c, -s], [0, s, c]]))
 
-        def seat(pin, wall, direction):
+        def seat(pin, wall, direction, angle=angle):
             def clear(offset):
                 pin.setRotation(turn(angle + direction * offset))
                 return gap(pin, wall) > 0
@@ -87,16 +86,29 @@ def check(rigid):
     assert joined.is_volume and len(joined.split()) == 1
     # The flat face of the straight neck has two vertices per
     # station. Keep the vertices on both faces for the winding check.
-    direction = np.array([-3.23, 0.939])
-    direction /= np.linalg.norm(direction)
+    # Read the beam axis used to generate the mesh. Check that the
+    # actual mesh spans every station, including both limiting sections.
+    code = """
+    import {settingBeam} from './src/features/moonwatch/mechanism.ts';
+    console.log(JSON.stringify(settingBeam));
+    """
+    beam = json.loads(
+        subprocess.check_output(["node", "--input-type=module", "-e", code])
+    )
+    direction = np.array([beam["dx"], beam["dy"]])
+    lo, hi = beam["clamp"], beam["end"]
     station = rest[:, :2] @ direction
     neck = np.flatnonzero(
-        (station > 0.259) & (station < 3.204) & (rest[:, 2] == rest[:, 2].min())
+        (station > lo - 1e-6) & (station < hi + 1e-6) & (rest[:, 2] == rest[:, 2].min())
     )
     _, unique = np.unique(rest[neck], axis=0, return_index=True)
     neck = neck[unique]
     rows = neck[station[neck].argsort()].reshape(-1, 2)
     assert len(rows) == 13
+    np.testing.assert_allclose(
+        station[rows].T, np.tile(np.linspace(lo, hi, 13), (2, 1)), atol=1e-6, rtol=0
+    )
+
     # Locate the entire shared root from a section midway through the
     # straight side walls. The cover edge lies inside the first station.
     def outline(part):
@@ -107,8 +119,8 @@ def check(rigid):
     reach = (np.array(root.exterior.coords) - base[:2]) @ direction
     assert root.area > 0.14 and reach.max() < station[rows[0]].min()
     print("Shared heel area and extent", root.area, reach.max())
-    heel = station < 0.261
-    lip = station > 3.21
+    heel = station < lo + 1e-6
+    lip = station > hi + 1e-6
 
     def lengths(xyz):
         line = xyz[rows].mean(axis=1)

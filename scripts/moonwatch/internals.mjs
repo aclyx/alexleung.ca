@@ -48,6 +48,7 @@ import {
   settingBeam,
   settingJumper,
   settingJumperCenter,
+  settingPivot,
   shoeArc,
   shoeRadius,
   switchEdge,
@@ -63,6 +64,7 @@ import {
   yokePivot,
 } from "../../src/features/moonwatch/mechanism.ts";
 import { banking } from "./balance-well.mjs";
+import { returnPostBore } from "./controls.mjs";
 import {
   add,
   bar,
@@ -87,7 +89,7 @@ import {
   trainWheel,
   wingPost,
 } from "./geometry.mjs";
-import { recorderBore, runnerProfile } from "./runner-drive.mjs";
+import { recorderBore, runnerProfile, transferSeat } from "./runner-drive.mjs";
 import { thread } from "./train-fasteners.mjs";
 
 export function regulator(blindSeats) {
@@ -513,9 +515,10 @@ export function indexWheel() {
     { windows: [recorderBore(0.25)] }
   );
   // A reduced pivot enters each of the two independent bridges.
-  disc(0, 0, 2.162, 0.25, 1.198, "chrome");
+  const pilot = transferSeat.shoulder - 0.015;
+  disc(0, 0, 2.162, 0.25, transferSeat.shoulder - 2.162, "chrome");
   disc(0, 0, 2.068, 0.056, 0.112, "polish", 0.006);
-  disc(0, 0, 3.345, 0.056, 0.658, "polish", 0.006);
+  disc(0, 0, pilot, 0.056, transferSeat.top - pilot, "polish", 0.006);
   part("finger", 2, p.center, 0, "transfer");
   // The open collar permits the prescribed radial travel on reset.
   // Between the fork (2.257) and the runner backing (2.474), retain
@@ -1066,6 +1069,7 @@ export function dialWorks() {
   // DTK 2. Keep this blind on the dial side of the mainplate.
   bed(13.21, -2.09, 0.038, "silver", 0, [
     ...dialBores,
+    returnPostBore,
     [...bladeSeat.feet[0], bladeSeat.bore],
     ...reverseSeats.map(([xy, r]) => [...xy, r + 0.01]),
   ]);
@@ -1117,6 +1121,12 @@ export function dialWorks() {
   // 42 and 45. It passes through the small opening in the loose shelf
   // (DTK 38) and the separate relief in the lock, away from its pivot.
   ring(...shelfPin, -3.103, 0.257, 0, 1.032, "dark", 0.009, 72);
+  // The setting lever's dial-side pin turns in the open fork. The
+  // plate-side pin previously ended in the rectangular relief. Keep
+  // stock around that shaft, tied to the dial plate. Use the existing shoulder
+  // footprint and the adjacent yoke post's radial play. The land and
+  // depth are inferred. The separate release insert remains unlinked.
+  ring(...settingPivot, -2.788, 0.435, 0.188, 0.717, "steel", 0.009, 72);
   // The yoke and forked cover lift from a post that remains in DTK 45.
   ring(...yokePivot, -3.171, 0.219, 0, 1.1, "polish", 0.009, 72);
   // DTK 39 and 42 show the folded slide over a radial seat in the rim.
@@ -1258,9 +1268,19 @@ function settingFinger() {
     return row;
   }
   const lower = edge(start, finish);
-  const upper = edge([-7.342, 2.94], [-10.548, 3.874]);
+  // Two installed views constrain the direction. DTK constrains a
+  // representative width of 0.313. Taper and thickness remain inferred.
+  const upper = edge([-7.19294, 2.38747], [-10.43414, 3.81092]);
   lip.moveTo(finish[0] - rx, finish[1] - ry);
-  lip.quadraticCurveTo(-10.982 - rx, 3.598 - ry, -11.176 - rx, 3.803 - ry);
+  lip.bezierCurveTo(
+    -10.7712 - rx,
+    3.6066 - ry,
+    -11.0437 - rx,
+    3.3622 - ry,
+    -11.0898 - rx,
+    3.6029 - ry
+  );
+  lip.quadraticCurveTo(-11.1413 - rx, 3.7031 - ry, -11.176 - rx, 3.803 - ry);
   for (let i = 64; i >= 0; i--) {
     const [x, y] = centers[i],
       [a, b] = centers[Math.max(i - 1, 0)],
@@ -1278,8 +1298,13 @@ function settingFinger() {
     -12.147 - rx,
     4.731 - ry
   );
-  lip.quadraticCurveTo(-11.612 - rx, 4.918 - ry, -10.548 - rx, 3.874 - ry);
-  lip.lineTo(...upper.at(-1).toArray());
+  lip.bezierCurveTo(
+    -11.4181 - rx,
+    5.1476 - ry,
+    -10.6668 - rx,
+    4.5179 - ry,
+    ...upper.at(-1).toArray()
+  );
 
   // Ear clipping across the whole blank could span the neck with a
   // long triangle or invert a collinear sliver under load. Triangulate
@@ -1469,10 +1494,12 @@ function dialBridges() {
     key.quadraticCurveTo(-6.85, 6.615, -7.234, 6.67);
     key.lineTo(-9.58, 6.966);
     key.bezierCurveTo(-10.532, 7.073, -10.832, 5.707, -9.927, 5.331);
-    key.quadraticCurveTo(-8.357, 4.35, -7.72, 3.961);
-    key.bezierCurveTo(-7.109, 3.576, -7.139, 3.083, -7.614, 2.923);
-    key.lineTo(-7.74, 2.484);
-    key.bezierCurveTo(-7.094, 2.28, -7.45, 1.21, -8.021, 1.591);
+    // Trace the two open corners and carry the straight neck into
+    // the cover. Keep this shared part entirely behind the clamp.
+    key.quadraticCurveTo(-8.357, 4.35, -7.2281, 3.9128);
+    key.bezierCurveTo(-6.0741, 3.3121, -6.809, 2.2104, -7.68736, 2.6046);
+    key.lineTo(-7.81322, 2.31802);
+    key.bezierCurveTo(-7.0395, 1.9787, -7.5682, 1.1938, -8.021, 1.591);
     key.lineTo(-8.55, 1.996);
     key.quadraticCurveTo(-8.759, 2.161, -8.885, 2.119);
     key.lineTo(-11.606, 2.116);

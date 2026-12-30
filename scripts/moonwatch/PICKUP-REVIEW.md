@@ -1,6 +1,10 @@
 # Can the minute pickup stay in drive?
 
+[The current runner spring](PICKUP-BEND.md) has a single flat U under the collar. Use the new measurements for calculations involving the pressure distribution. The earlier two-patch results below provide the comparison.
+
 Group 035 remains an inferred joint. In the viewer the runner staff carries the seconds heart, hand and finger. The finger pushes a 20-tooth transfer (034), meshed with the 30-tooth counter (027). The jumper follows the counter and the model lets it finish the step after release. During reset the two rear hearts can turn independently and the finger withdraws along the staff flats. The model **prescribes** that return. The [rear heart fix](REAR-CAM-RETURN.md) removes a separate discontinuity during reset.
+
+[A separate loaded lap](PICKUP-LAP.md) lets the counter follow the incoming tooth and allows the sweep to move off its marks. It finds a conditional path at the outer stop of the existing slot. The initial tooth selection and radial return remain open.
 
 ## Contact at the rounded nose
 
@@ -94,9 +98,27 @@ This quantifies one possible restraint **after contact**. No service photograph 
 
 At [07:01](https://www.bilibili.com/video/BV1dUZ4B2EYr/?t=421), the transfer wheel and two reset faces are exposed. The runner masks its underside. The audit embeds another encoding of [DTK 19](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/76/02/j/o1080060715760513400.jpg), an oblique view of the loose wheels. It is the same service as the [prior measurement](PICKUP-SEAT.md). Its different sampling does not supply a second camera.
 
-Sample the 1080 × 607 audit JPEG at the prior 800 × 450 coordinate scale. Fit the rim away from the shaft. Register the port, wall and rib while withholding the gray shoulder. Across 96 roll, contrast and thickness choices the 90th percentile rim residual is 0.32–1.02 px. The modeled tip projects 56–66 px above the reference while the shoulder lies 20–48 px below. Fit the height on odd rows of the shoulder and evaluate the interleaved rows. The median held-out errors across registrations are 0.197 px for a 2.075 radius and 0.241 px for a 2.311 radius. Nearby rows share edge and compression errors. Those scores cannot select the radius. The small rigid arc misses the transfer by at least 0.217 model mm. The large rigid arc hits the held wheel around 23.5–27.8 s. This is a local projection. Unknown depth, lens distortion and uncertainty in landmark identity limit the interpretation.
+Sample the 1080 × 607 audit JPEG at the prior 800 × 450 coordinate scale. Fit the rim away from the shaft. Register the port, wall and rib while withholding the gray shoulder. Across 96 roll, contrast and thickness choices the 90th percentile rim residual is 0.32–1.02 px. The modeled tip projects 63–72 px above the reference after correcting the port angle (previously 56–66 px). The shoulder lies 20–48 px below. Fit the height on odd rows of the shoulder and evaluate the interleaved rows. The median held-out errors across registrations are 0.197 px for a 2.075 radius and 0.241 px for a 2.311 radius. Nearby rows share edge and compression errors. Those scores cannot select the radius. The small rigid arc misses the transfer by at least 0.217 model mm. The large rigid arc intrudes on the held wheel between beats 135 and 161 across the revised fits (22.5–26.8 s, previously about 23.5–27.8 s). This is a local projection. Unknown depth, lens distortion and uncertainty in landmark identity limit the interpretation.
 
 To resolve the joint, record the underside with marks on the port, staff, finger, transfer and fixed plate during engagement, a full change and resets in both directions. A second, inclined view should separate a radial guide from axial support. Track which surfaces stop relative rotation, what reacts the inward load and what makes the pickup re-engage on the next lap.
+
+## What is visible through the round port?
+
+[At 07:01 in the second service](https://www.bilibili.com/video/BV1dUZ4B2EYr/?t=421) the upper bridge is off and the hammer is present. Use the 891 × 501 JPEG from page 13 of the audit, with (0, 0) at the upper left pixel center. The [port check](evidence/pickup_port.py) fits the fine rim’s local contrast band without assuming a tooth count. The fitted center is (283.69, 193.23). Restoring the ellipse to a circle and fitting the upper and left edges of the port puts it 69.4–69.6 px from this center, 30.87–31.64° clockwise from rectified image right. The transformation preserves horizontal lengths. It does not correct depth differences between the wheels.
+
+Two gold spots in that port are consistent with adjacent tips of the 20-tooth transfer. Fit an affine projection of 20 equally spaced peaks using 14 exposed tips and hold out the port. The nominal fit predicts (345.89, 247.90) and (360.13, 235.07), against observed (345.54, 247.95) and (360.97, 235.02). Vary two edge thresholds and the near-peak band across 36 trials. Median held-out errors are 1.19 and 1.37 px, maxima 6.00 and 2.18 px. Every alternative tooth is at least 12.71 px away. All trials reuse one frame. The first peak partly blends with the port wall.
+
+Median red minus blue in 3 × 3 patches just inside the two spots is 57 and 80, compared with 108 on the exposed transfer, 1 on the dark circle and −1 on the adjacent bright strip. These colors do not identify material or plating. This view offers a sightline for tracking tooth passage. It leaves the direction of load, attachment and return unresolved. Even at the model’s port scale, 0.019 model mm of withdrawal projects to less than one pixel. A close-up through this opening synchronized to the transfer and the port during rollover and reset could test whether the narrow strip moves relative to the web.
+
+[Test the bright diagonal](evidence/pickup_strip.py) against the entire bar in the export. Pick any point in each of two patches, X 352–357 at Y 212–215 and X 347–349 at Y 228–231. Expand every edge by another pixel. Use the same local ellipse and a scaled orthographic camera. Allow the two fitted centers to differ in depth by the web thickness. With the full angular play at both seats the bar would run 28.72–38.17° clockwise from rectified image right. The two patches span at least **10.32 px across** every such direction. The whole bar spans at most **7.45 px** across, even adding the projection of its entire thickness. Moving the collar from centered to its [loaded outer stop](PICKUP-LAP.md) translates the bar by at most 1.01 px without changing that width.
+
+Under these assumptions both patches cannot belong to the same modeled bar. A highlight could cross several surfaces, and the single view leaves perspective and distortion uncertain. This test cannot identify the strip or choose between the two slide positions.
+
+```sh
+pdfimages -j "$AUDIT" /tmp/ref
+python scripts/moonwatch/evidence/pickup_port.py /tmp/ref-040.jpg
+python scripts/moonwatch/evidence/pickup_strip.py /tmp/ref-040.jpg
+```
 
 ## Where does the counter settle?
 
@@ -146,9 +168,23 @@ Allow the jumper to use the remaining fraction of that illustrative beat after t
 
 [Check the exported nose and transfer](evidence/pickup_seat.py) with the staff held at 62 positions partway through the last release. In 4,030 samples through the remaining step, their separation spans 0.000302–0.152203 model mm without sliding the finger. Five starts still lie within 0.0006 of the loaded flank. Every later sample at those stops opens a larger gap. This verifies clearance along the prescribed path. The missing radial reaction at 035 is still required for the initial lift.
 
+### Can a queued wind hold the jumper?
+
+Start 54 ms after zero with one minute of reserve. Pull at 59.680 s and push back at exactly 60 s as the reserve runs out. Compare the counter with and without a winding turn requested at insertion. The winding dogs still have to seat. Until then, the train has the same zero reserve and the finger has the same position in both runs.
+
+Previously the requested turn also suspended free settlement. At 100 ms the counter stayed at 0.814436 pitch instead of finishing the minute. A queued turn now prevents automatic pause while the stem returns. Only the time after the last available release goes to the free jumper. A counter held at the crest stays there. No extra work or release is assigned to the train.
+
+[Repeat the comparison](evidence/empty_wind.mjs) on both sides of release and at the crest, at five speeds with direct advance and three display rates. Include stops and two reversals that cancel the wind. The old clock disagrees with its unqueued control in 464 of 960 trials. The new one agrees throughout to within 0.000000000001 pitch. This checks event order in the prescribed settling curve. It supplies no force to retract the pickup.
+
+```sh
+node scripts/moonwatch/evidence/empty_wind.mjs
+```
+
 ### Does the rendered hand follow the released jumper?
 
 After #456 the model could complete the step during a crown pull while the viewer reused the last frame. The escape count, crown position, pusher stroke and clutch were all stationary. The [WebGL check](evidence/held_frame.mjs) holds the camera and view object fixed and reads the minute hand and counter from the scene after each screen render. With 360 releases throughout, both used to stay at 0.814436 pitch. Including the spring's remaining travel in the redraw decision gives 0.894198 at 20 ms, 0.957028 at 40 ms and 1 at 80 ms. At 120 ms the seated frame is reused. The independent visual test uses the same clock for both viewers.
+
+A complete reset can also fit between two frames with a stationary train. Stop partway through pickup at 59 s. With no more releases, draw the watch before pressing Reset and again 300 ms later. The old viewer kept the counter at 0.157624 pitch even though the clock had reached zero. Repeat after automatic reserve exhaustion and then insert a full start and stop after the reset. In that last case the status also returns to Stopped. The viewer now checks the recorder status and the recorded travel when the train is stationary. In all three cases the sweep, minute hand, counter, transfer, hammer and brake match the new pose on the first draw. The rear shadow refreshes once and a second draw reuses the frame.
 
 Run after `yarn moonwatch:pack` with Playwright Chromium or set `CHROMIUM_PATH` to the local executable. Pass the previous `viewer.ts` as an optional argument to reproduce the stale hand.
 

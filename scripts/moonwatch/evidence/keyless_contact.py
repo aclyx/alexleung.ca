@@ -16,6 +16,7 @@ import fcl
 import numpy as np
 import trimesh
 from assembly import MODEL, POSES, shape
+from scipy.spatial import ConvexHull
 from yoke_leaf import leaf_shapes
 
 
@@ -75,6 +76,19 @@ def check_fold(blank, tip):
     assert sheet.is_volume and sheet.euler_number == 2 and sheet.body_count == 1
     print("stop fold shared section", area)
     return np.mean(list(common), axis=0)
+
+
+def round_support(name, mesh, radius):
+    # Independent of the generator, recover the least support over all
+    # in-plane normals from the actual un-bevelled silhouette. Allow
+    # 0.000001 model mm for export of the centre and local coordinates.
+    xy = mesh.vertices[:, :2] - mesh.bounds.mean(axis=0)[:2]
+    hull = ConvexHull(xy)
+    reach = -hull.equations[:, 2]
+    error = radius - reach.min()
+    print(name, "sides, maximum support loss", len(reach), error)
+    assert abs(np.linalg.norm(xy, axis=1).max() - radius) < 1e-6
+    assert 0 <= error <= 0.0001 / 4 + 1e-6, (name, error)
 
 
 def check_root(label, pin, blade):
@@ -206,7 +220,9 @@ def check_return(scene, controls, rigid):
 def check_reversals(move, obj, toe, blank, origin):
     """Perturb both riders on their own pivots, never through the posts."""
     script = Path(__file__).with_name("selector_reversals.mjs")
-    poses = json.loads(subprocess.check_output(["node", script]))
+    poses = json.loads(subprocess.check_output(["node", script, "--centred"]))
+    actual = json.loads(subprocess.check_output(["node", script, "--drive"]))
+    assert len(actual) == 812
     assert len(poses) == 532
     toe_radius = np.linalg.norm(toe.bounds.mean(axis=0)[:2] - origin["yoke"][:2])
     flare = blank.vertices[blank.vertices[:, 1] < blank.bounds[0, 1] + 0.01, :2]
@@ -222,13 +238,100 @@ def check_reversals(move, obj, toe, blank, origin):
     left, right = "winding shoulder", "setting shoulder"
     extrema = defaultdict(list)
     thrusts = 0
-    for i, pose in enumerate(poses):
+    def reaction(member, driver, pivot):
+        # Reaction on the member along the nearest-point normal. Resolve
+        # its axial component and signed moment about the member's pivot.
+        query = fcl.DistanceRequest(enable_nearest_points=True)
+        result = fcl.DistanceResult()
+        d = fcl.distance(obj[member], obj[driver], query, result)
+        assert d > 0, (member, driver)
+        p, q = result.nearest_points
+        n = (p - q) / np.linalg.norm(p - q)
+        return n[0], np.cross(p - origin[pivot], n)[2]
+
+    def transmission(sign):
+        # The lever pushes the follower on a pull. On return the
+        # visible hairpin pushes it against the same side of the lever.
+        _, stud = reaction("stud", "inner" if sign > 0 else "outer", "settingLever")
+        _, yoke = reaction("follower", "flank", "yoke")
+        _, lever = reaction("flank", "follower", "settingLever")
+        _, spring = reaction("follower", "return", "yoke")
+        push, toe = reaction("toe", right if sign > 0 else left, "yoke")
+        thrust, horn = reaction("blank", left if sign > 0 else right, "balanceStop")
+        # The axial forces on the two riders oppose each other.
+        assert -sign * push > 0 and sign * thrust > 0
+        return [-sign * stud, yoke, lever, -spring, -sign * toe, sign * horn]
+
+    # At each reversal, derive the driving shoulder from motion since
+    # the preceding sample, independently of the viewer's play limits.
+    last = None
+    onset = {}
+    loads = defaultdict(list)
+    arms = []
+    for i, pose in enumerate(actual):
         move(pose)
         for name, other in (
             ("tip", "balance"), ("tip", "plate"), ("journal", "plate"),
             ("slider", "settingGear"), ("slider", "windingPinion"),
+            ("toe", left), ("toe", right), ("toe", "floor"),
+            ("blank", left), ("blank", right), ("blank", "floor"),
+            ("stud", "inner"), ("stud", "outer"), ("follower", "flank"),
         ):
             assert distance(name, other) > 0, (i, name, other)
+        segment = pose["segment"]
+        coord = np.array([
+            -pose["rotation"]["settingLever"],
+            pose["rotation"]["yoke"],
+            pose["translation"]["slidingPinion"][0],
+            pose["rotation"]["balanceStop"],
+        ])
+        if pose["ms"] == 0:
+            if last is not None:
+                np.testing.assert_array_equal(coord, last)
+            start = coord
+            onset[segment] = np.zeros(4)
+        elif segment == 3:
+            np.testing.assert_array_equal(coord, last)
+            assert 0.000098 < distance("tip", "balance") <= 0.000152
+            arms.append(transmission(1))
+            _, rim = reaction("tip", "balance", "balanceStop")
+            assert rim < 0
+        else:
+            sign = 1 if segment in (0, 2, 5) else -1
+            delta = sign * (coord - last)
+            assert delta.min() > -1e-12, (i, delta)
+            if delta[-1] > 1e-10:
+                arms.append(transmission(sign))
+            for j, (driver, contact) in enumerate((
+                ("stud", "inner" if sign > 0 else "outer"),
+                ("follower", "flank"),
+                ("toe", right if sign > 0 else left),
+                ("blank", left if sign > 0 else right),
+            )):
+                if delta[j] > 1e-10:
+                    loads[driver, contact].append(distance(driver, contact))
+                if onset[segment][j] == 0 and abs(coord[j] - start[j]) > 1e-5:
+                    onset[segment][j] = pose["ms"]
+        last = coord
+    for segment, times in onset.items():
+        if segment == 3:
+            continue
+        print("Segment", segment, "lever, yoke, slider, horn onset", times)
+        assert 0 < times[0] == times[1] < times[2] < times[3]
+    # The normal at each point must have a nonzero arm in the
+    # required direction. This does not solve simultaneous forces.
+    print("Active arms, stud / yoke / lever / spring / toe / horn",
+          len(arms), np.min(arms, axis=0), np.max(arms, axis=0))
+    assert len(arms) == 726 and np.min(arms) > 0
+    assert len(loads) == 7
+    for pair, values in loads.items():
+        print("Driven", pair, len(values), min(values), max(values))
+        assert 0 < min(values) <= max(values) < 0.0003
+
+    # Keep the original centred tests of available stock. Perturb the
+    # riders on their own posts, regardless of which flank last drove.
+    for i, pose in enumerate(poses):
+        move(pose)
         for name, group, radius, limit in (
             ("toe", "yoke", toe_radius, 0.012),
             ("blank", "balanceStop", horn_radius, 0.020),
@@ -252,10 +355,9 @@ def check_reversals(move, obj, toe, blank, origin):
     for name, values in extrema.items():
         print(name, "shoulder gaps at reversals", min(values), max(values))
 
-    # At full pull, a stop driven only by the left shoulder would lag
-    # the prescribed centre. Find first contact, then test the rim gap
-    # with the entire stop at that angle. No spring or preload assumed.
-    seated = max(poses, key=lambda p: p["translation"]["slidingPinion"][0])
+    # Full pull in playback. Measure the drawing clearance by
+    # backing the horn to the actual mesh of the driving shoulder.
+    seated = max(actual, key=lambda p: p["translation"]["slidingPinion"][0])
     move(seated)
     target = seated["rotation"]["balanceStop"]
     low, high = 0, 2 * np.arcsin(0.010 / horn_radius)
@@ -271,11 +373,14 @@ def check_reversals(move, obj, toe, blank, origin):
     rock("blank", target - low)
     assert 0 < distance("blank", left) < 1e-7
     rock("tip", target - low)
-    print("Unpreloaded stop lag (degrees) and rim gap", np.degrees(low), distance("tip", "balance"))
+    free = distance("tip", "balance")
+    print("Horn take-up (deg) and seated shoulder rim gap", np.degrees(low), free)
+    assert 0 < np.degrees(low) < 0.005 and 0 < free < 0.0004
 
 
 def check(path, old_toe, rigid_return=False):
     controls = json.loads(subprocess.check_output(["node", POSES]))["controls"]
+    stock = json.loads(subprocess.check_output(["node", POSES, "--centred"]))["controls"]
     scene = trimesh.load_scene(path, process=False)
     check_return(scene, controls, rigid_return)
     parts = {}
@@ -341,7 +446,17 @@ def check(path, old_toe, rigid_return=False):
     lever = list(pieces(scene, "settingLever"))
     (flank,) = [m for m in lever if m.extents[1] > 4]
     add("flank", "settingLever", flank)
+    (stud,) = [m for m in lever if m.extents[2] > 1.5]
+    add("stud", "settingLever", stud)
+    outer, inner = sorted(
+        (m for m in pieces(scene, "stem") if m.extents[1] > 1.2),
+        key=lambda m: m.bounds[0, 0],
+    )
+    add("outer", "stem", outer)
+    add("inner", "stem", inner)
     (spring,) = [m for m in pieces(scene, "yokeSpring") if m.bounds[1, 1] < 3]
+    round_support("follower", follower, 0.148)
+    round_support("return toe", spring, 0.120)
     add("return", "yokeSpring", spring)
     stop = list(pieces(scene, "balanceStop"))
     (blank,) = [m for m in stop if m.extents[0] > 5]
@@ -389,9 +504,16 @@ def check(path, old_toe, rigid_return=False):
     # bend. Only the transverse width may grow as the blank turns up.
     q = tip.vertices - fold
     forward = q[:, :2] @ normal
-    radial = np.hypot(forward, 0.67 - q[:, 2])
+    radius = (forward.max() + forward[q[:, 2] > 2].min()) / 2
+    print("Inferred stop radius", radius)
+    # After re-seating the closer-to-circular return follower.
+    assert abs(radius - 0.73514127485) < 1e-5
+    np.testing.assert_allclose(
+        fold[:2] - pivot[:2], [7.07062436, -1.5287084], rtol=0, atol=1e-6
+    )
+    radial = np.hypot(forward, radius - q[:, 2])
     side = q[:, :2] @ across
-    angle = np.arctan2(forward, 0.67 - q[:, 2]) / (np.pi / 2)
+    angle = np.arctan2(forward, radius - q[:, 2]) / (np.pi / 2)
     stations = np.unique(np.round(angle[(angle > 0.01) & (angle < 0.99)], 5))
     assert len(stations) >= 23
     for t in stations:
@@ -399,6 +521,15 @@ def check(path, old_toe, rigid_return=False):
         assert abs(np.ptp(radial[ring]) - 0.110) < 1e-5
         assert abs(np.ptp(side[ring]) - (0.454 + 0.146 * t)) < 1e-5
     obj = {key: value for key, (_, value) in parts.items()}
+    # The manufactured width is measured with the riders centred.
+    # Check that stock independently of the asymmetric gaps under load.
+    centered = defaultdict(list)
+    for label, pose in stock.items():
+        move(pose)
+        for rider in ("toe", "blank"):
+            for side in ("winding shoulder", "setting shoulder", "floor"):
+                centered[rider, side].append((gap(obj[rider], obj[side]), label))
+
     ranges = defaultdict(list)
     phases = defaultdict(list)
     for label, pose in controls.items():
@@ -463,7 +594,7 @@ def check(path, old_toe, rigid_return=False):
     # of either axial thrust face. Check both throughout the stroke.
     missing = []
     for name in ("winding shoulder", "setting shoulder", "floor"):
-        values = ranges["toe", name]
+        values = centered["toe", name]
         assert min(values)[0] > 0.005, name
         if name == "floor":
             assert max(values)[0] < 0.016
@@ -474,14 +605,24 @@ def check(path, old_toe, rigid_return=False):
     for pair in (("follower", "flank"), ("follower", "return"), ("journal", "plate")):
         assert 0 < min(ranges[pair])[0] <= max(ranges[pair])[0] < 0.014, pair
     for name in ("winding shoulder", "setting shoulder"):
-        values = ranges["blank", name]
+        values = centered["blank", name]
         assert 0.005 < min(values)[0] <= max(values)[0] < 0.020, name
-    for name in ("floor", "stem"):
-        assert min(ranges["blank", name])[0] > 0.005
+    for rider in ("toe", "blank"):
+        for face in ("winding shoulder", "setting shoulder"):
+            assert min(ranges[rider, face])[0] > 0
+        for name in ("floor", "stem"):
+            assert min(ranges[rider, name])[0] > 0.005
+    # Two quarter-film support errors and the allowance for float export.
+    assert max(ranges["follower", "return"])[0] < 0.000152
+    assert max(ranges["follower", "flank"])[0] < 0.000126
+    assert max(ranges["toe", "floor"])[0] < 0.016
     assert min(ranges["tip", "plate"])[0] > 0.005
     assert min(ranges["tip", "balance"])[0] > 0
     rim = {key: value for value, key in ranges["tip", "balance"]}
-    assert all(rim[key] < 0.01 for key in rim if key.startswith("set"))
+    assert all(
+        0.000098 < rim[key] <= 0.000152
+        for key in rim if key.startswith("set") or key in ("pull32", "in0")
+    )
     assert all(rim[key] > 0.4 for key in rim if key.startswith("wind"))
 
     # The independent assembly projection covers the complete stroke.
@@ -491,7 +632,11 @@ def check(path, old_toe, rigid_return=False):
     for prefix, sign in (("pull", 1), ("in", -1)):
         labels = [f"{prefix}{i}" for i in range(33)]
         angles = [controls[k]["rotation"]["balanceStop"] for k in labels]
-        assert (np.diff(angles) * sign > 0).all()
+        centered_angles = [stock[k]["rotation"]["balanceStop"] for k in labels]
+        assert (np.diff(centered_angles) * sign > 0).all()
+        # Free play on the reversal, then uninterrupted motion.
+        step = np.diff(angles) * sign
+        assert np.all(step[:5] == 0) and np.all(step[5:] > 0)
         assert (np.diff([rim[k] for k in labels]) * sign < 0.004).all()
     move(controls["pull0"])
     for face in ("winding shoulder", "setting shoulder"):
@@ -514,7 +659,7 @@ def check(path, old_toe, rigid_return=False):
     # shoulder before the opposite shoulder or the groove floor.
     misses = []
     for label in ("pull0", "pull16", "pull32", "in16", "in32"):
-        move(controls[label])
+        move(stock[label])
         assert gap(obj["toe"], obj["blade"]) <= 0
         for sign, side, other in (
             (-1, "winding shoulder", "setting shoulder"),

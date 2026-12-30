@@ -33,7 +33,7 @@ export const parts = {
   ],
   transfer: [
     "Minute transfer",
-    "In the model, a finger under the central runner pushes this wheel once a minute. The small bridge jewel marks the pivot. The finger’s shape and attachment are estimates.",
+    "A finger under the central runner should push this wheel once a minute. The small bridge jewel marks the pivot. The model times the step separately because the estimated finger falls short of the tooth.",
   ],
   motion: [
     "Motion works",
@@ -336,7 +336,7 @@ export const driveNotes: Record<string, string> = {
   runner:
     "The central runner carries both the long chronograph hand and the indexing finger.",
   finger:
-    "The rounded tip pushes one tooth as the long hand approaches twelve. Its shape and timing are estimates.",
+    "The rounded tip approaches a tooth as the long hand nears twelve. The model times the step separately. The exact fit and return of the finger are still uncertain.",
   transfer:
     "This wheel turns the minute counter in the opposite direction. The hooked jumper settles into the next gap under pressure from its long spring.",
   counter:

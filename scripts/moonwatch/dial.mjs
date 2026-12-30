@@ -181,19 +181,21 @@ export function dial() {
       );
     } else {
       // Seat the longer cannon inside the minute hub. Preserve the
-      // visible top, outside bevel, central opening and blade height.
-      // The receiver depth is inferred. The sweep staff passes through.
+      // visible top, outside bevel and blade height.
+      // The sweep socket can enter the cap as the staff rises. Allow
+      // the same 0.030 radial clearance around the 0.160 socket as
+      // previously allowed around the bare staff. The bore is inferred.
       const cap = new LatheGeometry(
         [
-          [0.127, -4.338],
+          [0.19, -4.338],
           [1.105, -4.338],
           [1.15, -4.293],
           [1.15, -4.226],
           [1.105, -4.181],
           [0.595, -4.181],
           [0.595, -4.287],
-          [0.127, -4.287],
-          [0.127, -4.338],
+          [0.19, -4.287],
+          [0.19, -4.338],
         ].map(([r, h]) => new Vector2(r, h - centerHandRise)),
         39
       );

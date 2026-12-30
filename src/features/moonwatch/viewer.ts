@@ -2013,6 +2013,9 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
     lastLift = -1,
     lastOffset = 0;
   let lastArm = -1;
+  let lastStatus: Clock["status"] | undefined;
+  let lastRecorded = 0;
+  let lastSelector: Clock["selector"] | undefined;
   let lastHammer = 0;
   let lastPause = false,
     lastMinuteCarry = -1,
@@ -2028,7 +2031,13 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       configure(v, engaged, c.setting);
     const dt = Math.max(0, now - last);
     last = now;
+    // A full reset can fit between draws while the train is paused or
+    // exhausted. A subsequent start and stop can even restore the status.
+    const recorderChanged =
+      c.status !== lastStatus ||
+      (c.releases === lastRelease && c.recorded !== lastRecorded);
     if (
+      !recorderChanged &&
       !dirty &&
       !transition &&
       (c.paused || c.setting) &&
@@ -2039,6 +2048,9 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       c.turns === lastTurns &&
       c.offset === lastOffset &&
       c.lift === lastLift &&
+      // Two reversals between draws can restore the same lift with
+      // the selector bearing on the opposite sides of its clearances.
+      c.selector === lastSelector &&
       !separating &&
       c.engaged === lastArm &&
       !c.hammer &&
@@ -2048,16 +2060,19 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       return;
     const opening = animateCamera(now);
     if (
+      recorderChanged ||
       lastStroke !== c.stroke ||
       lastMinuteCarry !== c.minuteCarry ||
       lastTurns !== c.turns ||
       lastLift !== c.lift ||
+      lastSelector !== c.selector ||
       lastOffset !== c.offset
     )
       shadowDirty = true;
     lastStroke = c.stroke;
     lastTurns = c.turns;
     lastLift = c.lift;
+    lastSelector = c.selector;
     lastOffset = c.offset;
     if (separating) {
       const step = reduced.matches ? 1 : dt / 95;
@@ -2286,6 +2301,8 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
     if (lastArm !== c.engaged || c.hammer || lastHammer || c.stroke)
       shadowDirty = true;
     lastArm = c.engaged;
+    lastStatus = c.status;
+    lastRecorded = c.recorded;
     lastHammer = c.hammer;
     lastMinuteCarry = c.minuteCarry;
     lastRelease = c.releases;

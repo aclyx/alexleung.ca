@@ -16,9 +16,9 @@ import {
   pinionPhase,
   recorderMarks,
   ribbonIndices,
+  selectorFit,
   springDatum,
   springSpec,
-  stopPivot,
   tau,
   thirdSeatDrop,
   toothFlanks,
@@ -28,7 +28,7 @@ import {
 } from "../../src/features/moonwatch/mechanism.ts";
 import { balanceWell, trainPocket, wellFixings } from "./balance-well.mjs";
 import { caseback } from "./caseback.mjs";
-import { controls } from "./controls.mjs";
+import { controls, returnPostBore, stopBore, stopFloor } from "./controls.mjs";
 import { dial } from "./dial.mjs";
 import {
   add,
@@ -71,8 +71,9 @@ const throughBores = [
 // The two registered openings below continue to the dial screws.
 const lowerBores = [...throughBores, ...dialBores];
 // Receive the backs of the five settings just inside the plate.
-bed(13.47, -2.05, 0.186, "steel", 0, [
+bed(13.47, -2.05, stopFloor + 2.05, "steel", 0, [
   ...lowerBores,
+  returnPostBore,
   // The 103 screw narrows below its thread. End its pilot in a
   // blind pocket, leaving the next deck intact.
   bladePilotBore,
@@ -96,6 +97,7 @@ const seats = [dialBores[1], dialBores[5]].map(([x, y]) => [x, y, 0.515]);
 bed(13.47, -1.866, 0.766, "silver", 0, [
   ...lowerBores,
   ...pilots,
+  stopBore,
   [...p.third, 0.94],
 ]);
 // The shallower crescent is visible beside the fourth wheel in 34,
@@ -107,7 +109,7 @@ const crescent = outline([
   [7.37, -0.11],
   [5.77, -3.08],
 ]);
-const mouths = [...throughBores, ...seats, ...recesses, [...stopPivot, 0.227]];
+const mouths = [...throughBores, ...seats, ...recesses, stopBore];
 const pocket = trainPocket();
 bed(13.2, -1.12, 0.07, "brushed", 0, mouths, [pocket]);
 bed(13.2, -1.064, 0.064, "pearls", 0, mouths, [
@@ -424,7 +426,22 @@ const rimShift = balanceRadius - 5.18;
 // The tilted rim in DTK 22 puts the four inward adjuster heads at
 // radii 4.24–4.48. Keep the existing boss seats and extend the shanks.
 const headShift = rimShift - 0.25;
-ring(0, 0, 1.43, balanceRadius, balanceRadius - 0.32, 0.36, "gold");
+// The stop bears on this band. Bound the sagitta of a flat on the
+// exported rim by half the running gap at the folded terminal.
+const rimSegments = Math.ceil(
+  Math.PI / Math.acos(1 - selectorFit.film / (2 * balanceRadius))
+);
+ring(
+  0,
+  0,
+  1.43,
+  balanceRadius,
+  balanceRadius - 0.32,
+  0.36,
+  "gold",
+  0.045,
+  rimSegments
+);
 ring(0, 0, 1.79, balanceRadius - 0.01, balanceRadius - 0.31, 0.07, "brass");
 for (let i = 0; i < 4; i++) {
   const a = (i * tau) / 4 - 0.786,

@@ -1,6 +1,8 @@
 # Calibre 3861 comparisons
 
-These plates compare `74bd398` with the review export at `8dbcec6`. Each before-and-after pair shares a camera, scale and assembly state. Colored projections use the exported triangles. The two viewer captures use the same paused production viewer and the two packed assets. Measurements refer to the reconstruction.
+[Latest crown and seconds-stop comparisons](#from-458-to-the-loaded-crown-stroke) · [Minute pickup registration](#what-the-runner-opening-reveals)
+
+The first plates compare `74bd398` with the review export at `8dbcec6`. Each before-and-after pair shares a camera, scale and assembly state. Colored projections use the exported triangles. The two viewer captures use the same paused production viewer and the two packed assets. Measurements refer to the reconstruction.
 
 The reference crops come from [dtK’s 3861 service](https://ameblo.jp/t-watch-blog/entry-12959707282.html) and [Xiubiao Guai Shushu’s disassembly video](https://www.bilibili.com/video/BV1dUZ4B2EYr/) as reproduced in the geometry audit. The [matching reverse-panda photographs](../../DIAL-FIT.md) supplied the dial comparison. See [the review and reproduction commands](../../GEOMETRY-REVIEW.md) for the limits of each fit.
 
@@ -184,3 +186,65 @@ These views use the [loaded paths](../../HAMMER-PAD.md#hold-the-shared-clamp-thr
 ![Loose stop and two scale checks on the apparent end of the post](stop-retention.png)
 
 Both [measurements](../../KEYLESS-REVIEW.md#what-keeps-the-stop-post-in-its-bore) depend on which surface is visible behind the blade in dtK 35. The collision-free path out of the bore is a separate result from the installed model. The stop and its seat are unchanged pending a side view.
+
+## From #458 to the loaded crown stroke
+
+The [new stop study](../../KEYLESS-REVIEW.md#seconds-stop-after-458) compares the raw export from `4256c0c` and the regenerated meshes. Each pair shares its camera and scale. Distances are model mm. The two additional photographs are existing audit extracts.
+
+![Matched sections of the journal and two service views](stop-bearing.png)
+
+The next intact plate layer is the inferred seat floor. The image widths favor extending the boss. Neither image establishes the bearing depth.
+
+![Winding shoulder and rim at full pull, with separate seated replay](stop-full.png)
+
+![Identical insertion times after full pull showing reversal play](stop-reverse.png)
+
+The post stays vertical in playback. The loaded replay seats the contacting meshes independently. The [bearing experiment](../../KEYLESS-REVIEW.md#can-a-seated-lever-brake-in-either-direction) also allows the post to lean and tests the reaction directions.
+
+![Blade projections and the cost to the raised face in dtK 34](stop-photo.png)
+
+The changed bend fits the raised edge less well. The blade root and pivot stay at the earlier registration. A calibrated side view could separate height from plan position.
+
+## What the runner opening reveals
+
+![Two independently predicted tooth tips in the service frame at 07:01](pickup-port.png)
+
+[Register the transfer](../pickup_port.py) before interpreting the diagonal strip. [Test the competing pickup paths](../../PICKUP-LAP.md) with the original visible geometry. The photograph does not resolve the approximately one-pixel slide.
+
+## After #458
+
+These paired views use the same camera and pose within each comparison. Each pair isolates the change at that stage of the branch. The dimensions refer to the exported model. The service frames constrain visible edges, while the hidden fits and spring loads remain inferred.
+
+### Dial and crown
+
+![Skipped reset on a stationary train before and after refreshing the final frame](contact-redraw.png)
+
+![Counter after reserve depletion and stem angle during a reversal](contact-travel.png)
+
+![Crown travel partway through pull and insertion](contact-crown.png)
+
+[Skip the entire reset](../held_frame.mjs), [queue winding at depletion](../empty_wind.mjs) or [reverse at half pitch](../stem_seats.mjs). The idealized clock can complete the step independently of the [physical drive test](../../PICKUP-CYCLE.md).
+
+### Runner and transfer
+
+![Underside of the runner spring with the level bearing highlighted](contact-fork.png)
+
+![Comparison with the exposed spring after the runner was removed](contact-runner-spring.png)
+
+[Sectioning the bend](../../PICKUP-BEND.md) removes the diagonal trough across the U. The assembled model retains a 0.003 mm axial gap. The photograph still reveals a bright arc covered by both projected contours.
+
+![Matched views of the runner backing and opening](contact-runner-screens.png)
+
+![Transfer bearing and upper thrust face](contact-transfer.png)
+
+![Photographic registration and independent shoulder samples](contact-arbor.png)
+
+The [transfer bearing test](../transfer_retention.py) checks the permitted travel. The [drive test](../pickup_chain.py) still finds a gap to the selected tooth in all 63 loaded poses at the displayed input angle.
+
+### Setting and seconds stop
+
+![Setting spring neck compared in two service views](contact-detent.png)
+
+![Selector return spring and yoke follower at 80 ms into insertion](contact-yoke.png)
+
+[Re-seating the round contacts](../../KEYLESS-REVIEW.md) reduces the peak spring gap over 360 positions from 3.365 to 0.146 µm. A separate [bearing test](../stop_azimuth.py) finds interference in five directions of journal shift. The lever can reach the rim with tilt. The force that would keep it there through a reversal remains uncertain.

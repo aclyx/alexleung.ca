@@ -15,7 +15,6 @@ import {
   minuteIndex,
   minutePosition,
   minuteSeatAngle,
-  pose as modelPose,
   push,
   rearSeat,
   rearSeatAngle,
@@ -27,6 +26,7 @@ import {
   tau,
   turnCrown,
 } from "../../../src/features/moonwatch/mechanism.ts";
+import { selectorPose as modelPose } from "./selector_fixture.mjs";
 
 function pose(c) {
   const frame = modelPose(c);

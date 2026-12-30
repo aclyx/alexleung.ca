@@ -1,8 +1,11 @@
 import { LatheGeometry, Path, Shape, Vector2 } from "three";
 
 import {
+  bendRadius,
   clickArm,
   dogFace,
+  foldFace,
+  foldInset,
   hourLink,
   idlerPhase,
   keyless,
@@ -15,18 +18,17 @@ import {
   pusherDistance,
   pusherSlope,
   resetFace,
+  returnSides,
   selectorFit,
   settingAngle,
   settingJumper,
   settingPhase,
   settingPivot,
   socketRadius,
-  stopAngle,
-  stopFace,
+  stopFold,
   stopHalfThickness,
   stopHorn,
   stopPivot,
-  stopTipAt,
   tau,
   yokeAngle,
   yokePivot,
@@ -50,6 +52,16 @@ import {
   slabGeometry,
 } from "./geometry.mjs";
 import { housing } from "./housing.mjs";
+
+// DTK 35 and the uncovered plate at 2:52 suggest the wider end
+// faces the plate. Continue the existing hub to the dial-side skin.
+// Preserve the radial allowance including the 0.008 wall bevel.
+const stopJournal = 0.34;
+export const stopBore = [...stopPivot, stopJournal + 0.016];
+export const stopFloor = -1.864;
+// Both skin bevels leave a working radius of 0.144 around the
+// 0.140 return-spring post. Its concealed pilot is an inference.
+export const returnPostBore = [...yokeReturn.anchor, 0.152];
 
 // Interchangeable teaching sections. A section replaces the covering
 // plate and the hidden hardware in that region when selected.
@@ -452,7 +464,7 @@ function winding() {
         [0.916, -0.237],
         [0.916, -0.139],
         [0.899, -0.118],
-        [0.565, 0],
+        [selectorFit.windingLand, 0],
         [0.369, 0],
         [0.35, -0.019],
         [0.35, -0.256],
@@ -666,8 +678,10 @@ function winding() {
   // returns the follower against this flank as the stem is pushed in.
   // Construct the tangent to the stud in the lever's local coordinates.
   const { follower, stud } = yokeReturn;
-  const contact = Array.from({ length: 65 }, (_, i) => {
-    const lift = i / 64;
+  // Include the runout of the first flank. The polygonal stud's
+  // loaded corner can land below the centreline's first tangent.
+  const contact = Array.from({ length: 67 }, (_, i) => {
+    const lift = (i - 2) / 64;
     return rotated(
       rotated(follower, yokeAngle(lift)).map(
         (n, j) => n + yokePivot[j] - settingPivot[j]
@@ -681,10 +695,10 @@ function winding() {
   lever.bezierCurveTo(-0.52, -2.85, 0.44, -2.855, 0.558, -2.105);
   lever.bezierCurveTo(0.79, -0.591, 1.438, -0.23, 2.668, 0.194);
   lever.quadraticCurveTo(2.874, 0.275, 2.897, 0.355);
-  for (let i = 0; i <= 64; i++) {
+  for (let i = 0; i < contact.length; i++) {
     const [x, y] = contact[i],
       [u, v] = contact[Math.max(0, i - 1)],
-      [a, b] = contact[Math.min(64, i + 1)];
+      [a, b] = contact[Math.min(contact.length - 1, i + 1)];
     const angle = Math.atan2(b - v, a - u) + Math.PI / 2;
     lever.lineTo(
       x + (stud + selectorFit.followerGap) * Math.cos(angle),
@@ -694,7 +708,7 @@ function winding() {
   lever.bezierCurveTo(2.76, 1.907, 1.19, 2.393, 0.492, 2.468);
   lever.bezierCurveTo(-0.056, 2.53, -0.358, 1.661, -0.594, 0.12);
   lever.closePath();
-  slab(lever, -2.983, 0.16, "steel", 0.003);
+  slab(lever, -2.983, 0.16, "steel", selectorFit.flankBevel);
   disc(0, 0, -3.046, 0.435, 0.25, "chrome");
   disc(0, 0, -2.8, 0.173, 0.706, "steel");
   disc(
@@ -724,7 +738,16 @@ function winding() {
   blade.quadraticCurveTo(-0.183, -2.972, 0.047, -2.729);
   blade.bezierCurveTo(0.314, -2.432, -0.182, -1.218, -0.708, -0.342);
   blade.closePath();
-  disc(...follower, -3.032, stud, 0.42, "gold");
+  ring(
+    ...follower,
+    -3.032,
+    stud,
+    0,
+    0.42,
+    "gold",
+    undefined,
+    returnSides(stud)
+  );
   // DTK 43 shows an open eye through the loose yoke. Both the web
   // and its annular land clear the fixed post on the dial plate.
   const eye = new Path();
@@ -767,42 +790,46 @@ function winding() {
   wire.lineTo(0.612, -2.244);
   wire.closePath();
   slab(wire, -2.785, 0.053, "brushed", bevel, 0, 0, 0, 18);
-  disc(...yokeReturn.toe, -2.788, yokeReturn.radius, 0.059, "brushed");
+  ring(
+    ...yokeReturn.toe,
+    -2.788,
+    yokeReturn.radius,
+    0,
+    0.059,
+    "brushed",
+    undefined,
+    returnSides(yokeReturn.radius)
+  );
   fixedHead(() => {
     disc(0, 0, -2.794, 0.249, 0.09, "silver");
-    disc(0, 0, -2.712, 0.14, 0.618, "steel");
+    // Carry the fixed post into the first mainplate deck. Stop
+    // 0.004 short of the next deck and its offset drilling.
+    disc(0, 0, -2.712, 0.14, 0.842, "steel", 0.008);
   });
   // DTK 34–36. The two horns, pivot, long arm and rectangular side tab
   // belong to one bent blank. Only the edge of its narrow horn is seen
   // by the sliding pinion, so its working width is a model fit.
   section("keyless", "balanceStop", stopPivot, 0, "balanceStop");
   const [hx, hy] = stopHorn;
-  const [tx, ty] = stopTipAt(0);
-  const face = stopFace - stopAngle(1);
-  // The bright bend in DTK 34 lies short of the working face. Project
-  // the vector from the face to that line onto the normal and tangent.
-  // The bend radius and the cut of the tongue between them are inferred.
-  const bendRadius = 0.67,
-    inset = 0.25;
-  const x =
-      tx - stopPivot[0] - bendRadius * Math.cos(face) + inset * Math.sin(face),
-    y =
-      ty - stopPivot[1] - bendRadius * Math.sin(face) - inset * Math.cos(face);
+  const [x, y] = stopFold;
+  const face = foldFace,
+    inset = foldInset;
+  const { flare, neck, flareLength, hornBevel } = selectorFit;
   const bottom = -0.92,
     thickness = 2 * stopHalfThickness,
-    width = 0.454,
-    tongueWidth = 0.6,
-    edge = 0.007,
+    width = selectorFit.foldWidth,
+    tongueWidth = selectorFit.tongueWidth,
+    edge = selectorFit.foldBevel,
     halfFlat = width / 2 - edge;
   const sx = halfFlat * Math.sin(face),
     sy = halfFlat * Math.cos(face);
   const rocker = new Shape();
-  rocker.moveTo(hx - 0.166, hy);
-  rocker.lineTo(hx + 0.166, hy);
+  rocker.moveTo(hx - flare, hy);
+  rocker.lineTo(hx + flare, hy);
   // On the loose lever the horn has a nearly parallel neck behind
   // a short flare (DTK 35). Retain the working edge in the groove.
-  rocker.lineTo(hx + 0.134, hy + 0.2);
-  rocker.lineTo(hx + 0.134, -1.03);
+  rocker.lineTo(hx + neck, hy + flareLength);
+  rocker.lineTo(hx + neck, -1.03);
   // Register the loose DTK 35 blade on the post and fold of DTK 34.
   // Preserve the flare and the angle of the upright independently.
   rocker.bezierCurveTo(0.074, -0.63, 0.45, -0.22, 0.92, -0.26);
@@ -828,8 +855,8 @@ function winding() {
   rocker.lineTo(-1.66, 0.33);
   rocker.bezierCurveTo(-1.97, 0.3, -1.99, -0.11, -1.64, -0.16);
   rocker.lineTo(-0.82, -0.25);
-  rocker.bezierCurveTo(-0.59, -0.32, -0.56, -0.6, hx - 0.134, -1.03);
-  rocker.lineTo(hx - 0.134, hy + 0.2);
+  rocker.bezierCurveTo(-0.59, -0.32, -0.56, -0.6, hx - neck, -1.03);
+  rocker.lineTo(hx - neck, hy + flareLength);
   rocker.closePath();
   // Use the same eight corners at the ends of both extrusions. Collapse
   // just the end chamfers onto the plane of the bend. Keep the side
@@ -845,7 +872,7 @@ function winding() {
         Math.sign(height - middle) * (stopHalfThickness - (flat ? 0 : edge))
     );
   }
-  const blank = slabGeometry(rocker, thickness, 0.008);
+  const blank = slabGeometry(rocker, thickness, hornBevel);
   blank.geo.translate(0, 0, bottom + blank.bevel);
   const stock = blank.geo.attributes.position;
   for (let i = 0; i < stock.count; i++) {
@@ -864,10 +891,9 @@ function winding() {
   }
   blank.geo.computeVertexNormals();
   add(blank.geo, "steel");
-  // The post stays with the loose blade in DTK 35. The length and
-  // fit of its lower journal in the plate are unknown.
-  disc(0, 0, -1.093, 0.211, 0.48, "polish", 0.008);
-  disc(0, 0, -0.993, 0.34, 0.188, "steel", 0.009);
+  const foot = stopFloor + 0.007;
+  ring(0, 0, foot, stopJournal, 0, -0.805 - foot, "steel", 0.009, 72);
+  disc(0, 0, -0.805, 0.211, 0.192, "polish", 0.008);
   // Form the return as one continuous sheet. In the radial-height
   // section both arcs have a common centre. Finish with a flat upright
   // tangent to the rim at full pull, in the original contact band.

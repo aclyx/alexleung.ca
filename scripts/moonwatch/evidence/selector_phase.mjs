@@ -5,9 +5,11 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { selectorPose } from "./selector_fixture.mjs";
+
 const capture = process.argv.includes("--poses");
 const file =
-  process.argv.slice(2).find((arg) => arg !== "--poses") ||
+  process.argv.slice(2).find((arg) => !arg.startsWith("--")) ||
   "src/features/moonwatch/mechanism.ts";
 const { advance, initialClock, keyless, pose, selectCrown, tau } = await import(
   pathToFileURL(resolve(file)).href
@@ -32,7 +34,8 @@ function traverse(c, start, duration) {
   let last = phase(c);
   for (let i = 1; i <= Math.ceil(duration); i++) {
     advance(c, start + Math.min(i, duration));
-    const { axial, rotation, translation } = pose(c);
+    const { axial, rotation, translation } =
+      capture && process.argv.includes("--centred") ? selectorPose(c) : pose(c);
     assert.equal(axial.stem, axial.slidingPinion);
     assert.equal(axial.stem, axial.crown);
     if (capture) views.push({ axial, rotation, translation });

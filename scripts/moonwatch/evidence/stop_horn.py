@@ -61,12 +61,26 @@ def check(path):
     a = blank.triangles[:, :, :2].reshape(-1, 2)
     b = np.roll(blank.triangles[:, :, :2], 1, axis=1).reshape(-1, 2)
 
+    tip = blank.vertices[blank.vertices[:, 1] == blank.bounds[0, 1], 0]
+    axis = (tip.min() + tip.max()) / 2
+
     def width(offset):
         y = blank.bounds[0, 1] + offset
         mask = (a[:, 1] < y) != (b[:, 1] < y)
         u, v = a[mask], b[mask]
         x = u[:, 0] + (v[:, 0] - u[:, 0]) * (y - u[:, 1]) / (v[:, 1] - u[:, 1])
-        return np.ptp(x)
+        # A transverse cut can also cross the long arm. Join the
+        # projected intervals of incident triangles and keep only
+        # the continuous section through the centre of the horn.
+        intervals = np.sort(x.reshape(-1, 2), axis=1)
+        spans = []
+        for lo, hi in sorted(map(tuple, intervals)):
+            if not spans or lo > spans[-1][1] + 1e-9:
+                spans.append([lo, hi])
+            else:
+                spans[-1][1] = max(spans[-1][1], hi)
+        (width,) = [hi - lo for lo, hi in spans if lo < axis < hi]
+        return width
 
     neck = [width(d) for d in (0.42, 0.55, 0.70, 0.82)]
     flare = max(width(d) for d in (0.002, 0.005, 0.009))

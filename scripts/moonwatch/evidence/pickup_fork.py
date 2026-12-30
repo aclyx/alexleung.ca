@@ -20,7 +20,7 @@ from shapely.affinity import affine_transform
 from shapely.geometry.polygon import orient
 
 
-def reset_strokes(direction):
+def reset_samples():
     # With the minute heart returning from beyond half an hour the
     # transfer crosses the nose repeatedly before the seconds heart moves.
     code = """
@@ -37,7 +37,11 @@ def reset_strokes(direction):
     console.log(JSON.stringify(data));
     """
     samples = subprocess.check_output(["node", "--input-type=module", "-e", code])
-    data = np.asarray(json.loads(samples))
+    return np.asarray(json.loads(samples))
+
+
+def reset_strokes(direction):
+    data = reset_samples()
     held = np.radians(-5)
     radial = rotation(held, False)[:2, :2] @ direction
     stroke = -data[:, 4:] @ radial
@@ -116,6 +120,17 @@ def axial_face(mesh, side):
     return shapely.union_all(shapely.polygons(triangles[mask, :, :2]))
 
 
+def continuous_face(foot):
+    # The historical GLB split the nominally level bearing into two
+    # patches with diagonal cap triangles. Keep that control distinct
+    # from the single U on the longitudinally tessellated spring.
+    if foot.geom_type == "Polygon":
+        assert not foot.interiors and abs(foot.area - 0.7792152) < 1e-6
+        return True
+    assert len(foot.geoms) == 2 and abs(foot.area - 0.56349) < 1e-5
+    return False
+
+
 def drag(foot, ring, direction, angle, slide=0):
     # Uniform pressure, pure positive rotation around the staff. Per
     # unit local friction the force on the collar is (y/r, -x/r).
@@ -126,7 +141,7 @@ def drag(foot, ring, direction, angle, slide=0):
     moving = affine_transform(ring, (*turn.ravel(), *(slide * radial)))
     nodes, weights = np.polynomial.legendre.leggauss(8)
     forces, areas = [], []
-    for prong in foot.geoms:
+    for prong in shapely.get_parts(foot):
         patch = prong.intersection(moving)
         assert patch.geom_type == "Polygon" and not patch.interiors
         path = np.asarray(orient(patch).exterior.coords)
@@ -152,7 +167,12 @@ def check(scene, *, coarse=False):
 
     assert abs(collar.bounds[0, 2] - fork.bounds[1, 2] - 0.003) < 1e-7
     foot, ring = axial_face(fork, 1), axial_face(collar, 0)
-    assert len(foot.geoms) == 2
+    joined = continuous_face(foot)
+    contact = foot.intersection(ring)
+    assert contact.geom_type == foot.geom_type
+    area = 0.3827592 if joined else 0.3519548
+    assert abs(contact.area - area) < 1e-6
+    print("Centered contact area (mm²)", contact.area)
     # Hypothetically close the axial gap. Probe the sign away from
     # tooth engagement with the finger both centered and withdrawn.
     for slide in (0, -stroke):
@@ -179,8 +199,8 @@ def check(scene, *, coarse=False):
         nose.setRotation(turn)
         radial = turn @ np.r_[direction, 0]
 
-        def gap(s):
-            nose.setTranslation(s * radial)
+        def gap(s, direction=radial):
+            nose.setTranslation(s * direction)
             return distance(nose, teeth)
 
         assert 0 < gap(0) < 0.0006 and gap(stop) <= 0
@@ -190,7 +210,10 @@ def check(scene, *, coarse=False):
         assert 0.0004 < min(contacts) < max(contacts) < 0.00082
     else:
         assert 0.00031 < min(contacts) < max(contacts) < 0.00047
-    assert 0.40 < min(loads) < max(loads) < 0.44
+    if joined:
+        assert 0.4426 < min(loads) < 0.4427 and 0.4761 < max(loads) < 0.4762
+    else:
+        assert 0.40 < min(loads) < max(loads) < 0.44
     print("Loaded forward drag per unit friction", min(loads), max(loads))
     print("Outward near-contact (mm), slot stop (mm)", min(contacts), max(contacts), stop)
 

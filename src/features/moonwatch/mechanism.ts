@@ -1411,7 +1411,10 @@ export const stopHorn: Point = [
   0.52 - stopPivot[1],
 ];
 export const stopHalfThickness = 0.055;
-export const stopFace = Math.acos(0.738119);
+// Retain the DTK 34 fold root and its orientation on the loose blank.
+export const stopFold: Point = [7.07062436, -1.5287084];
+export const foldFace = 0.534756205;
+export const foldInset = 0.25;
 export const settingPivot: Point = [-12.43, 2.12];
 // Both sets of dogs project this far across the joint. The pin and
 // slot dimensions below also set the lost motion before the slide.
@@ -1421,6 +1424,17 @@ export const selectorFit = {
   stemHalf: 0.2,
   leverStud: 0.192,
   followerGap: 0.009,
+  flankBevel: 0.003,
+  flare: 0.166,
+  neck: 0.134,
+  flareLength: 0.2,
+  hornBevel: 0.008,
+  foldWidth: 0.454,
+  tongueWidth: 0.6,
+  foldBevel: 0.007,
+  windingLand: 0.565,
+  // Numerical separation of loaded faces in the drawing. Not lubrication data.
+  film: 0.0001,
   grooveHalf: 0.182,
   toe: 0.174,
 };
@@ -1448,8 +1462,14 @@ export const yokeReturn: {
   stud: 0.148,
   toe: [-0.77, -3.23],
   radius: 0.12,
-  gap: 0.009,
+  gap: selectorFit.film,
 };
+// Resolve each of the two round working surfaces to a quarter of
+// the drawing separation. Use complete quadrants to keep the same
+// support axes on both sides of the exported lathe.
+export const returnSides = (radius: number) =>
+  4 * Math.ceil(Math.PI / (4 * Math.acos(1 - selectorFit.film / (4 * radius))));
+const followerSides = returnSides(yokeReturn.stud);
 export const settingAngle = (lift: number) =>
   -Math.asin((keyless.stemTravel * lift) / settingPivot[1]);
 // The two pockets in the loose setting spring and two observed positions
@@ -1461,7 +1481,10 @@ export const settingJumper: {
   radius: number;
   gap: number;
 } = {
-  root: [-7.42, 2.716],
+  // Effective origin of the prescribed bend. Move along the measured
+  // return normal to preserve first-order normal travel while matching
+  // the revised neck at peak lift. The heel itself stays clamped.
+  root: [-7.50889, 2.39299],
   pin: [0.435, 2.083],
   radius: 0.181,
   gap: 0.008,
@@ -1486,11 +1509,11 @@ export function settingJumperCenter(lift: number): Point {
   ];
 }
 // The lower edge sets the beam direction. The fixed part of the
-// cover overlaps the heel through station 0.253 including its bevel.
+// cover overlaps the heel through station 0.258 including its bevel.
 // End the free span where the lower edge starts to curve into the lip.
 export const settingBeam = (() => {
-  const start: Point = [-7.32, 2.484];
-  const finish: Point = [-10.55, 3.423];
+  const start: Point = [-7.3188, 2.10089];
+  const finish: Point = [-10.56, 3.52434];
   const x = finish[0] - start[0],
     y = finish[1] - start[1];
   const length = Math.hypot(x, y);
@@ -1504,7 +1527,7 @@ export const settingBeam = (() => {
     dx,
     dy,
     station,
-    clamp: 0.26,
+    clamp: 0.2885,
     end: station(...finish),
   };
 })();
@@ -1577,14 +1600,13 @@ export const yokeAngle = (lift: number) => {
 };
 // Find the inner tangent of the moving follower and rounded wire tip.
 // The folded wire flexes in reality. Only the contact is solved here.
-function yokeReturnAngle(angle: number) {
+export function yokeReturnAngle(angle: number, gap = yokeReturn.gap) {
   const {
     anchor,
     follower: [x, y],
     stud,
     toe,
     radius,
-    gap,
   } = yokeReturn;
   const dx =
     yokePivot[0] - anchor[0] + x * Math.cos(angle) - y * Math.sin(angle);
@@ -1640,8 +1662,8 @@ export function flexSelectorSpring(
     xyz[i + 2] = rest[i + 2];
   }
 }
-// Keep the narrow horn centred between the pinion shoulders as it
-// traverses the groove. The opposite end swings toward the balance.
+// Centreline construction for laying out the groove and the clearance cuts.
+// Playback uses the contacting edge of the flare instead.
 export function stopAngle(lift: number) {
   const [x, y] = stopHorn;
   return (
@@ -1649,17 +1671,179 @@ export function stopAngle(lift: number) {
     Math.atan2(x, -y)
   );
 }
-const stopReach = balanceRadius + stopHalfThickness + 0.002;
-export const stopTip: Point = [
-  pivots.balance[0] - Math.cos(stopFace) * stopReach,
-  pivots.balance[1] - Math.sin(stopFace) * stopReach,
-];
+// Each loose part can stay where the preceding stroke left it until the
+// opposing face arrives. All four limits are monotone in shaft travel, so
+// saving the coordinates only at a reversal also handles a single long frame.
+type Selector = { lever: number; yoke: number; travel: number; stop: number };
+function selectorPlayLimit(previous: number, low: number, high: number) {
+  return Math.min(high, Math.max(low, previous));
+}
+// Support of the faceted pins in the drawing along a face normal.
+function pinReach(radius: number, angle: number, sides = 20) {
+  const pitch = tau / sides;
+  return radius * Math.cos(angle - pitch * Math.round(angle / pitch));
+}
+function seatedYoke(lever: number) {
+  const lift = (-Math.sin(lever) * settingPivot[1]) / keyless.stemTravel;
+  const theta = yokeAngle(lift);
+  const [x, y] = yokeReturn.follower;
+  const u = x * Math.cos(theta) - y * Math.sin(theta);
+  const v = y * Math.cos(theta) + x * Math.sin(theta);
+  // Tangent of the same stud path used to cut the lever. Express the
+  // derivative in fixed axes, including the rotation of the lever frame.
+  const dx = keyless.slidingAxis + keyless.grooveOffset - yokePivot[0];
+  const dy = yokePivot[1] * Math.cos(theta) - dx * Math.sin(theta);
+  const a = keyless.selectorTravel / dy;
+  const b = keyless.stemTravel / (settingPivot[1] * Math.cos(lever));
+  const tx = -a * v - b * (v + yokePivot[1] - settingPivot[1]);
+  const ty = a * u + b * (u + yokePivot[0] - settingPivot[0]);
+  const toward = Math.atan2(tx, -ty);
+  const reach = pinReach(yokeReturn.stud, toward - theta, followerSides);
+  const free =
+    selectorFit.followerGap -
+    selectorFit.flankBevel +
+    (yokeReturn.stud - reach) -
+    selectorFit.film;
+  const slope = (u * tx + v * ty) / Math.hypot(tx, ty);
+  return theta + free / slope;
+}
+function stopLimit(travel: number, side: number) {
+  // The bevel of an acute corner spans a chord of sqrt(2) times
+  // its thickness along the bisector of the two incident edges.
+  const { flare, neck, flareLength, hornBevel, grooveHalf, film } = selectorFit;
+  const half = Math.atan2(flareLength, flare - neck) / 2;
+  const x =
+    stopHorn[0] + side * (flare + hornBevel * Math.SQRT2 * Math.cos(half));
+  const y = stopHorn[1] - hornBevel * Math.SQRT2 * Math.sin(half);
+  const face = stopHorn[0] + travel + side * (grooveHalf - film);
+  const angle = Math.asin(face / Math.hypot(x, y)) - Math.atan2(x, -y);
+  // Once this edge slopes back over the flare, its contact migrates
+  // to the end of the flat winding land before the conical relief.
+  const taper = Math.atan2(flare - neck, flareLength);
+  const shoulderX = stopHorn[0] - neck - hornBevel;
+  const shoulderY = stopHorn[1] + flareLength + hornBevel * Math.tan(taper / 2);
+  const slope = Math.atan2(shoulderX - x, shoulderY - y);
+  if (side > 0 || angle <= slope) return angle;
+  const end = selectorFit.windingLand - stopPivot[1];
+  const intercept = x * Math.cos(slope) - y * Math.sin(slope);
+  return (
+    slope + Math.atan2(end, face) + Math.acos(intercept / Math.hypot(face, end))
+  );
+}
+function studLimit(lift: number, side: number) {
+  const { stemHalf, leverStud, film } = selectorFit;
+  const face = -keyless.stemTravel * lift + side * (stemHalf - film);
+  const pitch = tau / 20;
+  // Rotate the supporting vertex of the pin to the slot wall.
+  // The slack is much less than a vertex pitch. Only the adjacent
+  // vertex can replace this one when rocking out of the centreline.
+  let a = settingAngle(lift);
+  for (let i = 0; i < 2; i++) {
+    const vertex = pitch * Math.round(a / pitch);
+    const x = side * leverStud * Math.cos(vertex);
+    const y = settingPivot[1] + side * leverStud * Math.sin(vertex);
+    a = Math.asin(face / Math.hypot(x, y)) - Math.atan2(x, y);
+  }
+  return a;
+}
+export function selectorPosition(
+  lift: number,
+  previous: Pick<Selector, "lever" | "travel" | "stop"> = inserted
+): Selector {
+  const { grooveHalf, toe, film } = selectorFit;
+  const lever = selectorPlayLimit(
+    previous.lever,
+    studLimit(lift, -1),
+    studLimit(lift, 1)
+  );
+  const yoke = seatedYoke(lever);
+  const dx = keyless.slidingAxis + keyless.grooveOffset - yokePivot[0];
+  const center = dx * (Math.cos(yoke) - 1) + yokePivot[1] * Math.sin(yoke);
+  const play = grooveHalf - pinReach(toe, yoke) - film;
+  const travel = selectorPlayLimit(
+    previous.travel,
+    center - play,
+    center + play
+  );
+  const stop = selectorPlayLimit(
+    previous.stop,
+    stopLimit(travel, -1),
+    stopLimit(travel, 1)
+  );
+  return { lever, yoke, travel, stop };
+}
+// Enter winding from the end of an insertion, with each driven face
+// touching its return limit. No preload at the loose coordinates.
+const inserted = selectorPosition(0, {
+  lever: -Infinity,
+  travel: Infinity,
+  stop: Infinity,
+});
+const pulled = selectorPosition(1, inserted);
+// Fit only the inferred quarter-bend radius. With every pulling face
+// seated, project the staff onto the working normal at the fold root.
+// Use the same numerical film as at the driving contacts.
+function radiusAtRim(angle: number) {
+  const normal = foldFace + angle;
+  return (
+    (pivots.balance[0] - stopPivot[0]) * Math.cos(normal) +
+    (pivots.balance[1] - stopPivot[1]) * Math.sin(normal) -
+    stopFold[0] * Math.cos(foldFace) -
+    stopFold[1] * Math.sin(foldFace) -
+    balanceRadius -
+    stopHalfThickness -
+    selectorFit.film
+  );
+}
+export const bendRadius = radiusAtRim(pulled.stop);
+export function stopLoaded(lift: number, p: Selector, radius = bendRadius) {
+  // The slider or horn can be left in the same position after the
+  // stem unloads. Require the full pulling path, including the stud.
+  const drive = lift === 1 ? pulled : selectorPosition(lift, inserted);
+  const reach = radius - radiusAtRim(p.stop);
+  if (
+    p.lever !== studLimit(lift, 1) ||
+    p.yoke !== drive.yoke ||
+    p.travel !== drive.travel ||
+    p.stop !== drive.stop ||
+    reach < 0 ||
+    reach > selectorFit.film
+  )
+    return false;
+  // Reject a mathematical tangency beyond either edge of the real flat.
+  const normal = foldFace + p.stop;
+  const along =
+    (pivots.balance[1] - stopPivot[1]) * Math.cos(normal) -
+    (pivots.balance[0] - stopPivot[0]) * Math.sin(normal) +
+    stopFold[0] * Math.sin(foldFace) -
+    stopFold[1] * Math.cos(foldFace) -
+    foldInset;
+  const { foldWidth, tongueWidth, foldBevel } = selectorFit;
+  return (
+    along >= foldWidth / 2 - tongueWidth + foldBevel &&
+    along <= foldWidth / 2 - foldBevel
+  );
+}
+// Focus the viewer on the loaded position. Use the full nominal
+// stroke for the surrounding relief, including the take-up allowance.
+export const stopTip = tipAtRotation(pulled.stop);
 export function stopTipAt(lift: number): Point {
-  const a = stopAngle(lift) - stopAngle(1);
-  const [x, y] = [stopTip[0] - stopPivot[0], stopTip[1] - stopPivot[1]];
+  return tipAtRotation(stopAngle(lift));
+}
+function tipAtRotation(a: number): Point {
+  const [x, y] = stopFold;
+  const f = foldFace + a;
   return [
-    stopPivot[0] + x * Math.cos(a) - y * Math.sin(a),
-    stopPivot[1] + x * Math.sin(a) + y * Math.cos(a),
+    stopPivot[0] +
+      x * Math.cos(a) -
+      y * Math.sin(a) +
+      bendRadius * Math.cos(f) -
+      foldInset * Math.sin(f),
+    stopPivot[1] +
+      x * Math.sin(a) +
+      y * Math.cos(a) +
+      bendRadius * Math.sin(f) +
+      foldInset * Math.cos(f),
   ];
 }
 
@@ -3086,12 +3270,14 @@ export type Clock = {
   atStart: { fromZero: boolean };
   setting: boolean;
   lift: number;
+  selector: Selector;
   turns: number;
   turnsTarget: number;
   // The click can drop into a space before the next exact pitch.
   clickSeatedThrough: number;
   offset: number;
   offsetTarget: number;
+  offsetRemainder: number;
   settingOrigin: number;
   windingSeat: number;
   settingSeat: number;
@@ -3130,11 +3316,13 @@ export function initialClock(hours: number = calibre.reserveHours): Clock {
     atStart: { fromZero: true },
     setting: false,
     lift: 0,
+    selector: inserted,
     turns: 0,
     turnsTarget: 0,
     clickSeatedThrough: 0,
     offset: 0,
     offsetTarget: 0,
+    offsetRemainder: 0,
     settingOrigin: 0,
     windingSeat: 0,
     settingSeat: 0,
@@ -3211,7 +3399,13 @@ function carryMinute(
 // minute to settle before auto-pausing. An explicit pause freezes both.
 function holdTrain(clock: Clock, elapsed: number) {
   const settling = carryMinute(clock, elapsed);
-  if (!settling && !reserveSeconds(clock)) {
+  // An awaiting wind can restart the train once the dogs engage. Keep
+  // the command live while the jumper settles independently of the stem.
+  if (
+    !settling &&
+    !reserveSeconds(clock) &&
+    clock.turns >= clock.turnsTarget - 1e-12
+  ) {
     clock.paused = true;
     clock.draining = false;
   }
@@ -3257,10 +3451,7 @@ function driveTrain(clock: Clock, duration: number, wind: number) {
     } else {
       carryMinute(clock, clock.releases - start);
     }
-    if (
-      clock.releases >= available &&
-      clock.turns >= clock.turnsTarget - 1e-12
-    ) {
+    if (clock.releases >= available) {
       const spentBeats = clock.releases - start;
       holdTrain(
         clock,
@@ -3403,19 +3594,50 @@ function advanceMovement(clock: Clock, delta: number) {
     const winding = windingTrain(clock.turns).pinion;
     const setting = settingTurn(angles(clock).cannon);
     if (clock.setting)
-      clock.settingSeat =
-        clock.windingSeat + Math.round((winding - setting) / stemPitch);
+      clock.settingSeat = stemSeat(
+        clock.windingSeat + (winding - setting) / stemPitch,
+        clock.settingSeat
+      );
     else
-      clock.windingSeat =
-        clock.settingSeat + Math.round((setting - winding) / stemPitch);
+      clock.windingSeat = stemSeat(
+        clock.settingSeat + (setting - winding) / stemPitch,
+        clock.windingSeat
+      );
     delta -= until;
   }
   advanceStroke(clock, delta);
 }
+function loadedAtDetent(clock: Clock) {
+  return stopLoaded(1, selectorPosition(1, clock.selector));
+}
+
+// The button selects a destination immediately. The train is held only
+// after take-up and releases on reversal, even before the horn moves.
+export function crownStage(clock: Clock) {
+  const shifting = clock.lift !== Number(clock.setting);
+  const phase = clock.setting
+    ? shifting
+      ? "Pulling"
+      : "Setting"
+    : shifting
+      ? "Returning"
+      : "Winding";
+  return {
+    phase,
+    shifting,
+    held: phase === "Setting" && loadedAtDetent(clock),
+  };
+}
+
 function advanceStroke(clock: Clock, delta: number) {
-  const runningTime = clock.setting
+  const travelTime = clock.setting
     ? Math.min(delta, (1 - clock.lift) * 0.32)
     : delta;
+  // The fold is fitted to first reach the rim at the outer detent.
+  // With no assumed preload, withdrawing the stem releases the thrust
+  // immediately. The opposite flank takes up the slack later.
+  const loaded = delta > travelTime && loadedAtDetent(clock);
+  const runningTime = loaded ? travelTime : delta;
   // Queue a turn during insertion until the winding dogs are seated.
   const seating = Math.min(runningTime, clock.lift * 0.32);
   const turning = clock.setting
@@ -3438,12 +3660,31 @@ function advanceStroke(clock: Clock, delta: number) {
   // beyond the interval already covered by the running train.
   if (!clock.paused && delta > runningTime)
     holdTrain(clock, (delta - runningTime) * clock.speed * beatsPerSecond);
-  clock.lift = approach(clock.lift, Number(clock.setting), delta / 0.32);
-  clock.offset = approach(
-    clock.offset,
-    clock.offsetTarget,
-    Math.max(0, delta - (clock.setting ? runningTime : 0)) * 24
-  );
+  // A completed stroke split across frames can finish a few ulps
+  // short of the detent. Use the exact seat for the contact test.
+  const destination = Number(clock.setting);
+  clock.lift = approach(clock.lift, destination, delta / 0.32);
+  if (Math.abs(clock.lift - destination) < 1e-12) clock.lift = destination;
+
+  // Keep the low bits of long hand adjustments. Interrupting a turn
+  // can put the sliding pinion exactly between two winding seats.
+  if (
+    clock.setting &&
+    delta > travelTime &&
+    clock.offset !== clock.offsetTarget
+  ) {
+    const before = clock.offset;
+    const sign = Math.sign(clock.offsetTarget - before);
+    const step =
+      sign * (delta - travelTime) * settingRate + clock.offsetRemainder;
+    clock.offset = approach(
+      before,
+      clock.offsetTarget,
+      Math.max(0, sign * step)
+    );
+    clock.offsetRemainder =
+      clock.offset === clock.offsetTarget ? 0 : step - (clock.offset - before);
+  }
 }
 // The command starts the stroke. Only shaft travel between tooth
 // entry and separation counts. Split at the same instant even when a
@@ -3506,9 +3747,28 @@ function approach(from: number, to: number, step: number) {
   return from + Math.max(-step, Math.min(to - from, step));
 }
 const stemPitch = tau / keyless.slidingLeaves;
+const settingRate = 24;
+// Convert timestamp roundoff over a full reserve to sliding tooth pitches.
+const seatPrecision =
+  (Number.EPSILON *
+    calibre.reserveHours *
+    3600 *
+    settingRate *
+    motionWorks[0].leaves) /
+  60;
+function stemSeat(index: number, previous: number) {
+  // At a tie, prefer the candidate nearer the previous seat of the
+  // incoming wheel. Rounding both signed half pitches up would turn
+  // the square one whole pitch on each otherwise stationary round trip.
+  const lower = Math.floor(index);
+  if (Math.abs(index - lower - 0.5) <= seatPrecision)
+    return previous <= lower ? lower : lower + 1;
+  return Math.round(index);
+}
 // Allow take-up at the stem stud, lever flank and yoke toe, referred
-// to the slide. Use the apothems of the 20-sided pins for the greatest
-// local clearance. These lever ratios estimate axial lost motion. The
+// to the slide. The 20-sided apothem bounds local clearance on the
+// stud and toe and conservatively covers the finer follower too.
+// These lever ratios estimate axial lost motion. The
 // independent seated profile replay checks the actual gaps on reversal.
 const pinFactor = Math.cos(Math.PI / 20);
 const selectorPlay =
@@ -3555,10 +3815,12 @@ function stemPhase(
 export function selectCrown(clock: Clock, setting: boolean, now: number) {
   advance(clock, now);
   if (clock.setting === setting) return;
+  clock.selector = selectorPosition(ease(clock.lift, 0, 1), clock.selector);
   if (setting && clock.turnsTarget > clock.turns) releaseWind(clock);
   // Reversing a partly completed setting turn must leave the hands
   // exactly where the friction joint reached, without a final jump.
   clock.offsetTarget = clock.offset;
+  clock.offsetRemainder = 0;
   // While the slider clears both meshes, repeated reversals can leave
   // the original setting gap many teeth away. Start the return at the
   // current stem angle and aim at the nearest incoming gap. Retain
@@ -3576,8 +3838,16 @@ export function selectCrown(clock: Clock, setting: boolean, now: number) {
     const gear = settingTurn(angles(clock).cannon);
     const angle = stemPhase(clock, weight, pinion, gear);
     clock.neutralTurn = { weight, angle };
-    if (setting) clock.settingSeat = Math.round((angle - gear) / stemPitch);
-    else clock.windingSeat = Math.round((angle - pinion) / stemPitch);
+    if (setting)
+      clock.settingSeat = stemSeat(
+        (angle - gear) / stemPitch,
+        clock.settingSeat
+      );
+    else
+      clock.windingSeat = stemSeat(
+        (angle - pinion) / stemPitch,
+        clock.windingSeat
+      );
   } else clock.neutralTurn = null;
   if (setting) clock.settingOrigin = clock.offset;
   clock.draining = false;
@@ -3713,7 +3983,12 @@ export function transmitting(clock: Clock) {
 function toothOffset(clock: Clock) {
   const phase =
     ((shaftTravel(clock) - clock.recorded) * chronoTeeth.runner) / beatsPerLap;
-  return ((phase - Math.round(phase)) * tau) / chronoTeeth.runner;
+  // Splitting the carrier stroke across frames can round an exact
+  // half-pitch to either side. Within the same 1e-8 beat precision as
+  // steps(), keep Math.round's forward tie without exceeding half a pitch.
+  const gap = phase - Math.round(phase);
+  const epsilon = (1e-8 * chronoTeeth.runner) / beatsPerLap;
+  return ((gap >= 0.5 - epsilon ? -0.5 : gap) * tau) / chronoTeeth.runner;
 }
 // As the carrier approaches, both the coupling and the contact
 // normal turn. Transport the fine rim's registration to that normal
@@ -3933,6 +4208,9 @@ export function pose(clock: Clock, replay?: number) {
     };
   const { runnerRim, ...a } = angles(clock);
   const lift = ease(clock.lift, 0, 1);
+  const selector = selectorPosition(lift, clock.selector);
+  const leverLift =
+    (-Math.sin(selector.lever) * settingPivot[1]) / keyless.stemTravel;
   const {
     pinion: windTurn,
     wheel: driver,
@@ -4046,7 +4324,7 @@ export function pose(clock: Clock, replay?: number) {
       hammerBolt: bolt,
       stem: [-21.42 - lift * keyless.stemTravel, 0],
       crown: [-21.42 - lift * keyless.stemTravel, 0],
-      slidingPinion: [keyless.slidingAxis + keyless.selectorTravel * lift, 0],
+      slidingPinion: [keyless.slidingAxis + selector.travel, 0],
     },
     axial: {
       crown: stemAngle,
@@ -4083,11 +4361,11 @@ export function pose(clock: Clock, replay?: number) {
       settingGear,
       click,
       clickSpring: clickSpringAngle(click),
-      balanceStop: stopAngle(lift),
-      settingLever: settingAngle(lift),
-      settingBridge: settingSpringAngle(lift),
-      yoke: yokeAngle(lift),
-      yokeSpring: yokeReturnAngle(yokeAngle(lift)),
+      balanceStop: selector.stop,
+      settingLever: selector.lever,
+      settingBridge: settingSpringAngle(leverLift),
+      yoke: selector.yoke,
+      yokeSpring: yokeReturnAngle(selector.yoke),
 
       resetTrip: rocker,
       upperLever: upper * bladeSwing,

@@ -619,8 +619,8 @@ function checkRunnerRib() {
   // Probe both radial end walls in the rest assembly, at two distances
   // from the staff. Cast from inside the opening toward the solid web.
   for (const [degrees, side] of [
-    [117.32, 1],
-    [-41.43, -1],
+    [122.82, 1],
+    [-35.93, -1],
   ]) {
     const angle = (degrees * Math.PI) / 180;
     const radial = new Vector3(Math.cos(angle), Math.sin(angle), 0);
@@ -642,9 +642,9 @@ function checkRunnerRib() {
   }
   // The end nearest the far wall turns inward, then opens again.
   for (const [degrees, radius] of [
-    [-10.93, 2.48],
-    [-18.93, 2.155],
-    [-26.93, 2.48],
+    [-5.43, 2.48],
+    [-13.43, 2.155],
+    [-21.43, 2.48],
   ]) {
     const a = (degrees * Math.PI) / 180;
     const d = new Vector3(Math.cos(a), Math.sin(a), 0);
@@ -652,7 +652,7 @@ function checkRunnerRib() {
     const hit = new Raycaster(origin, d).intersectObjects(brass)[0];
     assert(hit && Math.abs(hit.distance + 1.9 - radius) < 0.001);
   }
-  const axis = new Vector3(0.81905086, 0.5737209, 0).normalize();
+  const axis = new Vector3(0.7602914, 0.64958215, 0).normalize();
   for (const along of [-0.25, 0, 0.25]) {
     for (const side of [-1, 1]) {
       const normal = new Vector3(-axis.y, axis.x, 0).multiplyScalar(side);
@@ -661,7 +661,7 @@ function checkRunnerRib() {
         [2.67, 0.1652],
         [2.5601, 0.1401],
       ]) {
-        const start = new Vector3(1.671722, 1.198518, z)
+        const start = new Vector3(1.54915286, 1.35322771, z)
           .addScaledVector(axis, along)
           .addScaledVector(normal, 0.25);
         const ray = new Raycaster(start, normal.clone().negate());
@@ -1568,7 +1568,7 @@ console.log("Open fork, 33 sight lines");
 // Rotate the heart and web together, leaving the seat tests at zero.
 const webParts = ["heart", "runner"].map((name) => scene.getObjectByName(name));
 const previousWeb = webParts.map((q) => q.rotation.z);
-const portRotation = Math.atan2(0.39, 1.74) - ((41.57 + 111.5) * Math.PI) / 180;
+const portRotation = Math.atan2(0.39, 1.74) - ((41.57 + 117) * Math.PI) / 180;
 for (const part of webParts) {
   part.rotation.z = portRotation;
   part.updateMatrixWorld(true);
@@ -3400,6 +3400,56 @@ console.log(
   minSeat.toFixed(6),
   maxSeat.toFixed(6)
 );
+// A radial seat at rest cannot detect a pivot escaping during endshake.
+// Probe the two actual thrust gaps, then recheck the opposite straight
+// bearing in the wheel frame at each limit. The upper shoulder used to
+// clear the lower entrance of the stone altogether.
+{
+  const wheel = scene.getObjectByName("transfer");
+  const upper = scene.getObjectByName("works");
+  const lower = scene.getObjectByName("centerBridge");
+  const along = (mesh, pt, direction) => {
+    journalRay.set(pt, direction);
+    return journalRay.intersectObject(mesh, true)[0]?.distance ?? Infinity;
+  };
+  let rise = 0,
+    fall = 0;
+  for (let i = 0; i < 120; ++i) {
+    const a = (i * Math.PI) / 60;
+    const radial = new Vector3(Math.cos(a), Math.sin(a), 0);
+    const at = (r, z) =>
+      new Vector3(wheel.position.x, wheel.position.y, z).addScaledVector(
+        radial,
+        r
+      );
+    const hi = at(0.18, 3.4);
+    const lo = at(0.18, 2.15);
+    const up = along(wheel, hi, shallow) + along(upper, hi, deep);
+    const down = along(wheel, lo, deep) + along(lower, lo, shallow);
+    assert(
+      up > 0.038 && up < 0.041 && down > 0.028 && down < 0.03,
+      "Transfer thrust faces"
+    );
+    rise = Math.max(rise, up);
+    fall = Math.max(fall, down);
+    for (const [seat, z, dz] of [
+      [lower, 2.12, up],
+      [upper, 3.91, -down],
+    ]) {
+      const shaft = along(wheel, at(0.065, z - dz), radial.clone().negate());
+      const wall = along(seat, at(0.065, z), radial);
+      assert(
+        shaft > 0.0089 && shaft < 0.01 && wall > 0.0088 && wall < 0.0091,
+        "Transfer pivot leaves bearing"
+      );
+    }
+  }
+  console.log(
+    "Transfer endshake toward upper and lower jewels",
+    rise.toFixed(6),
+    fall.toFixed(6)
+  );
+}
 // The single groove changes direction with the wheel. Look outward at
 // its lower end and compare the upper plane of the same tube.
 const boreChecks = [];
@@ -4061,6 +4111,34 @@ const seatProbe = new Raycaster();
     }
     assert(topAt(leaf, ...local(-2.5, 0.195 * sign)));
     assert(!topAt(leaf, ...local(-2.5, 0.235 * sign)));
+  }
+  // Sample the neck and the flat heel of the U from both sides. Merely
+  // checking tip heights misses a diagonal cut through the bearing surface
+  // if long cap triangles straddle the bend. The 16 intervals interpolate
+  // the cubic within 0.000176 mm. The parallel faces retain the stock gauge.
+  for (let i = 0; i <= 128; i++) {
+    const u = i / 128;
+    const x = -3.18 + 2.02 * u;
+    const z = 2.197 + 0.06 * u * u * (3 - 2 * u);
+    for (const y of [-0.1, 0, 0.1]) verifySpring(x, y, z, 0.00018);
+  }
+  for (let i = 0; i <= 64; i++) {
+    const x = -1.16 + (0.71 * i) / 64;
+    for (const y of [-0.1, 0, 0.1]) verifySpring(x, y, 2.257, 0.00001);
+  }
+  function verifySpring(x, y, z, tolerance) {
+    const [u, v] = local(x, y);
+    const top = topAt(leaf, u, v)?.point.z;
+    seatProbe.set(new Vector3(u, v, 2.12), new Vector3(0, 0, 1));
+    const bottom = seatProbe.intersectObjects(leaf, false)[0]?.point.z;
+    assert(
+      Math.abs(top - z) < tolerance,
+      "Runner spring bend at " + [x, y, top]
+    );
+    assert(
+      Math.abs(top - bottom - 0.056) < 0.00001,
+      "Runner spring gauge at " + [x, y, top, bottom]
+    );
   }
   assert(Math.abs(topAt(face, ...local(-2.52, 0)).point.z - 2.121) < 0.00001);
   assert(
