@@ -58,7 +58,33 @@ On #458 a lift of 0.100 cleared the seat at five crown positions. Now a vertical
 
 Test force and moment equilibrium with unilateral reactions. A separating virtual motion rules out equilibrium when all friction coefficients are at most 0.25. With the pinion at rest and a coefficient of 0.50, explicit forces inside the friction cones support both signs of rim torque. The negative extrema are −0.424 to −0.391 and the positive extrema +0.788 to +0.847 in model mm per unit total normal load. These are feasibility witnesses. No load, drag or braking time has been measured.
 
-A turning pinion gives the horn a **specific** slip direction. With that restriction neither sign can hold at coefficients up to 0.30. Negative X rotation still fails at 0.50. Positive X rotation has a feasible example at −40° in all 16 rolls with horn drag 0.40 and the other coefficients 0.50. Scanning the first roll every 5° seats 66 of 72 directions. All 66 give the same exclusions. Six from −125° through −100° fail to converge or change contact faces. Treat those six as unknown. A real mechanism may redistribute pressure, change contact set or flex. A loaded side view in **both** setting directions, a section of the journal and measurements of friction or preload are needed to choose between them. Arrest of the balance remains a simulation rule after the load path closes.
+A turning pinion gives the horn a **specific** slip direction. With that restriction neither sign can hold at coefficients up to 0.30. For this seating with the post on the floor, negative X rotation still fails at 0.50. Positive X rotation has a feasible example at −40° in all 16 rolls with horn drag 0.40 and the other coefficients 0.50. Scanning the first roll every 5° seats 66 of 72 directions. All 66 give the same exclusions. Six from −125° through −100° fail to converge or change contact faces. Treat those six as unknown. A real mechanism may redistribute pressure, change contact set or flex. A loaded side view in **both** setting directions, a section of the journal and measurements of friction or preload are needed to choose between them. Arrest of the balance remains a simulation rule after the load path closes.
+
+### What if the post rises off the floor?
+
+The exclusion for negative X rotation depends on where the stop bears. [Test a second seating](evidence/stop_lifted.py) with the same stem, lever, yoke, pinion and balance positions. Let the journal touch **opposite** walls at the upper and lower bore and the underside of the folded arm rest on the plate at Z −1.000. Choose one trial direction of journal shift, −30.964° from +X. Solve its magnitude, lift, lean and yaw against those three contacts, the horn and the rim. This direction comes from a search on the exported surfaces. The photographs do not measure it.
+
+Across the 16 rolls the post rises 0.045096–0.045190, leaving 0.045746–0.045839 to the floor. Lean is 1.1271–1.1273° and the yaw correction is −0.2056° to −0.2050°. The closest other group in the assembled replay is the bridge at 0.13978. The shoulder normal alone gives a positive moment about the lean axis through each of the two journal contacts and the bend. The opposite shoulder reverses all three signs after 0.017694–0.017719 of withdrawal at fixed roll. These moments describe one force at a time. They cannot predict whether the lever lifts during a pull.
+
+At each roll let horn friction follow the tangential velocity of the turning pinion. Give drag a negative sign for rotation about −X. Normalize the sum of the normal forces to one. For each sign of rim torque maximize the least of the five normal loads and the signed torque divided by the contact radius. This tests whether all five contacts can carry compression together. Check the resulting force and moment sums and all circular friction cones.
+
+| Signed horn drag | Friction cap elsewhere | Result at all 16 rolls                                                                |
+| ---------------: | ---------------------: | ------------------------------------------------------------------------------------- |
+|            −0.40 |                   0.45 | Both torque signs, reaching −0.01958 and +0.00727 model mm per unit total normal load |
+|            +0.35 |                   0.45 | Both torque signs, reaching −0.22616 and +0.24713                                     |
+|            −0.30 |                   0.40 | No equilibrium. Minimum separating margin 0.00765                                     |
+|            +0.40 |                   0.50 | No equilibrium. Minimum separating margin 0.00622                                     |
+|   Shoulder clear |                   0.50 | No self-support. Minimum separating margin 0.10093                                    |
+
+Scale each positive-load solution to unit horn load before interpolating. Convexity of the remaining cones gives solutions for every signed drag between −0.40 and +0.35 at cap 0.45. Each exclusion uses strictly positive virtual work over the allowed reactions. The two tests with fixed sliding drag constrain the full direction of the horn force. These are sensitivity tests with separate force distributions, one held balance phase and no applied preload. A loaded side view resolving the gap beneath the post and the bend during a pull and both directions of setting would test the inferred seating. Friction, compliance, available torque and release timing remain unmeasured.
+
+### What would keep the pinion pressing on the horn?
+
+Use the [same 16 lifted poses](evidence/stop_feed.py) and normalize to unit horn normal force. Assume ideal rocker bearings, an axially free pinion driven in rotation and no axial reaction from the gearing. On the pulling faces the yoke toe pushes the setting shoulder and the winding shoulder pushes the horn. For signed horn drag between −0.40 and +0.35, taking only normal reactions upstream requires 0.99882–1.00017 at the toe, 1.80777–1.81021 at the follower and **0.77534–0.77639 of outward stem tension**. These ratios follow from axial force balance on the pinion and moment balance about the yoke and lever pivots. Even allowing either sign of in-plane tangential reaction up to half the normal force at the same stud and toe contacts, the required stem tension remains positive at 0.64539–0.94053 per unit horn load.
+
+The deformed yoke return clears its follower by 0.00325. The upper setting stud clears the jumper by 0.00875. Both carry zero pressure in this rigid seating. If the return spring pressed on the follower along the nearest normal, each unit of spring force would increase the required stem tension by about 0.376.
+
+Friction at the lever flank could resist backdrive. For a unit normal force the moment arm is 0.86447, with 3.15486 in the opposing tangential direction. At a tangential force ratio of 0.27401 the reaction passes through the lever pivot in plan and the yoke still has 3.59921 of effective arm. A static coefficient at least this large could sustain an existing load with no axial stem tension under these assumptions. During a pull the relative motion gives friction the opposite sign. The test cannot establish preload, actual friction, bearing capacity or the timing of release.
 
 ### Reproduction against #458
 
@@ -74,6 +100,8 @@ python "$e/stop_drive.py" --offset --tilt
 python "$e/stop_support.py" --reference-458 /tmp/458.glb
 python "$e/stop_support.py"
 python "$e/stop_support.py" --scan
+python "$e/stop_lifted.py"
+python "$e/stop_feed.py"
 ```
 
 ## Earlier measurements through #458

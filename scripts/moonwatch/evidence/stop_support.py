@@ -38,7 +38,7 @@ def contacts(bodies, pairs, center):
     return data[:, 0], data[:, 1:4], data[:, 4:]
 
 
-def project(bodies, pairs, pivot, center, angle, azimuth, deep=False):
+def project(bodies, pairs, pivot, center, angle, azimuth, deep=False, seed=None):
     """Seat five surfaces while fixing the azimuth of the journal shift."""
     az = np.radians(azimuth)
     # Unknowns are radial shift, lift, lean X, lean Y, and yaw from the
@@ -49,6 +49,8 @@ def project(bodies, pairs, pivot, center, angle, azimuth, deep=False):
         # Seed inside the upper and lower bore, with the arm clear
         # of the balance. Do not carry over the short post's tilt.
         q = np.array([0.00022, 0.0003, 0, 0, -0.00005]) @ directions
+    if seed is not None:
+        q = np.asarray(seed) @ directions
     # Both angular components of the lean refer to the fixed frame.
 
     def rotation(v):
@@ -64,6 +66,11 @@ def project(bodies, pairs, pivot, center, angle, azimuth, deep=False):
             bodies[name].setRotation(matrix)
             bodies[name].setTranslation(shift)
 
+    return iterate(bodies, pairs, center, rotation, place, q, directions)
+
+
+def iterate(bodies, pairs, center, rotation, place, q, directions):
+    """Find one contact per free coordinate, approaching from outside."""
     place(q)
     # Use the free side of each face to estimate its normal.
     goal = 2e-7
@@ -108,7 +115,7 @@ def work(r, n, velocity, spin, cap, radius=0, slip=None):
     return (u * n).sum(axis=1) - cap * loss - margin
 
 
-def torque(r, n, axis, cap, drag=None):
+def torque(r, n, axis, cap, drag=None, *, strict=False):
     """Construct balanced loads at rest using inscribed friction polygons."""
     tangent = np.eye(3)[np.abs(n).argmin(axis=1)]
     tangent -= n * (n * tangent).sum(axis=1, keepdims=True)
@@ -130,15 +137,33 @@ def torque(r, n, axis, cap, drag=None):
     target[3] = np.cross(r[3] - axis, -f[3])[:, 2]
     torques = []
     for sign in (1, -1):
+        eq = np.c_[matrix, np.ones(len(matrix))].T
+        objective = sign * target.ravel()
+        extra = {}
+        if strict:
+            # Torque extrema may completely unload a support. Instead
+            # maximize the least of all normal loads and the requested
+            # signed torque divided by the contact radius. The added
+            # variable is determined by equilibrium, not a preload.
+            radius = np.linalg.norm((r[3] - axis)[:2])
+            groups = np.repeat(np.eye(len(r)), len(theta), axis=1)
+            bounds = np.vstack([-groups, objective / radius])
+            extra = {
+                "A_ub": np.c_[bounds, np.ones(len(bounds))],
+                "b_ub": np.zeros(len(bounds)),
+            }
+            eq = np.c_[eq, np.zeros(7)]
+            objective = np.r_[np.zeros(len(matrix)), -1.0]
         solution = linprog(
-            sign * target.ravel(),
-            A_eq=np.c_[matrix, np.ones(len(matrix))].T,
+            objective,
+            A_eq=eq,
             b_eq=[0, 0, 0, 0, 0, 0, 1],
             method="highs",
             options={"primal_feasibility_tolerance": 1e-9},
+            **extra,
         )
         assert solution.success
-        weights = solution.x.reshape(target.shape)
+        weights = solution.x[:len(matrix)].reshape(target.shape)
         assert weights.min() >= -1e-10 and abs(weights.sum() - 1) < 1e-8
         loads = (weights[:, :, None] * f).sum(axis=1)
         assert np.linalg.norm(loads.sum(axis=0)) < 1e-8
@@ -149,6 +174,10 @@ def torque(r, n, axis, cap, drag=None):
         if drag is not None:
             assert np.linalg.norm(loads[2] - normal[2] * (n[2] + drag)) < 1e-8
         torques.append(np.cross(r[3] - axis, -loads[3])[2])
+        if strict:
+            bound = solution.x[-1]
+            assert bound > 1e-8 and min(normal) >= bound - 1e-8
+            assert -sign * torques[-1] >= (bound - 1e-8) * radius
     assert torques[0] < 0 < torques[1]
     return torques
 
@@ -267,7 +296,7 @@ def seated_stop(scene, bodies, pivot, axis, angle):
     return samples
 
 
-def separation(r, n, cap, slip=None):
+def separation(r, n, cap, slip=None, *, drag=None):
     """Find a separating velocity and verify it on entire circular cones."""
     tangents = np.eye(3)[np.abs(n).argmin(axis=1)]
     tangents -= (tangents * n).sum(axis=1)[:, None] * n
@@ -281,12 +310,19 @@ def separation(r, n, cap, slip=None):
         # horn is confined to a segment even if drag is unknown.
         forces[2, ::2] = n[2]
         forces[2, 1::2] = n[2] + cap * slip
+    if drag is not None:
+        # A measured or trial sliding coefficient fixes the entire
+        # reaction direction. Only its nonnegative magnitude is free.
+        assert slip is None and abs(drag @ n[2]) < 1e-10
+        forces[2] = n[2] + drag
     A = np.concatenate([forces, np.cross(r[:, None], forces)], axis=2)
     result = linprog(np.zeros(6), A_ub=-A.reshape(-1, 6),
                      b_ub=-np.ones(A.shape[0] * A.shape[1]), bounds=(None, None))
     assert result.success
     v = result.x / np.linalg.norm(result.x)
     margins = work(r, n, v[:3], v[3:], cap, slip=slip)
+    if drag is not None:
+        margins[2] = (v[:3] + np.cross(v[3:], r[2])) @ (n[2] + drag)
     assert min(margins) > 0
     return min(margins)
 
@@ -341,7 +377,7 @@ def supported(bodies, pivot, axis, angle, scan=False):
     return rows
 
 
-def check(reference=None, scan=False):
+def inputs(reference=None):
     scene = trimesh.load_scene(reference or MODEL, process=False)
     script = Path("scripts/moonwatch/evidence/selector_reversals.mjs")
     cmd = ["node", script, "--roll"]
@@ -372,6 +408,11 @@ def check(reference=None, scan=False):
         }
         for group, parts in meshes.items()
     }
+    return scene, models, centers, poses
+
+
+def check(reference=None, scan=False):
+    scene, models, centers, poses = inputs(reference)
     if scan:
         result = np.array(loaded(scene, models, centers, poses[0], scan=True))
         print("Seated directions out of 72, minimum margins", len(result), result.min(axis=0))
@@ -395,7 +436,7 @@ def check(reference=None, scan=False):
     print(samples.max(axis=(0, 1)))
 
 
-def loaded(scene, models, centers, p, scan=False):
+def loaded_bodies(models, centers, p):
     bodies = {}
     for group, parts in models.items():
         xyz = centers[group].copy()
@@ -437,6 +478,11 @@ def loaded(scene, models, centers, p, scan=False):
         bodies[name].setTranslation(np.r_[x, start[1:]])
     assert abs(x + 8.288811) < 1e-6
     assert gap(bodies["slider"], bodies["settingGear"]) > 0
+    return bodies
+
+
+def loaded(scene, models, centers, p, scan=False):
+    bodies = loaded_bodies(models, centers, p)
     if "upper" in bodies:
         return supported(bodies, centers["balanceStop"], centers["balance"],
                          p["rotation"]["balanceStop"], scan)
