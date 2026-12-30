@@ -322,3 +322,38 @@ These are sampled rigid contacts and force thresholds. No web holding torque, fr
 ```sh
 python scripts/moonwatch/evidence/pickup_pause.py
 ```
+
+## Can the coupling spring provide that force?
+
+[Inspect both fixings and unload a clamped blade](evidence/clutch_release.py). Playback rocks all of 025 about the screw to keep the rounded toe against the carrier heel with 0.007 mm drawing clearance. The center of the other eye moves **0.03588 mm**. The nearest fixing is still 0.016 mm away at either endpoint. The posts have room for that motion. Their clearances do not supply any spring torque.
+
+Consider a fixed foot with the existing open profile loaded by a frictionless force through the toe. Take the two edges of the exported cap to the start of the flared end and pair their interpolated points approximately normal to the centerline. Assign an unknown load divided by modulus and gauge. At each section compute the bending moment from the arm to the toe, divide by the cube of the local width and integrate to undo the loaded curvature. Retain chord lengths and a rigid end. This constructs a family of free shapes with the same open position. Sample 201 loads to a trial edge strain of 2%, then minimize the remaining gap within the best neighboring sample interval.
+
+The free toe still misses the closed heel. Across three starts for the flexible span and three discretizations the closest gaps are **0.07176–0.10283 mm** at the drawing clearance. Seating without the drawing gap gives 0.07383–0.10457 mm. The search uses an in-plane linear moment law and the current contact normal at the open stop. The free endpoint alone cannot exclude contact of a different loaded state or establish material limits. A free profile registered to both holes, the clamped position, and the toe path relative to the heel through a push would test which contact and bending mode are appropriate. The viewer retains its prescribed rotation.
+
+```sh
+python scripts/moonwatch/evidence/clutch_release.py
+```
+
+### Which space can the yielding carrier actually enter?
+
+[Repeat the tooth-tip trial on nine starting beats](evidence/pickup_nine.py). Use the web at rest at either passive reset limit, at zero or at a common intermediate offset. Start the fourth at 0 through 8 degrees. The table reports a sampled route through the teeth in each case. Each number is the final space minus the displayed space in 2.25° pitches.
+
+| Initial web lead |   0 |   1 |   2 |   3 |   4 |   5 |   6 |   7 |   8 | Loaded hand at one drive turn, relative to 360° |
+| ---------------- | --: | --: | --: | --: | --: | --: | --: | --: | --: | ----------------------------------------------: |
+| Trailing wall    |  −1 |  −1 |  −1 |  −1 |  −1 |  −1 |   0 |  −1 |   0 |                              −5.214° to −3.214° |
+| Zero             |   0 |   0 |   0 |   0 |  +1 |   0 |  +1 |   0 |  +1 |                              −2.714° to −0.714° |
+| Leading wall     |  +1 |  +1 |  +2 |  +1 |  +2 |  +1 |  +2 |  +1 |  +2 |                              −0.214° to +1.786° |
+| Trial +1.45°     |  +1 |  +1 |  +1 |  +1 |  +1 |  +1 |  +1 |  +1 |  +1 |                              −1.214° to +0.787° |
+
+The two passive reset directions produce different captures. On beat 4 at the trailing wall, the tip contact persists through **1.09484° of fourth travel**, into the second pulse. For the intermediate start on beat 8, two neighboring coupling tips bear simultaneously at the switch. Entering one further space on all nine starts is a possibility if that intermediate position can be established. The 1.45° offset was found by looking for a successful entry. Neither passive reset produces it.
+
+Use a common trial friction coefficient of 0.10 on the coupling-to-web contact. On the crest, contact slides toward increasing edge coordinate. At a short unlock recoil, allow the fourth to separate temporarily from the coupling. The coupling can remain stationary if static friction brings the web reaction through its center. The test checks the required friction component and room to separate at each such reversal. With this assumption the delayed entries can continue forward on the same driven flank. On the ordinary driving flanks test both signs of sliding friction.
+
+The torque comparison assumes an ideal fourth contact and pivot. Divide the web torque by the tangential closing force at the coupling center. Along a loaded fourth flank this uses the local change of coupling angle with carrier position at fixed input. At constant carrier force the largest absolute ratio at the tips is 0.31606 model mm. The smallest positive ratio on a driving flank is 1.99856. A resistance between those two levels could hold the web through the tip contacts yet permit a driving flank to turn it. The holding force, friction, timing of free entry and settling after impact remain unmeasured. The hand endpoints also grant a fully loaded shaft at the lap. These samples establish neither a unique path nor an automatic choice of initial web angle.
+
+[Check the reset directions](evidence/pickup_nine.py) on the actual hammer stroke. Stop at 5 and 355 beats after six complete revolutions, lift the brake and sample 401 reset positions. The sweep moves monotonically toward zero by 5°. This exceeds the total play between the two exported web walls, 4.83965°. Keep the web still whenever the staff is clear and move it only when the staff pushes a wall. At each step the operation is monotone in the initial web position. Starting at both extreme positions thus brackets all starts. From −5° both finish at −2.41982° relative to the staff. From +5° both finish at +2.41983°. Pressure between web and staff or inertia could carry the web sooner or farther. This test uses the sweep angle as input and does not establish reset force.
+
+```sh
+python scripts/moonwatch/evidence/pickup_nine.py
+```
