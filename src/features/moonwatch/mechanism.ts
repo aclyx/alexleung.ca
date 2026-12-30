@@ -2798,12 +2798,11 @@ export function inspectBeat(
       target === "Lock" || target === "Unlock" || target === "Center" ? 1 : 2;
   clock.paused = false;
   clock.draining = false;
-  advance(
+  advanceBy(
     clock,
-    now + ((next - clock.releases) * 1000) / (clock.speed * beatsPerSecond)
+    Math.max(0, next - clock.releases) / (clock.speed * beatsPerSecond)
   );
   clock.paused = true;
-  clock.last = now;
 }
 export function indexingMinute(clock: Clock) {
   if (!transmitting(clock)) return false;
@@ -2848,12 +2847,11 @@ export function inspectMinute(
   const travel = step.minute * beatsPerLap - (step.finish ? 0 : 1);
   const target = releaseAtTravel(shaftTravel(clock) - clock.recorded + travel);
   clock.paused = false;
-  advance(
+  advanceBy(
     clock,
-    now + ((target - clock.releases) * 1000) / (clock.speed * beatsPerSecond)
+    Math.max(0, target - clock.releases) / (clock.speed * beatsPerSecond)
   );
   clock.paused = true;
-  clock.last = now;
 }
 function drumAngle(releases: number) {
   return (-tau * releases) / releasesPerTurn;
@@ -3155,6 +3153,12 @@ function untilFree(clock: Clock, action: "toggle" | "reset") {
 export function advance(clock: Clock, now: number) {
   const delta = Math.max(0, now - clock.last) / 1000;
   clock.last = now;
+  advanceBy(clock, delta);
+}
+// Inspection has a known duration. Adding it to an old display timestamp
+// and subtracting again can round away the last part of an impulse at
+// high speed, leaving the next inspection stuck just short of the crest.
+function advanceBy(clock: Clock, delta: number) {
   const next = clock.pending;
   if (next) {
     // Split a long display frame at the release, so the train, reserve

@@ -151,6 +151,16 @@ Carry the rounding remainder of each addition into the next running interval. Th
 node scripts/moonwatch/evidence/pickup_stops.mjs
 ```
 
+## Inspecting the crest after a long session
+
+At 900× the remaining fraction of an impulse may be too short to add accurately to the browser timestamp. Start after 24 hours at impulse phase 0.962, select 900× one second later, then inspect the next minute. The first press used to stop at 358.999999793 beats. Further presses tried to reach the same crest and never offered “Finish the step”.
+
+Advance both inspection controls by the computed duration, retaining the current display timestamp. The normal clutch, queued presses, reserve and release calculations still run. The [inspection replay](evidence/inspection.mjs) compares 200 engagement phases at seven session ages and all five speeds. Of 7,000 first presses, 570 missed the halfway indication. Of the second presses, 388 failed to finish the step. Both counts fall to zero with the original thresholds. The largest remaining error at the crest is below 0.00000000005 pitch.
+
+```sh
+node scripts/moonwatch/evidence/inspection.mjs
+```
+
 ## Playback and contact checks
 
 - [Frame cadence](evidence/pickup_cadence.mjs) covers all five playback rates, nine start beats and 49 fractional entries. Compare the four rotating members at 131 times spanning the next minute change. The worst difference between single and subdivided frames is below 0.000000000002 rad. Check the complete turns at laps 1, 2, 30, 719 and 720 from actual engagement.

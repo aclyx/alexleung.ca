@@ -2127,6 +2127,37 @@ it("keeps the jumper on the same side of the crest across display cadences", () 
   }
 });
 
+it("seeks the crest and finishes the minute at high speed after a long session", () => {
+  const c = initialClock();
+  const day = 24 * 3600000;
+  advance(c, day);
+  const press = day + 0.962 * (1000 / 6) - toothEntry * clutchDuration * 1000;
+  push(c, "toggle", press);
+  const now = press + 1000;
+  advance(c, now);
+  c.speed = 900;
+  inspectMinute(c, now, 1);
+  expect(minuteInspection(c)).toMatchObject({ halfway: true, finish: true });
+  expect(c.recorded).toBeCloseTo(359, 8);
+  expect(c.last).toBe(now);
+  inspectMinute(c, now, 1);
+  expect(c.recorded).toBeCloseTo(360, 8);
+  expect(angles(c).counter).toBeCloseTo(tau / 30, 9);
+  expect(c.last).toBe(now);
+  expect(c.paused).toBe(true);
+});
+
+it("seeks a partial beat at high speed without advancing the display timestamp", () => {
+  const c = initialClock();
+  const day = 24 * 3600000;
+  advance(c, day);
+  c.speed = 900;
+  inspectBeat(c, "Direct", day);
+  expect(escapementPhase(c).travel).toBeCloseTo(0.5, 8);
+  expect(c.last).toBe(day);
+  expect(c.paused).toBe(true);
+});
+
 it("preserves a partial impulse across Stop, resume and both minute inspections", () => {
   const c = initialClock();
   push(c, "toggle", 0);
