@@ -3589,6 +3589,28 @@ function advanceMovement(clock: Clock, delta: number) {
   }
   advanceStroke(clock, delta);
 }
+function loadedAtDetent(clock: Clock) {
+  return stopLoaded(1, selectorPosition(1, clock.selector));
+}
+
+// The button selects a destination immediately. The train is held only
+// after take-up and releases on reversal, even before the horn moves.
+export function crownStage(clock: Clock) {
+  const shifting = clock.lift !== Number(clock.setting);
+  const phase = clock.setting
+    ? shifting
+      ? "Pulling"
+      : "Setting"
+    : shifting
+      ? "Returning"
+      : "Winding";
+  return {
+    phase,
+    shifting,
+    held: phase === "Setting" && loadedAtDetent(clock),
+  };
+}
+
 function advanceStroke(clock: Clock, delta: number) {
   const travelTime = clock.setting
     ? Math.min(delta, (1 - clock.lift) * 0.32)
@@ -3596,8 +3618,7 @@ function advanceStroke(clock: Clock, delta: number) {
   // The fold is fitted to first reach the rim at the outer detent.
   // With no assumed preload, withdrawing the stem releases the thrust
   // immediately. The opposite flank takes up the slack later.
-  const loaded =
-    delta > travelTime && stopLoaded(1, selectorPosition(1, clock.selector));
+  const loaded = delta > travelTime && loadedAtDetent(clock);
   const runningTime = loaded ? travelTime : delta;
   // Queue a turn during insertion until the winding dogs are seated.
   const seating = Math.min(runningTime, clock.lift * 0.32);

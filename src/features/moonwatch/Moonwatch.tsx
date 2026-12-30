@@ -41,6 +41,7 @@ import {
   buttonTravel,
   calibre,
   clutchState,
+  crownStage,
   diagramFace,
   dialReading,
   dialScale,
@@ -1133,7 +1134,7 @@ function CannonFit({ clock }: { clock: Clock }) {
   const delta = degrees(cannon - center) - clock.settingOrigin * 6;
   const change = (value: number) =>
     (value > 0.05 ? "+" : "") + Number(value.toFixed(1)) + "°";
-  const shifting = clock.lift !== Number(clock.setting);
+  const { shifting } = crownStage(clock);
   const sliding =
     clock.setting && !shifting && clock.offset !== clock.offsetTarget;
   const status = shifting
@@ -1758,6 +1759,10 @@ export function Moonwatch() {
   const driving = transmitting(display);
   const minuteStep = view.hand === "minutes" ? minuteInspection(display) : null;
   const crownMode = mode === "Crown" || explorerCrown;
+  const crown = crownStage(display);
+  const shiftText = display.setting
+    ? "The stem is moving out. The yoke shifts the sliding pinion toward the setting wheel. The model stops the train only at full pull."
+    : "The model releases the balance as soon as the inward stroke starts. The stem takes up the slack before the lever swings back.";
   const layers = spread ? explosion(view).layers : [];
   const layerIndex = layers.findIndex((a) => a.name === view.spaceAround);
   const handSetting = mode === "Crown" && !dial && section === "motion";
@@ -1801,9 +1806,7 @@ export function Moonwatch() {
                 ? "Dial layers"
                 : "Reverse panda"
               : crownMode
-                ? display.setting
-                  ? "Setting"
-                  : "Winding"
+                ? crown.phase
                 : spread
                   ? "Exploded"
                   : goingTrain
@@ -2303,16 +2306,12 @@ export function Moonwatch() {
                         ? "Cam · run"
                         : "Cam · stop"
                       : cover
-                        ? display.lift === 1
-                          ? "Setting"
-                          : display.lift === 0
-                            ? "Winding"
-                            : "Shifting"
+                        ? crown.phase
                         : handSetting
-                          ? display.lift === 1
+                          ? crown.held
                             ? "Train held"
                             : "Friction drive"
-                          : display.lift === 1
+                          : crown.held
                             ? "Rim held"
                             : "Rim free"}
                 </span>
@@ -2516,7 +2515,7 @@ export function Moonwatch() {
               {estimatedTravel && !large && <span>Estimated travel</span>}
               {display.setting && (
                 <span className={s.status}>
-                  {display.lift === 1 ? "Balance stopped" : "Stopping balance"}
+                  {crown.held ? "Balance stopped" : "Stopping balance"}
                 </span>
               )}
             </div>
@@ -2654,7 +2653,11 @@ export function Moonwatch() {
                   className={s.status}
                   data-live={!display.setting && !display.paused}
                 >
-                  {display.setting ? "Crown out" : "Crown in"}
+                  {crown.shifting
+                    ? crown.phase
+                    : display.setting
+                      ? "Crown out"
+                      : "Crown in"}
                 </span>
               </div>
               <div className={s.time} aria-label="Watch time">
@@ -2679,7 +2682,7 @@ export function Moonwatch() {
               </button>
               <p>
                 {cover === "seated"
-                  ? "Pull the crown out or push it in. The gold pin lifts the turquoise finger as it crosses the ridge. The finger settles behind the pin and holds the crown in place."
+                  ? "Pull the crown out or push it in. The gold pin lifts the turquoise finger as it crosses the ridge. Watch the finger settle behind the pin. How firmly it holds the pin depends on the spring tension."
                   : "Follow the gold lever from the groove in the stem to the turquoise yoke. The yoke shifts the sliding pinion between winding and setting. The two setting wheels turn around fixed posts."}
               </p>
               <p>
@@ -2690,9 +2693,13 @@ export function Moonwatch() {
           )}
           {crownMode && !spread && !dial && !cover && !mainspring && (
             <p className={s.stepText}>
-              {display.setting
-                ? "The yoke slides the pinion away from the winding pinion and into the setting wheel. A stop touches the balance rim. The going train stays meshed while the cannon pinion slips on the stationary center arbor."
-                : "The sliding pinion engages the winding pinion. The crown wheel turns the ratchet and winds the arbor. The stop is clear of the balance rim."}
+              {crown.shifting
+                ? crown.phase === "Pulling"
+                  ? "Shifting toward the setting wheel."
+                  : "Shifting toward the winding pinion."
+                : display.setting
+                  ? "The sliding pinion engages the setting wheel. The model holds the balance at full pull. The going train stays meshed while the cannon pinion slips on the stationary center arbor."
+                  : "The sliding pinion engages the winding pinion. The crown wheel turns the ratchet and winds the arbor. The stop is clear of the balance rim."}
             </p>
           )}
           {crownMode &&
@@ -3056,7 +3063,7 @@ export function Moonwatch() {
                           ? "The central wheel hides the finger from the back. Look underneath to see how the model places it."
                           : runner === "lifted"
                             ? "The model slides the finger inward on reset. The photos do not show what keeps it extended during a minute step."
-                            : "The turquoise finger turns with the shaft. Its tip advances the transfer wheel one tooth per lap. The hidden joint is an estimate."}
+                            : "The turquoise finger turns with the shaft. The model advances the transfer wheel one tooth per lap. A small gap remains between the tip and the tooth during the step."}
                       </p>
                       <p className={s.footnote}>
                         In the model the silver fork limits play along the
@@ -3202,9 +3209,11 @@ export function Moonwatch() {
                         : handSetting
                           ? "Inside the motion works"
                           : crownMode
-                            ? display.setting
-                              ? "Set the hands"
-                              : "Wind the watch"
+                            ? crown.shifting
+                              ? "Shifting the crown"
+                              : display.setting
+                                ? "Set the hands"
+                                : "Wind the watch"
                             : dial && mode === "Explore"
                               ? "Two dial plates"
                               : operating
@@ -3238,41 +3247,43 @@ export function Moonwatch() {
                     ? view.angle === "Crown side"
                       ? "The Ω stands proud of the polished crown face. Drag the watch slightly sideways to catch the light on the beveled edge."
                       : "The polished bevel twists into the brushed face of each lug. The flanks are brushed along the length of the case. Turn the front crystal off to see how far the dome rises above the bezel."
-                    : cover
-                      ? display.setting
-                        ? "The pin is in the setting notch. The balance stop holds the gear train still while the crown turns the hands through the cannon pinion."
-                        : "The pin is in the winding notch. The sliding pinion drives the winding pinion, which turns the crown wheel and ratchet."
-                      : hacking
+                    : crownMode && crown.shifting
+                      ? shiftText
+                      : cover
                         ? display.setting
-                          ? "At full pull the bent end of the stop lever reaches the balance rim. The model holds the train still with a small display gap. Push the crown in to release the balance."
-                          : "Pull the crown and watch the stop lever pivot toward the balance rim. In the model, the sliding pinion moves its short horn. Stopping the chronograph alone leaves the balance running."
-                        : handSetting
+                          ? "The pin is in the setting notch. The balance stop holds the gear train still while the crown turns the hands through the cannon pinion."
+                          : "The pin is in the winding notch. The sliding pinion drives the winding pinion, which turns the crown wheel and ratchet."
+                        : hacking
                           ? display.setting
-                            ? "The setting wheels turn the minute wheel. Its teeth turn the cannon pinion and minute hand. Its smaller pinion turns the hour wheel. The hour hand moves one twelfth as far."
-                            : "The center arbor drives the cannon pinion and minute hand. The minute wheel reduces that motion for the hour hand. Pull the crown to see the setting wheels take over."
-                          : crownMode
+                            ? "At full pull the bent end of the stop lever sits just short of the balance rim. The model assumes pressure across that small gap. Push the crown in to release the balance."
+                            : "Pull the crown and watch the stop lever pivot toward the balance rim. In the model, the sliding pinion moves its short horn. Stopping the chronograph alone leaves the balance running."
+                          : handSetting
                             ? display.setting
-                              ? "The setting lever moves the yoke, which slides the pinion from winding to setting. The stop lever holds the balance. Turn the crown to move both hands through the minute wheel while the small seconds hand stays still."
-                              : `The stem drives the crown wheel and the ratchet on the barrel arbor. Each full turn adds ${minutesPerWind} simulated minutes. On release, the click holds the last complete tooth. The reserve can settle just below 50 hours.`
-                            : dial && mode === "Explore"
-                              ? "Tilt the dial to see the raised metal Ω above the printed lettering. The black plate has three openings. The white plate below carries the scales for small seconds, elapsed minutes and elapsed hours."
-                              : operating
-                                ? display.pusher === "lower"
-                                  ? display.hammer > 0
-                                    ? "The brake lifts. The rear hammer drops onto the seconds and minute hearts. The hour hammer follows under the dial."
-                                    : "Press Reset again to move the bolt and the hour hammer. The rear hammer holds both hearts at zero until you press Start. Choose Reset cams for a slower look."
-                                  : transition
-                                    ? transition.text
-                                    : display.status === "Stopped"
-                                      ? "The upper pusher opened the clutch and applied the brake. Press Reset to see the pusher release the hammer and return the hands to zero."
-                                      : display.status === "Running"
-                                        ? "The lower cam turned away and the spring brought the coupling wheel into mesh. Press Stop to withdraw it and apply the brake."
-                                        : "The upper pusher slides the lever on the left. Its pawl turns the cam, which lifts the hammer off both hearts. The footage hides the exact contact between the pawl and cam."
-                                : mode === "Explore"
-                                  ? cutaway.text
-                                  : transition
-                                    ? "The arm swings about the split pivot beside the balance."
-                                    : chronoText[display.status]}
+                              ? "The setting wheels turn the minute wheel. Its teeth turn the cannon pinion and minute hand. Its smaller pinion turns the hour wheel. The hour hand moves one twelfth as far."
+                              : "The center arbor drives the cannon pinion and minute hand. The minute wheel reduces that motion for the hour hand. Pull the crown to see the setting wheels take over."
+                            : crownMode
+                              ? display.setting
+                                ? "The setting lever moves the yoke, which slides the pinion from winding to setting. The model holds the balance at full pull. Turn the crown to move both hands through the minute wheel while the small seconds hand stays still."
+                                : `The stem drives the crown wheel and the ratchet on the barrel arbor. Each full turn adds ${minutesPerWind} simulated minutes. On release, the click holds the last complete tooth. The reserve can settle just below 50 hours.`
+                              : dial && mode === "Explore"
+                                ? "Tilt the dial to see the raised metal Ω above the printed lettering. The black plate has three openings. The white plate below carries the scales for small seconds, elapsed minutes and elapsed hours."
+                                : operating
+                                  ? display.pusher === "lower"
+                                    ? display.hammer > 0
+                                      ? "The brake lifts. The rear hammer drops onto the seconds and minute hearts. The hour hammer follows under the dial."
+                                      : "Press Reset again to move the bolt and the hour hammer. The rear hammer holds both hearts at zero until you press Start. Choose Reset cams for a slower look."
+                                    : transition
+                                      ? transition.text
+                                      : display.status === "Stopped"
+                                        ? "The upper pusher opened the clutch and applied the brake. Press Reset to see the pusher release the hammer and return the hands to zero."
+                                        : display.status === "Running"
+                                          ? "The lower cam turned away and the spring brought the coupling wheel into mesh. Press Stop to withdraw it and apply the brake."
+                                          : "The upper pusher slides the lever on the left. Its pawl turns the cam, which lifts the hammer off both hearts. The footage hides the exact contact between the pawl and cam."
+                                  : mode === "Explore"
+                                    ? cutaway.text
+                                    : transition
+                                      ? "The arm swings about the split pivot beside the balance."
+                                      : chronoText[display.status]}
               </p>
               {operating && (
                 <p className={s.footnote}>

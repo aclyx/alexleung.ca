@@ -26,6 +26,7 @@ import {
   contactRadius,
   couplingCenter,
   couplingRadius,
+  crownStage,
   diagramFace,
   dialReading,
   dogFace,
@@ -2681,6 +2682,41 @@ it("keeps both rider centrelines on the groove in the manufacturing fixture", ()
       10
     );
   }
+});
+
+it("reports the stroke and the loaded detent separately from the crown command", () => {
+  const c = initialClock();
+  const check = (phase: string, held: boolean) => {
+    expect(crownStage(c)).toEqual({
+      phase,
+      held,
+      shifting: phase === "Pulling" || phase === "Returning",
+    });
+  };
+  check("Winding", false);
+  selectCrown(c, true, 0);
+  check("Pulling", false);
+  advance(c, 160);
+  selectCrown(c, false, 160);
+  check("Returning", false);
+  advance(c, 240);
+  selectCrown(c, true, 240);
+  advance(c, 479);
+  check("Pulling", false);
+  advance(c, 481);
+  check("Setting", true);
+  const horn = pose(c).rotation.balanceStop;
+  selectCrown(c, false, 481);
+  check("Returning", false);
+  advance(c, 486);
+  expect(pose(c).rotation.balanceStop).toBe(horn);
+  selectCrown(c, true, 486);
+  check("Pulling", false);
+  advance(c, 495);
+  check("Setting", true);
+  selectCrown(c, false, 495);
+  advance(c, 816);
+  check("Winding", false);
 });
 
 it("requires active thrust, even when a reversal leaves the horn at the rim", () => {

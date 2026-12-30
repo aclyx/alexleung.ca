@@ -433,6 +433,39 @@ test("operates the Moonwatch chronograph and traces its reset", async ({
   expect(errors).toEqual([]);
 });
 
+test("reports the moving stem before either crown detent", async ({ page }) => {
+  await page.clock.install({ time: Date.now() });
+  const viewer = await openWatch(page, "?view=page&detail=crown");
+  if (!viewer) return;
+  const { button, errors } = viewer;
+  await button("Setting spring").click();
+  const seated = page.getByText(/pin is in the setting notch/);
+  const winding = page.getByText(/pin is in the winding notch/);
+  await expect(winding).toBeVisible();
+  const now = await page.evaluate(() => Date.now());
+  await page.clock.pauseAt(now + 500);
+  // Deliver the command synchronously so the only simulated frames
+  // between clicks are the ones scheduled by this test.
+  const press = (name: string) => button(name).dispatchEvent("click");
+  await press("Pull crown to set time");
+  await page.clock.fastForward(160);
+  await expect(page.getByText(/stem is moving out/)).toBeVisible();
+  await expect(seated).toHaveCount(0);
+  await page.clock.fastForward(240);
+  await expect(seated).toBeVisible();
+  await press("Push crown in");
+  await page.clock.fastForward(96);
+  await expect(page.getByText(/inward stroke/)).toBeVisible();
+  await expect(winding).toHaveCount(0);
+  await press("Pull crown to set time");
+  await page.clock.fastForward(70);
+  await expect(page.getByText(/stem is moving out/)).toBeVisible();
+  await expect(seated).toHaveCount(0);
+  await page.clock.fastForward(200);
+  await expect(seated).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 // The estimated winding mesh adds 107.5 minutes to the *current* reserve. The chronograph test
 // spends a variable amount of it while running, especially on software WebGL.
 test("winds and sets the Moonwatch from a known initial reserve", async ({
