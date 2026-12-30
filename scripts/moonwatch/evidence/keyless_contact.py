@@ -385,6 +385,19 @@ def check(path, old_toe, rigid_return=False):
     reach = (contour - fold[:2]) @ across
     assert np.allclose([reach.min(), reach.max()], [-0.123, 0.477], atol=1e-5)
     print("stop tongue width and leading edge", np.ptp(reach), reach.max())
+    # Follow the radial stock through all intermediate rings of the
+    # bend. Only the transverse width may grow as the blank turns up.
+    q = tip.vertices - fold
+    forward = q[:, :2] @ normal
+    radial = np.hypot(forward, 0.67 - q[:, 2])
+    side = q[:, :2] @ across
+    angle = np.arctan2(forward, 0.67 - q[:, 2]) / (np.pi / 2)
+    stations = np.unique(np.round(angle[(angle > 0.01) & (angle < 0.99)], 5))
+    assert len(stations) >= 23
+    for t in stations:
+        ring = np.abs(angle - t) < 1e-5
+        assert abs(np.ptp(radial[ring]) - 0.110) < 1e-5
+        assert abs(np.ptp(side[ring]) - (0.454 + 0.146 * t)) < 1e-5
     obj = {key: value for key, (_, value) in parts.items()}
     ranges = defaultdict(list)
     phases = defaultdict(list)
