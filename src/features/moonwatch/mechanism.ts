@@ -1216,6 +1216,17 @@ export const stopHorn: Point = [
 export const stopHalfThickness = 0.055;
 export const stopFace = Math.acos(0.738119);
 export const settingPivot: Point = [-12.43, 2.12];
+// Both sets of dogs project this far across the joint. The pin and
+// slot dimensions below also set the lost motion before the slide.
+export const selectorFit = {
+  dogReach: 0.047,
+  dogLength: 0.113,
+  stemHalf: 0.2,
+  leverStud: 0.192,
+  followerGap: 0.009,
+  grooveHalf: 0.182,
+  toe: 0.174,
+};
 // Register the exposed yoke and its spring to the two setting wheels.
 // The stem release plunger in the detached rear bridge is separate.
 export const yokePivot: Point = [-9.73, 6.19];
@@ -2888,7 +2899,27 @@ export function fullyWound(clock: Clock) {
   );
 }
 
+// Split at departure from the outgoing side so a long display frame
+// chooses the same gap as a short one. The setting wheel may have moved
+// by more than half a pitch since the user first touched the crown.
 function advanceMovement(clock: Clock, delta: number) {
+  const edge = clock.setting ? leaveWind : leaveSetting;
+  const until = (clock.setting ? edge - clock.lift : clock.lift - edge) * 0.32;
+  if (until >= 0 && until < delta) {
+    if (until > 0) advanceStroke(clock, until);
+    const winding = windingTrain(clock.turns).pinion;
+    const setting = settingTurn(angles(clock).cannon);
+    if (clock.setting)
+      clock.settingSeat =
+        clock.windingSeat + Math.round((winding - setting) / stemPitch);
+    else
+      clock.windingSeat =
+        clock.settingSeat + Math.round((setting - winding) / stemPitch);
+    delta -= until;
+  }
+  advanceStroke(clock, delta);
+}
+function advanceStroke(clock: Clock, delta: number) {
   const runningTime = clock.setting
     ? Math.min(delta, (1 - clock.lift) * 0.32)
     : delta;
@@ -2975,8 +3006,31 @@ function approach(from: number, to: number, step: number) {
   return from + Math.max(-step, Math.min(to - from, step));
 }
 const stemPitch = tau / keyless.slidingLeaves;
-// In the neutral part of the slide neither set of teeth constrains the stem.
-const settingWeight = (lift: number) => ease(lift, 0.21, 0.45);
+// Allow take-up at the stem stud, lever flank and yoke toe, referred
+// to the slide. Use the apothems of the 20-sided pins for the greatest
+// local clearance. These lever ratios estimate axial lost motion. The
+// independent seated profile replay checks the actual gaps on reversal.
+const pinFactor = Math.cos(Math.PI / 20);
+const selectorPlay =
+  (selectorFit.stemHalf - selectorFit.leverStud * pinFactor) *
+    (keyless.selectorTravel / keyless.stemTravel) +
+  (selectorFit.followerGap + yokeReturn.stud * (1 - pinFactor)) *
+    (yokePivot[1] / -yokeReturn.follower[1]) +
+  (selectorFit.grooveHalf - selectorFit.toe * pinFactor);
+// The dogs must part before phase changes. Finish before the two
+// addenda at the setting end can overlap, even on the return stroke.
+const windEdge = 2 * selectorFit.dogReach + selectorPlay;
+const settingEdge =
+  keyless.selectorTravel -
+  (2 * addendum * keyless.settingPair.wheel) / keyless.settingPair.teeth -
+  selectorPlay;
+const settingWeight = (lift: number) =>
+  ease(lift * keyless.selectorTravel, windEdge, settingEdge);
+// Undo the selector's cubic easing to obtain elapsed stroke fractions.
+const strokeAt = (travel: number) =>
+  0.5 - Math.sin(Math.asin(1 - (2 * travel) / keyless.selectorTravel) / 3);
+const leaveWind = strokeAt(windEdge);
+const leaveSetting = strokeAt(settingEdge);
 const settingTurn = (cannon: number) =>
   (cannon * motionWorks[0].leaves) / keyless.slidingLeaves;
 export function selectCrown(clock: Clock, setting: boolean, now: number) {
@@ -2986,21 +3040,9 @@ export function selectCrown(clock: Clock, setting: boolean, now: number) {
   // Reversing a partly completed setting turn must leave the hands
   // exactly where the friction joint reached, without a final jump.
   clock.offsetTarget = clock.offset;
-  // Only choose a new gap while that side contributes nothing to the
-  // stem angle. A reversal partway through the shift retraces the same
-  // teeth even if the running train has crossed a half-pitch boundary.
-  const weight = settingWeight(ease(clock.lift, 0, 1));
-  const winding = windingTrain(clock.turns).pinion;
-  const settingAngle = settingTurn(angles(clock).cannon);
-  if (setting) {
-    clock.settingOrigin = clock.offset;
-    if (weight === 0)
-      clock.settingSeat =
-        clock.windingSeat + Math.round((winding - settingAngle) / stemPitch);
-  } else if (weight === 1) {
-    clock.windingSeat =
-      clock.settingSeat + Math.round((settingAngle - winding) / stemPitch);
-  }
+  // A partial reversal retraces the same gap until a side is
+  // fully selected again. Only advanceMovement chooses a new gap.
+  if (setting) clock.settingOrigin = clock.offset;
   clock.draining = false;
   clock.setting = setting;
 }
