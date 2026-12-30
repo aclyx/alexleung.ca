@@ -97,7 +97,7 @@ def work(r, n, velocity, spin, cap, radius=0, slip=None):
     return (u * n).sum(axis=1) - cap * loss - margin
 
 
-def torque(r, n, axis, cap):
+def torque(r, n, axis, cap, drag=None):
     """Construct balanced loads at rest using inscribed friction polygons."""
     tangent = np.eye(3)[np.abs(n).argmin(axis=1)]
     tangent -= n * (n * tangent).sum(axis=1, keepdims=True)
@@ -107,6 +107,11 @@ def torque(r, n, axis, cap):
     f = n[:, None] + cap * (
         tangent[:, None] * np.cos(theta) + side[:, None] * np.sin(theta)
     )
+    # In the sliding trial every generator at the horn has the same
+    # direction. Only its nonnegative normal force is unknown.
+    if drag is not None:
+        assert abs(n[2] @ drag) < 1e-10 and np.linalg.norm(drag) <= cap
+        f[2] = n[2] + drag
     # Normalize the sum of all normal loads to one. Optimize torque on
     # the balance about its staff. Only the tip contacts the rim.
     matrix = np.concatenate([f, np.cross(r[:, None], f)], axis=2).reshape(-1, 6)
@@ -130,6 +135,8 @@ def torque(r, n, axis, cap):
         normal = np.sum(loads * n, axis=1)
         assert normal[2] > 0 and normal[3] > 0
         assert np.all(np.linalg.norm(np.cross(n, loads), axis=1) <= cap * normal + 1e-8)
+        if drag is not None:
+            assert np.linalg.norm(loads[2] - normal[2] * (n[2] + drag)) < 1e-8
         torques.append(np.cross(r[3] - axis, -loads[3])[2])
     assert torques[0] < 0 < torques[1]
     return torques
@@ -212,7 +219,7 @@ def seated_stop(scene, bodies, pivot, axis, angle):
         assert gap(bodies["horn"], bodies["plate"]) > 0
         # Explicit separating twists. No combination of nonzero forces
         # in these cones has zero total moment AND zero total force.
-        point = work(r, n, [-0.025, 0.273, 0.797], [1, 0.022, 0.242], 0.334)
+        point = work(r, n, [-0.0293, 0.2794, 0.825], [1, 0.0263, 0.2402], 0.334)
         patch = work(r, n, [0, 0.29, 0.65], [1, 0, 0.245], 0.29, radius=0.05)
         # A sliding shoulder can drag the horn along the tangent of its
         # relative velocity only. Test the negative-X spin at this phase.
@@ -220,9 +227,14 @@ def seated_stop(scene, bodies, pivot, axis, angle):
         slip = relative - n[2] * (relative @ n[2])
         slip /= np.linalg.norm(slip)
         assert slip[2] < -0.99
-        rolling = work(r, n, [-0.2, -0.027, 0.009], [1, -0.078, 0.088], 0.90, slip=slip)
+        rolling = work(
+            r, n, [-0.165, -0.0159, 0.0527], [1, -0.0765, 0.0926], 0.90, slip=slip
+        )
         assert min(point.min(), patch.min()) > 0 and rolling[2] > 0
         low, high = torque(r, n, axis - center, 0.34)
+        # Reverse the imposed slip. These are witnesses of feasibility,
+        # not an estimate of either coefficient on the actual movement.
+        reverse = torque(r, n, axis - center, 0.40, drag=-0.35 * slip)
         backoff = withdraw(bodies, slider)
         # Once the horn loses support, the same twist still separates
         # the four remaining cones even with the larger friction cap.
@@ -238,27 +250,44 @@ def seated_stop(scene, bodies, pivot, axis, angle):
                 low,
                 high,
                 backoff,
+                *reverse,
             ]
         )
-    print("Shift, lift, lean (deg), three work margins, torques and slider withdrawal")
-    print("Minimum and maximum across five shift directions")
-    print(np.min(samples, axis=0))
-    print(np.max(samples, axis=0))
+    return samples
 
 
 def check():
     scene = trimesh.load_scene(MODEL, process=False)
     script = Path("scripts/moonwatch/evidence/selector_reversals.mjs")
-    poses = json.loads(subprocess.check_output(["node", script, "--drive"]))
-    p = max(poses, key=lambda row: row["translation"]["slidingPinion"][0])
+    poses = json.loads(subprocess.check_output(["node", script, "--roll"]))
+    assert len(poses) == 16
     meshes = components(scene)
     for group in ("plate", "bridge", "balanceStop"):
         meshes.setdefault(group, {})[group] = trimesh.util.concatenate(
             list(pieces(scene, group))
         )
     centers = {g: scene.graph[g][0][:3, 3] for g in meshes}
+    models = {
+        group: {
+            name: shape(part.vertices - centers[group], part.faces)
+            for name, part in parts.items()
+        }
+        for group, parts in meshes.items()
+    }
+    samples = np.array([loaded(scene, models, centers, p) for p in poses])
+    assert samples.shape == (16, 5, 11)
+    print(
+        "Shift, lift, lean (deg), three work margins, torque bounds at rest,",
+        "slider withdrawal, positive-X torque bounds",
+    )
+    print("Min and max across five shift directions and sixteen roll phases")
+    print(samples.min(axis=(0, 1)))
+    print(samples.max(axis=(0, 1)))
+
+
+def loaded(scene, models, centers, p):
     bodies = {}
-    for group, parts in meshes.items():
+    for group, parts in models.items():
         xyz = centers[group].copy()
         if group in p["translation"]:
             xyz[:2] = p["translation"][group]
@@ -266,8 +295,7 @@ def check():
             rotation = Rotation.from_rotvec([p["axial"][group], 0, 0]).as_matrix()
         else:
             rotation = turn(p["rotation"].get(group, 0))
-        for name, part in parts.items():
-            model = shape(part.vertices - centers[group], part.faces)
+        for name, model in parts.items():
             bodies[name] = fcl.CollisionObject(model, fcl.Transform(rotation, xyz))
 
     # On the incoming pull, take the contacting side of the stud, then
@@ -295,12 +323,11 @@ def check():
         start[0] - 0.05,
         lambda value: bodies["setting"].setTranslation(np.r_[value, start[1:]]),
     )
-    for name in meshes["slidingPinion"]:
+    for name in models["slidingPinion"]:
         bodies[name].setTranslation(np.r_[x, start[1:]])
-    print("Slider at coupled full pull", x)
     assert abs(x + 8.288811) < 1e-6
     assert gap(bodies["slider"], bodies["settingGear"]) > 0
-    seated_stop(
+    return seated_stop(
         scene,
         bodies,
         centers["balanceStop"],
