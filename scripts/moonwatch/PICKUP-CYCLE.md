@@ -137,3 +137,27 @@ This distinguishes a clear single-step path from an automatic stop. The second h
 ```sh
 python scripts/moonwatch/evidence/counter_runout.py
 ```
+
+## What drive angle would carry the displayed counter through all 63 readings?
+
+[Work backward from the counter](evidence/pickup_upstream.py). Keep the tooth space selected at engagement. At each of nine starts and beats 353–359 seat the transfer against the counter, extend the collar to its outward stop and solve for first nose contact. Apply the 0.09516° collar and 2.41983° web take-up. Move the upstream gears at their nominal ratios to identify the corresponding space, then solve for both loaded flanks. Check the result in the other direction. Start from the solved fourth wheel angle alone and seat the coupling and web again. This also checks the raised finger and web against nominal tooth heights. The worst difference in pickup angle is below 0.00000000057 rad.
+
+**The required fourth wheel lead is 0.909885°–3.302802° relative to playback.** Within each start it falls monotonically by 0.39178°–0.39292°. Even a different constant input correction for every start cannot align all seven samples. The [fixed input trial](evidence/pickup_chain.py) measures 63 misses at neutral extension. Here the counter reading is fixed but the input and extension are different. These are inverse solutions for the resisting part of the stroke. They do not show which space was entered, how the finger reaches its outward stop or how many minutes advance during one sweep revolution.
+
+### Which reactions would support those contacts?
+
+Take the instantaneous ratio of counter leaf force to axial fork force as a trial input. Grant ideal axes and frictionless tooth flanks. Use the [linear fork pressure field](evidence/runner_load.py) at strength 1, fork friction 0.20, static friction of up to 0.04 at the collar flats, and zero backing shear. No force or coefficient here was measured on a watch.
+
+Trace the shoe and gear moments to the nose. Solve the collar forces on both flats and the end stop. Take the actual coupling tooth normal needed to oppose the nose and fork torque. Balance it across the loaded web flats with equal shear in the same spatial direction. The required static coefficient for this construction is 0.00195–0.00886. [Radial support with open flats](PICKUP-SEAT.md#can-radial-friction-drive-the-staff-before-the-flats-engage) has a different set of reactions.
+
+Use the [raised stack](evidence/runner_thrust.py). Place the nose load at collar mid-height. Allow the gear reaction at any height shared by the lifted web and all parallel coupling positions, 0.415–0.424 mm above the fork face. Apply the upper radial reaction anywhere along the jewel land, 1.500–1.687 mm above that face. Balance both tipping moments and check the required thrust center against every shoulder edge. It depends linearly on both heights at fixed force, so the four corners bound each edge. The [earlier estimate](#can-that-load-reach-the-nose) granted a driving couple and an independent resultant near the gear.
+
+- At equal leaf and axial forces all 63 solutions have compressive collar reactions. The drive torque per unit axial force ranges from 0.09989 to 0.26429 model mm. The thrust center stays at least 0.06579 mm inside the shoulder.
+- The first limiting force ratio over all tested positions and heights is 1.36379. At a ratio of three, 36 samples still work at every tested height. At each of the other 27, one shoulder edge excludes the entire height range. The largest such minimum violation is 0.21914 mm.
+- With an additional ideal radial support at Z 1.000 mm the moment equations admit a centered thrust at both ratios. The centered model has radial clearance at both journals. It does not deliver these ideal reactions without displacement or another support. Shaft tilt and the associated changes in gear and flat contact remain unresolved.
+
+Measure the leaf load, fork compression, fourth wheel phase and both staff displacements simultaneously through rollover. Include runs interrupted before and after the jumper crest and both reset directions. Neither an instantaneous balance nor a free angle inferred from one still determines the return.
+
+```sh
+python scripts/moonwatch/evidence/pickup_upstream.py
+```
