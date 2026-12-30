@@ -84,7 +84,7 @@ Use `/experimental/moonwatch/?view=page` to open the full page outside the site'
 
 Keep `public/assets/moonwatch/movement.glb` as the checked-in Three.js export. The notes page, evidence scripts and browsers without WebAssembly use this file. The explorer normally requests only `movement.viewer.glb`. Next dev and build pack it from the checked-in bytes and supply both decoded sizes for download progress. Restart the dev server after changing the model to refresh these sizes.
 
-- `yarn moonwatch:pack` replaces the ignored viewer file without rebuilding geometry. It preserves the separate views and index order. Static normals use normalized 16-bit components. The four spring groups retain float attributes for animation.
+- `yarn moonwatch:pack` replaces the ignored viewer file without rebuilding geometry. It preserves the separate views and index order. Static normals use normalized 16-bit components. The flexing spring meshes, including the moving finger of the setting bridge, keep Float32 normals so the viewer can recompute them after bending.
 - `yarn moonwatch:verify` runs the mechanical checks on both files and compares their scenes through the viewer's Three.js decoder. Run `yarn moonwatch:pack --exact` and `node scripts/moonwatch/verify.mjs --exact` for the Float32 control in `.cache/`.
 - `yarn build` ends with a freshness check and the deploy marker. Run `yarn moonwatch:check` to repeat the byte comparison against the static export.
 
