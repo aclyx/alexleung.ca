@@ -36,6 +36,12 @@ The [free bend trial](evidence/stop_set.py) gives a limiting modulus ratio of 0.
 
 [Repeat the compliance calculation](evidence/stop_bend.py) after seating the new follower. The measured gain in spring bend per yoke radian is 0.921725. A relaxed, single-mode hairpin now requires at least 5.944 × 10⁻⁸ mm³ of torque per unit modulus at full pull. The existing lip can oppose at most 1.488 × 10⁻⁸ in the same units under the trial conditions. At a lower return load, compute the maximum sustained stem push using both inscribed and circumscribed friction cones. At a follower load per modulus of 3 × 10⁻⁹ mm² the bracket is 1.00324–1.00481 per unit follower load. At the matched load per unit width of the wider historical neck it is 0.99836–0.99993. The change of contact normal matters even at this small displacement.
 
+### Why do five journal directions fail to seat?
+
+With the revised yoke at full pull, the [five-contact scan](evidence/stop_support.py) seats 67 of 72 directions of journal displacement. From −125° through −105° in 5° steps, the lower bearing prevents convergence. To isolate its contribution, [omit it from the fit](evidence/stop_azimuth.py). Fix the direction of displacement and the lean about X. Solve for radial shift, height, lean about Y and yaw using the upper bore, blind floor, winding shoulder and balance. Sweep the X lean from −0.016 to +0.016 rad every 0.002 rad and refine near the largest clearance. Reapply the resulting rigid pose and measure each of the four gaps on the original triangles. All fall within 10⁻¹⁰ model mm of the 0.0000002 mm target.
+
+In all 196 sampled fits at these five directions, the journal intersects the lower wall. In angular order the smallest radial shifts of the journal alone that would clear the wall are 21.69, 147.30, 190.04, 166.02 and 69.54 nm. These shifts measure sensitivity along one direction. They do not measure penetration depth. At the neighboring −130° and −100° controls the lower gap reaches 28.48 and 89.62 nm. Both controls also pass the original five-contact solver. Other branches, different supports and the dimensions of the actual bearing remain open.
+
 ### Can the square support the new seat?
 
 [Check the straight lands](evidence/stop_square.py) at both drive directions, 16 stem rolls and two return loads. With the original 0.002 mm end exclusions the full circular friction cones rule out one of the 64 trials. It is the positive direction at 24° with the extra unit of opposing torque. A separating twist gives at least +0.00004477 work on every permitted reaction and −0.00004477 on the required load. At 26° a finer set of inscribed force directions finds a valid balance.
@@ -44,6 +50,8 @@ Including the full straight portions permits all 64 trial reactions. The limitin
 
 ```sh
 python scripts/moonwatch/evidence/keyless_contact.py
+python scripts/moonwatch/evidence/stop_support.py --scan
+python scripts/moonwatch/evidence/stop_azimuth.py
 python scripts/moonwatch/evidence/stop_hairpin.py
 python scripts/moonwatch/evidence/stop_circle.py
 python scripts/moonwatch/evidence/stop_set.py
