@@ -2071,7 +2071,60 @@ function wheel(name, material, base, count) {
       );
   }
   const max = Math.max(...radii);
-  const measured = radii.filter((r) => max - r < 1e-5).length / 2;
+  const counterRim = name === "counter" && material === "gold";
+  const tips = radii.filter((r) => max - r < 1e-5);
+  const measured = tips.length / (counterRim ? 1 : 2);
+  if (counterRim) {
+    // A single apex replaces the former chord's pair of equal-radius
+    // corners. Check all 30 peaks, both shoulders and the intervening
+    // arc vertices on every tooth, independent of the generator.
+    const polar = [...corners.entries()].map(([key, radius]) => {
+      const [x, y] = key.split(",").map(Number);
+      return {
+        radius,
+        angle: Math.atan2(y - node.position.y, x - node.position.x),
+      };
+    });
+    const apices = polar
+      .filter(({ radius }) => max - radius < 1e-5)
+      .sort((a, b) => a.angle - b.angle);
+    assert.equal(apices.length, 30);
+    const crest = polar.filter(({ radius }) => radius > 2.37);
+    assert.equal(crest.length, 30 * 33);
+    for (let i = 0; i < 30; i++) {
+      const { radius, angle } = apices[i];
+      nearSurface(radius, 2.41500715, "Counter apex");
+      nearSurface(angle - apices[0].angle, (i * Math.PI) / 15, "Counter pitch");
+      const local = crest
+        .map((p) => [
+          p.radius,
+          Math.atan2(Math.sin(p.angle - angle), Math.cos(p.angle - angle)),
+        ])
+        .filter(([, a]) => Math.abs(a) < 0.03);
+      for (const side of [-1, 1]) {
+        const shoulder = local
+          .filter(([, a]) => a * side > 0)
+          .sort(([, a], [, b]) => side * (a - b));
+        assert.equal(shoulder.length, 16);
+        nearSurface(shoulder[15][0], 2.37546594, "Counter shoulder radius");
+        nearSurface(
+          shoulder[15][1],
+          side * 0.02949373,
+          "Counter shoulder angle"
+        );
+        let last = radius;
+        for (const [r, a] of shoulder) {
+          assert(r < last, "Counter crown must fall away from the apex");
+          nearSurface(
+            Math.hypot(r * Math.cos(a) - 2.33424863, r * Math.sin(a)),
+            0.08075852,
+            "Counter crown arc"
+          );
+          last = r;
+        }
+      }
+    }
+  }
   assert.equal(measured, count, name + " at z=" + base);
   // Independent of the profile generator. These are model dimensions.
   const height =

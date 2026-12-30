@@ -2395,6 +2395,23 @@ it("seats the jumper once per tooth and follows the counter back to zero", () =>
   }
 });
 
+it("lifts the minute jumper over one crest with no intermediate seat in either direction", () => {
+  const pitch = tau / minuteIndex.teeth;
+  for (const side of [-1, 1]) {
+    const sweep = Array.from({ length: 513 }, (_, i) =>
+      jumperAngle((side * pitch * i) / 512)
+    );
+    // Spring torque is positive. A second dip past halfway would
+    // require the departing finger to lift the rocker again.
+    for (let i = 1; i <= 512; i++) {
+      if (i <= 256) expect(sweep[i]).toBeLessThan(sweep[i - 1]);
+      else expect(sweep[i]).toBeGreaterThan(sweep[i - 1]);
+    }
+    expect(sweep[0] - sweep[256]).toBeGreaterThan(0.04);
+    expect(sweep[512]).toBeCloseTo(sweep[0], 10);
+  }
+});
+
 it("returns the jumper furthest at the indicated minute from both flanks", () => {
   // A positive spring moment rotates the rocker toward increasing angles.
   // An earlier seat would pull the counter back off the indicated mark.

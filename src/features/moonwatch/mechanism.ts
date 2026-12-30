@@ -218,13 +218,12 @@ export const counterPhase = matePhase(
   minuteIndex.teeth,
   transferPhase
 );
-export const jumper = {
+const jumperLayout = {
   // DTK 16 and 17 show both ends of the pivot and spring anchor.
   // Use the next valley to place the rounded shoe under the hook without
   // rephasing the counter or changing the pickup and reset motions.
   axis: [-9.17, 2.84] satisfies Point,
   bearing: counterPhase + (14.5 * tau) / minuteIndex.teeth,
-  radius: 0.082,
   root: [-5.346, 7.263] satisfies Point,
   heel: [0.31, -0.51] satisfies Point,
   heelRadius: 0.117,
@@ -841,6 +840,7 @@ export const clickArm = {
   leafHalfWidth: 0.088,
 };
 
+const followerClearance = 0.006;
 function toothFollower(
   phase: number,
   r0: number,
@@ -848,11 +848,12 @@ function toothFollower(
   radius: number,
   tipAt: (angle: number) => Point,
   start: number,
-  end: number
+  end: number,
+  profile = toothFlanks(teeth),
+  iterations = 16
 ) {
   const pitch = tau / teeth;
   const points: Point[] = [];
-  const profile = toothFlanks(teeth);
   for (const n of [-1, 0, 1])
     for (const [f, k] of profile) {
       const angle = n * pitch + phase + f;
@@ -860,7 +861,7 @@ function toothFollower(
     }
   let lo = start,
     hi = end;
-  for (let j = 0; j < 16; j++) {
+  for (let j = 0; j < iterations; j++) {
     const a = (lo + hi) / 2;
     const [x, y] = tipAt(a);
     let nearest = Infinity;
@@ -884,7 +885,7 @@ function toothFollower(
       );
       nearest = Math.min(nearest, Math.hypot(x - u - t * dx, y - v - t * dy));
     }
-    if (nearest < radius + 0.006) lo = a;
+    if (nearest < radius + followerClearance) lo = a;
     else hi = a;
   }
   return hi;
@@ -1001,41 +1002,92 @@ export function clickSpringAngle(angle: number) {
     Math.asin((heelRadius + leafHalfWidth + 0.009) / Math.hypot(dx, dy))
   );
 }
-const normal = jumper.bearing + tau / 4;
-const dx = jumper.axis[0] - counter[0],
-  dy = jumper.axis[1] - counter[1];
+// The exposed counter teeth in the 07:01 frame suggest rounded tops.
+// Use one arc tangent to both last flank segments, keeping the existing
+// tip radius. A straight chord would put a second seat on the tooth.
+export const counterFlanks = ((): Point[] => {
+  const flank = toothFlanks(minuteIndex.teeth);
+  const side = flank.slice(flank.length / 2).reverse();
+  const [a, r] = side[side.length - 2],
+    [b, tip] = side[side.length - 1];
+  const x = r * Math.cos(a),
+    y = r * Math.sin(a);
+  const limit = Math.atan2(tip * Math.cos(b) - x, y - tip * Math.sin(b));
+  const radius =
+    ((x - tip) * Math.cos(limit) + y * Math.sin(limit)) / (1 - Math.cos(limit));
+  side.pop();
+  for (let i = 16; i > 0; i--) {
+    const t = (limit * i) / 16;
+    const u = tip - radius * (1 - Math.cos(t)),
+      v = radius * Math.sin(t);
+    side.push([Math.atan2(v, u), Math.hypot(u, v)]);
+  }
+  return [
+    ...side.map(([angle, r]): Point => [-angle, r]),
+    [0, tip],
+    ...side.reverse(),
+  ];
+})();
+const normal = jumperLayout.bearing + tau / 4;
+const dx = jumperLayout.axis[0] - counter[0],
+  dy = jumperLayout.axis[1] - counter[1];
 const jx = dx * Math.cos(normal) + dy * Math.sin(normal),
   jy = -dx * Math.sin(normal) + dy * Math.cos(normal);
-// The parked rocker and leaf were registered with the shoe center on
-// the pitch circle before the rocker turned. Preserve their fitted pose.
-function jumperContact(phase: number, radius: number) {
+const valley = Math.PI / minuteIndex.teeth;
+// Keep the registered web and spring angle from the two-flank seat
+// in #453. The hidden shoe is fitted under the existing return.
+export const jumperRest = 0.013718414306640631;
+const counterTip = minuteIndex.wheel * (1 + addendum / minuteIndex.teeth);
+function seatedRadius(radius: number) {
+  return toothFollower(
+    valley,
+    minuteIndex.wheel,
+    minuteIndex.teeth,
+    radius,
+    (r) => [0, -r],
+    minuteIndex.wheel * (1 - dedendum / minuteIndex.teeth),
+    counterTip + radius,
+    counterFlanks,
+    26
+  );
+}
+// The seated center is on the valley bisector. At half pitch the
+// crown normal must pass through the counter axis and shoe center.
+// These two centers lie on the same radial line and rocker orbit,
+// hence their midpoint is the projection of the pivot on that line.
+export const jumper = {
+  ...jumperLayout,
+  radius: (() => {
+    let lo = 0,
+      hi = 2 * (-jy - counterTip);
+    for (let i = 0; i < 26; i++) {
+      const r = (lo + hi) / 2;
+      if (seatedRadius(r) + counterTip + r + followerClearance < -2 * jy)
+        lo = r;
+      else hi = r;
+    }
+    return hi;
+  })(),
+};
+const seatRadius = seatedRadius(jumper.radius);
+// Relative to the previous seated center, to retain the back of the shoe.
+export const shoeShift = seatRadius - 2.23733;
+function jumperContact(phase: number) {
   return toothFollower(
     phase,
     minuteIndex.wheel,
     minuteIndex.teeth,
     jumper.radius,
     (a) => [
-      jx * (1 - Math.cos(a)) + (jy + radius) * Math.sin(a),
-      jy - (jy + radius) * Math.cos(a) - jx * Math.sin(a),
+      jx * (1 - Math.cos(a)) + (jy + seatRadius) * Math.sin(a),
+      jy - (jy + seatRadius) * Math.cos(a) - jx * Math.sin(a),
     ],
     0.07,
-    -0.12
+    -0.12,
+    counterFlanks,
+    24
   );
 }
-const valley = Math.PI / minuteIndex.teeth;
-export const jumperRest = jumperContact(valley, minuteIndex.wheel);
-// A pivoting shoe also moves tangentially. Locate its center on the
-// valley bisector *after* seating, where both flanks support the shoe.
-// Use the same tooth profile and running clearance as the moving fit.
-const seatRadius = toothFollower(
-  valley,
-  minuteIndex.wheel,
-  minuteIndex.teeth,
-  jumper.radius,
-  (r) => [0, -r],
-  minuteIndex.wheel * (1 - dedendum / minuteIndex.teeth),
-  minuteIndex.wheel * (1 + addendum / minuteIndex.teeth) + jumper.radius
-);
 const seatX = seatRadius * Math.cos(jumper.bearing) - dx,
   seatY = seatRadius * Math.sin(jumper.bearing) - dy;
 export const jumperTip: Point = [
@@ -1045,7 +1097,7 @@ export const jumperTip: Point = [
 export const jumperAngle = pitchLookup(
   minuteIndex.teeth,
   counterPhase - jumper.bearing,
-  (phase) => jumperRest + jumperContact(phase, seatRadius)
+  (phase) => jumperRest + jumperContact(phase)
 );
 export const pusherSlope = 0.431;
 export const pusherDirection = (side: number): Point => [
