@@ -44,7 +44,7 @@ def tip_errors(tip):
         yield np.linalg.norm(err)
 
 
-def seat_errors(scene):
+def plate_marks(scene):
     # These affine fits use only train and regulator seats. The exposed
     # rocker bore and spring seat do not enter any fit. DTK 46 shows the
     # opposite face, where the spring fixing is difficult to identify.
@@ -56,6 +56,11 @@ def seat_errors(scene):
     }
     refs = ("center", "third", "fourth", "intermediate", "escape", "fork", "balance")
     anchors = np.array([np.r_[axis(scene, name), 1] for name in refs])
+    return anchors, marks
+
+
+def seat_errors(scene):
+    anchors, marks = plate_marks(scene)
     held = np.array([np.r_[axis(scene, name), 1] for name in ("hourSwitch", "lockSpring")])
     for j, (observed, seats) in marks.items():
         errors = []

@@ -99,8 +99,9 @@ export const pivots = {
   hourLock: [4.68, -9.1],
   clutchHeel: onBack(693, 759),
   // Axis estimates from the empty 3861 plate seats in DTK 37, 45 and 46.
+  // Use the local rocker-to-fixing vector in 37 and 45 for the spring.
   // The rocker must also touch the yoke pin. See HOUR-SWITCH.md.
-  lockSpring: [12.03, -1.83],
+  lockSpring: [12.48, -2.05],
   hourSwitch: [10.18, -2.535],
   hourYoke: onBack(855, 683),
   hourStud: [12.04, 1.39],

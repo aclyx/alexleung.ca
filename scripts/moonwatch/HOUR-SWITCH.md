@@ -115,3 +115,77 @@ The revised lock face keeps peak switching lift at 0.04730 radians.
 Intermediate lock angles change by up to 0.00132 radians and spring
 angles by up to 0.00042. The sample results establish no contact
 forces, factory dimensions or real timing.
+
+## Revised spring fixing and available brake travel
+
+The rocker revision above left a **14.07 px** error at the spring
+fixing. For 065, estimate orientation and scale from the seven bearings
+in each plate view, then map the **difference** between adjacent bore
+centers back into model space. This reduces the effect of extrapolating
+translation to the rim. With the rocker held at (10.18, −2.535), the
+two estimates of the spring axis are (12.500, −2.075) in DTK 37 and
+(12.455, −2.032) in DTK 45. Their midpoint rounded to 0.01 model mm
+gives **(12.48, −2.05)**. The shaft, boss, drilled seat, heel, flexible
+span and return angle share this datum. The lock pivot and pin stay put.
+
+The first two lines below score the absolute spring position in the
+seven-bearing cameras, without a local translation. Both views informed
+the correction. The installed marks in [DTK 2](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/e3/6c/j/o1080086415760513225.jpg)
+were withheld. Use the two rocker screws as the installed camera anchors.
+
+| Residual in image pixels             | 13e827f | Revised |
+| ------------------------------------ | ------: | ------: |
+| DTK 37 fixing, width 800             |   14.07 |    3.30 |
+| DTK 45 fixing, width 800             |    8.19 |    4.38 |
+| DTK 2 fixing, width 1080, scale 0.90 |   21.62 |    6.25 |
+| DTK 2 upper mark, same projection    |   26.85 |   10.57 |
+| DTK 2 lower mark, same projection    |   12.83 |   18.01 |
+
+Omitting one bearing at a time gives worst errors of 6.59 and 7.43 px
+on the revised plate fits. At four vertical scales from 0.85 to 1 the
+installed screw error falls from 19.20–25.74 to 3.89–11.52 px. The
+lower mark fits worse at 0.90. The two-screw projection inherits any
+error in rocker angle and cannot recover perspective, lens distortion
+or relative heights. Fitting an affine camera to eight other axes in
+DTK 2 and withholding both rocker screws reduces the gain. The fixing
+error then falls from 27.61 to 21.50 px and the adjacent rocker pivot
+itself misses by 15.28 px. This test mixes bearings at different depths
+with the apparent center of the hour wheel. A face-on shot with the stud
+holes exposed would help distinguish heel orientation from projection error.
+
+Run from the repository root in the assembly audit environment.
+
+```sh
+python scripts/moonwatch/evidence/hour_spring.py
+python scripts/moonwatch/evidence/dial_journals.py
+python scripts/moonwatch/evidence/lock_return.py
+python scripts/moonwatch/evidence/hour_switch.py
+```
+
+Pass an earlier GLB as the optional argument to `hour_spring.py` to
+repeat the photographic regression. The 13e827f build fails the
+installed screw check. The new pilot has 0.803 model mm overlap and
+0.01698 radial clearance. Across 1,304 simulated samples the heel
+stays joined and the hook runs 0.005000–0.005207 from the lock pin.
+
+**Can a loaded hook seat the shoe?** At each of 202 distinct pairs of
+lock and spring angles, freeze the lock and advance only the free span
+to within 0.00001 model mm of the pin. Additional travel ranges from
+0.000435 to 0.000517 radians. Differentiate the triangle gap with
+respect to lock angle at two step sizes. The resulting positive arm
+of 2.849–2.896 model mm per unit normal load favors closing the brake.
+
+At Stop the frozen rocker blocks the lock at +0.002012 radians,
+leaving the shoe 0.001468–0.001485 model mm short in 72 trials with
+staggered recorder phases. Turning the rocker −0.001211 radians
+within the available gap to the yoke pin permits shoe seating at
++0.002291 to +0.002295 radians. The rocker then clears the lock by
+at least 0.00163. The shoe reaction opposes lock travel with an arm
+of −5.233 to −5.217 model mm. On the wheel the normal arm is tiny
+and changes sign (−0.0074 to +0.0079), consistent with a faceted
+circular track. It cannot establish braking torque over the cycle.
+
+This is a clearance experiment. The
+animation still prescribes the lock and spring angles. The preload,
+friction available to hold the recorder and driver of the last 0.09
+radians of hammer return need loaded release footage or force data.
