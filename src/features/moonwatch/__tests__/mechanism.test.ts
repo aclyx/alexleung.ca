@@ -36,6 +36,7 @@ import {
   faceDistance,
   fingerRadius,
   fingerTip,
+  foldFace,
   followerAngle,
   freeNotch,
   fullWind,
@@ -115,8 +116,11 @@ import {
   runningLift,
   runningSeconds,
   selectCrown,
+  selectorFit,
+  selectorPosition,
   settingAngle,
   settingJumperCenter,
+  settingPivot,
   settingSpringAngle,
   slideContact,
   springProfile,
@@ -125,9 +129,9 @@ import {
   springTurns,
   startTravel,
   stopAngle,
-  stopFace,
   stopHalfThickness,
   stopHorn,
+  stopLoaded,
   stopPivot,
   stopTipAt,
   swingRadius,
@@ -1419,18 +1423,21 @@ it("moves the upright pin between the two seats on the setting spring", () => {
   const c = initialClock();
   for (let i = 0; i <= 64; i++) {
     c.lift = i / 64;
-    const { rotation, translation } = pose(c);
-    const lift = (translation.stem[0] + 21.42) / -keyless.stemTravel;
+    const { rotation } = pose(c);
+    // The spring follows the pin on the lever, including its lost motion.
+    const lift =
+      (-Math.sin(rotation.settingLever) * settingPivot[1]) / keyless.stemTravel;
     expect(rotation.settingBridge).toBeCloseTo(settingSpringAngle(lift), 10);
     expect(rotation.settingBridge).toBeCloseTo(
       settingSpringAngle(1 - lift),
       10
     );
-    if (i === 0 || i === 64) expect(rotation.settingBridge).toBeCloseTo(0, 10);
-    if (i === 32) expect(rotation.settingBridge).toBeCloseTo(-0.0195, 10);
   }
+  expect(settingSpringAngle(0)).toBeCloseTo(0, 10);
+  expect(settingSpringAngle(1)).toBeCloseTo(0, 10);
+  expect(settingSpringAngle(0.5)).toBeCloseTo(-0.0195, 10);
 });
-it("prescribes a hold at full pull with a small terminal clearance", () => {
+it("reaches the rim clearance only on the loaded pull and unloads on insertion", () => {
   const c = initialClock();
   // Measure from the nearest point of the rotating rectangle, including
   // its corners. The contact experiment in stop_drive.py tracks the play.
@@ -1441,26 +1448,37 @@ it("prescribes a hold at full pull with a small terminal clearance", () => {
     const dy = pivots.balance[1] - stopPivot[1];
     const u = dx * Math.cos(angle) + dy * Math.sin(angle) - x + stopPivot[0];
     const v = dy * Math.cos(angle) - dx * Math.sin(angle) - y + stopPivot[1];
-    const face = stopFace - stopAngle(1);
+    const face = foldFace;
     const radial = u * Math.cos(face) + v * Math.sin(face) - stopHalfThickness;
-    const offset = Math.abs(v * Math.cos(face) - u * Math.sin(face));
-    return Math.hypot(radial, Math.max(0, offset - 0.227)) - balanceRadius;
+    const offset = v * Math.cos(face) - u * Math.sin(face);
+    return (
+      Math.hypot(radial, Math.max(0, offset - 0.227, -0.373 - offset)) -
+      balanceRadius
+    );
   };
-  expect(gap()).toBeCloseTo(1.09932, 4);
+  expect(gap()).toBeCloseTo(1.01340633, 7);
   selectCrown(c, true, 0);
   advance(c, 160);
   expect(runningSeconds(c)).toBeCloseTo(0.16);
-  // The re-centred horn follows a different arc between the same ends.
-  expect(gap()).toBeCloseTo(0.50358, 4);
+  expect(gap()).toBeCloseTo(0.51554042, 7);
   advance(c, 325);
   expect(runningSeconds(c)).toBeCloseTo(0.32);
-  expect(gap()).toBeCloseTo(0.002);
+  expect(gap()).toBeCloseTo(selectorFit.film, 10);
   const held = pose(c);
   advance(c, 1400);
   expect(pose(c).rotation.balance).toEqual(held.rotation.balance);
   selectCrown(c, false, 1400);
+  advance(c, 1450);
+  // The slide backs away before the opposite shoulder reaches the horn.
+  expect(pose(c).translation.slidingPinion[0]).toBeLessThan(
+    held.translation.slidingPinion[0]
+  );
+  expect(pose(c).rotation.balanceStop).toBe(held.rotation.balanceStop);
+  expect(runningSeconds(c)).toBeCloseTo(0.37, 9);
+  advance(c, 1465);
+  expect(gap()).toBeGreaterThan(selectorFit.film);
   advance(c, 1780);
-  expect(gap()).toBeCloseTo(1.09932, 4);
+  expect(gap()).toBeCloseTo(1.01340633, 7);
   expect(runningSeconds(c)).toBeCloseTo(0.7);
 });
 it("indexes the cam plates and follower while the fixed pivot stays still", () => {
@@ -2604,31 +2622,117 @@ it("returns the jumper furthest at the indicated minute from both flanks", () =>
   }
 });
 
-it("moves the selector, yoke and sliding pinion together throughout the pull", () => {
+it("keeps both rider centrelines on the groove in the manufacturing fixture", () => {
   const c = initialClock();
   for (let i = 0; i <= 64; i++) {
     const t = i / 64,
       lift = t * t * (3 - 2 * t);
-    const { translation, rotation } = pose({ ...c, lift: t });
-    expect(rotation.settingLever).toBeCloseTo(settingAngle(lift), 10);
-    expect(rotation.yoke).toBeCloseTo(yokeAngle(lift), 10);
-    const theta = rotation.balanceStop;
+    const { translation } = pose({ ...c, lift: t });
+    const shaft = settingPivot[1] * Math.sin(settingAngle(lift));
+    expect(shaft).toBeCloseTo(translation.stem[0] + 21.42, 10);
+    const theta = stopAngle(lift);
     const hornX =
       stopPivot[0] +
       stopHorn[0] * Math.cos(theta) -
       stopHorn[1] * Math.sin(theta);
-    const groove = translation.slidingPinion[0] - 0.747;
+    const groove =
+      keyless.slidingAxis +
+      keyless.grooveOffset +
+      keyless.selectorTravel * lift;
     expect(hornX).toBeCloseTo(groove, 9);
     const toeX =
       yokePivot[0] +
-      0.183 * Math.cos(rotation.yoke) +
-      yokePivot[1] * Math.sin(rotation.yoke);
+      0.183 * Math.cos(yokeAngle(lift)) +
+      yokePivot[1] * Math.sin(yokeAngle(lift));
     expect(toeX).toBeCloseTo(groove, 9);
-    expect(translation.slidingPinion[0] - keyless.slidingAxis).toBeCloseTo(
+    expect(groove - keyless.grooveOffset - keyless.slidingAxis).toBeCloseTo(
       ((-translation.stem[0] - 21.42) * keyless.selectorTravel) /
         keyless.stemTravel,
       10
     );
+  }
+});
+
+it("requires active thrust, even when a reversal leaves the horn at the rim", () => {
+  const pulled = selectorPosition(1, selectorPosition(0));
+  expect(stopLoaded(1, pulled)).toBe(true);
+  expect(stopLoaded(1, pulled, 0.67)).toBe(false);
+  expect(stopLoaded(1, pulled, 0.8)).toBe(false);
+  const joints: (keyof typeof pulled)[] = ["lever", "yoke", "travel", "stop"];
+  for (const key of joints) {
+    expect(stopLoaded(1, { ...pulled, [key]: pulled[key] + 0.001 })).toBe(
+      false
+    );
+  }
+  const loose = selectorPosition(0.999, pulled);
+  expect(loose).toEqual(pulled);
+  expect(stopLoaded(0.999, loose)).toBe(false);
+
+  const c = initialClock();
+  selectCrown(c, true, 0);
+  advance(c, 400);
+  selectCrown(c, false, 400);
+  advance(c, 410);
+  selectCrown(c, true, 410);
+  expect(pose(c).rotation.balanceStop).toBe(pulled.stop);
+  // The stem is still crossing its own slack on the re-pull.
+  advance(c, 415);
+  expect(runningSeconds(c)).toBeCloseTo(0.335, 10);
+  advance(c, 600);
+  expect(runningSeconds(c)).toBeCloseTo(0.34, 10);
+});
+
+it("takes up each clearance before moving its follower in either direction", () => {
+  const c = initialClock();
+  const pin = (r: number, a: number) =>
+    Math.max(
+      ...Array.from({ length: 20 }, (_, j) => r * Math.cos(a + (j * tau) / 20))
+    );
+  for (const setting of [true, false]) {
+    const start = setting ? 0 : 320;
+    const direction = setting ? 1 : -1;
+    selectCrown(c, setting, start);
+    const onset = [0, 0, 0, 0];
+    const positions = () => {
+      const { rotation, translation } = pose(c);
+      return [
+        -rotation.settingLever,
+        rotation.yoke,
+        translation.slidingPinion[0],
+        rotation.balanceStop,
+      ];
+    };
+    let last = positions();
+    for (let i = 1; i <= 128; i++) {
+      advance(c, start + 2.5 * i);
+      const now = positions();
+      now.forEach((value, j) => {
+        const change = direction * (value - last[j]);
+        expect(change).toBeGreaterThanOrEqual(-1e-12);
+        if (change > 1e-10 && !onset[j]) onset[j] = i * 2.5;
+      });
+      const [lever, yoke, slider] = now;
+      if (onset[0]) {
+        const stem = pose(c).translation.stem[0] + 21.42;
+        const stud = -settingPivot[1] * Math.sin(lever);
+        const gap =
+          selectorFit.stemHalf -
+          direction * (stud - stem) -
+          pin(selectorFit.leverStud, lever);
+        expect(gap).toBeCloseTo(selectorFit.film, 10);
+      }
+      if (onset[2]) {
+        const toe =
+          yokePivot[0] + 0.183 * Math.cos(yoke) + yokePivot[1] * Math.sin(yoke);
+        const gap =
+          selectorFit.grooveHalf -
+          direction * (toe - slider - keyless.grooveOffset) -
+          pin(selectorFit.toe, yoke);
+        expect(gap).toBeCloseTo(selectorFit.film, 10);
+      }
+      last = now;
+    }
+    expect(onset).toEqual(setting ? [30, 30, 45, 57.5] : [30, 30, 47.5, 60]);
   }
 });
 

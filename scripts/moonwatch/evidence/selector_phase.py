@@ -16,9 +16,13 @@ from scipy.spatial.transform import Rotation
 from stop_drive import components
 
 
-def check():
+def check(centred):
     script = Path(__file__).with_name("selector_phase.mjs")
-    samples = json.loads(subprocess.check_output(["node", script, "--poses"]))
+    command = ["node", script, "--poses"]
+    if centred:
+        command.append("--centred")
+    print("Centred stock" if centred else "Driven reversal")
+    samples = json.loads(subprocess.check_output(command))
     assert len(samples) == 1000
     scene = trimesh.load_scene(MODEL, process=False)
     meshes = components(scene)
@@ -55,8 +59,21 @@ def check():
         values.append([gap(bodies[a], bodies[b]) for a, b in pairs])
     for pair, row in zip(pairs, np.array(values).T, strict=True):
         print(*pair, len(row), row.min(), row.max())
-        assert row.min() > 0.005
+        if centred or pair[0] not in ("toe", "horn") or pair[1] == "floor":
+            assert row.min() > 0.005
+            continue
+        # Retain the original clearance gate for centred stock above.
+        # Operating riders must actually reach both shoulders in *each*
+        # round trip, with the 0.0001 mm mesh film at the loaded face.
+        assert np.all(np.abs(row.reshape(20, 50).min(axis=1) - 0.0001) < 2e-7)
+        assert np.all(row.reshape(20, 50).max(axis=1) > 0.005)
+    if not centred:
+        distances = np.array(values)
+        for start in (2, 5):
+            # Never pinch a rider between the two thrust planes.
+            assert np.all(distances[:, start:start + 2].max(axis=1) > 0.005)
 
 
 if __name__ == "__main__":
-    check()
+    check(centred=True)
+    check(centred=False)

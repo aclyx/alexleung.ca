@@ -1,7 +1,10 @@
 """Screen exported triangle meshes at the viewer's assembled poses.
 
 Usage from repo root: python scripts/moonwatch/evidence/assembly.py
+Pass --sections to isolate the 360-control sectional sweep.
 Requires trimesh, numpy, python-fcl, and the project's Node.
+To repeat the prior centreline test with its original bands, supply
+--centred-458 path/to/the/uncompressed/458/movement.glb.
 """
 import json
 import math
@@ -92,9 +95,14 @@ def slide_face(mesh, center):
 
 
 def audit():
-    samples = json.loads(subprocess.check_output(["node", POSES, "--mounts"]))
+    legacy = "--centred-458" in sys.argv
+    model = Path(sys.argv[sys.argv.index("--centred-458") + 1]) if legacy else MODEL
+    command = ["node", POSES, "--mounts"]
+    if legacy:
+        command.append("--centred")
+    samples = json.loads(subprocess.check_output(command))
     frames = samples["frames"]
-    scene = trimesh.load_scene(MODEL, process=False)
+    scene = trimesh.load_scene(model, process=False)
     verify_bridge_seats(scene)
     groups = defaultdict(list)
     mounts = defaultdict(list)
@@ -384,18 +392,30 @@ def audit():
                 nearest = delta - np.clip(u, 0, 1)[:, None] * lengths
                 predicted = np.linalg.norm(nearest, axis=1).min() - 5.56
                 actual = measured[label, "balanceStop"]
+                if not legacy and label in ("pull32", "in0"):
+                    # The ideal surface clears by the numerical film.
+                    # Allow half a film for rim faceting and 2 nm for export.
+                    if not (.000098 < predicted < .000102 and
+                            predicted - .000002 <= actual <= .000152):
+                        raise ValueError(f"{label} rim at full pull: {predicted}, {actual}")
                 errors.append(abs(actual - predicted))
-                if actual <= 0 or errors[-1] > .007:
+                if actual <= 0 or errors[-1] > (.007 if legacy else .000052):
                     raise ValueError(f"Stop travel at {label}: {predicted} vs {actual}")
             ends = [measured[f"{prefix}{i}", "balanceStop"] for i in (0, 16, 32)]
             print(prefix, "balance to stop", ends, "max projection error", max(errors))
             if prefix == "in":
                 ends.reverse()
-            # At half pull the relocated horn puts the terminal 0.50358
-            # from the nominal circle. Preserve the same 0.008 band
-            # for the faceted rim as before the groove correction.
-            if not (1.099 < ends[0] < 1.107 and .503 < ends[1] < .511 and ends[2] < .01):
-                raise ValueError("Stop blade does not reach and release the rim")
+            if legacy:
+                if not (1.099 < ends[0] < 1.107 and .503 < ends[1] < .511 and ends[2] < .01):
+                    raise ValueError("Original centred stop does not reach and release the rim")
+            else:
+                # At the same stem position the active shoulder changes
+                # with direction. Use the high flat's leading edge at
+                # 0.227 - 0.007, not the sharp corner outside the bevel.
+                mid = .51689328 if prefix == "pull" else .41611086
+                for actual, nominal in zip(ends, (1.01575185, mid, .0001)):
+                    if not nominal - .000002 < actual < nominal + .000052:
+                        raise ValueError(f"{prefix}: stop gap {actual}, expected {nominal}")
         for cam in ["heart","minuteHeart"]:
             for key in ("start0", "zero38", "zero58"):
                 if measured[key, cam] >= .01:
@@ -438,6 +458,9 @@ def audit():
             if any(not label.startswith("zero") and not seated(samples["controls"][label]) for label in contacts["hammerFeet",cam]):
                 raise ValueError(f"Check hammer contact with {cam} during reset")
         return contacts
+
+    if "--sections" in sys.argv:
+        return inspect_sections()
 
     def set_angle(name,angle):
         c, s = math.cos(angle), math.sin(angle)

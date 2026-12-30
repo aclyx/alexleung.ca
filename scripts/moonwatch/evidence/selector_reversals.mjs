@@ -5,10 +5,10 @@ import assert from "node:assert/strict";
 import {
   advance,
   initialClock,
-  pose,
   selectCrown,
   turnCrown,
 } from "../../../src/features/moonwatch/mechanism.ts";
+import { selectorPose as pose } from "./selector_fixture.mjs";
 
 const clock = initialClock(36);
 const samples = [];

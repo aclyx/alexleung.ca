@@ -1,9 +1,10 @@
-"""Counterfactual contact drive of the 3861 stop. Run from repository root.
+"""Independent contact drive of the 3861 stop. Run from repository root.
 
 Require assembly.py dependencies, SciPy and Shapely. Use the selector's actual
 pinion roll, crown travel, balance phase and gear angles. Recompute the other
 coordinates by seating the exported parts. Pass --tilt to test the rigid post
-and two counterexamples. No general solution for the forces is implied.
+in its seat. Use --reference-458 with the old GLB to reproduce both
+counterexamples and the former separation certificates. No general solution for the forces is implied.
 """
 
 import argparse
@@ -197,7 +198,7 @@ def check_float(scene, meshes, pivot, axis, radius, end, center, cone, tilt=Fals
     assert min(results) > 0
 
 
-def check(scene, poses, replay=None, tilt=False):
+def check(scene, poses, replay=None, tilt=False, reference=False):
     meshes = components(scene)
     origin = {g: scene.graph[g][0][:3, 3] for g in meshes}
     bodies = {
@@ -274,85 +275,99 @@ def check(scene, poses, replay=None, tilt=False):
 
     nominal = distance("tip", "balance")
     print("Playback gap to cylinder and held mesh", cylinder(angle), nominal)
-    lower = seat("horn", "winding", angle, -0.01)
-    upper = seat("horn", "setting", angle, 0.01)
-    bodies["tip"].setRotation(turn(lower))
-    direct = distance("tip", "balance")
-    smooth = brentq(cylinder, angle, upper)
-    hit = seat("tip", "balance", angle, 0.005)
-    assert lower < angle < smooth < hit < upper
-    assert 0 < cylinder(angle) <= nominal < cylinder(lower) <= direct
-    print("Direct shoulder gap to cylinder and held mesh", cylinder(lower), direct)
-    print(
-        "Angular offsets (deg), pulling shoulder, cylinder, mesh, return shoulder",
-        np.degrees(np.array([lower, smooth, hit, upper]) - angle),
-    )
-
-    # At cylinder tangency every blade triangle must still be to the
-    # right of the winding shoulder, for ANY slider roll. Support the
-    # bevel by the same cone as groove_sweep. Radius >= signed Y.
     base = origin["slidingPinion"]
-    cone = shoulder(meshes["slidingPinion"]["winding"], -1, base, 0.35)
-    plane, intercept, slope, extent, _, _ = cone
-    check_float(scene, meshes, pivot, axis, radius, angle, [x, *base[1:]], cone)
-    blade = meshes["balanceStop"]["horn"]
-    v = (blade.vertices - pivot) @ turn(smooth).T + pivot - [x, *base[1:]]
-    faces = blade.faces[v[blade.faces, 1].min(axis=1) <= extent]
-    # A different supporting plane may separate each triangle.
-    supports = [
-        ((1 - t) * plane + t * (intercept + slope * v[:, 1]) + v[:, 0])[faces].min(
-            axis=1
+    if reference:
+        lower = seat("horn", "winding", angle, -0.01)
+        upper = seat("horn", "setting", angle, 0.01)
+        bodies["tip"].setRotation(turn(lower))
+        direct = distance("tip", "balance")
+        smooth = brentq(cylinder, angle, upper)
+        hit = seat("tip", "balance", angle, 0.005)
+        assert lower < angle < smooth < hit < upper
+        assert 0 < cylinder(angle) <= nominal < cylinder(lower) <= direct
+        print("Direct shoulder gap to cylinder and held mesh", cylinder(lower), direct)
+        print(
+            "Angular offsets (deg), pulling shoulder, cylinder, mesh, return shoulder",
+            np.degrees(np.array([lower, smooth, hit, upper]) - angle),
         )
-        for t in np.linspace(0, 1, 21)
-    ]
-    bound = np.max(supports, axis=0).min()
-    bodies["horn"].setRotation(turn(hit))
-    for part in ("floor", "setting", "winding"):
-        assert distance("horn", part) > 0
-    required = seat("winding", "horn", x, 0.025)
-    slide("slider", required)
-    print(
-        "Extra slider travel, all-roll bound at cylinder and held-mesh sample",
-        bound,
-        required - x,
-    )
-    assert 0.011 < bound <= required - x
-    assert distance("toe", "winding") <= 0
-    assert distance("slider", "settingGear") <= 0
 
-    # The original overtravel witness above is for one setting phase.
-    # Re-seat the horn at the same held rim across a full dog pitch.
-    # Roll both gears together so their relative tooth phase is preserved.
-    if replay is not None:
-        stops = []
-        for delta in np.arange(360) * (np.pi / 6) / 360:
-            phase = pulled["axial"]["slidingPinion"] + delta
-            c, s = np.cos(phase), np.sin(phase)
-            for name in ("slider", "winding"):
-                bodies[name].setRotation(np.array([[1, 0, 0], [0, c, -s], [0, s, c]]))
-            bodies["settingGear"].setRotation(
-                turn(pulled["rotation"]["settingGear"] - delta * 12 / 14)
+        # At cylinder tangency every blade triangle must still be to the
+        # right of the winding shoulder, for ANY slider roll. Support the
+        # bevel by the same cone as groove_sweep. Radius >= signed Y.
+        cone = shoulder(meshes["slidingPinion"]["winding"], -1, base, 0.35)
+        plane, intercept, slope, extent, _, _ = cone
+        check_float(scene, meshes, pivot, axis, radius, angle, [x, *base[1:]], cone)
+        blade = meshes["balanceStop"]["horn"]
+        v = (blade.vertices - pivot) @ turn(smooth).T + pivot - [x, *base[1:]]
+        faces = blade.faces[v[blade.faces, 1].min(axis=1) <= extent]
+        # A different supporting plane may separate each triangle.
+        supports = [
+            ((1 - t) * plane + t * (intercept + slope * v[:, 1]) + v[:, 0])[faces].min(
+                axis=1
             )
-            slide("slider", x)
-            assert distance("slider", "settingGear") > 0
-            limit = seat("winding", "horn", x, 0.025)
-            slide("slider", limit)
-            stops.append(
-                [
-                    limit - x,
-                    distance("toe", "winding"),
-                    distance("slider", "settingGear"),
-                ]
-            )
-        stops = np.array(stops)
-        print("Required overtravel", stops[:, 0].min(), stops[:, 0].max())
-        print("Toe and setting wheel interference", (stops[:, 1:] <= 0).sum(axis=0))
-        print("Largest setting gap after overtravel", stops[:, 2].max())
-        assert np.all(stops[:, 0] >= bound)
-        assert np.all(stops[:, 1] <= 0)
-        # The gear alone cannot exclude overtravel for every phase.
-        assert 0 < (stops[:, 2] <= 0).sum() < len(stops)
-        poses = replay
+            for t in np.linspace(0, 1, 21)
+        ]
+        bound = np.max(supports, axis=0).min()
+        bodies["horn"].setRotation(turn(hit))
+        for part in ("floor", "setting", "winding"):
+            assert distance("horn", part) > 0
+        required = seat("winding", "horn", x, 0.025)
+        slide("slider", required)
+        print(
+            "Extra slider travel, all-roll bound at cylinder and held-mesh sample",
+            bound,
+            required - x,
+        )
+        assert 0.011 < bound <= required - x
+        assert distance("toe", "winding") <= 0
+        assert distance("slider", "settingGear") <= 0
+
+        # The original overtravel witness above is for one setting phase.
+        # Re-seat the horn at the same held rim across a full dog pitch.
+        # Roll both gears together so their relative tooth phase is preserved.
+        if replay is not None:
+            stops = []
+            for delta in np.arange(360) * (np.pi / 6) / 360:
+                phase = pulled["axial"]["slidingPinion"] + delta
+                c, s = np.cos(phase), np.sin(phase)
+                for name in ("slider", "winding"):
+                    bodies[name].setRotation(np.array([[1, 0, 0], [0, c, -s], [0, s, c]]))
+                bodies["settingGear"].setRotation(
+                    turn(pulled["rotation"]["settingGear"] - delta * 12 / 14)
+                )
+                slide("slider", x)
+                assert distance("slider", "settingGear") > 0
+                limit = seat("winding", "horn", x, 0.025)
+                slide("slider", limit)
+                stops.append(
+                    [
+                        limit - x,
+                        distance("toe", "winding"),
+                        distance("slider", "settingGear"),
+                    ]
+                )
+            stops = np.array(stops)
+            print("Required overtravel", stops[:, 0].min(), stops[:, 0].max())
+            print("Toe and setting wheel interference", (stops[:, 1:] <= 0).sum(axis=0))
+            print("Largest setting gap after overtravel", stops[:, 2].max())
+            assert np.all(stops[:, 0] >= bound)
+            assert np.all(stops[:, 1] <= 0)
+            # The gear alone cannot exclude overtravel for every phase.
+            assert 0 < (stops[:, 2] <= 0).sum() < len(stops)
+            poses = replay
+
+    else:
+        # Measure the active and opposing shoulders separately. A
+        # free post can still turn between these angular limits.
+        lower = seat("horn", "winding", angle, -0.01)
+        upper = seat("horn", "setting", angle, 0.01)
+        smooth = brentq(cylinder, angle, upper)
+        hit = seat("tip", "balance", angle, 0.005)
+        print("Pull, playback, tangent, held rim, return", lower, angle, smooth, hit, upper)
+        assert lower < angle < smooth < hit < upper
+        assert 0 < cylinder(angle) <= nominal < 0.005
+        if replay is not None:
+            poses = replay
 
     # Retain a loose coordinate until the opposing surface reaches it.
     # Start at the end of a preceding insertion. Assume the existing
@@ -453,7 +468,19 @@ def check(scene, poses, replay=None, tilt=False):
         "Minimum coupled gap to cylinder and held/moving mesh", rows[:, 6:].min(axis=0)
     )
     assert np.all(rows[:, 6] <= rows[:, 7] + 1e-7)
-    assert rows[:, 6].min() > direct
+    if reference:
+        assert rows[:, 6].min() > direct
+    else:
+        held = rows[rows[:, 0] == 3]
+        print("Dwell cylinder range", held[:, 6].min(), held[:, 6].max())
+        actual = np.array([[p["rotation"]["settingLever"], p["translation"]["slidingPinion"][0],
+                            p["rotation"]["balanceStop"]] for p in poses])
+        deviation = np.max(np.abs(actual - rows[:, 2:5]), axis=0)
+        print("Max playback deviation from independently seated linkage", deviation)
+        assert np.all(deviation < [0.00006, 0.0007, 0.0003])
+        assert rows[:, 6].min() > 0
+        assert held[:, 6].max() < 0.0015
+        assert np.max(rows[:, 7] - rows[:, 6]) < 0.000052
     for i in range(7):
         section = rows[rows[:, 0] == i]
         print(
@@ -470,6 +497,10 @@ def check(scene, poses, replay=None, tilt=False):
         assert 0 < onset[0] <= onset[1] <= onset[2]
 
     if not tilt:
+        return
+    if not reference:
+        from stop_bearing import check as check_bearing
+        check_bearing(MODEL)
         return
 
     position(pulled)
@@ -560,13 +591,16 @@ if __name__ == "__main__":
     parser.add_argument(
         "--tilt", action="store_true", help="test tilt with and without axial lift"
     )
+    parser.add_argument("--reference-458", type=Path, help="original 4256c0c GLB")
     args = parser.parse_args()
     script = Path(__file__).with_name("selector_reversals.mjs")
-    poses = json.loads(subprocess.check_output(["node", script, "--drive"]))
-    scene = trimesh.load_scene(MODEL, process=False)
-    check(scene, poses, tilt=args.tilt)
+    reference = args.reference_458 is not None
+    command = ["node", script, "--drive"]
+    if reference:
+        command.append("--centred")
+    poses = json.loads(subprocess.check_output(command))
+    scene = trimesh.load_scene(args.reference_458 or MODEL, process=False)
+    check(scene, poses, tilt=args.tilt, reference=reference)
     if args.offset:
-        replay = json.loads(
-            subprocess.check_output(["node", script, "--drive", "--offset"])
-        )
-        check(scene, poses, replay)
+        replay = json.loads(subprocess.check_output([*command, "--offset"]))
+        check(scene, poses, replay, reference=reference)

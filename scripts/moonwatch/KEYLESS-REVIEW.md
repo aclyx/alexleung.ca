@@ -1,6 +1,84 @@
 # Seconds stop, sliding pinion and selector
 
-The short horn of 083 now reaches the groove almost directly below its post in the caseback view. Its journal sits in a relocated blind seat. The long arm follows the installed blade to a curved fold whose upper face reaches the same balance envelope as before. **Hacking remains prescribed.** Both shoulders can reach the horn, but taking up the actual play leaves the stop short of the rim.
+## Seconds stop after #458
+
+### What drives the lever
+
+On a pull, the stem slot takes up clearance at the lever stud. The flank then moves the yoke, its toe moves the sliding pinion, and the winding shoulder reaches the short horn. On insertion the surfaces exchange roles. Retain each loose coordinate at its previous value until a wall catches it. Each travel limit is monotone along a stroke, so saving the coordinates at direction changes preserves this play even when a frame spans most of the stroke.
+
+- The 20-sided stud and toe use the support of their active vertex. The loaded follower tracks the tangent of the path used to cut the lever, assuming the visible yoke spring can return it. Extend that path two construction stations toward winding. Previously the polygonal stud could reach the short joining edge below the first tangent and interfere by about 0.0006 mm during a trial pull.
+- At small angles the horn bears on a bevelled corner. As the flare rotates through its taper, the working point on the winding side migrates to the outer end of the flat land at radius 0.565 mm. The other shoulder catches the opposite corner on insertion. The existing folded stock, groove width, pin diameters, toe and post position are unchanged.
+- Use a 0.0001 mm numerical separation at the driven faces and swept balance rim. This export allowance carries no implication about oil thickness. The lever tangent is a local approximation. The loaded gap to the actual faceted follower spans 0.000097–0.000245 mm, and the gap to the circular return end spans 0.000122–0.003365 mm. The latter still depends on tessellation.
+
+### Why change the bend?
+
+The former 0.670 bend radius assumed a centred horn. The marker on dtK 34 locates the fold root better than it locates the pressing surface. Keep the root at (7.07062436, −1.52870840) relative to the post, the blank normal at 0.534756205 radians and transverse shift 0.250. At full pull the loaded position gives a slider X of −8.288190 and an angle of 0.190997 radians. Project the vector from that rotated root to the balance staff onto the working normal. Subtract the balance radius, half the stock thickness and the numerical separation. The inferred bend radius becomes 0.739567 mm. The contact line is 0.17165 mm across the upright, within the unbevelled leading edge at 0.220.
+
+| Full pull, first held phase · model mm                                       |     #458 |  Revised |
+| ---------------------------------------------------------------------------- | -------: | -------: |
+| Playback, winding shoulder to horn                                           | 0.010356 | 0.000101 |
+| Playback, tip to faceted rim                                                 | 0.004744 | 0.000101 |
+| Back off only the horn to its driving face                                   | 0.022570 | 0.000273 |
+| Seat every pulling face against the exported meshes on a fixed vertical post | 0.072589 | 0.001346 |
+
+The last row is a separate zero-clearance experiment. The numerical allowances and the follower approximation accumulate. A residual gap remains in this rigid, fixed-post case. The reconstructed kinematics demonstrate an available drive path under the stated assumptions. They do not establish force balance, dynamic braking torque, friction, preload or the watch's actual bend radius.
+
+There is a photographic tradeoff. Using the same plate registration, the high-face error rises from 8.87 to 9.71 px in the 800 px print and the silhouette overlap falls from 0.446 to 0.425. Including the 0.003277 rad insertion angle in the revised model gives 10.29 px and 0.399. The upper edge in the loose dtK 35 transfer moves 4.63 px downward before that rotation. Resolving foreshortening at this height needs a calibrated side view under load. The preserved bend root is a fit input.
+
+### Arrest and release
+
+A full stem stroke can arrest the train only with the stud, lever, toe and horn on the pulling path and the rim projection inside the actual width of the upright. The old radius fails this check. With no established preload, reversal releases the applied thrust immediately. The horn can remain near the rim while the opposite shoulder takes up play. A brief push and re-pull while it is parked cannot reapply the hold until the stem reaches contact again. This is a unilateral contact model. The decay of the actual normal load is unknown.
+
+The 2.5 ms replay puts first lever, pinion and horn motion at 30, 45 and 57.5 ms on the initial pull, then 30, 47.5 and 60 ms on insertion. At midstroke the sharp section gives gaps of 0.51554 and 0.414995 mm to the swept rim. At the flat beyond the 0.007 bevel the gaps are 0.516893 and 0.416111 mm. The two 33-position tooth sweeps retain neutral samples 10–23 and 9–22 from winding. The 812-state replay includes four intermediate reversals and a 280-state setting turn. The earlier 2,128 angular stock probes still run on the centred fixture. An independent projection over all 812 poses found a maximum difference between swept and faceted rim gaps of 0.00005015 mm, down from 0.00379701.
+
+Run `python scripts/moonwatch/evidence/keyless_contact.py` and `python scripts/moonwatch/evidence/assembly.py` against the regenerated asset. The latter also accepts `--centred-458 PATH` to reproduce the original bands with the uncompressed #458 GLB. In `selector_reversals.mjs`, `--centred` is reserved for nominal stock and historical comparisons. The normal replay includes play.
+
+In 446 frames with the horn moving and 280 setting frames, take unit reactions from the actual closest points on each pair of meshes. The lever stud and yoke toe moments change sign on reversal. The yoke follower and visible return spring act in opposition throughout. The axial normals at the toe and horn oppose one another and the horn drives the correct sense of rotation in both directions. Minimum moment arms in model mm are 2.016 at the stem stud, 3.377 at the follower about the yoke, 0.864 at the same interface about the lever, 2.941 from the return spring, 6.138 at the toe and 2.574 at the horn. These are local directions of force transmission under the assumed contacts. Simultaneous force magnitudes remain undetermined.
+
+### How wide is the lower post?
+
+[Measure two services independently](evidence/stop_diameter.py). On [the loose DTK 35 lever](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/99/69/j/o1080060715760513827.jpg), take the same 32 cuts through the bright top face. If circular, its projected major axis is perpendicular to the projected post. A round cylinder keeps its width in that direction under scaled orthography, regardless of post length and tilt. Take the dark pixel centers on opposite sides of the rounded projection, in windows X 618–628, Y 221–226 and X 656–666, Y 207–213. The extreme span along this axis is 40.49–45.54 px across cutoffs 115–190. The post-to-bend scale of 66.58 px per model mm gives 0.608–0.684. A diameter of 0.422 spans 28.10 px. Continuing the existing 0.680 boss to the foot gives 45.27 px. The top diameter, veiling glare, uncertain boundary and identity of the rounded projection limit that inference.
+
+[At 02:52 in the second service](https://www.bilibili.com/video/BV1dUZ4B2EYr/?t=172) the lever is out. On the 891 × 501 audit frame the inner dark spot near (485.4, 430.8) has a major diameter of 28.46–30.73 px across grey cuts 60–170, estimated as four principal standard deviations of the filled region. Transfer six channel marks to DTK 34 by similarity, affine and projective fits, then back to the thirteen frozen plate controls by similarity and affine fits. Repeat omitting each channel mark. The least expansion at this spot is 0.02428–0.02686 model mm per pixel. Using that scale for the major diameter gives 0.691–0.825, median 0.739. A 0.696 seat falls at the low end. The darker opening could be a recess above a narrower bearing. This frame does not resolve a running fit or seat depth. The trials reuse two images and give sensitivity ranges.
+
+```sh
+pdfimages -j "$AUDIT" /tmp/ref
+python scripts/moonwatch/evidence/stop_diameter.py /tmp
+```
+
+### Does the post stay in the plate?
+
+[Matched sections and photographs](evidence/3861-review/stop-bearing.png) show the alternative used here. Extend the existing 0.680 boss through a 0.696 seat to the next intact plate layer at Z −1.864. Keep 0.007 at the end and 0.008 nominal radial clearance. This lengthens the post from 0.480 to 1.244 and increases installed engagement from 0.093 to 0.857. The choice of the plate deck is an **inference**. It avoids adding a cap or keeper. The post centre stays at the registered location. A counterbore above a narrower journal remains possible.
+
+On #458 a lift of 0.100 cleared the seat at five crown positions. Now a vertical lift of 0.366 meets the underside of the fixed centre bridge at Z 2.066 with 0.491 of engagement left. The [continuous bound](evidence/stop_bearing.py) subtracts the maximum sweep between angular samples over −0.03 to +0.24 rad. Minimum horizontal cover is 0.576. Allowing up to 0.011 of post displacement and 2.1° of lean in any direction still leaves 0.460. Interception occurs by 0.655 of lift and leaves at least 0.163 of straight journal at the section through Z −1.030. These bounds cover the observed tilted solutions. They do not exclude every possible escape path, determine endshake or depend on a rotating wheel acting as a retainer.
+
+### Can a seated lever brake in either direction?
+
+[Seat the five contacts](evidence/stop_support.py) independently of playback. Start at the slider X of −8.288811 obtained from the exported pulling faces. Allow the upper and lower bore, floor, horn and rim to support the lever. Solve for the post translation, lean and yaw. Each of 16 pinion rolls and five directions of journal displacement (−50° through −30°) reaches those surfaces within 0.0000002 model mm. Horizontal travel is 0.007788–0.007795, downward travel 0.005656–0.005668 and lean 0.232–0.234°. The yaw correction is −0.1713° to −0.1330°. The other shoulder catches after 0.01891–0.01906 of withdrawal at fixed roll. These are possible poses, independent of the nominal vertical post used for drawing.
+
+Test force and moment equilibrium with unilateral reactions. A separating virtual motion rules out equilibrium when all friction coefficients are at most 0.25. With the pinion at rest and a coefficient of 0.50, explicit forces inside the friction cones support both signs of rim torque. The negative extrema are −0.424 to −0.391 and the positive extrema +0.788 to +0.847 in model mm per unit total normal load. These are feasibility witnesses. No load, drag or braking time has been measured.
+
+A turning pinion gives the horn a **specific** slip direction. With that restriction neither sign can hold at coefficients up to 0.30. Negative X rotation still fails at 0.50. Positive X rotation has a feasible example at −40° in all 16 rolls with horn drag 0.40 and the other coefficients 0.50. Scanning the first roll every 5° seats 66 of 72 directions. All 66 give the same exclusions. Six from −125° through −100° fail to converge or change contact faces. Treat those six as unknown. A real mechanism may redistribute pressure, change contact set or flex. A loaded side view in **both** setting directions, a section of the journal and measurements of friction or preload are needed to choose between them. Arrest of the balance remains a simulation rule after the load path closes.
+
+### Reproduction against #458
+
+Use the raw export for the contact checks. Run the photo measurement above against the audit extracts. Keep the original centred stock comparisons separate from the working mechanism.
+
+```sh
+git show 4256c0c:public/assets/moonwatch/movement.glb > /tmp/458.glb
+e=scripts/moonwatch/evidence
+python "$e/stop_bearing.py" /tmp/458.glb  # expected to fail retention
+python "$e/stop_bearing.py"
+python "$e/stop_drive.py" --reference-458 /tmp/458.glb --offset --tilt
+python "$e/stop_drive.py" --offset --tilt
+python "$e/stop_support.py" --reference-458 /tmp/458.glb
+python "$e/stop_support.py"
+python "$e/stop_support.py" --scan
+```
+
+## Earlier measurements through #458
+
+The sections below record the original investigations. The new post, working stroke, bend and rim take precedence over earlier dimensions and contact results. Use the older revision for tests of the short journal.
 
 ## What moved and what constrained it
 
