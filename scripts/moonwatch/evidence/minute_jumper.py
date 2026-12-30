@@ -214,6 +214,23 @@ def motion(scene, samples):
     check("Shoe to counter teeth", tip, 0.0058, 0.0062)
     print(f"Web to counter body, minimum {min(arm):.7f}")
     assert min(arm) > 0.11
+    # Freeze the moving shoe at every interior sample. On approach
+    # a forward nudge must reduce the gap. Beyond the crest it must
+    # open the gap so the loaded shoe can follow without another lift.
+    offset = np.pi / (30 * 512)
+    adverse = []
+    for i, (w, q) in enumerate(pitch):
+        if i in (0, 256, 512):
+            continue
+        swing(q)
+        rim.setRotation(rotation(w - offset))
+        back = distance(pad, rim)
+        rim.setRotation(rotation(w + offset))
+        forward = distance(pad, rim)
+        if not (forward < tip[i] < back if i < 256 else back < tip[i] < forward):
+            adverse.append(i)
+    print("Adverse half-interval perturbations at 510 interior positions", len(adverse))
+    assert not adverse, adverse
     # Freeze the returned shoe and move the wheel either side of every
     # mark. A shoe resting on just one flank opens a larger gap to one
     # side. Use the exported solids independently of the pitch table.
