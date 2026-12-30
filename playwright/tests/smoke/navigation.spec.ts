@@ -1,14 +1,24 @@
+import type { Page } from "@playwright/test";
+
 import { BROWSER_TOOLS } from "../../../src/constants/browserTools";
 import { BROWSER_GAMES } from "../../../src/constants/games";
 import { RADIO } from "../../../src/constants/radio";
 import {
+  desktopTest,
   expect,
   gotoAndStabilize,
   test,
   waitForStablePage,
 } from "../../fixtures/stableRendering";
 
-test("the directory links the published writing, tools, games and radio", async ({
+async function openPhotos(page: Page) {
+  const directory = page.getByRole("navigation", { name: "Directory" });
+  await expect(page.locator("#photos")).toBeHidden();
+  await directory.getByRole("link", { name: /^Photos/ }).click();
+  await expect(page.getByRole("heading", { name: "Photos" })).toBeInViewport();
+}
+
+test("the directory links the published writing, tools, games, radio and photos", async ({
   page,
 }) => {
   await gotoAndStabilize(page, "/");
@@ -38,9 +48,23 @@ test("the directory links the published writing, tools, games and radio", async 
   ).toEqual(paths);
   await page.locator("main summary").click();
   await expect(tools).toBeHidden();
+  await openPhotos(page);
+  await expect(page).toHaveURL("/#photos");
   await gotoAndStabilize(page, "/#tools");
   await expect(tools).toBeVisible();
 });
+
+desktopTest(
+  "Photos and its albums keep a one-off Simple View visit",
+  async ({ page }) => {
+    await gotoAndStabilize(page, "/?view=page");
+    await openPhotos(page);
+    await expect(page).toHaveURL("/?view=page#photos");
+    await expect(
+      page.getByRole("link", { name: "Southern Utah" })
+    ).toHaveAttribute("href", "/blog/trip-to-southern-utah/?view=page");
+  }
+);
 
 test("directory pages return home through the wordmark", async ({ page }) => {
   await gotoAndStabilize(page, "/");
@@ -85,6 +109,15 @@ for (const width of [320, 390, 768, 1280]) {
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
+
+  test("Photos opens the static album links", async ({ page }) => {
+    await page.goto("/");
+    await openPhotos(page);
+    await expect(
+      page.getByRole("link", { name: "Southern Utah" })
+    ).toHaveAttribute("href", "/blog/trip-to-southern-utah/");
+  });
+
   test("the static directory and disclosure work without a desktop switch", async ({
     page,
   }) => {
