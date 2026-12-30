@@ -121,3 +121,19 @@ These are local alternative fits. The final trial grants a fixed spring root, an
 ```sh
 python scripts/moonwatch/evidence/counter_journal.py
 ```
+
+### Can the next tooth hit a stopped pickup?
+
+[Repeat the release test over all 60 tooth pairings](evidence/counter_runout.py). Use the extended collar, fixed axes and the jumper's measured reversal on each of the 30 counter teeth. The same pair returns after two turns of the counter and three of the transfer. Grant a single rising stroke, hold the sweep at its last resisting position and let the jumper drive the transfer on the opposite flank. This is a test of the outgoing path. The counter has to reach the crest first.
+
+The incoming tooth touches at about 351.643° of the hand. The counter starts moving at 351.855° and the last resisting position is near 358.499°. The test checks for the opposing reaction on the nose and a driving reaction on the transfer at all three stations. At the next valley the transfer has advanced one 18° pitch. Grant arrest there. The finger then has more than 0.05 model mm clearance to the end of the turn and can reach the next incoming contact without any intermediate collision. The outgoing checks bisect each angular interval until the midpoint gap exceeds the furthest possible vertex travel. They also check that the ending contact and the next starting contact agree, including the wrap at minute 60.
+
+Now allow the transfer to coast farther, keeping the pickup still. **A further 2.619° of transfer rotation brings the following tooth into the pickup.** Both torque and radial reaction matter. This encounter would turn the pickup forward while pushing it inward. With the transfer held at the new obstruction, seat the 30-tooth counter on both limits of the backlash. Its overshoot is about 1.542–1.752° beyond the previous valley. Both limits are already on a resisting flank.
+
+For an energy scale, rotate the straight leaf at the root just far enough to reach the most distant valley. This requires 0.001121 rad on the fixed pivot. At each station use the deflection _d_ and span _L_ at the heel. The energy stored by a point-loaded cantilever is `3 E I d² / (2 L³)`. Subtract the energy at the valley and divide by the energy released from the preceding crest. At the two limiting contacts, the leaf has regained about **22.7% and 27.8%** of that release. These are elastic costs under the chosen free shape. Actual loss at the gear reversal, friction, external work, residual motion of the sweep, damping and preload are unknown.
+
+This distinguishes a clear single-step path from an automatic stop. The second hit is a possible obstruction before the next crest. It does not establish a double count. Measure the counter's peak angle past the resting mark and the simultaneous pickup angle after stopping at the crest. A counter that reverses before the computed interval would avoid this hit under the tested conditions.
+
+```sh
+python scripts/moonwatch/evidence/counter_runout.py
+```

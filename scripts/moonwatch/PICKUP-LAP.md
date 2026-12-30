@@ -90,7 +90,7 @@ The two reset directions put the hand **two tooth spaces (4.5°) apart**. All th
 | Normal moment arm on finger, model mm        |  +1.2775 |      +2.0364 |
 | Radial force per unit normal                 |  −0.8241 |      −0.4505 |
 
-The torque changes sign. Both normals still push the finger inward. The overshoot is a trial, with no evidence that the counter can actually climb this far back up the next tooth. The lift fraction measures rocker angle. It cannot establish spring energy.
+The torque changes sign. Both normals still push the finger inward. The overshoot is a trial, with no evidence that the counter can actually climb this far back up the next tooth. The lift fraction measures rocker angle. It cannot establish spring energy. A [later trial across the 60 pairings](PICKUP-CYCLE.md#can-the-next-tooth-hit-a-stopped-pickup) estimates the elastic energy needed with a specified free leaf and both flanks of the gear play.
 
 ### Can friction reverse that result during reset?
 
