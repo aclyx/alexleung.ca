@@ -116,3 +116,51 @@ python scripts/moonwatch/evidence/minute_crowns.py /tmp/p13-000.jpg
 python scripts/moonwatch/evidence/pickup_limits.py --photo /tmp/p13-002.jpg
 yarn jest --runInBand --watchman=false src/features/moonwatch/__tests__/mechanism.test.ts
 ```
+
+## Reset clearance at the flat transfer tips
+
+The 20-leaf transfer has a straight chord between the outer corners of each tooth. Through #454 the reset path treated the space between those corners as a circular arc. Where a tooth passed the nose this withdrew the pickup by up to 0.000620 model mm too much. The revised solver projects the nose center onto the finite chord. Outside the chord it uses the nearest endpoint. The analytic nose radius of 0.055 includes the bevel. The numerical guard remains 0.0003. Forward drive, release timing and the prescribed maximum stroke of 0.019 are unchanged.
+
+Measure the gap between the actual exported triangles during withdrawal, including the tessellated nose. The [seat test](evidence/pickup_seat.py) preserves all 1,005 original poses across five resets. The additional sequence at minute 16 contains all 201 original poses of that reset.
+
+| Sample                            | Withdrawn poses | #454 gap, model mm | Current gap, model mm |
+| --------------------------------- | --------------: | -----------------: | --------------------: |
+| Five resets at 200 intervals each |              56 |  0.000313–0.001098 |     0.000260–0.000520 |
+| Minute 16 at 2,000 intervals      |             161 |  0.000259–0.000881 |     0.000259–0.000525 |
+
+All 31 original jam probes still intersect if withdrawal is disabled. The peak **between** the original probes matters because each corner now gives a short local maximum. The five coarse paths reach 0.018948. The denser path reaches 0.018987, preserving the earlier 0.01897–0.01901 witness for the [all-angle bypass](evidence/pickup_drive.py). The [mechanism tests](../../src/features/moonwatch/__tests__/mechanism.test.ts) independently check every segment of the generated outline for both return directions. On #454 their first failing analytic gaps were 0.000739 and 0.000753. The revised gaps are within 0.0000005 of the 0.0003 guard.
+
+## Can the tooth or fork return the finger?
+
+[Track a reset](evidence/pickup_fork.py) from 16 minutes plus 355 beats over 2,000 intervals of hammer travel. The minute heart starts back while the seconds heart waits. During thirteen crossings, the runner, seconds heart and pickup remain at −5° while the pickup slides in and out. The sampled peak withdrawals range from 0.018658 to 0.018987 model mm. The display therefore requires at least 0.24590 model mm of cumulative outward travel **with the runner stationary**.
+
+Two bounds restrict what could drive that motion.
+
+- Across the full height of the nose, the transfer has vertical walls. Project the triangles of the nose onto that plane. At any transfer angle all wheel points are more than 2.29209 model mm from the runner axis. Withdrawing the finger reduces every vertex radius. Only ten edges of the centered outline can ever reach the wheel. The least inward component of a unit normal reaction on those edges is 0.634394. The same lower bound applies at their shared corners, where the normal lies between adjacent normals. For a normal with inward component _c_, the largest outward friction component per unit normal force is μ√(1 − *c*²). Even the most favorable direction would require a coefficient above **0.82068** for the tooth alone to push the finger outward. This is a necessary bound, with no claim about actual lubrication.
+- The stationary fork ends 0.003 model mm below the collar. Even if preload closed that gap, pure outward translation during a stationary reset would produce **inward** sliding friction everywhere the two faces touch. This sign is independent of pressure distribution. The same applies at a stationary backing. Neither sliding interface supplies work for that return.
+
+The fork could help during rotation. In a separate trial, close the gap, assume uniform pressure and hold the radial position fixed. Intersect the two exported fork faces with the underside of the rotating collar. Integrate the opposing local direction (y, −x) / r over both patches. At the 63 displayed loaded poses, 40.1–43.5% of the summed local friction acts outward during forward rotation. Reverse rotation at the same angle reverses that component. Sampling the centered collar every degree over a full turn gives −52.6% to +52.6%. The true preload, contact patch and relative speeds are unknown.
+
+This drag does not select the center. Holding the displayed angles and moving the nose out until the tooth gap reaches 0.0000001 model mm takes just 0.000463–0.000809 model mm. Solving every staff vertex against every slot plane gives an outward stop at 0.025 model mm. That pose intersects the held tooth in all 63 cases. A positive return, a different geometry or another source of stored energy remains to be identified. A stationary reset with a view of the underside would distinguish repeated withdrawal from remaining retracted while successive teeth pass.
+
+## Could a different runner phase align the gray shoulder?
+
+[Fit only the remote rim](evidence/pickup_profile.py) in DTK 19. Hold out the two ends of the original shoulder interval, 20 and 48 px below the reference with the long staff pointing right. Read those edges on the original audit JPEG, using the earlier 800 × 450 coordinate scale. This test leaves the orientation of the bar completely free. The two openings, rib and heart play no part in this registration.
+
+Allow the staff to occupy only its inscribed disk and the slot to fill its enclosing circle. This overestimates radial freedom to 0.081 model mm. With the available lateral clearance included, the bar fits inside a strip 0.11060 wide about a line through the staff, with maximum reach 2.39184. Give both landmarks the most favorable depth independently, down to Z 2.287 where the collar reaches the fork.
+
+The rim tilt and each edge's projected displacement along the shaft give a minimum in-plane depth toward the camera. The upper landmark therefore has a maximum azimuth. The lower landmark's transverse position and the reach limit give a minimum azimuth. Subtract the angular allowance for the half-width of the bar at each depth. A positive remainder rules out a common bar direction.
+
+| Edge allowance in both coordinates | Remaining angular mismatch | Extra axial shift needed to remove this bound |
+| ---------------------------------- | -------------------------: | --------------------------------------------: |
+| ±2 px                              |                 4.94–6.34° |                        0.0609–0.1044 model mm |
+| ±3 px                              |                 1.56–3.57° |                        0.0182–0.0582 model mm |
+
+These ranges cover 32 roll, contrast and web thickness choices on one image. The two points cannot both belong to the present bar at its modeled height under this local orthographic projection. Unknown depth in the loose assembly, perspective and lens distortion limit the inference. Removing the bound would still leave the full outline to check. The shoulder could include several parts, and this view does not identify a hidden spring or guide.
+
+Run from the repository root with the assembly dependencies, SciPy and Shapely 2. The photo check also needs Pillow and the existing page 13 extraction.
+
+```sh
+python scripts/moonwatch/evidence/pickup_fork.py
+python scripts/moonwatch/evidence/pickup_profile.py /tmp/p13-002.jpg
+```
