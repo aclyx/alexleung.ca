@@ -71,7 +71,7 @@ Use the front photograph below. Take the 600 × 600 crop at (110,185), enlarge t
 
 ## Seeing where power comes from
 
-**Crown → Mainspring** opens the live barrel (`?view=page&detail=mainspring`). **Wind crown** turns the stem and ratchet. The mint mark follows the inner end on the arbor. **Run down** advances the same movement at five simulated hours per second. The orange mark follows the outer end on the drum. At zero reserve the train and any engaged chronograph stop. Wind again to resume.
+**Crown → Mainspring** opens the live barrel (`?view=page&detail=mainspring`). **Wind crown** turns the stem and ratchet. The mint mark follows the inner end on the arbor. **Run down** advances the same movement at five simulated hours per second. The orange mark follows the outer end on the drum. At zero reserve the train and chronograph runner stop. An already released minute finishes its step. Wind again to resume.
 
 The initial preload represents 36 hours. The model uses a 14-tooth winding pinion, a 43-tooth crown wheel and a 56-tooth ratchet. The [projected tooth roots](REVISION-67.md) favour 43 over 42, with the count still provisional. One turn of the crown rotates that wheel by 14/43 of a turn. Its count cancels out of the overall 14/56 ratio because the same intermediate wheel receives and transmits the rotation. The square at the center of the ratchet fits the arbor. The arbor and screw turn with the ratchet while the bored cover follows the drum. Only completed travel adds wind. One crown revolution winds the arbor a quarter of a turn. Each half-swing releases half an escape tooth. Working back through the five meshes gives 154,800 releases per barrel revolution. The difference between wound arbor turns and released barrel turns sets the spring shape. The beat rate is prescribed. Running the chronograph increases the estimated load and reduces work available for the impulse. The clock keeps its prescribed rate within that torque margin.
 
@@ -85,7 +85,7 @@ Two hands can share an axis without one hand moving the other. The rear train ca
 
 In **Hands → Elapsed minutes**, choose **Pause on the next minute step** to stop playback with the tooth halfway past the jumper. **Finish the step** advances to the next mark. If the tooth has already passed halfway, only the finish is still ahead. The control waits for the clutch to engage and stays unavailable while a pusher command is queued.
 
-**Pause** freezes the whole movement. **Stop** leaves the watch running. When the coupling separates, the finger holds a tooth that has reached at most half a step. Beyond halfway the jumper spring finishes the step while the sweep stays still. The model uses the remainder of one beat for this motion. The actual spring timing is unknown. On restart the finger catches up without advancing the minute hand twice.
+**Pause** freezes the whole movement. **Stop** leaves the watch running. When the coupling separates, the finger holds a tooth that has reached at most half a step. Beyond halfway the jumper spring finishes the step while the sweep stays still. This also applies when the crown stops the balance or the reserve runs out. The model uses the remainder of one beat for this motion. The actual spring timing is unknown. On restart the finger catches up without advancing the minute hand twice.
 
 During **Reset**, the **Brakes** view shows **Resetting** until the rear hammer seats on the seconds and minute hearts. The dial-side hour hammer reaches zero later.
 

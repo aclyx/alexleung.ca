@@ -45,3 +45,5 @@ The additional sections compare the initial review (`8dbcec6`) with subsequent c
 ![Two-flank stability at each minute mark before and after recentering the shoe](13-jumper.png)
 
 ![Photographic registration, old and revised outlines for the third wheel](14-third.png)
+
+![Identical crown pull before and after allowing the released minute jumper to finish](15-hack-carry.png)

@@ -3016,6 +3016,56 @@ it("finishes a released minute on Stop while the sweep stays put", () => {
   expect(pose(skipped).rotation.minutes).toBe(0);
 });
 
+it("finishes only released minutes when hacking or exhausting the train", () => {
+  for (const hack of [true, false]) {
+    // A fractional start leaves the runner beyond the crest at 60 s.
+    // A whole-beat start at the preceding lock holds exactly half pitch.
+    for (const released of [true, false]) {
+      const held = released ? 60000 : 59850;
+      const c = initialClock(hack ? 1 : held / 3600000);
+      push(c, "toggle", released ? 54 : 0);
+      if (hack) selectCrown(c, true, held - 320);
+      const skipped = { ...c };
+      advance(c, held);
+      const start = pose(c).rotation;
+      const reserve = reserveSeconds(c);
+      const staff = c.recorded;
+      if (released) {
+        expect(start.counter).toBeGreaterThan(tau / 60);
+        expect(start.counter).toBeLessThan(tau / 30);
+      } else expect(start.counter).toBeCloseTo(tau / 60, 8);
+      advance(c, held + 30);
+      const mid = pose(c).rotation;
+      if (released) {
+        expect(mid.counter).toBeGreaterThan(start.counter);
+        expect(mid.counter).toBeLessThan(tau / 30);
+        c.paused = true;
+        advance(c, held + 1030);
+        expect(pose(c).rotation.counter).toBe(mid.counter);
+        c.paused = false;
+      }
+      advance(c, held + 1250);
+      advance(skipped, held + 250);
+      const seat = pose(c).rotation;
+      const index = released ? 1 : 0.5;
+      expect(seat.counter).toBeCloseTo((index * tau) / 30, 9);
+      expect(seat.transfer).toBeCloseTo((-index * tau) / 20, 9);
+      expect(seat.counter).toBeCloseTo(pose(skipped).rotation.counter, 9);
+      expect(seat.sweep).toBe(start.sweep);
+      expect(seat.finger).toBe(start.finger);
+      expect(c.recorded).toBe(staff);
+      expect(reserveSeconds(c)).toBe(reserve);
+      expect(c.paused).toBe(!hack);
+      if (hack) selectCrown(c, false, c.last);
+      else turnCrown(c, 1, c.last);
+      advance(c, c.last + 750);
+      expect(pose(c).rotation.counter).toBeCloseTo(tau / 30, 9);
+      advance(c, c.last + 60000);
+      expect(pose(c).rotation.counter).toBeCloseTo(tau / 15, 9);
+    }
+  }
+});
+
 it("inspects the next reachable point even if the tooth is already moving", () => {
   const c = initialClock();
   push(c, "toggle", 0);

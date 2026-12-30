@@ -35,6 +35,14 @@ The old construction aligned the shoe with the valley **before** swinging the ro
 
 The gap differed by 0.004080 between directions before the correction. The difference is now below 0.000001. With the shoe free, 513 positions over a pitch give a gap of 0.0060005–0.0060689. The minimum web clearance improves from 0.11910 to 0.12617. The spring moment arm stays positive at 0.2134–0.2659 model mm over 144 poses. Mean parked rocker errors in DTK 16 and 17 stay at 3.15 and 1.52 px. Those views constrain the visible rocker and hide the working surfaces. The clearances model a contact allowance. This checks local stability under the assumed spring load. It leaves the exact crest release, spring force and restraint of 035 unresolved.
 
+## Interruption after release
+
+Start at 54 ms and pull the crown at 59,680 ms. At full pull (60,000 ms), the runner has travelled 359.573031 beats and the counter has covered 0.814436 pitch. The previous animation held the counter there indefinitely. Starting with just 60 s of reserve produced the same stall without touching the crown. The existing free-jumper curve had been timed from additional escape releases.
+
+Allow the jumper to use the remaining fraction of that illustrative beat after the train stops. The example reaches 0.928292 pitch at 30 ms after interruption and one pitch after about 71 ms. The runner, barrel and recorded time hold still. Half a pitch or less stays on the finger. An explicit pause freezes the spring as well. The tests compare a single frame through the stop with short advances, a pause, restart and a second minute. This uses the existing assumed release point and duration. The service photographs do not resolve either.
+
+[Check the exported nose and transfer](evidence/pickup_seat.py) with the staff held at 62 positions partway through the last release. In 4,030 samples through the remaining step, their separation spans 0.000457–0.152208 model mm without sliding the finger. Four starts still lie within 0.0006 of the loaded flank. Every later sample at those stops opens a larger gap. This verifies clearance along the prescribed path. The missing radial reaction at 035 is still required for the initial lift.
+
 ## Playback and contact checks
 
 - In the [new phase tests](../../src/features/moonwatch/__tests__/mechanism.test.ts), stop at beats 353 through 359 for each of nine whole-beat starts. The 160-tooth rim repeats its relative phase every nine beats. Resume at a different phase, cross the first, second and thirtieth laps, reset and complete a fresh lap. At 30 minutes the transfer retains half a turn through reset.
