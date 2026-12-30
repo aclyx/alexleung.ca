@@ -28,7 +28,7 @@ import {
 
 const title = "Writing | Alex Leung";
 const description =
-  "Alex Leung's posts: workflow notes on coding agents, write-ups of software projects, book notes, and trip logs.";
+  "I turned my blog into a folder and built a 3D model of my watch. I also write about books and backpacking.";
 const path = "/blog";
 
 export function generateMetadata(): Metadata {
