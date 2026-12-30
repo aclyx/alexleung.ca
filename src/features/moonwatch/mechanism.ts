@@ -2917,6 +2917,8 @@ export type Clock = {
   settingOrigin: number;
   windingSeat: number;
   settingSeat: number;
+  // A partial reversal in the clear interval fixes a new starting angle.
+  neutralTurn: { weight: number; angle: number } | null;
   stroke: number;
   // The upper pusher can still be returning during the lower stroke.
   upperReturn: number;
@@ -2958,6 +2960,7 @@ export function initialClock(hours: number = calibre.reserveHours): Clock {
     settingOrigin: 0,
     windingSeat: 0,
     settingSeat: 0,
+    neutralTurn: null,
     stroke: 0,
     upperReturn: 0,
     pending: null,
@@ -3352,6 +3355,25 @@ const leaveWind = strokeAt(windEdge);
 const leaveSetting = strokeAt(settingEdge);
 const settingTurn = (cannon: number) =>
   (cannon * motionWorks[0].leaves) / keyless.slidingLeaves;
+function stemPhase(
+  clock: Clock,
+  weight: number,
+  winding: number,
+  setting: number
+) {
+  const windAngle = winding + stemPitch * clock.windingSeat;
+  const setAngle = setting + stemPitch * clock.settingSeat;
+  if (weight === 0) return windAngle;
+  if (weight === 1) return setAngle;
+  // Interpolate unwrapped angles. A gap chosen modulo one tooth can
+  // skip an entire pitch on the square while both meshes still pass.
+  const turn = clock.neutralTurn;
+  if (!turn) return windAngle + (setAngle - windAngle) * weight;
+  const destination = clock.setting ? setAngle : windAngle;
+  const end = Number(clock.setting);
+  const progress = (weight - turn.weight) / (end - turn.weight);
+  return turn.angle + (destination - turn.angle) * progress;
+}
 export function selectCrown(clock: Clock, setting: boolean, now: number) {
   advance(clock, now);
   if (clock.setting === setting) return;
@@ -3359,8 +3381,26 @@ export function selectCrown(clock: Clock, setting: boolean, now: number) {
   // Reversing a partly completed setting turn must leave the hands
   // exactly where the friction joint reached, without a final jump.
   clock.offsetTarget = clock.offset;
-  // A partial reversal retraces the same gap until a side is
-  // fully selected again. Only advanceMovement chooses a new gap.
+  // While the slider clears both meshes, repeated reversals can leave
+  // the original setting gap many teeth away. Start the return at the
+  // current stem angle and aim at the nearest incoming gap. Retain
+  // that choice until the next reversal, even across a half pitch.
+  const weight = settingWeight(ease(clock.lift, 0, 1));
+  // Use shaft travel to test departure, just as in advanceMovement.
+  // The eased weight can round to one short of the setting edge.
+  // Check the other end in weight space so the interpolation always
+  // has a positive remaining span, including a reversal at an edge.
+  const inTransit = setting
+    ? clock.lift >= leaveWind && weight < 1
+    : clock.lift <= leaveSetting && weight > 0;
+  if (inTransit) {
+    const pinion = windingTrain(clock.turns).pinion;
+    const gear = settingTurn(angles(clock).cannon);
+    const angle = stemPhase(clock, weight, pinion, gear);
+    clock.neutralTurn = { weight, angle };
+    if (setting) clock.settingSeat = Math.round((angle - gear) / stemPitch);
+    else clock.windingSeat = Math.round((angle - pinion) / stemPitch);
+  } else clock.neutralTurn = null;
   if (setting) clock.settingOrigin = clock.offset;
   clock.draining = false;
   clock.setting = setting;
@@ -3753,11 +3793,12 @@ export function pose(clock: Clock, replay?: number) {
   };
   // Take up the phase difference only in the neutral part of the stroke.
   // The setting wheel has kept turning while the pinion was withdrawn.
-  const windAngle = windTurn + stemPitch * clock.windingSeat;
-  const setAngle = settingTurn(cannon) + stemPitch * clock.settingSeat;
-  const weight = settingWeight(lift);
-  const stemAngle =
-    weight === 1 ? setAngle : windAngle + (setAngle - windAngle) * weight;
+  const stemAngle = stemPhase(
+    clock,
+    settingWeight(lift),
+    windTurn,
+    settingTurn(cannon)
+  );
   const settingIdler = -a.motion / keyless.minutePair.ratio;
   const settingGear = -settingIdler / keyless.settingPair.ratio;
   // A pusher returns under spring pressure. The cam remains indexed.

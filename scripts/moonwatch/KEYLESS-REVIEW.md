@@ -202,7 +202,15 @@ Refer the stem stud clearance to the slide using the stroke ratio, the lever fla
 
 [Compare full strokes](evidence/3861-review/17-selector.png) starting at 145 s every 1 ms. At 1× the first phase change moves from 95 ms to 103 ms. The old motion changed phase during four samples with up to 0.00791 of axial overlap. The dogs were still tangentially clear. The first change now has 0.00921 of axial clearance. On this finer grid the minimum margin at the setting end rises from 0.01816 to 0.03595. The shorter transition raises the peak 1 ms angular step at 1× from 0.00705 to 0.00980 rad.
 
-At 900× the moving train can pass a half pitch before departure. Choose the nearest mating gap when the outgoing pair clears, splitting a long frame at the same point. On a partial reversal inside the free interval, retrace the chosen gap. In the same example the final pull angle relative to the winding pinion drops from 43.30° to 13.30°. Peak 1 ms steps on pull and insertion drop from 0.01347 and 0.01429 to 0.00256 and 0.00180 rad. A test compares each stroke with a single 320 ms step. These are kinematic choices. The film does not measure the actual tooth selection.
+At 900× the moving train can pass a half pitch before departure. Choose the nearest mating gap when the outgoing pair clears, splitting a long frame at the same point. The first version retained that gap even through repeated reversals inside the free interval. In the same example the final pull angle relative to the winding pinion drops from 43.30° to 13.30°. Peak 1 ms steps on pull and insertion drop from 0.01347 and 0.01429 to 0.00256 and 0.00180 rad. A test compares each stroke with a single 320 ms step. These are kinematic choices. The film does not measure the actual tooth selection.
+
+### What happens if the crown reverses between meshes?
+
+A reversal can occur while both pairs are clear. The setting wheel continues to turn, so retaining the original gap indefinitely can send the square through several unnecessary pitches. At an exact departure boundary, the accumulated stroke can also round to either side of that boundary. In [#457](https://github.com/aclyx/alexleung.ca/pull/457), pull fully at 900×, begin insertion at 320 ms and reverse on reaching the winding-side limit of the free interval. On reaching the other limit the stem angle could be 21.85° in a long frame and 51.85° with 1 ms steps. A tooth clearance check misses that difference because 30° is one full pitch.
+
+When reversing in the free interval, preserve the current unwrapped stem angle and interpolate from there to the nearest incoming gap. Keep that choice until the next reversal or engagement. Test departure in stroke coordinates because the eased weight can round to one slightly before the setting limit. The complete pull and insertion still use the original departure rule. This is a kinematic choice. It supplies no physical restraint or preload for the stop.
+
+The [replay](evidence/selector_phase.mjs) includes both directions, both limits and seven distances inside them, at all five speeds. Across 6,760 partial strokes the largest angular discrepancy between a long frame and 1 ms steps falls from 60° to below 0.000000001°. Reversing the command introduces no jump. In a stress case at 900×, oscillate between 106 and 131 ms of travel for 20 cycles. Peak stem excursion falls from 76.92° to 12.86°. The largest 1 ms step falls from 3.78° to 0.66°. In the [1,000 mesh samples](evidence/selector_phase.py) the minimum gaps to the winding pinion and setting gear are 0.04498 and 0.07923 model mm. The yoke toe and stop horn clear both shoulders and the groove floor by at least 0.0070 throughout those samples.
 
 To resolve the remaining drive question, record a continuous pull, dwell and return with both shoulders, pivot, balance and spring visible. A second oblique view of the same poses and a calibrated loose side view of the pinion and folded strip would distinguish the active corner, lift, lost motion and physical clearance.
 
@@ -218,6 +226,8 @@ python scripts/moonwatch/evidence/stop_drive.py --offset --tilt
 python scripts/moonwatch/evidence/stop_support.py
 python scripts/moonwatch/evidence/stop_horn.py
 python scripts/moonwatch/evidence/selector.py
+node scripts/moonwatch/evidence/selector_phase.mjs
+python scripts/moonwatch/evidence/selector_phase.py
 python scripts/moonwatch/evidence/assembly.py
 ```
 
