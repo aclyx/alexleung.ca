@@ -11,6 +11,14 @@ Group 035 remains an inferred joint. In the viewer the runner staff carries the 
 
 These are tests of the frictionless reconstruction. They do not rule out elastic loading, friction, a different profile or a different registration on a real movement. No spring, stop or fastening has been added.
 
+### Could the flats hold by friction?
+
+First grant the missing angular registration at each beat independently. Center the sliding finger, turn the staff forward to seat both corners in its collar, and bring the nose to within 0.0000001 model mm of the transfer. Apply a unit reaction along the measured nose normal. This is a static planar trial with a frictionless nose and two potentially sticking collar contacts. It excludes other restraints, axial forces and inertia.
+
+At each loaded corner combine the two forces at the edges of its friction cone, each with a nonnegative weight. Require the net planar force and the moment about the staff to vanish. A feasible resultant in this three-dimensional space can be expressed by at most three rays. The [drive test](evidence/pickup_drive.py) tries all four triples, then bisects on the shared coefficient. Normal forces alone leave a residual even if they can pull. The minimum static coefficients at the seven loaded beats are **0.06503, 0.06508, 0.06505, 0.06494, 0.09636, 0.14746 and 0.25642**. All nine starts give the same thresholds within 0.000001 once contact is granted.
+
+This quantifies one possible restraint **after contact**. No service photograph establishes that coefficient or the state of lubrication. Sticking cannot close the 63 initial gaps and cannot, on its own, return a stationary withdrawn finger to the center. The viewer still assigns both motions. An underside recording with separate marks on staff, web and finger during drive, unloading and reset could distinguish relative slip, flexure and a positive return.
+
 ## Photographic cross-check
 
 At [07:01](https://www.bilibili.com/video/BV1dUZ4B2EYr/?t=421), the transfer wheel and two reset faces are exposed. The runner masks its underside. The audit embeds another encoding of [DTK 19](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/76/02/j/o1080060715760513400.jpg), an oblique view of the loose wheels. It is the same service as the [prior measurement](PICKUP-SEAT.md). Its different sampling does not supply a second camera.
