@@ -1,4 +1,5 @@
-// Exercise the actual 3D draw cache after a crown pull on the minute change.
+// Exercise the actual 3D draw cache through the minute change and a
+// paused crown reversal that returns to the same displayed lift.
 // Run with a packed model and Chromium. Pass a previous viewer.ts as argv[2]
 // to test the cache in isolation from the current geometry and clock.
 import assert from "node:assert/strict";
@@ -51,7 +52,7 @@ try {
   });
   await page.goto("https://moonwatch.test/");
   page.on("pageerror", (e) => console.error(e));
-  const results = await page.evaluate(async (urls) => {
+  const { results, selector } = await page.evaluate(async (urls) => {
     const { mount } = await import(urls.viewer);
     const { initialView } = await import(urls.parts);
     const { advance, initialClock, pose, push, selectCrown, tau } =
@@ -105,8 +106,50 @@ try {
       };
     }
     const frames = [60000, 60020, 60040, 60080, 60120].map(sample);
+
+    // Keep one cutaway and omit both intermediate draws. Although the
+    // crown returns to half travel, the slider and stop retain play.
+    const held = initialClock();
+    held.paused = true;
+    const cutaway = { ...initialView, section: "hack" };
+    let stop,
+      slider,
+      shadows = 0;
+    Scene.prototype.onAfterRender = function (renderer, scene) {
+      if (renderer.getRenderTarget()) {
+        shadows++;
+        return;
+      }
+      const lever = scene.getObjectByName("balanceStop");
+      if (!lever.visible) throw Error("The stop lever must be visible");
+      stop = lever.rotation.z;
+      slider = scene.getObjectByName("slidingPinion").position.x;
+      count++;
+    };
+    function inspect(time) {
+      advance(held, time);
+      model.draw(cutaway, held, performance.now());
+      const expected = pose(held);
+      return {
+        time,
+        count,
+        shadows,
+        lift: held.lift,
+        releases: held.releases,
+        stop,
+        slider,
+        expectedStop: expected.rotation.balanceStop,
+        expectedSlider: expected.translation.slidingPinion[0],
+      };
+    }
+    selectCrown(held, true, 0);
+    const first = inspect(160);
+    selectCrown(held, false, 200);
+    selectCrown(held, true, 241);
+    const reversed = inspect(242);
+    const repeated = inspect(242);
     model.destroy();
-    return frames;
+    return { results: frames, selector: [first, reversed, repeated] };
   }, modules);
   console.table(results);
   assert(results[0].expected > 0.8 && results[0].expected < 0.82);
@@ -123,6 +166,19 @@ try {
   }
   assert(Math.abs(results[3].hand - 1) < 1e-10);
   assert.equal(results[3].count, results[4].count, "Redrew a stationary watch");
+  console.table(selector);
+  const [first, reversed, repeated] = selector;
+  assert(Math.abs(first.expectedStop - reversed.expectedStop) > 0.01);
+  assert(Math.abs(first.expectedSlider - reversed.expectedSlider) > 0.02);
+  for (const frame of selector) {
+    assert.equal(frame.lift, 0.5);
+    assert.equal(frame.releases, 0);
+    assert.equal(frame.stop, frame.expectedStop, "Stale seconds stop");
+    assert.equal(frame.slider, frame.expectedSlider, "Stale sliding pinion");
+  }
+  assert.equal(reversed.count, first.count + 1);
+  assert.equal(reversed.shadows, first.shadows + 1, "Stale selector shadow");
+  assert.deepEqual(repeated, reversed, "Redrew a stationary selector");
 } finally {
   await browser.close();
 }

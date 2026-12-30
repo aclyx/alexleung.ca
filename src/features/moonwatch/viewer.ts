@@ -2013,6 +2013,7 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
     lastLift = -1,
     lastOffset = 0;
   let lastArm = -1;
+  let lastSelector: Clock["selector"] | undefined;
   let lastHammer = 0;
   let lastPause = false,
     lastMinuteCarry = -1,
@@ -2039,6 +2040,9 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       c.turns === lastTurns &&
       c.offset === lastOffset &&
       c.lift === lastLift &&
+      // Two reversals between draws can restore the same lift with
+      // the selector bearing on the opposite sides of its clearances.
+      c.selector === lastSelector &&
       !separating &&
       c.engaged === lastArm &&
       !c.hammer &&
@@ -2052,12 +2056,14 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
       lastMinuteCarry !== c.minuteCarry ||
       lastTurns !== c.turns ||
       lastLift !== c.lift ||
+      lastSelector !== c.selector ||
       lastOffset !== c.offset
     )
       shadowDirty = true;
     lastStroke = c.stroke;
     lastTurns = c.turns;
     lastLift = c.lift;
+    lastSelector = c.selector;
     lastOffset = c.offset;
     if (separating) {
       const step = reduced.matches ? 1 : dt / 95;
