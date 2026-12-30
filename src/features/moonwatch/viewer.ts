@@ -12,6 +12,7 @@ import {
   fingerTip,
   flexSelectorSpring,
   hairspring,
+  handLevels,
   hookRegistration,
   hourLink,
   mainspringIndices,
@@ -71,9 +72,7 @@ const tracePlane: Record<string, number> = {
   counter: 2.37,
   hourClutch: -2.675,
   hourRecorder: -2.7,
-  hour: -4.06,
-  minute: -4.3,
-  sweep: -4.54,
+  ...handLevels,
 };
 type Callout = { tag: HTMLElement; x: number; y: number; preferred: string };
 

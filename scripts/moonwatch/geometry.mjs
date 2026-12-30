@@ -698,10 +698,6 @@ export function slottedHead(x, y, z, r, angle, slotWidth) {
 // The three 3861 subdial hands use the same fitting. The absolute
 // diameter is an estimate. Retain the previous hour recorder size.
 export const registerPostRadius = 0.129;
-// DTK 5 loose-part length fit (STACK-HEIGHT). The three receivers
-// retain their relative heights, so the hour pipe and central runner
-// share the extra reach of the cannon toward the crystal (-Z).
-export const centerHandRise = 1.35;
 // DTK 5 radii, from the hand end towards the teeth.
 export const cannonProfile = { forward: 0.65, waist: 0.578, rear: 0.658 };
 

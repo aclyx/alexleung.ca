@@ -110,6 +110,17 @@ export const pivots = {
 // Rectified dial reference. The distance from the center to a register
 // is 93.7 image pixels. Use one scale on both sides of the sapphire.
 export const dialScale = pivots.fourth[0] / 93.7;
+// DTK 5 loose-part length fit (STACK-HEIGHT). The three receivers
+// retain their relative heights, so the hour pipe and central runner
+// share the extra reach of the cannon toward the crystal (-Z).
+export const centerHandRise = 1.35;
+// Shared by the flat portion of each central blade and its trace
+// in the viewer. The remote tips of the long hands turn down.
+export const handLevels = {
+  hour: -4.065 - centerHandRise,
+  minute: -4.298 - centerHandRise,
+  sweep: -4.54 - centerHandRise,
+};
 // Front profiles in catalogue pixels. The dial mesh and the live hand
 // diagram use the same contour and the same register axes.
 const sweepProfile: readonly Point[] = [

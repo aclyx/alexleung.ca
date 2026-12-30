@@ -9,6 +9,8 @@ import {
 } from "three";
 
 import {
+  centerHandRise,
+  handLevels,
   handProfile,
   registers,
   tau,
@@ -17,7 +19,6 @@ import {
 import {
   add,
   cannonProfile,
-  centerHandRise,
   disc,
   omegaMark,
   part,
@@ -131,8 +132,8 @@ export function dial() {
     disc(0, 0, -3.899, 0.092, 0.018, "dark");
   }
   for (const [id, z] of [
-    ["hour", -4.065 - centerHandRise],
-    ["minute", -4.298 - centerHandRise],
+    ["hour", handLevels.hour],
+    ["minute", handLevels.minute],
   ]) {
     const profile = handProfile(id);
     const l = Math.max(...profile.map(([, y]) => y));
@@ -226,7 +227,7 @@ export function dial() {
   // In the catalogue image the chronograph is stopped near 37 s.
   // The lume sits on the long pointer. A narrow needle continues beyond
   // it to the seconds track. The short opposite end is solid metal.
-  hand(handProfile("sweep"), -4.54 - centerHandRise, 0.09, "rhodium", "sweep");
+  hand(handProfile("sweep"), handLevels.sweep, 0.09, "rhodium", "sweep");
   hand(
     [
       [0, 116],

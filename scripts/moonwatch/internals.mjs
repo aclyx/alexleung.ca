@@ -4,6 +4,7 @@ import { difference, intersection, union } from "polyclip-ts";
 import { Path, Shape, Vector2 } from "three";
 
 import {
+  centerHandRise,
   escapeLevels,
   escapeTeeth,
   fingerRadius,
@@ -58,7 +59,6 @@ import {
   bar,
   bed,
   cannonProfile,
-  centerHandRise,
   contact,
   disc,
   fitting,
