@@ -50,3 +50,36 @@ The result assumes a rigid bar, no skipped teeth, the measured hammer limits and
 python scripts/moonwatch/evidence/pickup_forward.py
 python scripts/moonwatch/evidence/pickup_reverse.py
 ```
+
+## Could the existing bar flex instead of sliding on reset?
+
+[Measure the collar, bar and transfer](evidence/pickup_flex.py) at the held −5° reset. Even granting ±0.1° of yaw and all 0.000625 model mm of lateral play, radial alignment with a tooth corner still demands at least **0.01861 mm** of shortening for a straight coplanar finger. The exposed bar runs 1.64580 mm from the collar to the nose center. Compressing that length by the displayed 0.018987 mm would require **1.154%** mean strain.
+
+### A conditional elastic equilibrium
+
+Treat the exposed bar as a uniform planar beam continuous with the collar. Allow the existing staff flats to hold by static friction. Use the rounded nose without the display guard, frictionless tooth contact, linear elastic strain and finite rotations. Measure the bevelled cross section from triangles. Its area is 0.0147092 mm² and its in-plane second moment is 0.0000145895 mm⁴. The modulus cancels when the normal force is expressed as _k_ = _F L² / EI_. There is no chosen metal or assumed spring preload.
+
+Solve axial compression and moment balance together at the incoming corner, along the flat and around the outgoing corner. Repeat in both directions with opposite flats seated. Check each sampled contact against all 320 tooth segments and compare the root curvature with the moment of the nose reaction. Positive bend follows the transfer during the thirteen stationary crossings.
+
+| Sampled quantity                                | Positive bend | Reverse bend |
+| ----------------------------------------------- | ------------: | -----------: |
+| Peak absolute fiber strain                      |        0.980% |       0.936% |
+| Peak transverse displacement, model mm          |       0.16552 |      0.15784 |
+| Minimum static coefficient on reaching the flat |        0.5500 |       0.5392 |
+| Force parameter _k_ at the trailing turn        |       1.90955 |      1.85897 |
+
+The outgoing contact reaches a maximum wheel angle. Raising _k_ to 2.4 then **reverses** the equilibrium angle by 0.0171° or 0.0203°. At the maximum, no coefficient below 0.68257 can balance the two seated flats. That limit is the ratio of their lever arms. Above it the two friction cones admit opposing internal forces. Their magnitudes and the actual coefficient are unknown.
+
+### Can the bend release?
+
+Hold the transfer fixed at this turning point. Reduce tangent angles and axial strains together toward zero. That direct path cuts into the outgoing tooth by 0.000718 mm, or 0.000689 in reverse.
+
+Next test a path around the same corner. Vary the bearing from the corner to the nose center through 0.2 radian toward release. At 41 positions solve for a beam shape with that endpoint. Integrated strain energy decreases at every sample, from 0.01555 to 0.01445 in units of _EI/L_ for the positive bend and from 0.01413 to 0.01304 in reverse. Reducing all tangent angles and axial strains together from there decreases energy quadratically. All 256 subsequent samples clear the tooth in both directions. The sweep angle is a trial. The endpoint constraint here selects possible shapes only. Its force multipliers do not represent measured contact forces.
+
+Doubling the force and chord grids and tightening the equilibrium residual from 0.00000001 to 0.000000002 changes peak strain by less than 0.000000000001 and peak displacement by less than 0.0000013. The modeled nose is smooth here. The small angular reversals are sensitive to local normals, which differ by about half a degree on the [faceted cap](evidence/pickup_fork.py).
+
+A path with decreasing elastic energy exists in these samples. Following the static equilibria alone cannot carry an advancing wheel through the turn. The test leaves slip, out-of-plane bending, simultaneous wheel motion and snap dynamics unresolved. A free collar can still yield before the bar has to bend. The bar starts straight at zero load. With no force across the 63 seated gaps this mechanism cannot initiate the lift. A high-speed underside view resolving about 0.16 mm of lateral tip motion separately from 0.019 mm of collar translation, plus the unloaded bar section and elastic limit, would test this interpretation.
+
+```sh
+python scripts/moonwatch/evidence/pickup_flex.py
+```
