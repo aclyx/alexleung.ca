@@ -44,8 +44,8 @@ Use `?view=page` for a single visit. After hydration,
 directory, archive, topic, series and other Simple View links. Authored article
 links, RSS and canonical URLs stay unchanged. **Open Desktop** clears the saved
 choice and removes the view parameter while keeping the path, other parameters
-and fragment. The reader still gets the same article body, related slugs and
-adjacent series links. Simple View lists every part below the article.
+and fragment. The desktop reader links to the previous and next parts of a
+series. Simple View lists every part below the article.
 
 To switch off the desktop for a release, build
 with `NEXT_PUBLIC_CLASSIC_MAC=false yarn build` and deploy the static output

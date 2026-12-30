@@ -9,12 +9,7 @@ import { CoverImage } from "@/components/CoverImage";
 import { JsonLdBreadcrumbs } from "@/components/JsonLdBreadcrumbs";
 import { PageLink } from "@/components/PageLink";
 import { SimplePage } from "@/components/SimplePage";
-import {
-  getAllPosts,
-  getPostBySlug,
-  getRelatedPosts,
-  getSeriesNavigation,
-} from "@/lib/blogApi";
+import { getAllPosts, getPostBySlug, getSeriesNavigation } from "@/lib/blogApi";
 import { getCoverShareImages, getReaderCover } from "@/lib/coverVariants";
 import { formatIsoDateForDisplay } from "@/lib/date";
 import markdownToHtml from "@/lib/markdownToHtml";
@@ -104,7 +99,6 @@ export default async function Post({ params }: Props) {
   }
 
   const content = await markdownToHtml(post.content);
-  const relatedPosts = getRelatedPosts(post.slug);
   const seriesNavigation = getSeriesNavigation(post.slug);
   const cover = getReaderCover(
     post.coverImage,
@@ -164,7 +158,6 @@ export default async function Post({ params }: Props) {
             slug={post.slug}
             article={{
               html: content,
-              related: relatedPosts.map(({ slug }) => slug),
               previous: seriesNavigation?.previousPost?.slug,
               next: seriesNavigation?.nextPost?.slug,
             }}

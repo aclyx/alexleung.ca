@@ -226,11 +226,6 @@ function assertUniqueSeriesOrder(posts: readonly Post[]) {
   }
 }
 
-type RelatedPost = Pick<
-  Post,
-  "slug" | "title" | "date" | "excerpt" | "coverImage"
->;
-
 type SeriesPost = Required<Pick<Post, "slug" | "title" | "seriesOrder">>;
 
 type SeriesNavigation = {
@@ -247,34 +242,6 @@ type SeriesSummary = {
   count: number;
   firstPost: SeriesPost;
 };
-
-type GetRelatedPostsOptions = PostQueryOptions & {
-  limit?: number;
-};
-
-const NON_TOPIC_TAGS = new Set(["Reflection", "Book Notes"]);
-
-function getRelatedScore(target: Post, candidate: Post): number {
-  const sharedTags = candidate.tags.filter((tag) => target.tags.includes(tag));
-  const tagScore = sharedTags.length * 4;
-  const seriesScore =
-    target.series && candidate.series && target.series === candidate.series
-      ? 2
-      : 0;
-
-  if (!sharedTags.some((tag) => !NON_TOPIC_TAGS.has(tag)) && !seriesScore) {
-    return 0;
-  }
-
-  const daysDiff =
-    Math.abs(
-      new Date(target.date).getTime() - new Date(candidate.date).getTime()
-    ) /
-    (1000 * 60 * 60 * 24);
-  const recencyScore = daysDiff <= 90 ? 1 : 0;
-
-  return tagScore + seriesScore + recencyScore;
-}
 
 function isPostField(field: string): field is PostField {
   return POST_FIELD_SET.has(field);
@@ -399,54 +366,4 @@ export function getSeriesSummaries(
       firstPost: parts[0],
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
-}
-
-export function getRelatedPosts(
-  slug: string,
-  options?: GetRelatedPostsOptions
-): RelatedPost[] {
-  const limit = options?.limit ?? 3;
-
-  if (limit <= 0) {
-    return [];
-  }
-
-  const allPosts = getAllPosts({
-    includeDrafts: options?.includeDrafts ?? false,
-  });
-  const target = allPosts.find((post) => post.slug === slug);
-
-  if (!target) {
-    return [];
-  }
-
-  const scored = allPosts
-    .filter((post) => post.slug !== slug)
-    .map((candidate) => ({
-      post: candidate,
-      score: getRelatedScore(target, candidate),
-    }))
-    .filter((entry) => entry.score > 0)
-    .sort((a, b) => {
-      if (b.score !== a.score) {
-        return b.score - a.score;
-      }
-
-      const dateDelta =
-        new Date(b.post.date).getTime() - new Date(a.post.date).getTime();
-
-      if (dateDelta !== 0) {
-        return dateDelta;
-      }
-
-      return a.post.slug.localeCompare(b.post.slug);
-    });
-
-  return scored.slice(0, limit).map(({ post }) => ({
-    slug: post.slug,
-    title: post.title,
-    date: post.date,
-    excerpt: post.excerpt,
-    coverImage: post.coverImage,
-  }));
 }

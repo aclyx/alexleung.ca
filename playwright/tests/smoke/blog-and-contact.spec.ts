@@ -122,34 +122,37 @@ desktopTest(
 );
 
 desktopTest(
-  "the desktop still recommends posts on matching topics",
+  "the desktop reader links to each adjacent series post once",
   async ({ page }) => {
-    for (const { post, slugs } of [
-      {
-        post: "boring-blog-architecture",
-        slugs: [
-          "making-responsive-images-just-work",
-          "a-desktop-for-my-website",
-        ],
-      },
-      {
-        post: "dropout-as-implicit-bagging",
-        slugs: [
-          "deep-learning-part-1-review",
-          "structural-reasoning-about-deep-networks",
-        ],
-      },
-    ]) {
-      await page.goto(`/blog/${post}/`);
-      const related = page
-        .locator(".app-document section")
-        .filter({ has: page.getByRole("heading", { name: "Related posts" }) });
-      await expect(related.getByRole("link")).toHaveCount(slugs.length);
-      for (const slug of slugs)
-        await expect(related.locator(`a[href="/blog/${slug}/"]`)).toBeVisible();
-    }
+    await page.goto("/blog/structural-reasoning-about-deep-networks/");
+    const article = page.locator(".front .paper");
+    await expect(
+      article.locator('a[href="/blog/deep-learning-part-1-review/"]')
+    ).toHaveText(/^Previous · /);
+    await expect(
+      article.locator('a[href="/blog/dropout-as-implicit-bagging/"]')
+    ).toHaveText(/^Next · /);
+    await expect(
+      article.getByRole("button", { name: "Subscribe" })
+    ).toBeVisible();
+    await expect(
+      article.getByRole("heading", { name: "Related posts" })
+    ).toHaveCount(0);
   }
 );
+
+test("reader documents contain only the article body and adjacent series slugs", async ({
+  request,
+}) => {
+  const response = await request.get(
+    "/blog/structural-reasoning-about-deep-networks/document.json"
+  );
+  expect(await response.json()).toEqual({
+    html: expect.stringContaining("<p>"),
+    previous: "deep-learning-part-1-review",
+    next: "dropout-as-implicit-bagging",
+  });
+});
 
 test("contact page shows email, profile links, and subscription", async ({
   page,
