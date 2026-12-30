@@ -220,3 +220,41 @@ At the seated endpoints, both starts would pass the extended pickup's 358.44684�
 ```sh
 python scripts/moonwatch/evidence/pickup_impulse.py
 ```
+
+### Is a gap always available from rest?
+
+[Start at beat zero](evidence/pickup_pocket.py). Hold both axes fixed and use rigid, undeformed tooth profiles. Let the web rest until touched. As the carrier approaches, assume the coupling turns only when pushed by the fourth wheel. This is a quasi-static trial without inertia or a bias on either wheel.
+
+In the export, a coupling corner can become trapped over the flat tip of one web tooth. Even allowing the coupling all its angular backlash after contact, **neither adjacent space is accessible** in this trial.
+
+1. The fourth wheel stays still. At −6% of the carrier arc, start the coupling anywhere within its existing tooth space. At −0.04° and +0.035° relative to carrier roll a vertex would penetrate the fourth wheel. At +0.031° there is room throughout. As the rolling angle decreases, the driving flank overtakes even the far limit before tip-circle contact. A coupling turning only when pushed must therefore be between +0.031° and +0.035° by −1% of the arc.
+2. Through 2.660% the stationary web still clears every coupling edge by at least 0.0000092 model mm. From there to 2.750%, allow the entire −0.04° to +0.035° range. If the web turns to either −0.40° or +0.22°, the same coupling vertex lies inside a web tooth. At those angles it lies at least 0.0000104 and 0.0000277 model mm behind the chord respectively.
+3. At 2.750% that vertex lies at least 0.0000480 model mm behind the chord for **every** intervening angle. The web cannot continuously escape to either side. These bounds include the departure of the circular paths from linear interpolation. The script verifies that the affected region beneath the chord is solid.
+
+The smallest margin is about nine nanometres in model units. The photographs cannot resolve the tooth-tip profile, initial registration, axis play or deformation at this scale. This result rules out a universal passive lookup on the rigid export. It does not predict a jam in a real watch.
+
+```sh
+python scripts/moonwatch/evidence/pickup_pocket.py
+```
+
+### Can a closing flank actually push the web?
+
+[Sample a passive approach](evidence/pickup_flanks.py) with the coupling on its driven flank. Intersect the circles traced by the exported vertices with the opposing tooth edges. Invert the rotation to test vertices of the other member too. Let the web rest until pushed. Require opposing torque signs on the coupling from the two contacts. Allow the 2.41982° play before the web can push the staff.
+
+| Press time           | Initial web | First sampled push after tangency | Web at closure | Staff at closure | Displayed staff |
+| -------------------- | ----------: | --------------------------------: | -------------: | ---------------: | --------------: |
+| 500 ms               |   −2.41982° |                             24 ms |      −0.54372° |               0° |              1° |
+| 500 ms               |          0° |                             29 ms |      +1.70628° |               0° |              1° |
+| Third-beat tie ±1 µs |   +2.41982° |                            7.5 ms |      +3.95628° |        +1.53646° |    About 0.625° |
+
+Across these four sampled paths the moment arms exceed 2.01 model mm. Perturbing the first and final contacts by one microradian in either direction on the original 3-D meshes switches between clearance and interference. Repeat the input after three recorded turns and three idle turns. The drive and coupling phases repeat. The brake and hammer clear the web and staff heart at seven samples from 4 ms before tangency through 90 ms afterward in both fresh and resumed poses by at least 0.07018 and 0.84698 model mm respectively. These trials grant each initial offset. They do not establish what Stop would leave behind.
+
+**Five starts defeat that simple construction.** At 500 ms the forward offset would require 0.122° of reverse motion in the chosen space. Both starts around the tie with a centered or trailing web expose a short change of torque direction. Sampling at 0.125 ms intervals misses it. The candidate web advance from 4.5 to 4.625 ms would require a 2 mm arm to move farther than the carrier translation and coupling rotation can supply. At 4.55 ms the coupling reaction from the web has a signed arm of −0.00287 model mm. Both contacts then push the coupling clockwise. They cannot balance it.
+
+Allow the coupling to leave the fourth-wheel flank. At 4.55 ms on the earlier centered trial, moving 0.01013° into the available 0.06403° of play admits two simultaneous web contacts. Their moment arms of −0.00246 and +2.09095 model mm allow the forces to balance on the free coupling while both drive the web forward. At 4.58 ms that local solution and a separate driven-flank solution coexist. The intervening orientations include interference at the same web position. Selecting whichever solution advances the web least at each instant would skip the transition.
+
+These results give sampled paths and a local force balance. They leave the transition, tooth compliance, carrier load and impact unresolved. No unique contact-driven phase table follows from the available evidence.
+
+```sh
+python scripts/moonwatch/evidence/pickup_flanks.py
+```
