@@ -1268,9 +1268,19 @@ function settingFinger() {
     return row;
   }
   const lower = edge(start, finish);
-  const upper = edge([-7.342, 2.94], [-10.548, 3.874]);
+  // Two installed views constrain the direction. DTK constrains a
+  // representative width of 0.313. Taper and thickness remain inferred.
+  const upper = edge([-7.19294, 2.38747], [-10.43414, 3.81092]);
   lip.moveTo(finish[0] - rx, finish[1] - ry);
-  lip.quadraticCurveTo(-10.982 - rx, 3.598 - ry, -11.176 - rx, 3.803 - ry);
+  lip.bezierCurveTo(
+    -10.7712 - rx,
+    3.6066 - ry,
+    -11.0437 - rx,
+    3.3622 - ry,
+    -11.0898 - rx,
+    3.6029 - ry
+  );
+  lip.quadraticCurveTo(-11.1413 - rx, 3.7031 - ry, -11.176 - rx, 3.803 - ry);
   for (let i = 64; i >= 0; i--) {
     const [x, y] = centers[i],
       [a, b] = centers[Math.max(i - 1, 0)],
@@ -1288,8 +1298,13 @@ function settingFinger() {
     -12.147 - rx,
     4.731 - ry
   );
-  lip.quadraticCurveTo(-11.612 - rx, 4.918 - ry, -10.548 - rx, 3.874 - ry);
-  lip.lineTo(...upper.at(-1).toArray());
+  lip.bezierCurveTo(
+    -11.4181 - rx,
+    5.1476 - ry,
+    -10.6668 - rx,
+    4.5179 - ry,
+    ...upper.at(-1).toArray()
+  );
 
   // Ear clipping across the whole blank could span the neck with a
   // long triangle or invert a collinear sliver under load. Triangulate
@@ -1479,10 +1494,12 @@ function dialBridges() {
     key.quadraticCurveTo(-6.85, 6.615, -7.234, 6.67);
     key.lineTo(-9.58, 6.966);
     key.bezierCurveTo(-10.532, 7.073, -10.832, 5.707, -9.927, 5.331);
-    key.quadraticCurveTo(-8.357, 4.35, -7.72, 3.961);
-    key.bezierCurveTo(-7.109, 3.576, -7.139, 3.083, -7.614, 2.923);
-    key.lineTo(-7.74, 2.484);
-    key.bezierCurveTo(-7.094, 2.28, -7.45, 1.21, -8.021, 1.591);
+    // Trace the two open corners and carry the straight neck into
+    // the cover. Keep this shared part entirely behind the clamp.
+    key.quadraticCurveTo(-8.357, 4.35, -7.2281, 3.9128);
+    key.bezierCurveTo(-6.0741, 3.3121, -6.809, 2.2104, -7.68736, 2.6046);
+    key.lineTo(-7.81322, 2.31802);
+    key.bezierCurveTo(-7.0395, 1.9787, -7.5682, 1.1938, -8.021, 1.591);
     key.lineTo(-8.55, 1.996);
     key.quadraticCurveTo(-8.759, 2.161, -8.885, 2.119);
     key.lineTo(-11.606, 2.116);

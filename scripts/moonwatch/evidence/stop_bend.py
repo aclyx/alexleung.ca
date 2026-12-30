@@ -417,7 +417,7 @@ def arrival(Y, r, n, f):
     assert sigma[-1] > 0.01
 
 
-def insertion(play, case, Y, r, n, f):
+def insertion(play, case, Y, r, n, f, *, narrow=False):
     # Keep the solved spring and opposing yoke torque unchanged. At fixed
     # roll, bank the other stem shoulder and bound the insertion pressure
     # that can coexist with the same seat. Only this local set is tested.
@@ -460,7 +460,13 @@ def insertion(play, case, Y, r, n, f):
     print(
         "Stem reversal to opposite flank and sustained axial force bracket", x, limits
     )
-    assert 0.97 < limits[0] < limits[1] < 0.99
+    if narrow:
+        # At equal absolute load the thinner neck permits greater axial
+        # deflection and changes the local reactions. Tighten the bracket
+        # around the new solution. Check equal section stress separately.
+        assert 0.993 < limits[0] < limits[1] < 0.995
+    else:
+        assert 0.97 < limits[0] < limits[1] < 0.99
 
 
 def mounted(scene, cases, beam, play, full):
@@ -510,8 +516,22 @@ def check():
         if not scale:
             approach(beam, play.O, yoke, r, n, f[1])
     arrival(yoke, r, n, f[1])
-    insertion(play, cases[5], yoke, r, n, f[0])
+    # Use each profile's actual dimensions. Keep the original test for
+    # the wider profile and at matched sectional loading on the new one.
+    original = np.array([0.43188563, 0.43355880])
+    narrow = beam.width.max() < 0.4
+    expected = [0.313, 0.313] if narrow else original
+    np.testing.assert_allclose(beam.width, expected, atol=1e-6, rtol=0)
+    insertion(play, cases[5], yoke, r, n, f[0], narrow=narrow)
     mounted(scene, cases, beam, play, full)
+    if narrow:
+        # Weak-axis stiffness is proportional to width at fixed thickness.
+        # Repeat the original insertion limit at equal follower load per
+        # unit mean width. Neither the prescribed stroke nor E changes.
+        scale = 3e-9 * beam.width.mean() / original.mean()
+        print("Matched load per width")
+        play, _, r, n, f = solve(scene, cases, centers, beam, scale)
+        insertion(play, cases[5], yoke, r, n, f[0])
 
 
 if __name__ == "__main__":

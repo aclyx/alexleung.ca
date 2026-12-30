@@ -1475,7 +1475,10 @@ export const settingJumper: {
   radius: number;
   gap: number;
 } = {
-  root: [-7.42, 2.716],
+  // Effective origin of the prescribed bend. Move along the measured
+  // return normal to preserve first-order normal travel while matching
+  // the revised neck at peak lift. The heel itself stays clamped.
+  root: [-7.50889, 2.39299],
   pin: [0.435, 2.083],
   radius: 0.181,
   gap: 0.008,
@@ -1500,11 +1503,11 @@ export function settingJumperCenter(lift: number): Point {
   ];
 }
 // The lower edge sets the beam direction. The fixed part of the
-// cover overlaps the heel through station 0.253 including its bevel.
+// cover overlaps the heel through station 0.258 including its bevel.
 // End the free span where the lower edge starts to curve into the lip.
 export const settingBeam = (() => {
-  const start: Point = [-7.32, 2.484];
-  const finish: Point = [-10.55, 3.423];
+  const start: Point = [-7.3188, 2.10089];
+  const finish: Point = [-10.56, 3.52434];
   const x = finish[0] - start[0],
     y = finish[1] - start[1];
   const length = Math.hypot(x, y);
@@ -1518,7 +1521,7 @@ export const settingBeam = (() => {
     dx,
     dy,
     station,
-    clamp: 0.26,
+    clamp: 0.2885,
     end: station(...finish),
   };
 })();
