@@ -440,6 +440,13 @@ The fixed post of 082 originally ended 0.004 short of the dial plate. A trial pi
 
 Displace the lever journal by 0.019 and the return post by 0.007 in 72 directions each. All three bores intercept every probe. With the previous export, none does. The test isolates the seats and keeps the original pivot locations. The hidden lands, pilot depth and fits are reconstructions. The pilot supplies a lateral bearing. The model still assumes the post fixed, and neither fixing method nor preload is known. The offset rear release insert stays separate. The rigid force studies continue to assume fixed axes even though the bores permit some lateral play and tilt.
 
+[Hold the lever out of the plate registration](evidence/selector_registration.py) in the audit copy of DTK 34. The centre of the circular face just outside the stem channel stays within X 879.3–880.0 and Y 220.7–220.9 across six intensity thresholds. The existing lever axis projects to (888.0, 212.6), missing the mean by 11.72 px. Omitting one plate landmark at a time gives 10.81–13.65 px against 7.28 px RMS on the full fit. This face cannot establish the precise pivot location or a through connection to the release. The setting-side references locate the spindle more directly.
+
+```sh
+pdfimages -j "$AUDIT" /tmp/ref
+python scripts/moonwatch/evidence/selector_registration.py /tmp/ref-006.jpg
+```
+
 ### When can the upper finger assist the pull?
 
 [Keep the heel clamped](evidence/stop_finger_force.py) and use the exported lip as a candidate relaxed profile. Retain the cantilever slope rule and reduce its imposed transverse travel until the raised stud reaches the lip. In 129 trials the rigid-lip calculation reproduces the full prescribed finger gap within 0.00000015. Under the relaxed-profile assumption only 103 stations need the finger to bend, peaking at 0.01752 rad of effective pocket travel compared with 0.01950 prescribed. The first contact is near −0.03223 rad. The moment on the lever changes from opposing to assisting pull between −0.14793 and −0.15040 rad. The lip then loses contact near −0.28637, leaving **0.02922 rad** before the loaded pull. Thus the finger could help the lever across the ridge. A sustained load at full pull would require other conditions, such as a different free shape, residual stress or pivot displacement. No force scale follows from this test.
@@ -452,4 +459,16 @@ python scripts/moonwatch/evidence/selector_bearings.py --prior /tmp/before-seats
 python scripts/moonwatch/evidence/selector_bearings.py
 python scripts/moonwatch/evidence/stop_hairpin.py
 python scripts/moonwatch/evidence/stop_finger_force.py
+```
+
+### Does bearing play change whether the upper lip can reach its stud?
+
+[Allow the setting lever to move inside the new bearing](evidence/stop_float.py). Keep the stem, yoke and loaded stop in place and use the unbent upper finger. Starting with the full 0.00864 gap, reduce the clearance in 16 steps while retaining the stem and follower contacts. Continue to the bore wall in eight more steps. Across 16 pinion rolls all 46,000 mounted-pair checks involving the tilted lever clear. The sample positions are a geometric trial. The prescribed lean and axial displacement are independent of playback.
+
+At the last position the contact on the upper lip has a moment arm of −0.26238 to −0.26234 about the tilted lever axis. The lever has moved about −0.00030 in X, −0.00837 in Y and −0.004 in Z at the reference point (−12.43, 2.12, −2.45). Its yaw changes by +0.00740 rad and its lean is about 1.33°. These small displacements let the lip reach the stud while the other contacts remain seated. The exclusion based on 0.04793 of pinion retreat assumes a fixed pivot.
+
+With the stem unloaded, take moments about the upper contact in the direction (−0.31, 0.14, −0.18). The finger contribution vanishes. Even the worst opposing tangential forces in circular cones at the follower and bearing leave a strictly positive moment at friction coefficients up to 0.439. At a trial 0.45 those three points admit a static solution **if** the finger can press on the stud. One solution requires 4.260 units of normal force on the upper stud and 4.073 on the bearing per unit of follower normal. The test balances the lever only. A free profile just touching the stud has no known source of that pressure. The coefficients, motion through the clearance and actual deflection under load remain unmeasured.
+
+```sh
+python scripts/moonwatch/evidence/stop_float.py
 ```
