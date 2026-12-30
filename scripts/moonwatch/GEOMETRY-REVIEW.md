@@ -26,6 +26,8 @@ The comparison is against `74bd398`, the head of main at review, including [#451
 
 ### Independent checks on other axes and teeth
 
+[Third wheel](THIRD-SPOKES.md) spoke width increases from 0.36559 to 0.45699 model mm. The calibration spoke now projects to 19.92 px against 20.58 px in dtK 33. The other four improve on average in 21 of 27 sensitivity trials. One favors the old fit in the primary view. The wheel identification remains provisional.
+
 [service_frames.py](evidence/service_frames.py) reproduces the p. 26 camera comparisons. At 05:18, fit the fourth and escape axes and hold out the intermediate. Its error is 4.07 px, or 3.92 adding the balance to fit an affine camera. At 08:04 the setting wheel and motion axis predict the idler 11.91 px away. Adding the yoke gives 12.12. The same test on two rear photographs fits the runner and counter first, then adds the cam. Held-out transfer errors are 3.55 / 2.29 and 3.03 / 2.63 px. Brake errors are 3.15 / 2.95 and 3.94 / 0.73. These readings support keeping the train triangle while investigating the idler and adjacent mesh pair together.
 
 The eight p. 18 repeat scans use 1,440 angular samples, 35 radial tracks and 27 perturbations per ring. The 20-period transfer wins every trial. The motion rim favours 36 in 17 trials. A two-pixel change of centre reverses the motion pinion preference from 12 in 24 trials to 11 in 21. Another service view at 03:04 favours 12 in 72/81. The two setting wheels favour 14 in 18 and 21 trials. The coupling favours 59 in just nine, against seven each for 60 and 61. The runner has no stable peak. These are sensitivity checks on repeated intensities. Tooth counts on hidden or partial rims still need stronger evidence.
@@ -56,6 +58,7 @@ yarn build
 
 e=scripts/moonwatch/evidence
 python "$e/component_coverage.py"
+python "$e/third_spokes.py"
 python "$e/group_sections.py" | diff -u "$e/group-sections.csv" -
 python "$e/service_frames.py"
 for test in stop_joint stop_blade keyless_contact groove_sweep center_profile center_stack hands minute_reach minute_jumper pickup_drive pickup_limits pickup_seat recorder_faces hour_contact chrono_states reset_input hour_release dial_blade; do

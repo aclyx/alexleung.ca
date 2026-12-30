@@ -40,6 +40,8 @@ The pickup comparison shows a test of the existing joint. Seating the driving fl
 
 ## Follow-up checks
 
-The additional sections compare the initial review (`8dbcec6`) with subsequent corrections. The minute shoe stayed unchanged in the initial review.
+The additional sections compare the initial review (`8dbcec6`) with subsequent corrections. The minute shoe and third wheel stayed unchanged in the initial review.
 
 ![Two-flank stability at each minute mark before and after recentering the shoe](13-jumper.png)
+
+![Photographic registration, old and revised outlines for the third wheel](14-third.png)

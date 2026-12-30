@@ -2164,6 +2164,35 @@ console.log("Exported pitch circles, model units");
 trainContact("barrel", "center", "gold", "silver", 86, 12, 0.21);
 trainContact("center", "third", "gold", "silver", 80, 10, 0.12);
 trainContact("third", "fourth", "brass", "silver", 75, 10, 0.15);
+// DTK 33. Probe both edges of each third-wheel spoke away from
+// the hub and tooth ring. A thinner web can still pass both mesh tests.
+{
+  const third = wheel("third", "brass", trainLevels.third, 75);
+  const web = scene
+    .getObjectByName("third")
+    .children.find((m) => m.material.name === "brass");
+  const ray = new Raycaster();
+  ray.ray.direction.set(0, 0, -1);
+  for (let i = 0; i < 5; i++) {
+    const angle = (2 * Math.PI * i) / 5;
+    const c = Math.cos(angle),
+      s = Math.sin(angle);
+    for (const radius of [0.51, 0.56, 0.61]) {
+      for (const offset of [-0.0751, -0.0749, 0, 0.0749, 0.0751]) {
+        ray.ray.origin.set(
+          third.center.x + third.outer * (radius * c - offset * s),
+          third.center.y + third.outer * (radius * s + offset * c),
+          third.base + 0.2
+        );
+        assert.equal(
+          ray.intersectObject(web, false).length > 0,
+          Math.abs(offset) < 0.075,
+          "Third wheel spoke " + i + " at " + [radius, offset]
+        );
+      }
+    }
+  }
+}
 trainContact("fourth", "intermediate", "gold", "steel", 60, 16, 0.15);
 contact(
   wheel("intermediate", "brass", trainLevels.intermediate, 78),

@@ -4,11 +4,11 @@ The numbers follow pages 20–24 of the geometry audit and the [source inventory
 
 | Disposition           | Groups | Meaning                                                                      |
 | --------------------- | -----: | ---------------------------------------------------------------------------- |
-| Fixed                 |     11 | This branch changes a specific measured defect.                              |
+| Fixed                 |     12 | This branch changes a specific measured defect.                              |
 | Already resolved      |     22 | The baseline already contains the named feature or correction.               |
 | Verified accurate     |      6 | A named observation, count or relationship agrees within the cited evidence. |
 | Unresolved            |     30 | A discrepancy, incompatible fit or missing force path remains.               |
-| Insufficient evidence |     34 | The available views do not identify the stated detail.                       |
+| Insufficient evidence |     33 | The available views do not identify the stated detail.                       |
 
 ## Reading the measurements
 
@@ -45,7 +45,7 @@ The numbers follow pages 20–24 of the geometry audit and the [source inventory
 | 011 | `coil` · Mainspring                               | flex + Z | Already resolved      | Packed outer ridges agree with the service range at modeled zero. The changing ribbon is prescribed. A marked drum at known reserve must locate both hooks and the inner bend. |
 | 012 | `lid` · Ratchet-side barrel floor                 | Z        | Insufficient evidence | Plain back and annular shoulder follow 009. No relative motion or convincing seam establishes a distinct floor. Need a detached side view.                                     |
 | 013 | `center` · Center wheel and pinion                | Z        | Unresolved            | Held-out shaft tip is within 1 px on the audit JPEG, broad pinion projects about 35 px too far. Shortening it loses barrel overlap, dropping the web hits 004.                 |
-| 014 | `third` · Third wheel and pinion                  | Z        | Insufficient evidence | Turns at eight times centre speed. The upper pivot and removal path between 015 and the bridge constrain its reach. Confirm loose part and lift order together.                |
+| 014 | `third` · Third wheel and pinion                  | Z        | Fixed                 | [Wider spokes](THIRD-SPOKES.md) improve four-spoke mean holdout error from 0.01324 to 0.00308 tip radii. Loose wheel identity and lift order still need confirmation.          |
 | 015 | `fourth` · Fourth wheel and running seconds staff | Z        | Unresolved            | Upper projection is about 13 px short and the hand end about 18 px long in the earlier DTK 33 fit. Changing one end threatens the split cap or 087 socket.                     |
 | 016 | `intermediate` · Intermediate wheel and pinion    | Z        | Already resolved      | The displaced bearing retains both meshes. With fourth and escape held, the intermediate misses by 4.07 px at 05:18. Absolute rim scale still needs a depth reference.         |
 | 017 | `escape` · Co-axial escape wheel                  | Z        | Already resolved      | The pinion sits above the two eight-point levels. Retain separate locking and impulse heights. A timed side view must identify loaded faces.                                   |

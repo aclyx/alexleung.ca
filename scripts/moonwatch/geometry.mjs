@@ -821,7 +821,9 @@ export function wheelWindows(hub, rim, halfWidth, spokePhase) {
 // of the outer tooth radius. The five windows span the full web depth.
 const webs = {
   center: [0.32, 0.8, 0.06],
-  third: [0.36, 0.75, 0.06],
+  // DTK 33 isolates the third spokes from the overlapping mounted
+  // train. Use the spoke across the long axis of the projected rim.
+  third: [0.36, 0.75, 0.075],
   fourth: [0.27, 0.77, 0.065],
   intermediate: [0.36, 0.79, 0.06],
 };
