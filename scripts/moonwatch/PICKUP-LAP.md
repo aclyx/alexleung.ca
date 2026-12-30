@@ -357,3 +357,17 @@ The torque comparison assumes an ideal fourth contact and pivot. Divide the web 
 ```sh
 python scripts/moonwatch/evidence/pickup_nine.py
 ```
+
+### Can a contact at Stop determine the web angle after reset?
+
+[Bound the clearance at every web angle](evidence/pickup_clear.py). Project each exported brake shoe triangle separately, preserving the concavity. For each point, half the derivative of squared distance from the runner center is the cross product of its rotating pivot arm with the brake pivot position. This is positive at every vertex at both ends of the 2.8° stroke. It is linear on each face and stays positive between those angles by sine interpolation.
+
+At fixed axes even the closest point clears the complete swept rim by at least 0.001122 model mm at Stop. Rotating the shoe another 0.03° toward the rim intersects all three control poses. The small modeled gap cannot decide whether the physical brake holds during Stop. At full reset lift the gap is at least 0.22660. A common section of bore and shoulder bounds parallel brake translation by 0.02830, leaving over 0.19830. The withdrawn coupling clears the web by 0.10962 at any tooth phase. The hammer feet clear its highest detail axially by 0.03999. They can drive the staff through the heart.
+
+Grant **any** web angle in the available play when the brake has fully lifted. Let the web rest until a moving staff flat meets it. The remaining return from ±60° and even ±5° exceeds the 4.83965° play. In the sampled monotone returns that leaves the web at +2.41983° after a positive starting angle, or −2.41982° after a negative one, independent of its earlier contact history. A ±1° return leaves a 3.83965° range in this trial.
+
+This rules out a persistent direct brake, hammer or coupling contact on the rim in these reset poses. It does not identify the angle left after coasting, elastic release, journal motion or frictional drag. A synchronized view of the web port and heart from brake release through seating and the first subsequent tooth contact would distinguish those cases.
+
+```sh
+python scripts/moonwatch/evidence/pickup_clear.py
+```
