@@ -5,7 +5,7 @@
         <title>Alex Leung's Writing</title>
         <link>https://alexleung.ca/blog/</link>
         <description>New posts from Alex Leung on coding agents, software projects, reading, and travel.</description>
-        <lastBuildDate>Fri, 25 Dec 2026 00:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Tue, 29 Dec 2026 00:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en-CA</language>
@@ -15,6 +15,14 @@
             <link>https://alexleung.ca/blog/</link>
         </image>
         <atom:link href="https://alexleung.ca/feed.xml" rel="self" type="application/rss+xml"/>
+        <item>
+            <title><![CDATA[What’s the n in Bn?]]></title>
+            <link>https://alexleung.ca/blog/whats-the-n-in-bn/</link>
+            <guid isPermaLink="false">https://alexleung.ca/blog/whats-the-n-in-bn/</guid>
+            <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[For years, I thought of Bp and Bn in Android Binder as positive and negative.]]></description>
+            <category>Android</category>
+        </item>
         <item>
             <title><![CDATA[Exploring the Omega Speedmaster]]></title>
             <link>https://alexleung.ca/blog/exploring-the-omega-speedmaster/</link>
