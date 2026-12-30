@@ -129,6 +129,18 @@ For each locked runner, also check the entire interval of transfer angles betwee
 
 This establishes that the exported teeth have room to follow the assigned motion. The 71.2 ms finish for the illustrated start comes from the existing interpolation. An underside high-speed recording synchronized to escapement lock and the jumper crest would be needed to measure the actual duration.
 
+## Stopping exactly on the crest after a long run
+
+Engage and disengage the coupling at the same fractional impulse angle 359 beats apart. The finger should hold the counter at half a pitch. An actual advance past the crest should let the jumper finish. In #456 repeated additions of small frame intervals to hours of elapsed beats could move the stop across this boundary. At one hour, even a 24 Hz replay at impulse phase 0.964 could release a full minute while a single advance held half.
+
+Carry the rounding remainder of each addition into the next running interval. This preserves time through a pause, stop or crown pull. At exhaustion discard the portion beyond the available wind. The tooth profile, spring curve and release threshold are unchanged.
+
+[Compare display rates](evidence/pickup_stops.mjs) of 24, 30, 60, 90, 120 and 144 Hz with single advances. Over 1,254 trials through hour 49, the number of differences larger than a tenth of a pitch falls from 408 to zero. Over another 3,240 comparisons including repeated resumes, full pulls and stops 1 microsecond either side of the target, it falls from 450 to zero. The largest remaining difference is below 1.4 × 10⁻¹³ pitch. This is agreement at identical input timestamps. Constructing many nominally equal intervals in floating point can still put the specified stop just beyond the crest.
+
+```sh
+node scripts/moonwatch/evidence/pickup_stops.mjs
+```
+
 ## Playback and contact checks
 
 - [Frame cadence](evidence/pickup_cadence.mjs) covers all five playback rates, nine start beats and 49 fractional entries. Compare the four rotating members at 131 times spanning the next minute change. The worst difference between single and subdivided frames is below 0.000000000002 rad. Check the complete turns at laps 1, 2, 30, 719 and 720 from actual engagement.

@@ -2892,6 +2892,7 @@ export type Clock = {
     impulse: number;
   };
   releases: number;
+  releaseRemainder: number;
   recorded: number;
   // Maximum travel transmitted to the one-way finger and tick display.
   // The runner itself follows the small signed movement on each release.
@@ -2936,6 +2937,7 @@ export function initialClock(hours: number = calibre.reserveHours): Clock {
       Math.max(0, (hours * 3600 * beatsPerSecond) / releasesPerTurn)
     ),
     releases: 0,
+    releaseRemainder: 0,
     recorded: 0,
     indicated: 0,
     minuteCarry: 0,
@@ -3049,10 +3051,13 @@ function driveTrain(clock: Clock, duration: number, wind: number) {
   const rate = clock.draining ? calibre.reserveHours * 360 : clock.speed;
   const available = woundTurns(clock) * releasesPerTurn;
   if (!clock.paused && duration > 0 && before.margin >= 0) {
-    clock.releases = Math.min(
-      available,
-      clock.releases + duration * rate * beatsPerSecond
-    );
+    // Preserve sub-beat time lost to rounding each frame. After hours of
+    // running, a tiny error at tooth separation can release the jumper
+    // instead of holding it exactly at the crest. Discard excess at exhaustion.
+    const beats = duration * rate * beatsPerSecond + clock.releaseRemainder;
+    clock.releases = Math.min(available, start + beats);
+    clock.releaseRemainder =
+      clock.releases === available ? 0 : beats - (clock.releases - start);
     if (transmitting(clock)) {
       // A frame can cross a lock and end partway into the next recoil.
       // Include that peak even if no frame happened to land on it.
