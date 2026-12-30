@@ -86,6 +86,22 @@ The deformed yoke return clears its follower by 0.00325. The upper setting stud 
 
 Friction at the lever flank could resist backdrive. For a unit normal force the moment arm is 0.86447, with 3.15486 in the opposing tangential direction. At a tangential force ratio of 0.27401 the reaction passes through the lever pivot in plan and the yoke still has 3.59921 of effective arm. A static coefficient at least this large could sustain an existing load with no axial stem tension under these assumptions. During a pull the relative motion gives friction the opposite sign. The test cannot establish preload, actual friction, bearing capacity or the timing of release.
 
+### Could the upper setting pocket take over when the crown is released?
+
+[Replay the upper stud against the exported finger](evidence/stop_detent.py) from the loaded pull. The prescribed finger bends away, retaining 0.00794–0.00930 of clearance in 257 samples through 0.04 rad of lever return. Test two fixed alternatives, the exported unbent profile and the shape at full pull. Bound the intervening arc of the stud to exclude an earlier contact to 0.000001 rad.
+
+In an isolated test of the unbent profile, the bank 0.00779 rad farther out gives a moment in the wrong direction. The return lip can oppose backdrive, with a moment arm of −0.4753, but first reaches the stud after **0.02922 rad**. Re-establishing the thrust faces at the stem, follower and toe by then requires 0.05909 of inward stem travel and 0.04793 of pinion retreat. The opposite horn face already reaches the seated stop after 0.01084–0.01086 rad of lever return. Following that face on the same supports leaves 0.05375–0.05380 to the rim when the stud meets the lip. Holding the finger in its initially bent shape delays first contact to 0.02947 rad and leaves 0.05449–0.05454.
+
+Could the stop shift to keep both contacts? At 0.047 of pinion retreat, bound the journal axis at Z −1.015 and −1.600 by the bore radius minus the inscribed post radius. Each offset is below 0.0084. Combine the winding shoulder and rim separation bounds using both offsets for the same rigid motion. Allow all roll phases, yaw from −0.03 to +0.24 rad and up to 2.1° of lean, with the fold supported on the Z −1.000 deck. The minimum positive weighted separation is 0.00230. This excludes a clamp from those two detent profiles on that seating. Residual strain in the finger, bearing friction or a different unloaded profile could change the result. A side view of the pocket as crown tension is released would test the inferred release.
+
+If the follower sticks, the detent need never engage. The two constraints on normal and tangential velocity have a determinant of magnitude 11.3550 mm² in the two rocker rates. With fixed pivots both rates must vanish. At a static coefficient of at least 0.27401, friction can sustain the existing load in this configuration. The opposite wall of the stem groove reaches the lower stud after 0.01600 of insertion.
+
+Keep a unit normal load on the horn, the signed horn drag trials above, and normal forces at the toe and lower stud. Balance both rocker moments with the follower at its static friction limit. At a trial coefficient of 0.30 the largest inward stem force before slip is 0.06893–0.06903 per unit horn normal. At 0.45 it is 0.45257–0.45318. These limits depend on the horn already being loaded. The initial pressure and actual delay remain unknown.
+
+An assembled replay screens 892 mounted-part pairs involving the selector at each station. Across all 16 pinion rolls it found no additional interference at 17 lever positions for each finger shape or nine stem positions for the sticking trial. The 613,696 pair checks are discrete. The continuous separation bound addresses only the shoulder and rim.
+
+[Screen the assembled mechanism](evidence/detent_assembly.py) for additional interference. For each of 16 pinion rolls, check 17 positions to each return lip and nine during insertion with the follower stuck. Recompute the yoke spring and check all 892 mounted pairs involving the stop, pinion, yoke, yoke spring, lever, stem or crown at each position. All 613,696 sampled pairs clear. The fixed and moving portions of individual groups are separate in this count. This checks geometric compatibility. Sliding force, friction and a source of sustained pressure still need measurement.
+
 ### Can the stop reach the lifted seat through a reversal?
 
 [Replay the exported meshes](evidence/stop_path.py) at two starting phases, zero and 145 seconds. For each phase solve the stem, lever, follower and yoke toe first. Use the resulting slider position, actual pinion roll and live balance angle in all 812 samples. The original upright solution and its clearance checks still run.
@@ -112,6 +128,8 @@ python "$e/stop_support.py"
 python "$e/stop_support.py" --scan
 python "$e/stop_lifted.py"
 python "$e/stop_feed.py"
+python "$e/stop_detent.py"
+python "$e/detent_assembly.py"
 python "$e/stop_path.py" --offset --csv /tmp/stop-path.csv
 ```
 
