@@ -67,7 +67,7 @@ number,group,part,counterpart,shape,status,reference,comments
 066,hourHammer,hourRecorder,Hour reset hammer,Wide working face with hooked heel and upright stud,physical,DTK 39/40,Returns 062 to zero. Working plane and last return interval prescribed.
 067,hourSlide,hourRecorder,Hour reset slide,Short folded strip by hammer heel,physical,DTK 4/6/39/40,"Transfer from 100 inferred. Underside, take-up and return driver uncertain."
 068,hourBridge,plate,Hour recorder bridge,"Scalloped plate with stepped underside, two fixings, jewel and liner",composite,DTK 37/38/39,Supports 010 and 062. Post assignment and seat depths uncertain.
-069,settingBridge,plate,Setting bridge and detent,"Forked cover, screws, posts and two-seat spring finger",composite,DTK 39/41/42,A rocking finger approximates flexure. Lower fixing position unresolved.
+069,settingBridge,plate,Setting bridge and detent,"Forked cover, screws, posts and two-seat spring finger",composite,DTK 39/41/42,The heel stays clamped while the neck bends. Lower fixing and preload remain uncertain.
 070,crown,crown,Winding crown,"Short signed end, fluted rim, collar and socket",physical,CONTROLS.md,"End view supports 24 flutes. Groove depth, threads and seal stack unverified."
 071,stem,crown,Winding stem,"Stepped journal, groove, square section and narrow pilot",physical,DTK 31/34/36/44,Hidden corners and end shape estimated. Possible stem release near 002 remains unidentified in model.
 072,windingPinion,windingWheel,Winding pinion,Hollow winding pinion with scalloped backing and face coupling,physical,DTK 31/44,Outer rim supports 14 teeth. Twelve dogs and their symmetric working flanks are inferred.
