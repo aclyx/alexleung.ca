@@ -98,6 +98,11 @@ def check(label, points):
         assert np.all(np.diff(pitch) >= -1e-9) and abs(pitch[-1] - 1) < 1e-8
         loaded = fingers[(pitch > 0) & (pitch <= 0.500001)]
         assert len(loaded) > 900 and loaded.max() < 0.0006 and not travel.any()
+        # Exclude recoil only from this additional guard check. On
+        # recoil the jumper holds while the runner backs away.
+        rising = fingers[(np.diff(pitch, prepend=0) > 0) & (pitch <= 0.500001)]
+        assert len(rising) > 900 and np.max(abs(rising - 0.0003)) < 0.000003
+        print("Advancing", len(rising), rising.min(), rising.max(), file=sys.stderr)
         print("Loaded", len(loaded), loaded.min(), loaded.max(), file=sys.stderr)
     else:
         assert max(abs(points[-1][i]) for i in (0, 2)) < 1e-8

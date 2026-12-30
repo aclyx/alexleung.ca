@@ -14,7 +14,7 @@ import trimesh
 from chrono_bridge import MODEL, axis, body, distance, solids
 from gears import rotation
 from pickup_drive import operating_angles
-from pickup_seat import bore
+from pickup_seat import bore, nose_circle, slide_axis
 from scipy.optimize import brentq
 from shapely.affinity import affine_transform
 from shapely.geometry.polygon import orient
@@ -56,7 +56,7 @@ def reset_strokes(direction):
     return max(peaks)
 
 
-def reachable_normals(bar, wheel, center, direction, stroke):
+def reachable_normals(bar, wheel, center, direction, stroke, coarse):
     # The vertical extrusion of the transfer covers the whole nose.
     # Its contacts therefore reduce to the planar outline of the bar.
     low, high = bar.bounds[:, 2]
@@ -64,7 +64,11 @@ def reachable_normals(bar, wheel, center, direction, stroke):
     z = wheel.triangles[:, :, 2]
     overlap = (z.max(axis=1) > low) & (z.min(axis=1) < high)
     assert np.all(wheel.face_normals[overlap, 2] == 0)
-    shape = shapely.union_all(shapely.polygons(bar.triangles[:, :, :2]))
+    # Vertical faces project to segments, not valid polygons. Union
+    # the positive areas and check that all actual vertices are inside.
+    faces = shapely.polygons(bar.triangles[:, :, :2])
+    shape = shapely.union_all(faces[shapely.area(faces) > 0])
+    assert shape.covers(shapely.MultiPoint(bar.vertices[:, :2]))
     assert shape.equals(shape.convex_hull)
     points = np.asarray(orient(shape).exterior.coords)
     # Even the withdrawn heel lies on the positive side. All vertex
@@ -80,7 +84,28 @@ def reachable_normals(bar, wheel, center, direction, stroke):
     # Any corner normal is a nonnegative combination of the adjacent
     # normals. The same lower bound applies after normalization.
     least = np.min(outward @ direction)
-    assert visible.sum() == 10 and least > 0.634
+    assert visible.sum() == (10 if coarse else 100) and least > 0.634
+
+    # A tooth can bear anywhere on an exposed segment. The farthest
+    # point from the intended nose center is an endpoint, and the
+    # distance to the supporting line bounds all points from below.
+    # Include the less accessible endpoint on each boundary edge too.
+    radius, tip = nose_circle()
+    edges = np.stack([points[:-1][visible], points[1:][visible]], axis=1) - tip
+    distances = np.linalg.norm(edges, axis=2)
+    support = (edges * outward[:, None]).sum(axis=2)
+    error = np.maximum(radius - support.min(), distances.max() - radius)
+    # The direction of a segment's radius varies monotonically along
+    # the segment. At a vertex include both flanking normal limits.
+    angle = np.degrees(np.arccos(np.min(support / distances)))
+    print("Reachable edges, maximum radius error (mm), normal error (deg)",
+          visible.sum(), error, angle)
+    if coarse:
+        assert error > 0.00022 and angle > 5.6
+    else:
+        # Allow 0.05 degrees above the nominal half-degree angle for
+        # subtraction of Float32 coordinates on a 0.00096 mm edge.
+        assert error < 0.01 * 0.0003 and angle < 0.55
     print("Transfer bound (mm), least inward normal, minimum friction for reversal",
           limit, least, least / np.sqrt(1 - least**2))
 
@@ -113,7 +138,7 @@ def drag(foot, ring, direction, angle, slide=0):
     return sum(forces) / sum(areas)
 
 
-def check(scene):
+def check(scene, *, coarse=False):
     (bar,) = solids(scene, "finger", "chrome")
     (collar,) = solids(scene, "finger", "silver")
     (fork,) = solids(scene, "levers", "brushed", "runnerSpring")
@@ -121,11 +146,9 @@ def check(scene):
     (wheel,) = solids(scene, "transfer", "brass")
     center = axis(scene, "transfer")
     planes = bore(collar)
-    flat = planes[np.argmax(planes[:, 2]), :2]
-    direction = np.array([-flat[1], flat[0]])
-    direction *= np.sign(direction @ bar.vertices[:, :2].mean(axis=0))
+    direction = slide_axis(collar, bar)
     stroke = reset_strokes(direction)
-    reachable_normals(bar, wheel, center, direction, stroke)
+    reachable_normals(bar, wheel, center, direction, stroke, coarse)
 
     assert abs(collar.bounds[0, 2] - fork.bounds[1, 2] - 0.003) < 1e-7
     foot, ring = axial_face(fork, 1), axial_face(collar, 0)
@@ -162,7 +185,11 @@ def check(scene):
 
         assert 0 < gap(0) < 0.0006 and gap(stop) <= 0
         contacts.append(brentq(lambda s: gap(s) - 1e-7, 0, stop))
-    assert len(contacts) == 63 and 0.0004 < min(contacts) < max(contacts) < 0.00082
+    assert len(contacts) == 63
+    if coarse:
+        assert 0.0004 < min(contacts) < max(contacts) < 0.00082
+    else:
+        assert 0.00031 < min(contacts) < max(contacts) < 0.00047
     assert 0.40 < min(loads) < max(loads) < 0.44
     print("Loaded forward drag per unit friction", min(loads), max(loads))
     print("Outward near-contact (mm), slot stop (mm)", min(contacts), max(contacts), stop)

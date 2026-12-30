@@ -83,7 +83,7 @@ def photograph(path, outer, crown):
     assert np.all(new.mean(axis=1) < old.mean(axis=1))
 
 
-def check(scene):
+def check(scene, *, coarse=False):
     code = """
     import {toothFlanks,minuteIndex,fingerTip,fingerRadius,transferPhase}
       from "./src/features/moonwatch/mechanism.ts";
@@ -130,7 +130,13 @@ def check(scene):
     assert 0 < offset < pitch / 2
     limit = np.arccos((distance**2 + base**2 - (reach + crown)**2) / (2 * distance * base))
     maximum = (offset + limit) / pitch
-    assert 0.461 < maximum < 0.462
+    if coarse:
+        assert 0.461 < maximum < 0.462
+    else:
+        # The beveled nose used to overrun its nominal radius by
+        # 0.000040 mm. Check the new reach against the smooth envelope.
+        assert abs(reach - (np.linalg.norm(tip) + nose + guard)) < 1e-6
+        assert 0.46079 < maximum < 0.46080
     print("Trial crown radius, maximum advance (pitch)", crown, maximum)
     length = np.linalg.norm(tip)
     bite = length + nose + guard + outer - distance

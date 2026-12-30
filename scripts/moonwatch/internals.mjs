@@ -524,18 +524,22 @@ export function indexWheel() {
   collar.absarc(0, 0, 0.61, 0, tau);
   collar.holes.push(new Path(runnerProfile(0.345, 0.2643)));
   slab(collar, 2.26, 0.211, "silver", 0, 0, 0, 0, 24);
-  // The capsule includes the slab bevel on each side of its outline.
+  // Retain the capsule and bevel. One facet per degree at the nose
+  // limits the normal error to half a degree before Float32 rounding.
+  // The chord error stays below 1% of the 0.0003 pickup guard. Keep
+  // the ordinary bar sampling at the buried end.
   const [x, y] = fingerTip;
-  bar(
-    x * 0.24,
-    y * 0.24,
-    x,
-    y,
-    2.29,
-    (2 * fingerRadius) / 1.18,
-    0.135,
-    "chrome"
-  );
+  const radius = fingerRadius / 1.18;
+  const reach = Math.hypot(x, y);
+  const nose = new Shape();
+  nose.moveTo(reach * 0.24, -radius);
+  for (let degree = -90; degree <= 90; degree++) {
+    const a = (degree * tau) / 360;
+    nose.lineTo(reach + radius * Math.cos(a), radius * Math.sin(a));
+  }
+  nose.lineTo(reach * 0.24, radius);
+  nose.absarc(reach * 0.24, 0, radius, tau / 4, (3 * tau) / 4);
+  slab(nose, 2.29, 0.135, "chrome", radius * 0.18, 0, 0, Math.atan2(y, x));
 }
 
 // The loose lock and rocker in DTK 3 have through eyes. Keep the

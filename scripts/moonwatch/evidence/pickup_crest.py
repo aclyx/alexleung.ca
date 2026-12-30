@@ -14,7 +14,7 @@ from chrono_states import Surface
 from gears import rotation
 from pickup_chain import read, seat
 from pickup_drive import stop
-from pickup_seat import bore
+from pickup_seat import bore, slide_axis
 from scipy.optimize import brentq
 from scipy.spatial import ConvexHull
 
@@ -69,8 +69,7 @@ def collar_bounds(scene, bar):
     planes = bore(collar)
     flats = planes[planes[:, 2] > -0.27]
     assert len(flats) == 2 and np.linalg.norm(flats[:, :2].sum(0)) < 1e-10
-    along = np.array([-flats[0, 1], flats[0, 0]])
-    along *= np.sign(along @ bar.vertices[:, :2].mean(0))
+    along = slide_axis(collar, bar)
     frame = np.column_stack((along, [-along[1], along[0]]))
     xy = staff.vertices[:, :2] @ frame
     v = xy[ConvexHull(xy).vertices]
@@ -119,7 +118,7 @@ def exclude(probe, transfer, lo, hi, tolerance):
           lo, hi, len(margins), min(margins))
 
 
-def check(scene):
+def check(scene, *, coarse=False):
     leads, residues, pitch, span = register(scene)
     (bar,) = solids(scene, "finger", "chrome")
     play, lag, bound, delta, side = collar_bounds(scene, bar)
@@ -178,7 +177,7 @@ def check(scene):
     # With full slide, also let the finger lead the staff by the
     # angular limit of its slot instead of requiring forward contact.
     for name, angle, allowance, limit in [
-        ("centered", centered, -lag, 3),
+        ("centered", centered, -lag, 3 if coarse else 4),
         ("free collar", sliding, bound, 8),
     ]:
         width = tau - (angle - 1e-6) + allowance
@@ -188,7 +187,7 @@ def check(scene):
         best = np.max(np.sum(arc <= width, axis=0))
         print(name, "window (deg), at most", np.degrees(width), best, "of 9")
         print("Minimum unresolved span (deg)", np.degrees(span - width))
-        assert width < span and best <= limit
+        assert width < span and best == limit
 
 
 if __name__ == "__main__":

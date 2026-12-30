@@ -18,11 +18,11 @@ The arc is closer on 14–20 teeth per trial. The four color thresholds and thre
 
 ## Reach at the present registration
 
-Keep the pivot positions, pitch, outside radius, phase and finger reach. The trial arc radius is 0.079395 model mm. The flanks below its tangency end at radius 1.616594 or less about the transfer. The finger cannot reach within 1.634615 of that axis at any angle, even including 0.0003 of numerical clearance. Only the trial crown can engage.
+Keep the pivot positions, pitch, outside radius, phase and finger reach. The trial arc radius is 0.079395 model mm. The flanks below its tangency end at radius 1.616594 or less about the transfer. The finger cannot reach within 1.634655 of that axis at any angle, even including 0.0003 of numerical clearance. Only the trial crown can engage.
 
 Give every crown its full bounding disk and the finger its entire swept disk plus the same clearance. Let D be the center distance, B the radius traced by a crown center, β the positive amount of transfer travel and δ the existing 0.024 rad phase offset. Up to half a pitch, the nearest crown center has squared distance D² + B² − 2DB cos(β − δ) from the runner. Once that distance exceeds the sum of the disk radii, no finger angle can push the tooth.
 
-- The disks permit at most **0.461205 pitch** of advance. The stable return after the jumper crest starts at 0.5 pitch. This leaves a gap in positive drive even with a restrained finger.
+- The disks permit at most **0.460795 pitch** with the [refined nose](PICKUP-REVIEW.md#contact-at-the-rounded-nose), down from 0.461205 in #457 of advance. The stable return after the jumper crest starts at 0.5 pitch. This leaves a gap in positive drive even with a restrained finger.
 - For the nominal analytic finger, the radial overlap required just to touch at the crest is at least 0.023048 model mm, compared with 0.019 today. Mere tangency would leave the torque and reset clearance to verify.
 - Rephase the analytic circles independently at each of the 63 displayed loaded poses. Allow a gap from zero to 0.0006 on the incoming side. The largest lower bound on phase correction is +0.95517° and the smallest upper bound is +0.59710°. One phase shift cannot preserve all those positions.
 
