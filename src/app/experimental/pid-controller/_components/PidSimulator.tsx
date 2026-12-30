@@ -118,7 +118,7 @@ export function PidSimulator() {
       className="border-y border-line"
     >
       <div className="py-6">
-        <div className="grid items-start gap-4 md:grid-cols-[15rem_minmax(0,1fr)]">
+        <div className="grid items-center gap-4 md:grid-cols-[15rem_minmax(0,1fr)]">
           <div>
             <label htmlFor="pid-plant" className="text-sm font-medium">
               Plant
@@ -147,19 +147,9 @@ export function PidSimulator() {
               ))}
             </select>
           </div>
-          <div>
-            <p className="text-sm leading-relaxed text-muted">
-              {plant.description}
-            </p>
-            <p className="mt-2 break-words font-mono text-sm">
-              {plant.order === 1 ? "dy/dt" : "d²y/dt²"} = {plant.equation}
-            </p>
-            <p className="mt-2 text-xs leading-relaxed text-muted">
-              y: {plant.unit} · u: {plant.controlUnit} ({plant.outputMin} to{" "}
-              {plant.outputMax}) · t: seconds
-              {plant.order === 2 ? " · v = dy/dt" : ""}
-            </p>
-          </div>
+          <p className="text-sm leading-relaxed text-muted">
+            {plant.description}
+          </p>
         </div>
       </div>
       <div className="grid border-t border-line">
@@ -169,6 +159,35 @@ export function PidSimulator() {
             <p className="font-mono text-xs text-muted">
               {plant.initialValue} → {plant.target} {plant.unit} · 20 seconds
             </p>
+          </div>
+          <div
+            role="group"
+            aria-label="Controller presets"
+            className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4"
+          >
+            {preset.controllers.map((controller) => (
+              <button
+                type="button"
+                key={controller.name}
+                aria-pressed={gainControls.every(
+                  ({ key }) => config[key] === controller[key]
+                )}
+                className={actionClassNames({
+                  variant: "secondary",
+                  size: "sm",
+                  className:
+                    "min-w-11 aria-pressed:border-accent-link aria-pressed:bg-accent-secondary-soft aria-pressed:text-accent-link",
+                })}
+                onClick={() => {
+                  setConfig({ ...controller, plant });
+                  trackOnce(
+                    `preset_${controller.name.toLowerCase().replaceAll(" ", "_")}`
+                  );
+                }}
+              >
+                {controller.name}
+              </button>
+            ))}
           </div>
           {error ? (
             <p
@@ -236,35 +255,6 @@ export function PidSimulator() {
             >
               Reset gains
             </button>
-          </div>
-          <div
-            role="group"
-            aria-label="Controller presets"
-            className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4"
-          >
-            {preset.controllers.map((controller) => (
-              <button
-                type="button"
-                key={controller.name}
-                aria-pressed={gainControls.every(
-                  ({ key }) => config[key] === controller[key]
-                )}
-                className={actionClassNames({
-                  variant: "secondary",
-                  size: "sm",
-                  className:
-                    "min-w-11 aria-pressed:border-accent-link aria-pressed:bg-accent-secondary-soft aria-pressed:text-accent-link",
-                })}
-                onClick={() => {
-                  setConfig({ ...controller, plant });
-                  trackOnce(
-                    `preset_${controller.name.toLowerCase().replaceAll(" ", "_")}`
-                  );
-                }}
-              >
-                {controller.name}
-              </button>
-            ))}
           </div>
           <div className="mt-6 grid gap-6 md:grid-cols-3 md:gap-8">
             {gainControls.map((control) => (
@@ -394,6 +384,14 @@ export function PidSimulator() {
           <DisclosureIndicator />
         </summary>
         <div className="space-y-2 pb-5 text-sm leading-relaxed text-muted">
+          <p className="break-words font-mono text-sm">
+            {plant.order === 1 ? "dy/dt" : "d²y/dt²"} = {plant.equation}
+          </p>
+          <p className="text-xs leading-relaxed text-muted">
+            y: {plant.unit} · u: {plant.controlUnit} ({plant.outputMin} to{" "}
+            {plant.outputMax}) · t: seconds
+            {plant.order === 2 ? " · v = dy/dt" : ""}
+          </p>
           <p>
             u = Kp·error + Ki·∫error dt − Kd·dy/dt. The derivative acts on
             measured output with a 0.1 s filter; anti-windup limits integral

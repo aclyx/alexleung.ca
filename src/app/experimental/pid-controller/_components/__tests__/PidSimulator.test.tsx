@@ -34,6 +34,21 @@ describe("PidSimulator", () => {
       "true"
     );
   });
+  it("keeps units visible and updates the equation in the model notes", () => {
+    render(<PidSimulator />);
+    const plate = screen.getByText("dy/dt = (20 - y + u/10)/2");
+    expect(plate).not.toBeVisible();
+    expect(screen.getByText("Output (°C)")).toBeVisible();
+    expect(screen.getByTestId("plant-input")).toHaveTextContent("800 W");
+    fireEvent.click(screen.getByText("Model & measurement notes"));
+    expect(plate).toBeVisible();
+    fireEvent.change(screen.getByLabelText("Plant"), {
+      target: { value: "spring" },
+    });
+    expect(screen.getByText("d²y/dt² = u - 0.6*v - y")).toBeVisible();
+    expect(screen.getByText("Output (m)")).toBeVisible();
+    expect(screen.getByText(/u: N .*v = dy\/dt/)).toBeVisible();
+  });
   it("offers only the three physical presets, without custom settings", () => {
     render(<PidSimulator />);
     expect(screen.getAllByRole("option")).toHaveLength(3);

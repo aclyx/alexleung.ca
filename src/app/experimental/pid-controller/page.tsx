@@ -42,11 +42,7 @@ export default function PidControllerPage() {
           description: PID_CONTROLLER_DESCRIPTION,
         })}
       />
-      <PageShell
-        title={PID_CONTROLLER_TITLE}
-        titleId="pid-controller"
-        description="Choose a plant, tune the gains, and watch it respond."
-      >
+      <PageShell title={PID_CONTROLLER_TITLE} titleId="pid-controller">
         <ResponsiveContainer>
           <PidSimulator />
           <PlaygroundLinks />

@@ -15,9 +15,10 @@ hub, or feed entry is required for this standalone tool.
 ## Plants
 
 Three fixed presets define dynamics, initial conditions, targets, units and
-actuator limits. The equation remains visible; there is no custom equation or
-settings editor. Controller presets are Steady offset, Smooth, Overshoot, and
-Oscillation, with tests for their behavior on each plant.
+actuator limits. Open **Model & measurement notes** for the selected plant’s
+equation and units. The four controller presets above playback are Steady
+offset, Smooth, Overshoot, and Oscillation. Tests check each preset on each
+plant.
 
 | Plant              | Equation                          | Assumptions                                                                           |
 | ------------------ | --------------------------------- | ------------------------------------------------------------------------------------- |
