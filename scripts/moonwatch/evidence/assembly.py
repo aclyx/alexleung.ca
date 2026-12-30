@@ -139,8 +139,14 @@ def audit():
     counts = defaultdict(list)
     # The keyless works and the pusher demonstration replace sections
     # of the assembled watch. Test each with the parts it acts on.
-    keyless = set("stem windingPinion slidingPinion windingWheel ratchet click clickSpring settingGear settingIdler settingLever yoke balanceStop yokeSpring".split())
-    switching = set("lowerPusherRod lowerLever".split())
+    keyless = {
+        "stem", "windingPinion", "slidingPinion", "windingWheel", "ratchet", "click",
+        "clickSpring", "settingGear", "settingIdler", "settingLever", "yoke",
+        "balanceStop", "yokeSpring",
+    }
+    switching = {
+        "lowerPusherRod", "lowerLever",
+    }
     body = set(groups) - keyless - switching - {"resetScale", "hourHammer","hourSlide"}
     pairs = list(combinations(sorted(body), 2))
     print(len(body), "assembled groups,",len(pairs),"pairs per pose",flush=True)
@@ -264,8 +270,19 @@ def audit():
                 and pose["rotation"]["brake"] > 0)
 
     def inspect_sections():
-        works = keyless | set("crown motion cannon hourWheel coil arbor balance spring roller".split())
-        levers = switching | set("upperPusher lowerPusher lowerSleeve upperSleeve cam camPivot camJumper hammerSpring switchTail tripSpring hammerBolt boltSpring boltGuide minuteLeaf jumperSeat upperLever upperPusherRod pawl startPivot resetTrip buttonScrews supports hammer hammerFeet brakePivot minuteHeart heart runner drive coupling counter arm brake".split())
+        works = keyless | {
+            "crown", "motion", "cannon", "hourWheel", "coil", "arbor", "balance",
+            "spring", "roller",
+        }
+        levers = switching | {
+            "upperPusher", "lowerPusher", "lowerSleeve", "upperSleeve", "cam",
+            "camPivot", "camJumper", "hammerSpring", "switchTail", "tripSpring",
+            "hammerBolt", "boltSpring", "boltGuide", "minuteLeaf", "jumperSeat",
+            "upperLever", "upperPusherRod", "pawl", "startPivot", "resetTrip",
+            "buttonScrews", "supports", "hammer", "hammerFeet", "brakePivot",
+            "minuteHeart", "heart", "runner", "drive", "coupling", "counter", "arm",
+            "brake",
+        }
         # All pairs involving the originally sectional pieces, including
         # cross-layer checks against the closed case and both plates.
         assembled = set(groups) - {"resetScale"}
@@ -392,12 +409,13 @@ def audit():
                 nearest = delta - np.clip(u, 0, 1)[:, None] * lengths
                 predicted = np.linalg.norm(nearest, axis=1).min() - 5.56
                 actual = measured[label, "balanceStop"]
-                if not legacy and label in ("pull32", "in0"):
-                    # The ideal surface clears by the numerical film.
-                    # Allow half a film for rim faceting and 2 nm for export.
-                    if not (.000098 < predicted < .000102 and
-                            predicted - .000002 <= actual <= .000152):
-                        raise ValueError(f"{label} rim at full pull: {predicted}, {actual}")
+                # The ideal surface clears by the numerical film.
+                # Allow half a film for rim faceting and 2 nm for export.
+                if not legacy and label in ("pull32", "in0") and not (
+                    .000098 < predicted < .000102
+                    and predicted - .000002 <= actual <= .000152
+                ):
+                    raise ValueError(f"{label} rim at full pull: {predicted}, {actual}")
                 errors.append(abs(actual - predicted))
                 if actual <= 0 or errors[-1] > (.007 if legacy else .000052):
                     raise ValueError(f"Stop travel at {label}: {predicted} vs {actual}")
@@ -502,14 +520,14 @@ def audit():
     if min(distances)<=0 or max(distances)>.015:
         raise ValueError("Recheck follower profile using --follower")
     objects["finger"].setTranslation(centers["finger"])
-    for a,b in LIMITS:
+    for (a, b), clearance in LIMITS.items():
         distances=[]
         for angles in samples["clearance"]:
             for n in (a,b):
                 set_angle(n,angles[n])
             distances.append(fcl.distance(objects[a],objects[b],fcl.DistanceRequest(),fcl.DistanceResult()))
         print("Sweep",a,b,len(distances),"closest approach",min(distances),flush=True)
-        if not 0 < min(distances) < LIMITS[a,b]:
+        if not 0 < min(distances) < clearance:
             raise ValueError(f"Check travel of {a} against {b}")
     def distance(a, b):
         return fcl.distance(a, b, fcl.DistanceRequest(), fcl.DistanceResult())
