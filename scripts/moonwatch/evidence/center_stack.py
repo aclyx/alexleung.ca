@@ -55,7 +55,9 @@ def check(scene):
         for part, limit in tests:
             for sign in (-1, 1):
                 for delta in (-0.002, 0.002):
-                    shifted = part.copy().apply_translation([sign * (limit + delta), 0, 0])
+                    shifted = part.copy().apply_translation(
+                        [sign * (limit + delta), 0, 0]
+                    )
                     assert (distance(cannon, body(shifted)) <= 0) == (delta > 0), name
 
     # Pipe and cap. The small 0.0005 hand clearance is radial. Measure
