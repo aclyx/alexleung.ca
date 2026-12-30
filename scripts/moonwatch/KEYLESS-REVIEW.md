@@ -161,6 +161,19 @@ Neither example seats the bearing. Even granting a single arbitrary support forc
 
 This last calculation tests two pairs of nearest-point normals under static, frictionless contact. Distributed reactions, other active faces, a measured axial constraint or bending of the blade could change it. A loaded side view resolving the post shoulders, plate and upright during a full pull and reversal would distinguish these alternatives. The axial lift and tilt in the examples are experimental inputs only.
 
+### Can the stop hold when the post actually seats?
+
+The two tilted examples above leave the post unsupported. The [seated stop check](evidence/stop_support.py) brings five pairs of surfaces together at the first full pull. Recompute the slider from the active stem stud, lever flank and yoke toe. At X −8.288811, fix the direction of journal shift at −40°, −35°, −30°, −25° or −20° from +X. Solve for its magnitude, lift, two lean angles and yaw. The bore wall, boss seat, underside of the bend against the plate, pulling shoulder and balance rim each retain a numerical gap of 0.0000002 model mm to estimate the contact normals from the free side. The five trials require 0.00706–0.00763 lateral shift, 0.00483–0.00494 lift and 2.051–2.069° lean. The assembled stop clears the plate, bridge, pinion and balance. These are local geometric solutions. A path into them under load has yet to be demonstrated.
+
+Test the reactions on the rigid stop alone. For each contact use the nearest point and unit normal into the stop. Permit compression and Coulomb friction, with no gravity, inertia, joint torque, preload or external restraint. For a virtual rigid velocity `u = v + ω × r` the minimum power per unit normal force is `u·n − μ |u × n|`. A strictly positive value at every contact rules out equilibrium under any nonzero combination of these reactions. The script gives explicit velocities so this exclusion does not depend on an optimizer failing.
+
+- **At rest** the five normals exclude a static hold for any coefficients up to 0.334. At 0.34 a linear program using 64 directions inside each friction cone finds balanced loads resisting either sign of balance torque. It checks both resultant force and moment and tests the returned forces against the circular cones. These examples normalize total normal force to one. The available force in the watch is unknown.
+- **With distributed reactions** allow any number of forces within 0.05 of each trial point with its normal unchanged. The possible loss per unit normal force is at most `0.05 |ω| sqrt(1 + μ²)`. Even with that allowance the exclusion holds through 0.29.
+- **When turning the pinion about −X** hold the stop still and project the shoulder velocity into the contact tangent plane. Its unit direction has Z below −0.99. Friction on the horn must follow this slip, so it cannot provide an arbitrary tangential reaction. At that instant the five contacts exclude a static hold even with a coefficient cap of 0.90. This is a directional trial at one roll phase.
+- **On insertion** freeze the seated stop and withdraw the pinion without rolling it. The opposing shoulder reaches the horn after 0.01834–0.01838 of travel. The trial seats the yoke toe on its return flank at 16 stations and checks the slider against the stop, setting wheel and winding pinion. While both shoulders are clear, the same virtual velocity excludes support from the four remaining contacts through 0.90. This local trial does not time the upstream linkage or the actual release.
+
+These bounds apply only to the five trial poses and their selected normals. No coefficient was measured. The rigid contact result is sensitive to facet edges, elasticity and additional supports. A loaded view resolving the bend against the plate and the journal as the crown turns both ways could test this alternative. Hacking remains prescribed.
+
 ### What would the return stroke do?
 
 The second experiment replays 812 samples at 2.5 ms spacing, including four partial reversals and 700 ms for a 15-minute hand adjustment. Keep the live stem travel, pinion roll and train phases. On the nominal axes, bracket both sides of the stem groove against the setting stud. Seat the yoke follower against the lever flank, assuming the existing spring can maintain that contact. Find the slider limits against the toe and the stop limits against the two shoulders. In each free interval retain the preceding coordinate until a wall reaches it. Start seated from the preceding insertion. This is a rigid lost-motion experiment. The spring force, jumper snap, inertia, friction and available torque are unknown.
@@ -193,6 +206,7 @@ python scripts/moonwatch/evidence/keyless_contact.py
 python scripts/moonwatch/evidence/setting_finger.py
 python scripts/moonwatch/evidence/groove_sweep.py
 python scripts/moonwatch/evidence/stop_drive.py --offset --tilt
+python scripts/moonwatch/evidence/stop_support.py
 python scripts/moonwatch/evidence/stop_horn.py
 python scripts/moonwatch/evidence/selector.py
 python scripts/moonwatch/evidence/assembly.py
