@@ -501,3 +501,17 @@ These bounds apply to the stated beam modes and contact sites. The yoke uses an 
 ```sh
 python scripts/moonwatch/evidence/stop_bend.py
 ```
+
+### Can the upper finger bear against a neighbouring part?
+
+[Check the mounted clearances](evidence/stop_backing.py) before using the dial as an axial support. At each of the three seats in the bending study, release the stem and keep the follower, lip, shaft and hub contact points and normals fixed. Use the same 0.45 friction ceiling, relaxed to circumscribed 64-sided polygons. Impose force and moment balance. Permit any yoke torque.
+
+Under the same first-order compliance assumption, limit the lip's downward motion at the stud to the 0.01791–0.01860 mm available before losing overlap. Bound each component of the finger force from both sides by linear programming. Check the dual inequalities. For each of the 13 material stations, bound the movement under the resulting box of forces, including a second-order remainder for rotating each rigid section. The maximum movement at the vertices bounds every interpolated triangle point.
+
+Across the nine seat and Poisson ratio combinations, the first span beyond the integral heel moves at most 0.000126 mm. Everything farther out moves at most 0.02736 mm. Testing both regions against the assembled model in 16 pinion rolls gives 3,678 gap checks. The closest fixed face to the first span is the cover at 0.00809 mm. For the rest of the finger the closest obstacle is the white register plate at 0.09500 mm. The dial alone clears by 0.16000 mm. Even allowing the full 0.051 mm thickness of axial motion at each frozen contact still leaves both regions clear.
+
+The model supplies no additional backing on this branch. The already active stud is excluded. The argument cannot exclude a different contact on that stud, changing pivot seats, stored stress during arrival or a different spring section. The two service views expose the spring with the dial removed and cannot measure the actual rear clearance. A side view of the assembled dial and lever at release would test whether the watch provides support absent here.
+
+```sh
+python scripts/moonwatch/evidence/stop_backing.py
+```
