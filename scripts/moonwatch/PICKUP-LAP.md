@@ -1,5 +1,7 @@
 # Can the pickup carry one minute on a different schedule?
 
+[Reset in both directions](PICKUP-RESET.md) tests free sweep motion and the minimum recovery needed before the next minute.
+
 The [63 misses](PICKUP-REVIEW.md#does-backlash-at-the-neighboring-gears-account-for-the-gap) reject the displayed timing with the drive flats loaded. They leave a separate question open. If the sweep can move off its marks and the minute counter can follow the actual tooth contact, can the modeled parts complete a step?
 
 **Yes, conditionally.** Both positions tested below admit a sequence of contacts through the crest and room for the counter to finish its step. At the outward stop all nine start phases can reach the crest within one drive turn with a particular initial choice of tooth space. This requires the collar to be there, stay there under load and return there after reset. Only the holding condition has a candidate force balance here. The trial changes no dimensions or playback timing.
