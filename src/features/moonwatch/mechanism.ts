@@ -860,14 +860,18 @@ function toothFollower(
       const angle = n * pitch + phase + f;
       points.push([r0 * k * Math.sin(angle), -r0 * k * Math.cos(angle)]);
     }
+  // Bisection needs only a yes/no threshold. Stop at the first
+  // obstructing segment, and keep distances squared in this loop.
+  const limit2 = (radius + followerClearance) ** 2;
   let lo = start,
     hi = end;
   for (let j = 0; j < iterations; j++) {
     const a = (lo + hi) / 2;
     const [x, y] = tipAt(a);
-    let nearest = Infinity;
+    let obstructed = false;
     for (let i = 1; i < points.length; i++) {
-      const [u, v] = points[i - 1],
+      const u = points[i - 1][0],
+        v = points[i - 1][1],
         dx = points[i][0] - u,
         dy = points[i][1] - v;
       // Keep the bisection on the exterior of the tooth, even when
@@ -877,16 +881,19 @@ function toothFollower(
         x * (v + dy) - y * (u + dx) >= 0 &&
         dx * (y - v) >= dy * (x - u)
       ) {
-        nearest = 0;
+        obstructed = true;
         break;
       }
       const t = Math.min(
         1,
         Math.max(0, ((x - u) * dx + (y - v) * dy) / (dx * dx + dy * dy))
       );
-      nearest = Math.min(nearest, Math.hypot(x - u - t * dx, y - v - t * dy));
+      if ((x - u - t * dx) ** 2 + (y - v - t * dy) ** 2 < limit2) {
+        obstructed = true;
+        break;
+      }
     }
-    if (nearest < radius + followerClearance) lo = a;
+    if (obstructed) lo = a;
     else hi = a;
   }
   return hi;
