@@ -262,3 +262,47 @@ python scripts/moonwatch/evidence/pickup_flanks.py
 ## What happens to the radial position on the next turn?
 
 A [sliding and reset trial](PICKUP-RETURN.md) gives conditional outward motion from a fully withdrawn collar under the existing fork. It also tests continuous flank contact, release, the loaded force limit and the risk of locking up on either reset approach. The free measurements needed to select a starting space, pressure and coefficients remain open.
+
+## Can the fourth wheel keep driving the web after engagement?
+
+[Bound both loaded meshes](evidence/pickup_rolling.py) with the carrier fully seated, fixed parallel journals, rigid teeth, no tooth friction and a resisting load. Grant a captured space and continuous forward drive. The driving wheel, coupling and web turn in the directions +, − and +. Relative to ideal rolling from the input to **each pair**, the loaded coupling lies between +0.020° and +0.050° and the loaded web between −0.028° and −0.007°. The second interval uses the actual coupling angle. A coupling shift of +0.035° contributes another −0.02625° to the web.
+
+Reconstruct the outer contours from the vertical walls. Cover one 4.5° driving pitch in 900 intervals. A coupling pitch spans two fine web pitches. Compare all repeats, including a single fine pitch, and allow for their vertex errors. On the side nearer zero offset the teeth stay clear. At the other limit, a vertex of one wheel must be inside the other. After subtracting arc travel to the interval edges and repeat errors, both margins exceed 0.00022 model mm.
+
+Inside each range consider a vertex of either wheel against an edge of the other. For that edge's normal to support contact, both segments leaving the vertex must lie on its outward side. At a corner include each candidate limiting normal. Bound the two moments about the wheel axes along the entire edge, including the change in normal and endpoint positions. Candidates with the wrong signs or either moment arm below 0.99 model mm fail the support test or stay over 0.00088 mm apart even after interval allowances.
+
+Thus at first contact holding the output still and advancing the input closes the gap. Holding the input still and advancing the output opens it. These signs persist through changes of contact, giving a continuous forward branch for each pair. This applies after capture. The [pocket during entry](PICKUP-LAP.md#is-a-gap-always-available-from-rest), tooth compliance, bearing shifts, available torque, recoil and initial phase remain separate questions.
+
+At the upper end of runner travel the web has risen 0.043 model mm. The teeth still overlap the coupling by at least 0.009 with parallel axes. Raise the extended pickup by 0.046 to close its own thrust path. Its top now passes the top of the transfer. Repeating the [loaded lap](PICKUP-LAP.md#one-sweep-of-the-hand) with the staff and collar on their forward flats gives the same first touch, counter lift and crest at **351.64782°, 351.86038° and 358.44684°** of sweep. This lets the counter follow tooth contact. It does not require the indicated position at every beat.
+
+## Could the web stick to the heart before taking up its flats?
+
+[Keep the indicated counter and fourth wheel](evidence/pickup_stick.py) through the seven loaded beats of each of nine starts. Seat the coupling, web and transfer as in the [63 misses](PICKUP-REVIEW.md#does-backlash-at-the-neighboring-gears-account-for-the-gap). Seat the staff 0.09516° ahead of the pickup. Now release the web's angular constraint against the staff. Call the angle of the web minus the staff its lead.
+
+The export has a 0.003 mm gap between web and heart boss. Only after [closing the thrust path](RUNNER-THRUST.md) can this interface transmit torque. The planar overlap measures 0.10481 mm² at neutral and both angular limits. With one unit of compression and static coefficient μ, no pressure distribution there can transmit more than 0.36001 μ in model mm of torque per unit force. The missing preload and the inferred underside of the hub matter.
+
+- **Centered pickup.** Solving for the incoming contact at a 0.0000001 mm gap gives leads from −1.34172° to +0.74817°, individually within the allowed ±2.41982°. Even allowing gaps up to 0.0006, at every start the lead must decrease at least 0.03676° from beat 354 to 359. Sticking cannot do this. During negative relative slip the boss friction would brake the staff. It cannot be the only source of positive torque throughout that change.
+- **Extended pickup.** Leads from −0.88164° to +1.50894° are also individually within the play. From 353 to 359 the lead must increase by at least 0.37399° at each start. Slip has the sign needed for positive torque. The web still cannot remain stuck to the heart.
+- **Variable slide.** Grant a different constant lead per start, equal to the displayed web offset before loading the drive. Those nine values span −1° to +1°. There is a geometric solution in **all 63 poses**. The staff trails the displayed hand by 0.04323–0.04450°. Slide varies from +0.01647–0.01656 mm at beat 353 to +0.00590–0.00593 at 359. This grants the nine starting offsets without explaining how they arise.
+
+### What would the sliding solution cost?
+
+At each pose take the incoming slope of the displayed counter law against forward drive rotation. Compute each mesh's angular velocity ratio by equating the two normal velocities at its loaded contact. At the nose this same equation yields the slide per radian of pickup advance. Its sign over the seven stations is +, −, +, −, −, −, − for every start. These are local slopes under continuous advance. There is no sliding during a stationary interval in this trial.
+
+Use [uniform or graded fork pressure](PICKUP-RETURN.md#where-does-the-upper-jewel-carry-the-load), unit axial compression and fork friction 0.20. Oppose local slip on both staff flats and the co-rotating backing. Use the tilt balance for pressure on the backing and solve two in-plane forces and one moment for the two flat reactions and the nose load. Assume that only the boss drives the staff and allow the backing to carry its own shear separately. Divide the staff torque by the maximum boss radius to obtain a necessary friction coefficient. With zero slide velocity, no tooth load and no backing shear, the fork torque alone already requires a coefficient above 0.276 at these positions.
+
+At flat friction 0.04, beat 354 demands the highest boss torque among stations with compressive reactions. Values below are across nine starts. Nose force is divided by axial compression.
+
+| Fork gradient | Backing coefficient | Compressive poses | Nose force at 354 | Lower bound on boss coefficient at 354 |
+| ------------: | ------------------: | ----------------: | ----------------: | -------------------------------------: |
+|             0 |                   0 |           63 / 63 |       1.315–1.391 |                            7.365–7.772 |
+|             0 |                0.02 |           63 / 63 |       1.552–1.628 |                            8.652–9.060 |
+|             1 |                   0 |           63 / 63 |       1.027–1.112 |                            5.806–6.267 |
+|             1 |                0.02 |           54 / 63 |       1.260–1.346 |                            7.072–7.533 |
+
+Raising flat friction to 0.10 makes the required nose force tensile at beat 354 for all four trials. These local tests leave the complete equilibrium of the web and bearings open. They do not exhaust alternative registrations, pressure fields or timetables. A recording of the port, heart and pickup at the same time, and a measurement of the runner's holding torque under installed axial load, would test the assumed drive.
+
+```sh
+python scripts/moonwatch/evidence/pickup_rolling.py
+python scripts/moonwatch/evidence/pickup_stick.py
+```
