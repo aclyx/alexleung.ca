@@ -15,7 +15,7 @@ import trimesh
 from assembly import MODEL, POSES, shape
 from catch_leg import catch_shapes
 from supports import links, pieces
-from yoke_leaf import leaf_shapes
+from yoke_leaf import REAR_LEAVES, leaf_shapes
 
 scene = trimesh.load_scene(MODEL, process=False)
 data = json.loads(subprocess.check_output(["node", POSES]))
@@ -93,6 +93,11 @@ leaf, = by_mesh["tripSpring", False]
 bends = leaf_shapes(leaf, np.zeros(3), (data["frames"][s] for s in states))
 blade, = by_mesh["minuteLeaf", False]
 minute_shapes = leaf_shapes(blade, np.zeros(3), (data["frames"][s] for s in states), driver="minuteJumper")
+rear_spans = {n: trimesh.util.concatenate(by_mesh[n, False]) for n in REAR_LEAVES}
+rear_bends = {
+    n: leaf_shapes(span, np.zeros(3), (data["frames"][s] for s in states), driver=n)
+    for n, span in rear_spans.items()
+}
 legs, leg_faces = catch_shapes(data["frames"][s]["rotation"]["boltSpring"] for s in states)
 for name in sorted(fixtures):
     islands = defaultdict(list)
@@ -105,6 +110,10 @@ for name in sorted(fixtures):
         islands[root].append(lookup[key])
     for state in states:
         pose = data["frames"][state]
+        for n, span in rear_spans.items():
+            body[n, False] = fcl.CollisionObject(
+                shape(rear_bends[n][pose["rotation"][n]], span.faces)
+            )
         body["tripSpring", False] = fcl.CollisionObject(
             shape(bends[pose["rotation"]["resetTrip"]], leaf.faces)
         )

@@ -13,6 +13,7 @@ import fcl
 import numpy as np
 import trimesh
 from assembly import MODEL, shape
+from yoke_leaf import leaf_shapes
 
 scene = trimesh.load_scene(MODEL, process=False)
 
@@ -55,6 +56,8 @@ for (name, fixed), meshes in pieces.items():
 
 
 def setpose(s):
+    angle = s["rotation"]["camJumper"]
+    bodies["camJumper"][False] = fcl.CollisionObject(shape(bends[angle], strip.faces))
     for name, meshes in bodies.items():
         pivot = origins[name]
         xy = (
@@ -107,6 +110,10 @@ d = json.loads(
 )
 assert set(bodies) == needed, needed - set(bodies)
 cam = complex(*d["pivots"]["cam"])
+strip = trimesh.util.concatenate(pieces["camJumper", False])
+bends = leaf_shapes(
+    strip, origins["camJumper"], (row[2] for row in d["data"]), driver="camJumper"
+)
 
 
 def cam_moment(part):

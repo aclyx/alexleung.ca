@@ -14,6 +14,7 @@ from keyless_contact import pieces
 from keyless_registration import blade_cuts, blade_edge, edge_samples, fit
 from PIL import Image
 from plate_registration import CONTROLS
+from scipy.ndimage import label as label_components
 from scipy.ndimage import map_coordinates
 from stop_joint import current_controls
 from support_service import FIXINGS, PLATE
@@ -81,6 +82,28 @@ def ridges(image, angle):
     return widths
 
 
+# Last dark pixel below the far side of the pivot in DTK 35. Its
+# identity is uncertain. Use it only for a conditional size comparison.
+POST_CUTS = (100, 115, 125, 135, 145, 155, 165, 175, 185)
+POST_ROWS = np.array([230, 230, 230, 231, 231, 231, 231, 232, 232])
+
+
+def face_scales(image):
+    # A circular flat projects as an ellipse in scaled orthography.
+    # Use every grey cut that isolates the bright patch around the
+    # central pixel from the rest of the lever in this local window.
+    crop = image[140:190, 590:655]
+    for level in range(int(crop[24, 31])):
+        regions, _ = label_components(crop > level)
+        y, x = np.where(regions == regions[24, 31])
+        if x.min() == 0 or y.min() == 0 or x.max() == 64 or y.max() == 49:
+            continue
+        # The second moment of a filled ellipse about a principal
+        # axis is one quarter of the squared perpendicular radius.
+        major = 4 * np.sqrt(np.linalg.eigvalsh(np.cov([x, y], bias=True))[-1])
+        yield level, x.mean() + 590, y.mean() + 140, major
+
+
 def read(installed, loose):
     if installed:
         assert (
@@ -105,6 +128,11 @@ def read(installed, loose):
             == "811cbfe8fc4c547f1142ddc1b95ea7beb6c256916e74b5e7a10cae9aaaa8c7ad"
         )
         image = np.asarray(Image.open(loose).convert("L"))
+        rows = [
+            205 + np.nonzero(image[205:240, 623:660] < level)[0].max()
+            for level in POST_CUTS
+        ]
+        np.testing.assert_array_equal(rows, POST_ROWS)
         for x, row in zip(COLUMNS, LOOSE, strict=True):
             ys = np.flatnonzero(image[185:, x] < 155) + 185
             np.testing.assert_array_equal(ys[[0, -1]], row)
@@ -114,9 +142,12 @@ def read(installed, loose):
                 pixels = np.flatnonzero(line < level)
                 widths.append(pixels[-1] - pixels[0] + 1)
             assert np.median(widths) == expected
+        face = np.asarray(list(face_scales(image)))
+        np.testing.assert_array_equal(face[:, 0], np.arange(126, 158))
+        return face
 
 
-def check(path):
+def check(path, face=None):
     scene = trimesh.load_scene(path, process=False)
     (blank,) = [m for m in pieces(scene, "balanceStop") if m.extents[0] > 5]
     plate = np.array(PLATE[34][:7] + FIXINGS[34])
@@ -135,6 +166,32 @@ def check(path):
     def loose_camera(points):
         return transfer(camera(points))
 
+    # Grant the post any viewing direction. Under scaled orthography
+    # no projected point can lie farther from the top centre than its
+    # 3-D distance times the local scale. Include the broader boss too.
+    post = [m for m in pieces(scene, "balanceStop") if m.extents[0] < 0.7]
+    assert len(post) == 2
+    vertices = np.vstack([m.vertices for m in post])
+    origin = scene.graph["balanceStop"][0][:3, 3].copy()
+    origin[2] = vertices[:, 2].max()
+    reach = np.linalg.norm(vertices - origin, axis=1).max()
+    scale = np.linalg.norm(np.diff(loose_camera(np.array([[0, 0], [1, 0]])), axis=0))
+    # Reuse the registration landmark at (625, 170). For a deliberately
+    # generous second bound grant a further five pixels of centre error.
+    drop = POST_ROWS.min() - 170
+    print(
+        "DTK 35 post reach, scale, projected upper bound, observed drop,",
+        "scale required with 5px allowance",
+        reach, scale, reach * scale, drop, (drop - 5) / reach,
+    )
+    if face is not None:
+        # Use only the flat at the top of the post, excluding its bevel.
+        top = vertices[np.abs(vertices[:, 2] - origin[2]) < 1e-6]
+        diameter = 2 * np.linalg.norm(top[:, :2] - origin[:2], axis=1).max()
+        print("DTK 35 top cuts, centre x,y, major diameter (px)", len(face),
+              face.min(axis=0), face.max(axis=0))
+        print("Model flat diameter, max projection at local scale, min observed drop",
+              diameter, reach * face[:, 3].max() / diameter, POST_ROWS.min() - face[:, 2].max())
     # Take the high edge alone. Including the quarter bend or the arm
     # would measure their lateral offset as extra width.
     (tip,) = [m for m in pieces(scene, "balanceStop") if m.bounds[1, 2] > 1]
@@ -183,5 +240,5 @@ if __name__ == "__main__":
     parser.add_argument("--dtk34", type=Path)
     parser.add_argument("--dtk35", type=Path)
     args = parser.parse_args()
-    read(args.dtk34, args.dtk35)
-    check(args.model)
+    face = read(args.dtk34, args.dtk35)
+    check(args.model, face)

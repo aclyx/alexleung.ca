@@ -75,6 +75,27 @@ def bore(mesh):
     return ConvexHull(wall).equations
 
 
+def slide_axis(collar, bar):
+    # Take the slot direction from its two parallel walls. The mean of
+    # tessellated bar vertices depends on how the end caps are sampled.
+    wall = bore(collar)
+    flats = wall[wall[:, 2] > -0.27, :2]
+    assert len(flats) == 2 and np.linalg.norm(flats.sum(0)) < 1e-10
+    along = np.array([-flats[0, 1], flats[0, 0]])
+    return along * np.sign(along @ bar.vertices[:, :2].mean(0))
+
+
+def nose_circle():
+    code = """
+    import {fingerRadius, fingerTip} from "./src/features/moonwatch/mechanism.ts";
+    console.log(JSON.stringify([fingerRadius, fingerTip]));
+    """
+    radius, tip = json.loads(
+        subprocess.check_output(["node", "--input-type=module", "-e", code])
+    )
+    return radius, np.array(tip)
+
+
 def support(scene):
     (collar,) = solids(scene, "finger", "silver")
     (bar,) = solids(scene, "finger", "chrome")
@@ -90,8 +111,7 @@ def support(scene):
     assert distance(plate, rim) <= 0, "backing boss detached from rim"
     np.testing.assert_allclose(back.bounds[:, 2], [2.474, 2.678], atol=1e-6)
     np.testing.assert_allclose(web.bounds[:, 2], [2.678, 2.780], atol=1e-6)
-    direction = bar.vertices[:, :2].mean(0)
-    direction /= np.linalg.norm(direction)
+    direction = slide_axis(collar, bar)
     withdraw = np.r_[-0.019 * direction, 0]
     points = shaft.vertices[:, :2]
 
@@ -164,13 +184,8 @@ def reset_faces(wheel, center):
     # an edge. Offset each side by the circular nose and its guard. The
     # farthest point on each parallel segment is one of its endpoints.
     # Use the actual wall edges, excluding the inner bore and cap diagonals.
-    code = """
-    import {fingerRadius, fingerTip} from "./src/features/moonwatch/mechanism.ts";
-    console.log(JSON.stringify([fingerRadius, Math.hypot(...fingerTip)]));
-    """
-    radius, reach = json.loads(
-        subprocess.check_output(["node", "--input-type=module", "-e", code])
-    )
+    radius, tip = nose_circle()
+    reach = np.linalg.norm(tip)
     guard = radius + 0.0003
     closest = np.linalg.norm(center) - reach  # withdrawal only increases this
     tri = wheel.triangles
@@ -268,6 +283,7 @@ def engagement(scene):
                 margins.append(clearance)
         print(key, "withdrawals and gap range", len(margins), min(margins), max(margins))
         assert min(margins) > 0.00025 and max(margins) < 0.0006
+        assert np.max(abs(np.array(margins) - 0.0003)) < 0.000003
 
 
 if __name__ == "__main__":

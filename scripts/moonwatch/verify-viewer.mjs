@@ -4,6 +4,8 @@ import { readFile } from "node:fs/promises";
 import { Vector3 } from "three";
 
 import {
+  flexCamJumper,
+  flexHammerSpring,
   flexLockSpring,
   flexMinuteLeaf,
   flexSelectorSpring,
@@ -88,12 +90,26 @@ function checkFlexingSprings(before, after) {
       flexLockSpring,
       (u) => pose(primerClock(u)).rotation.lockSpring,
     ],
+    ...[0, 1].flatMap((index) => [
+      [
+        "hammerSpring",
+        flexHammerSpring,
+        (u) => pose(primerClock(u)).rotation.hammerSpring,
+        index,
+      ],
+      [
+        "camJumper",
+        flexCamJumper,
+        (u) => pose(primerClock(u)).rotation.camJumper,
+        index,
+      ],
+    ]),
     ["minuteLeaf", flexMinuteLeaf, (u) => jumperAngle((u * tau) / 30)],
   ];
-  for (const [name, flex, drive] of springs) {
+  for (const [name, flex, drive, index = 0] of springs) {
     const pair = [before, after].map((scene) => {
       const group = scene.getObjectByName(name);
-      const moving = group.children.find((m) => !m.userData.fixed);
+      const moving = group.children.filter((m) => !m.userData.fixed)[index];
       const geometry = moving.geometry.clone();
       return { geometry, rest: geometry.attributes.position.array.slice() };
     });
@@ -177,6 +193,14 @@ export function compareScenes(source, candidate, exact) {
       assert.equal(right.children.length, 1);
       assert(right.children[0].isMesh);
     }
+    if (right.name === "hammerSpring" || right.name === "camJumper") {
+      assert.deepEqual(
+        right.children
+          .filter((m) => !m.userData.fixed)
+          .map((m) => m.material.name),
+        ["polish", "steel"]
+      );
+    }
     if (right.name === "lockSpring") {
       // The flexing strip precedes the rigid circular contact.
       const free = right.children.filter((m) => !m.userData.fixed);
@@ -211,9 +235,12 @@ export function compareScenes(source, candidate, exact) {
     );
     identical(x.attributes.position, y.attributes.position);
     if (x.attributes.uv) identical(x.attributes.uv, y.attributes.uv);
-    const finger =
-      right.parent.name === "settingBridge" && !right.userData.fixed;
-    const packed = !exact && !mutable.has(right.parent.name) && !finger;
+    const blade =
+      !right.userData.fixed &&
+      ["hammerSpring", "camJumper", "settingBridge"].includes(
+        right.parent.name
+      );
+    const packed = !exact && !mutable.has(right.parent.name) && !blade;
     max = Math.max(
       max,
       normals(x.attributes.normal, y.attributes.normal, packed)

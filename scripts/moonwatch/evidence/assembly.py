@@ -3,13 +3,13 @@
 Usage from repo root: python scripts/moonwatch/evidence/assembly.py
 Requires trimesh, numpy, python-fcl, and the project's Node.
 """
-from collections import defaultdict
-from itertools import combinations
 import json
 import math
-from pathlib import Path
-import sys
 import subprocess
+import sys
+from collections import defaultdict
+from itertools import combinations
+from pathlib import Path
 
 import fcl
 import numpy as np
@@ -154,7 +154,7 @@ def audit():
     # Update the strip for full assembly checks. The separate clutch sweep
     # tests only the clutch, and never reads the barrel.
     from ribbon import ribbons
-    from yoke_leaf import leaf_shapes
+    from yoke_leaf import REAR_LEAVES, leaf_shapes
     levels = list(dict.fromkeys(
         p["compaction"] for table in (frames, samples["controls"]) for p in table.values()
     ))
@@ -186,6 +186,10 @@ def audit():
         p["rotation"]["boltSpring"]
         for table in (frames, samples["controls"], samples["clutch"]) for p in table.values()
     )
+    rear_spans = {n: trimesh.util.concatenate(groups[n]) for n in REAR_LEAVES}
+    rear_bends = {n: leaf_shapes(span, centers[n], (
+        p for table in (frames, samples["controls"], samples["clutch"]) for p in table.values()
+    ), driver=n) for n, span in rear_spans.items()}
     mounts_at = {}
     def transform(pose):
         # Reassemble the bending wire and stationary post into one
@@ -201,6 +205,12 @@ def audit():
             vertices = np.vstack([returns[angle], pin.vertices - centers["yokeSpring"]])
             objects["yokeSpring"] = fcl.CollisionObject(shape(vertices, part.faces))
             objects["yokeSpring"].setTranslation(centers["yokeSpring"])
+        for n, span in rear_spans.items():
+            a = pose["rotation"][n]
+            if mounts_at.get(n) != a:
+                mounts_at[n] = a
+                objects[n] = fcl.CollisionObject(shape(rear_bends[n][a], span.faces))
+                objects[n].setTranslation(centers[n])
         leg = legs[pose["rotation"]["boltSpring"]]
         objects["boltSpring"] = fcl.CollisionObject(shape(leg, leg_faces))
         objects["boltSpring"].setTranslation(centers["boltSpring"])

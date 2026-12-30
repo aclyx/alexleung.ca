@@ -14,7 +14,7 @@ import numpy as np
 import trimesh
 from chrono_bridge import MODEL, axis, body, solids
 from gears import rotation
-from pickup_seat import bore, reset_stroke
+from pickup_seat import bore, nose_circle, reset_stroke, slide_axis
 from scipy.optimize import brentq
 from scipy.spatial import ConvexHull
 
@@ -156,12 +156,50 @@ def friction_limit(faces, load):
     return hi
 
 
-def check(scene):
+def smooth_contact(wheel, center, frame, faces):
+    # Solve independently for the intended circle against all wall
+    # segments of the centered transfer. Its vertical walls cover the
+    # whole bar. The fore-and-aft locations of the flats are unchanged.
+    radius, tip = nose_circle()
+    tri = wheel.triangles
+    floor = tri[:, :, 2] == wheel.bounds[0, 2]
+    rows = floor.sum(axis=1) == 2
+    edges = tri[rows][floor[rows]].reshape(-1, 2, 3)[:, :, :2]
+    start = edges[:, 0]
+    step = edges[:, 1] - start
+    length2 = (step**2).sum(axis=1)
+    assert length2.min() > 0
+
+    def seat(finger, pinion):
+        turn = rotation(pinion, False)[:2, :2]
+
+        def contact(delta):
+            radial = rotation(finger + delta, False)[:2, :2]
+            # Express circle center and closest point in the tooth frame.
+            v = (radial @ tip - center) @ turn - start
+            t = np.clip((v * step).sum(axis=1) / length2, 0, 1)
+            residual = v - t[:, None] * step
+            d = np.linalg.norm(residual, axis=1)
+            i = np.argmin(d)
+            normal = residual[i] @ turn.T @ radial / d[i]
+            return d[i] - radius, normal
+
+        advance = brentq(lambda a: contact(a)[0] - 1e-7, 0, 0.002)
+        gap, normal = contact(advance)
+        assert abs(gap - 1e-7) < 1e-10
+        # Apply the force on its line of action through the circle center.
+        load = wrench(tip @ frame, normal @ frame)
+        return advance, normal, friction_limit(faces, load)
+
+    return seat
+
+
+def check(scene, *, coarse=False):
     (bar,) = solids(scene, "finger", "chrome")
     (wheel,) = solids(scene, "transfer", "brass")
     center = axis(scene, "transfer")
-    radial = bar.vertices[:, :2].mean(0)
-    radial /= np.linalg.norm(radial)
+    (collar,) = solids(scene, "finger", "silver")
+    radial = slide_axis(collar, bar)
     frame = np.column_stack((radial, [-radial[1], radial[0]]))
 
     # Witness an actual withdrawal from the five reset sequences.
@@ -205,8 +243,10 @@ def check(scene):
     # indexed beats. Find the incoming tooth contact with a 1e-7 numerical
     # gap, small enough to recover a stable normal before intersection.
     faces = drive_faces(scene, frame)
+    smooth = smooth_contact(wheel, center, frame, faces)
     limits = []
     forces = []
+    reference = []
     for _, finger, pinion in steps.reshape(-1, 3):
         teeth.setRotation(rotation(pinion, False))
         assert gap(finger + 0.002) <= 0
@@ -229,6 +269,10 @@ def check(scene):
         local = turn[:2, :2] @ frame
         load = wrench(a[:2] @ local, normal @ local)
         limits.append(friction_limit(faces, load))
+        angle, radial_normal, mu = smooth(finger, pinion)
+        cosine = normal @ turn[:2, :2] @ radial_normal
+        deviation = np.arccos(np.clip(cosine / np.linalg.norm(normal), -1, 1))
+        reference.append([np.degrees(abs(advance - angle)), np.degrees(deviation), mu])
     probes = np.array(forces)
     assert np.all((probes[:, 0] > 0) & (probes[:, 0] < 0.05))
     assert np.all(probes[:, 1] > 0.60) and np.all(probes[:, 2] < -0.70)
@@ -241,7 +285,18 @@ def check(scene):
     # The last beat is the limiting load on the centered collar.
     assert np.ptp(bounds, axis=0).max() < 1e-6
     assert np.all(bounds[:, :6] < 0.15)
-    assert np.all((bounds[:, 6] > 0.25) & (bounds[:, 6] < 0.26))
+    ideal = np.asarray(reference)
+    error = np.max(abs(ideal[:, 2] - limits))
+    print("Smooth coefficients", ideal[:7, 2])
+    print("Largest advance / normal errors (deg) and coefficient error",
+          ideal[:, 0].max(), ideal[:, 1].max(), error)
+    if coarse:
+        assert np.all((bounds[:, 6] > 0.25) & (bounds[:, 6] < 0.26))
+        assert error > 0.025
+    else:
+        assert ideal[:, 0].max() < 0.0002 and ideal[:, 1].max() < 0.51
+        assert error < 0.005
+        assert np.all((bounds[:, 6] > 0.23) & (bounds[:, 6] < 0.235))
 
 
 if __name__ == "__main__":

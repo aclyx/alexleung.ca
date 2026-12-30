@@ -954,6 +954,47 @@ it("keeps the runner on the fourth wheel's beat after off-beat starts and resume
   expect(clutchState(c)).toBe("Disengaged");
 });
 
+it("keeps the fine rim still until the brake lifts on a loaded restart", () => {
+  for (const speed of [0.01, 0.1, 1, 60, 900] satisfies Speed[]) {
+    const c = initialClock();
+    push(c, "toggle", 0);
+    const stop = (357 * 1000) / 6;
+    push(c, "toggle", stop);
+    const resume = stop + 1000;
+    advance(c, resume);
+    const held = pose(c).rotation;
+    expect(held.brake).toBe(0);
+    expect(held.counter).toBeGreaterThan(0);
+    expect(held.counter).toBeLessThan(tau / 60);
+    c.speed = speed;
+    push(c, "toggle", resume);
+    const once = { ...c, work: { ...c.work } };
+    const at = (ms: number) => resume + ms / Math.min(speed, 1);
+    for (const ms of [4, 12, 23, 24, 40, 75, 100]) {
+      advance(c, at(ms));
+      const r = pose(c).rotation;
+      expect(transmitting(c)).toBe(false);
+      if (ms <= 24) {
+        expect(r.brake).toBeCloseTo(0, 12);
+        expect(r.runner).toBeCloseTo(held.runner, 12);
+      } else expect(r.brake).toBeGreaterThan(0);
+      for (const part of [
+        "heart",
+        "finger",
+        "sweep",
+        "counter",
+        "transfer",
+      ] satisfies (keyof typeof held)[])
+        expect(r[part]).toBe(held[part]);
+    }
+    for (const w of [once, c]) advance(w, at(200));
+    const r = pose(c).rotation;
+    expect(r.runner).toBeCloseTo(pose(once).rotation.runner, 9);
+    const pitch = ((r.runner - r.drive) * chronoTeeth.runner) / tau;
+    expect(pitch).toBeCloseTo(Math.round(pitch), 8);
+  }
+});
+
 it("transmits the last drive beats until the tooth tips separate", () => {
   const c = initialClock();
   c.speed = 60;

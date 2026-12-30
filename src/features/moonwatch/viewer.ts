@@ -10,6 +10,8 @@ import {
   escapeLevels,
   escapementPhase,
   fingerTip,
+  flexCamJumper,
+  flexHammerSpring,
   flexLockSpring,
   flexMinuteLeaf,
   flexSelectorSpring,
@@ -256,8 +258,20 @@ function mountSpring(node: T.Object3D) {
   };
 }
 
-function mountFlexingSpring(node: T.Object3D, flex: typeof flexSelectorSpring) {
-  const wire = node.children.find((m) => !m.userData.fixed);
+function mountRearBlade(node: T.Object3D, flex: typeof flexSelectorSpring) {
+  const strip = mountFlexingSpring(node, flex);
+  const toe = mountFlexingSpring(node, flex, 1);
+  return (angle: number) => {
+    strip(angle);
+    toe(angle);
+  };
+}
+function mountFlexingSpring(
+  node: T.Object3D,
+  flex: typeof flexSelectorSpring,
+  index = 0
+) {
+  const wire = node.children.filter((m) => !m.userData.fixed)[index];
   if (!(wire instanceof T.Mesh)) throw Error("Missing spring strip");
   const geo: T.BufferGeometry = wire.geometry;
   const positions = geo.getAttribute("position");
@@ -447,6 +461,8 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
   let updateYokeSpring: (angle: number, lift: number) => void;
   let updateMinuteLeaf: (angle: number) => void;
   let updateSelectorSpring: (angle: number) => void;
+  let updateCamJumper: (angle: number) => void;
+  let updateHammerSpring: (angle: number) => void;
   let updateLockSpring: (angle: number) => void;
   let updateSettingFinger: (angle: number) => void;
   let updateCatch: (angle: number) => void;
@@ -673,6 +689,8 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
         nodes.settingBridge,
         flexSettingFinger
       );
+      updateHammerSpring = mountRearBlade(nodes.hammerSpring, flexHammerSpring);
+      updateCamJumper = mountRearBlade(nodes.camJumper, flexCamJumper);
       updateLockSpring = mountFlexingSpring(nodes.lockSpring, flexLockSpring);
       updateCatch = mountRibbon(nodes.boltSpring, catchRibbon);
       anchor = new T.Mesh(
@@ -2151,6 +2169,8 @@ export function mount(canvas: HTMLCanvasElement, events: Callbacks) {
     if (nodes.minuteLeaf.visible) updateMinuteLeaf(rotation.minuteJumper);
     if (nodes.yokeSpring.visible) updateSelectorSpring(rotation.yokeSpring);
     if (nodes.settingBridge.visible) updateSettingFinger(rotation.settingLever);
+    if (nodes.camJumper.visible) updateCamJumper(rotation.camJumper);
+    if (nodes.hammerSpring.visible) updateHammerSpring(rotation.hammerSpring);
     if (nodes.lockSpring.visible) updateLockSpring(rotation.lockSpring);
     if (nodes.boltSpring.visible) updateCatch(rotation.boltSpring);
     if (nodes.coil.visible) updateSpring(compaction, springRelease);

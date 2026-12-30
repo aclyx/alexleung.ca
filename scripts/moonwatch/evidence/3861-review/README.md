@@ -140,3 +140,47 @@ The [hour lock spring](../../HOUR-SWITCH.md#clamp-the-spring-during-both-lifts) 
 Only the moving finger needs a different normal buffer within this assembly. Both views use the isolated mesh and the same diagnostic lighting halfway through crown travel. [Deformed vertex comparison](../../KEYLESS-REVIEW.md#does-the-compressed-finger-shade-correctly-under-load)
 
 ![Dark band on the flexing detent before and after correcting its normal buffer](setting-normals.png)
+
+## After #457
+
+### Brake release on a restart
+
+![The original corner of a rim tooth moves under the brake in #457 and stays put on the revised restart](runner-resume.png)
+
+Stop at beat 359, wait one second plus four beats, then resume. At 1× the upper button takes up travel for 24 ms before the cam, brake or coupling arm moves. The views use the same isolated GLB meshes and orthographic projection at the end of that interval. The dashed line goes through the tooth corner at rest. Its motion of 0.22017° is about 0.01139 model mm at the 2.96477 tip radius.
+
+The earlier clock spread the fine rim correction over the whole approach to the coupling. Use the remaining cam rotation up to tooth entry instead. The rim waits through the dwell. The offset still belongs to the rim alone. The staff, sweep hand and pickup do not take an extra step. The largest 2 ms rim motion before tooth entry in the nine 1× trials rises from 0.281° to 0.296°. The model still prescribes the alignment and the brake lift. This does not establish the driving force at the runner flats or resolve the [pickup restraint](../../PICKUP-REVIEW.md).
+
+The [restart test](../resume_rim.py) covers beats 353–359, nine drive phases, all five speeds and both running and hacked balances. Restarts with motion under the stationary brake fall from 560/630 to zero. All 8,190 parked samples hold the rim. Single-frame and stepped trials agree at engagement. At the crest, an additional 909 triangle measurements over nine 1× restarts give 0.001196 model mm of gap at the parked brake. The minimum shoe gap when the tooth circles overlap is 0.07628. The closest gear gap is 0.000837. These are model clearances.
+
+Run from the repository root. Passing the earlier clock to the same test reproduces the hold failure.
+
+```sh
+python scripts/moonwatch/evidence/resume_rim.py
+git show 0b91e7f:src/features/moonwatch/mechanism.ts > /tmp/moonwatch-457.ts
+python scripts/moonwatch/evidence/resume_rim.py /tmp/moonwatch-457.ts
+```
+
+### Pickup nose under load
+
+![Model and reference circle below the transfer tooth at beat 357](pickup-nose.png)
+
+The dashed arc is the inferred radius in the [contact calculation](../../PICKUP-REVIEW.md#contact-at-the-rounded-nose). Both views use the same transfer angle. Refining only the working nose brings the mesh gap within 1% of the intended 0.0003 model mm through 1,729 advancing probes. The all-seated trial is separate. The finger falls short in every one of its 63 poses.
+
+### Reversing the crown between meshes
+
+![Stem end view and angle histories at the same reversal](selector-phase.png)
+
+The [reversal replay](../selector_phase.mjs) compares single steps and long frames. The square is isolated to expose the turn directly. The pinion stays keyed to the stem with either clock. Run the replay with the earlier clock from the restart test above to reproduce the failure.
+
+### Two spring roots at the shared mounting
+
+![Clamped overlap of the hammer spring and cam jumper](rear-blades.png)
+
+These views use the [loaded paths](../../HAMMER-PAD.md#hold-the-shared-clamp-through-start-stop-and-reset) of the packed meshes. Their tip centres are constrained by the earlier cam and pad geometry. Clamping the root changes the intervening shape. The old cap triangles can fold over even with a better path, so the [blade check](../rear_blades.py) tests orientation as well as drift.
+
+### Axial retention of the seconds stop
+
+![Loose stop and two scale checks on the apparent end of the post](stop-retention.png)
+
+Both [measurements](../../KEYLESS-REVIEW.md#what-keeps-the-stop-post-in-its-bore) depend on which surface is visible behind the blade in dtK 35. The collision-free path out of the bore is a separate result from the installed model. The stop and its seat are unchanged pending a side view.

@@ -16,7 +16,7 @@ from chrono_bridge import MODEL, body, distance, solids
 from chrono_states import Surface
 from gears import rotation
 from pickup_drive import seating
-from pickup_seat import reset_stroke
+from pickup_seat import reset_stroke, slide_axis
 
 PROGRAM = """
 import {initialClock,advance,push,pose} from "./src/features/moonwatch/mechanism.ts";
@@ -68,8 +68,8 @@ def check(scene):
     transfer = Surface(scene, "transfer", "brass", 20)
     counter = Surface(scene, "counter", "gold", 30)
     (bar,) = solids(scene, "finger", "chrome")
-    radial = bar.vertices[:, :2].mean(0)
-    radial /= np.linalg.norm(radial)
+    (collar,) = solids(scene, "finger", "silver")
+    radial = slide_axis(collar, bar)
     frame = np.column_stack((radial, [-radial[1], radial[0]]))
     play = seating(scene, frame, reset_stroke())
     nose = body(bar)

@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 
 import {
+  flexCamJumper,
+  flexHammerSpring,
   flexLockSpring,
   flexMinuteLeaf,
   flexSelectorSpring,
@@ -16,6 +18,8 @@ const bend = driver === "resetTrip" ? mountReturnLeaf(rest) : null;
 for (const angle of angles) {
   const xyz = new Float32Array(vertices.length);
   if (bend) bend(angle === null ? freeNotch : yokePin(angle), xyz);
+  else if (driver === "camJumper") flexCamJumper(rest, angle, xyz);
+  else if (driver === "hammerSpring") flexHammerSpring(rest, angle, xyz);
   else if (driver === "minuteJumper") flexMinuteLeaf(rest, angle, xyz);
   else if (driver === "lockSpring") flexLockSpring(rest, angle, xyz);
   else if (driver === "yokeSpring") flexSelectorSpring(rest, angle, xyz);

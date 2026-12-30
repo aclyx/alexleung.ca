@@ -120,12 +120,13 @@ function layout({ scenes, scene, nodes, meshes, accessors, bufferViews }) {
             a.count === accessors[POSITION].count,
           "Unsupported " + semantic
         );
-        // The finger shares a group with the stationary cover. The
-        // viewer accumulates face normals only on the bending mesh.
-        const finger =
-          group.name === "settingBridge" && !nodes[child].extras?.fixed;
+        // Each bending strip shares a group with its stationary
+        // attachment and may have a separate rigid contact.
+        const blade =
+          !nodes[child].extras?.fixed &&
+          ["hammerSpring", "camJumper", "settingBridge"].includes(group.name);
         const normal =
-          semantic === "NORMAL" && !dynamic.has(group.name) && !finger;
+          semantic === "NORMAL" && !dynamic.has(group.name) && !blade;
         add(index, uv ? 8 : 12, "ATTRIBUTES", normal);
       }
       const a = accessors[p.indices];

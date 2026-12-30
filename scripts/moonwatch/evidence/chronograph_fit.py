@@ -12,11 +12,12 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+from chrono_bridge import MODEL, POSES, axis, body, distance, solids
 from PIL import Image, ImageDraw
 from scipy.ndimage import binary_erosion, binary_fill_holes, label
-from scipy.spatial import ConvexHull, cKDTree, distance as spatial
-
-from chrono_bridge import MODEL, POSES, axis, body, distance, solids
+from scipy.spatial import ConvexHull, cKDTree
+from scipy.spatial import distance as spatial
+from yoke_leaf import REAR_LEAVES, leaf_shapes
 
 # A free leaf has a different bend. Use the mounting eye and approximate
 # working end to normalize span. The intervening contours are left out.
@@ -167,7 +168,17 @@ def sweep(scene, name, meshes, poses):
     angles = {(p["rotation"][name], p["rotation"][target]) for p in poses}
     gaps = []
     pad_gaps = []
+    pivot = np.r_[axis(scene, name), 0]
+    if name in REAR_LEAVES:
+        bends = leaf_shapes(span, pivot, poses, driver=name)
+        toes = leaf_shapes(tip, pivot, poses, driver=name)
     for a, b in angles:
+        if name in REAR_LEAVES:
+            bar = trimesh.Trimesh(bends[a] + pivot, span.faces, process=False)
+            nose = trimesh.Trimesh(toes[a] + pivot, tip.faces, process=False)
+            pad = body(nose)
+            assert distance(body(bar), pad) < 1e-6
+            spring = body(trimesh.util.concatenate([bar, nose]))
         position(spring, axis(scene, name), a)
         position(pad, axis(scene, name), a)
         if name == "clutchSpring":

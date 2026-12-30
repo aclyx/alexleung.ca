@@ -2,10 +2,12 @@
 
 Use the viewer transforms and fixed screw flags. The spring ribbons
 use their actual deformed vertices at the selected time and reserve.
+Pass --stop-retention for the additional axial withdrawal study.
 """
 
 import json
 import subprocess
+import sys
 from collections import defaultdict
 from itertools import combinations, product
 
@@ -15,8 +17,9 @@ import trimesh
 from assembly import BRIDGE_SEATS, MODEL, POSES, SHARED, shape, verify_bridge_seats
 from catch_leg import JOINT, catch_shapes, check_join
 from ribbon import ribbons
-from yoke_leaf import leaf_shapes
 from scipy.spatial import ConvexHull
+from stop_retention import stop_retention
+from yoke_leaf import REAR_LEAVES, leaf_shapes
 
 scene = trimesh.load_scene(MODEL, process=False)
 verify_bridge_seats(scene)
@@ -187,9 +190,17 @@ guide, = pieces["boltGuide", False]
 legs, leg_faces = catch_shapes(
     p["rotation"]["boltSpring"] for table in ("frames", "controls") for p in samples[table].values()
 )
+rear_spans = {n: trimesh.util.concatenate(pieces[n, False]) for n in REAR_LEAVES}
+rear_bends = {n: leaf_shapes(span, origins[n], (
+    p for table in (samples["frames"], samples["controls"]) for p in table.values()
+), driver=n) for n, span in rear_spans.items()}
 seams = []
 for source in ["frames", "controls"]:
     for label, pose in samples[source].items():
+        for n, span in rear_spans.items():
+            objects[n][False] = fcl.CollisionObject(
+                shape(rear_bends[n][pose["rotation"][n]], span.faces)
+            )
         objects["minuteLeaf"][False] = fcl.CollisionObject(
             shape(minute_shapes[pose["rotation"]["minuteJumper"]], blade.faces)
         )
@@ -245,6 +256,10 @@ for source in ["frames", "controls"]:
                 elif not fixed:
                     body.setRotation(r)
                 body.setTranslation(np.array([*xyz, pivot[2]]))
+        if "--stop-retention" in sys.argv and source == "controls" and label in (
+            "pull0", "pull16", "pull32", "set65", "in32"
+        ):
+            stop_retention(label, objects, pieces)
         seams.append(check_join(
             objects["boltGuide"][False], objects["boltSpring"][False], guide, leg, leg_faces
         ))

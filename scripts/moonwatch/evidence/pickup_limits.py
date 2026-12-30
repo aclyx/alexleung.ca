@@ -18,6 +18,7 @@ from chrono_bridge import MODEL, axis, body, distance, solids
 from chrono_states import Surface
 from gears import rotation
 from pickup_drive import operating_angles
+from pickup_seat import slide_axis
 
 
 def check(scene):
@@ -30,8 +31,7 @@ def check(scene):
     tooth = body(wheel.apply_translation(-center))
     tooth.setTranslation(center)
     nose, staff, rim, sleeve = map(body, (bar, shaft, web, collar))
-    radial = bar.vertices[:, :2].mean(0)
-    radial /= np.linalg.norm(radial)
+    radial = slide_axis(collar, bar)
 
     # Independent of the vertex-plane root calculation in pickup_drive.
     # Turn the two actual pierced meshes about the stationary staff.
