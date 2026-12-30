@@ -359,7 +359,10 @@ def check():
     # Round the earliest observed retreat down. A larger return only
     # increases separation from the winding shoulder.
     assert rows[:, :, 3].min() > 0.047
-    assert 0.0537 < rows[:, :, 4].min() < rows[:, :, 4].max() < 0.0546
+    # At the revised slider seat check each lip separately. Their
+    # openings differ by more than the roll dependence of either one.
+    assert 0.05341 < rows[:, 0, 4].min() < rows[:, 0, 4].max() < 0.05346
+    assert 0.05414 < rows[:, 1, 4].min() < rows[:, 1, 4].max() < 0.05420
     bound(scene, case, case.slider[0] - 0.047)
 
 

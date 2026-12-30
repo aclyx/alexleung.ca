@@ -1464,6 +1464,12 @@ export const yokeReturn: {
   radius: 0.12,
   gap: selectorFit.film,
 };
+// Resolve each of the two round working surfaces to a quarter of
+// the drawing separation. Use complete quadrants to keep the same
+// support axes on both sides of the exported lathe.
+export const returnSides = (radius: number) =>
+  4 * Math.ceil(Math.PI / (4 * Math.acos(1 - selectorFit.film / (4 * radius))));
+const followerSides = returnSides(yokeReturn.stud);
 export const settingAngle = (lift: number) =>
   -Math.asin((keyless.stemTravel * lift) / settingPivot[1]);
 // The two pockets in the loose setting spring and two observed positions
@@ -1672,9 +1678,9 @@ type Selector = { lever: number; yoke: number; travel: number; stop: number };
 function selectorPlayLimit(previous: number, low: number, high: number) {
   return Math.min(high, Math.max(low, previous));
 }
-// Support of the twenty-sided pins in the drawing along a face normal.
-function pinReach(radius: number, angle: number) {
-  const pitch = tau / 20;
+// Support of the faceted pins in the drawing along a face normal.
+function pinReach(radius: number, angle: number, sides = 20) {
+  const pitch = tau / sides;
   return radius * Math.cos(angle - pitch * Math.round(angle / pitch));
 }
 function seatedYoke(lever: number) {
@@ -1692,7 +1698,7 @@ function seatedYoke(lever: number) {
   const tx = -a * v - b * (v + yokePivot[1] - settingPivot[1]);
   const ty = a * u + b * (u + yokePivot[0] - settingPivot[0]);
   const toward = Math.atan2(tx, -ty);
-  const reach = pinReach(yokeReturn.stud, toward - theta);
+  const reach = pinReach(yokeReturn.stud, toward - theta, followerSides);
   const free =
     selectorFit.followerGap -
     selectorFit.flankBevel +
@@ -3760,8 +3766,9 @@ function stemSeat(index: number, previous: number) {
   return Math.round(index);
 }
 // Allow take-up at the stem stud, lever flank and yoke toe, referred
-// to the slide. Use the apothems of the 20-sided pins for the greatest
-// local clearance. These lever ratios estimate axial lost motion. The
+// to the slide. The 20-sided apothem bounds local clearance on the
+// stud and toe and conservatively covers the finer follower too.
+// These lever ratios estimate axial lost motion. The
 // independent seated profile replay checks the actual gaps on reversal.
 const pinFactor = Math.cos(Math.PI / 20);
 const selectorPlay =

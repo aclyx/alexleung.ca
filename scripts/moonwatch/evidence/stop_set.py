@@ -52,21 +52,36 @@ def check():
     stations = wire.stations(end)
     # The four reactions computed for positive restoring moment have
     # unique amplitudes. Reversal of the moment reverses all four signs.
-    active = [(t, q[3], f.min()) for t, q, f in stations if f is not None]
-    a, b, c = np.array(active).T
-    assert np.all(np.diff(b) > 0) and c.min() > 0
+    trials = [(t, q[3], f.min(), f.max()) for t, q, f in stations if f is not None]
+    a, b, least, most = np.array(trials).T
+    assert len(trials) == 129 and np.all(np.diff(b) > 0)
+    if wire.turns is None:
+        assert least.min() > 0
+    else:
+        # The failed early seats already need forces of opposite signs.
+        # Reversing the spring moment cannot make all four compressive.
+        assert np.flatnonzero(least <= 0).tolist() == [*range(17), 22]
+        assert np.all(most > 0)
     i = np.searchsorted(b, qfree)
+    assert np.all(least[i - 1 :] > 0)
     print(
-        "Active return before threshold",
+        "Bends below threshold, compressive before changing free set",
         i,
         "of",
-        len(active),
+        len(trials),
+        np.count_nonzero(least[:i] > 0),
         a[i - 1 : i + 1],
         b[i - 1 : i + 1],
     )
     assert a[i - 1] > 0.062
-    onset = brentq(lambda t: wire.solve(t, 2)[3] - qfree, a[i - 1], a[i])
-    assert abs(wire.check(onset, 2)[0][3] - qfree) < 1e-10
+    k = 2
+    if wire.turns is not None:
+        # The new rounded stud still bears on the middle post pair
+        # when the threshold bend is reached. Check both sides.
+        k = np.searchsorted(wire.turns, a[i - 1])
+        assert k == np.searchsorted(wire.turns, a[i]) == 1
+    onset = brentq(lambda t: wire.solve(t, k)[3] - qfree, a[i - 1], a[i])
+    assert abs(wire.check(onset, k)[0][3] - qfree) < 1e-10
     print("Earliest onset in trial", onset, "full seat", end)
     assert 0 < fraction < 0.26 and qfree > 0.054
     # Compare with the prescribed stud and follower travel, even though

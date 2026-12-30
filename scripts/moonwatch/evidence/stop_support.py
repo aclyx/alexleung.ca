@@ -476,7 +476,8 @@ def loaded_bodies(models, centers, p):
     )
     for name in models["slidingPinion"]:
         bodies[name].setTranslation(np.r_[x, start[1:]])
-    assert abs(x + 8.288811) < 1e-6
+    # Independent zero-film seat including the faceted follower.
+    assert abs(x + 8.28601081) < 1e-6
     assert gap(bodies["slider"], bodies["settingGear"]) > 0
     return bodies
 

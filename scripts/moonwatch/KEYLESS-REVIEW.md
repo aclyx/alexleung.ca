@@ -1,6 +1,59 @@
 # Seconds stop, sliding pinion and selector
 
+## Re-seating the yoke on the round follower
+
+The return stud and the spring tip have radii 0.148 and 0.120 model mm in the drawing. A regular 20-sided stud loses 0.001822 mm of support between vertices. This exceeds the entire 0.0001 mm numerical separation used to solve the linkage. Even a perfectly tangent circular solution then leaves a visible gap under magnification.
+
+Limit the maximum radial loss per part to one quarter of the numerical separation. For a polygon with n sides and vertex radius R the loss is R times (1 − cos(π/n)). Round the side count up to complete quadrants and use the same stud polygon in the lever calculation. The [mesh test](evidence/keyless_contact.py) independently measures the smallest radial support from the actual hull planes. It finds losses of 0.00002476 and 0.00002453 mm at 172 and 156 sides. The original neutral shift window retains its conservative allowance for play.
+
+| Quantity in model mm unless noted                    |  20 sides |   Refined |
+| ---------------------------------------------------- | --------: | --------: |
+| Largest spring tip to stud gap, 360 poses            |  0.003365 |  0.000146 |
+| Largest driven lever to stud gap, 494 poses          |  0.000245 |  0.000115 |
+| Sliding pinion X at full pull in playback            | −8.288190 | −8.285632 |
+| X after seating the entire chain on the actual faces | −8.288811 | −8.286011 |
+| Stop rotation in playback, radians                   |  0.190997 |  0.191980 |
+| Bend radius with the fitted root held fixed          |  0.739567 |  0.735141 |
+| Rigid seated stop to swept rim                       |  0.001346 |  0.000928 |
+
+At the winding end the revised clearance from the nearest sharp corner is 1.01225042 mm. At midstroke the value is 0.51314825 on pull and 0.41266824 on insertion. Projecting the edge of the high flat after its 0.007 mm bevel gives 1.01458514, 0.51448471 and 0.41376648 mm respectively. The assembly test checks the independent mesh distances against these three projections at the previous tolerance.
+
+The root, pin diameters, bore, groove and balance remain fixed. The revised bend follows from the same rim tangency construction as before. A fixed post still leaves clearance when the pulling faces actually seat. This is why the rendering, which places the tip within 0.0001061 mm of the held rim, does not demonstrate a braking force. Neither the drawing separation nor the inferred radius is a factory measurement.
+
+### Does finer curvature change the seated hairpin?
+
+The [wire trial](evidence/stop_hairpin.py) keeps the post and wall fixed. With 172 follower sides and 156 toe sides it finds three local pairs of active inner edges, numbered from the short leg. At each change of seat, solve for equal bend and test both sets of compressive reactions separately. Moving from (0, 3) to (3, 6) at 0.036733 rad changes the required wire position by 0.006833 mm. Moving from (3, 6) to (6, 10) at 0.078364 rad changes it by 0.002035 mm. These are alternate static placements. A physical transition would need a continuous path between them.
+
+The zero-bend trial first touches at 0.008731 rad. All 129 sampled placements still pass the independent mesh contact checks. Only 111 balance a positive restoring moment under the four assumed normal reactions. In the other 18, edge 3 of the wire would have to pull on the post. Opening that contact by 0.000001 mm reduces the required bend while preserving the other three contacts. Both alternate pairs penetrate the post at those stations. At zero bend the unit moment is a probe, since a relaxed wire has zero load there.
+
+The supporting normal changes from a follower face to a toe face at 0.018374 rad. The reaction becomes compressive, then crosses zero again on that same face at 0.021741 rad. The next facet takes over at 0.021806 rad and restores compression. The [circular control](evidence/stop_circle.py) substitutes the two nominal radii on those contacts only. It still finds mixed reaction signs at the first 17 stations and a change to compression at 0.018414 rad. The brief second loss disappears. At 0.021770 rad the reaction per unit restoring moment is −0.000052 with the mesh and +0.025477 with circles. The control has two changes of seat at 0.036908 and 0.076470 rad. Its full-pull bend is greater by 0.0000042 rad.
+
+At full pull the wire shifts by (−0.007489, −0.006606) mm. The short leg rotates 0.007628 rad and the trial bend is 0.075420 rad. The signed yoke moment arm is −2.9778 mm, and each unit of applied follower pressure adds 0.38981 to the outward stem force needed for equilibrium.
+
+The [free bend trial](evidence/stop_set.py) gives a limiting modulus ratio of 0.25031 at zero set, or a required free bend of at least 0.056542 rad for equal moduli. Below that bend, 77 initially compressive stations would reverse their reaction signs and 18 already require mixed signs. Only 34 of the 129 stations remain above threshold. The loaded branch would begin at 0.064506 rad on the yoke, between 77.0 and 77.1 percent of pull. On release, the threshold is crossed between 74.5 and 74.6 percent of that same outward stroke. These limits apply to a single deformation mode and the tested contacts. Free shape, friction, other supports and actual motion under load remain unresolved.
+
+### How much return torque can the setting finger oppose?
+
+[Repeat the compliance calculation](evidence/stop_bend.py) after seating the new follower. The measured gain in spring bend per yoke radian is 0.921725. A relaxed, single-mode hairpin now requires at least 5.944 × 10⁻⁸ mm³ of torque per unit modulus at full pull. The existing lip can oppose at most 1.488 × 10⁻⁸ in the same units under the trial conditions. At a lower return load, compute the maximum sustained stem push using both inscribed and circumscribed friction cones. At a follower load per modulus of 3 × 10⁻⁹ mm² the bracket is 1.00324–1.00481 per unit follower load. At the matched load per unit width of the wider historical neck it is 0.99836–0.99993. The change of contact normal matters even at this small displacement.
+
+### Can the square support the new seat?
+
+[Check the straight lands](evidence/stop_square.py) at both drive directions, 16 stem rolls and two return loads. With the original 0.002 mm end exclusions the full circular friction cones rule out one of the 64 trials. It is the positive direction at 24° with the extra unit of opposing torque. A separating twist gives at least +0.00004477 work on every permitted reaction and −0.00004477 on the required load. At 26° a finer set of inscribed force directions finds a valid balance.
+
+Including the full straight portions permits all 64 trial reactions. The limiting case can use a 0.0017 mm inset, but fails at 0.0018 mm. Such sensitivity to the ends means that a measurement of the real corner bevels matters. No axial preload follows from the shape of the flats alone. At zero torque the earlier exclusion for straight lands still applies. The two trial return lips now leave 0.05341–0.05346 and 0.05414–0.05420 mm of rim clearance after backing off. The load paths and friction coefficients remain hypotheses.
+
+```sh
+python scripts/moonwatch/evidence/keyless_contact.py
+python scripts/moonwatch/evidence/stop_hairpin.py
+python scripts/moonwatch/evidence/stop_circle.py
+python scripts/moonwatch/evidence/stop_set.py
+python scripts/moonwatch/evidence/stop_square.py
+python scripts/moonwatch/evidence/stop_detent.py
+```
+
 ## Seconds stop after #458
+
+The following measurements document the earlier 20-sided return contact through `81df943`. Use the revised results above for quantities that depend on the position of the follower.
 
 ### What drives the lever
 

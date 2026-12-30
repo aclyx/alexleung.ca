@@ -412,8 +412,8 @@ def audit():
                 # At the same stem position the active shoulder changes
                 # with direction. Use the high flat's leading edge at
                 # 0.227 - 0.007, not the sharp corner outside the bevel.
-                mid = .51689328 if prefix == "pull" else .41611086
-                for actual, nominal in zip(ends, (1.01575185, mid, .0001)):
+                mid = .51448471 if prefix == "pull" else .41376648
+                for actual, nominal in zip(ends, (1.01458514, mid, .0001)):
                     if not nominal - .000002 < actual < nominal + .000052:
                         raise ValueError(f"{prefix}: stop gap {actual}, expected {nominal}")
         for cam in ["heart","minuteHeart"]:

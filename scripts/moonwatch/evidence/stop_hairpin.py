@@ -26,7 +26,8 @@ from yoke_leaf import leaf_shapes
 FILM = 2e-7
 # Candidate pairs of inner edges, numbered from the short arm. Solved
 # and checked as separate local contact sets. Others are not excluded.
-POST = ((0, 3), (6, 7), (6, 10))
+COARSE = ((0, 3), (6, 7), (6, 10))
+ROUNDED = ((0, 3), (3, 6), (6, 10))
 
 
 def section(mesh, origin):
@@ -100,6 +101,8 @@ class Return:
         }
         self.T = hull(toe, O)
         self.F = hull(pin, Y)
+        self.post = COARSE if len(self.F) == len(self.T) == 20 else ROUNDED
+        self.turns = None
         self.P = hull(post, O)
         H = hull(wall, O)
         k = np.argmin(outward(H)[:, 0])
@@ -158,19 +161,22 @@ class Return:
         )
         x = np.vstack([e[0] @ short, x, e[1] @ long]) + shift
         # Separating axes of each arc segment against the post, then
-        # heel against the long wall, then the two twenty-sided studs.
+        # heel against the long wall, then both faceted studs.
         n = outward(x)[:-1]
         g = (x[:-1] * n).sum(axis=1) - (self.P @ n.T).max(axis=0)
         p = x @ self.pn.T - self.pc
         post = np.maximum(g, np.minimum(p[:-1], p[1:]).max(axis=1))
         wall = ((self.heel @ short + shift - self.corner) @ self.n).min()
-        t = self.T @ long + shift
+        return np.r_[post, wall, max(self.support(q, yoke))]
+
+    def support(self, q, yoke):
+        t = self.T @ rotate(q[2] + q[3]) + q[:2]
         f = self.F @ rotate(yoke) + (self.Y - self.O)[:2]
         axes = np.vstack([outward(f), -outward(t)])
-        toe = ((t @ axes.T).min(axis=0) - (f @ axes.T).max(axis=0)).max()
-        return np.r_[post, wall, toe]
+        gaps = (t @ axes.T).min(axis=0) - (f @ axes.T).max(axis=0)
+        return gaps[: len(f)].max(), gaps[len(f) :].max()
 
-    def solve(self, t, k):
+    def solve(self, t, k, open_second=0.0):
         seed = (
             [-0.0105, 0.0005, 0.009, t - 0.009]
             if k == 0
@@ -178,20 +184,22 @@ class Return:
         )
 
         def active(x):
-            return self.gaps(x, t)[[*POST[k], -2, -1]] - FILM
+            gaps = self.gaps(x, t)[[*self.post[k], -2, -1]] - FILM
+            gaps[1] -= open_second
+            return gaps
 
         q = root(active, seed, tol=1e-11).x
         assert np.max(abs(active(q))) < 1e-10
         return q
 
-    def check(self, t, k):
+    def reactions(self, t, k):
         q = self.solve(t, k)
         assert self.gaps(q, t).min() > FILM - 1e-9
 
         # Dg.T @ f balances one negative unit of generalized restoring
         # moment. First three rows are force and rigid moment balance.
         def active(x):
-            return self.gaps(x, t)[[*POST[k], -2, -1]]
+            return self.gaps(x, t)[[*self.post[k], -2, -1]]
 
         h = 1e-8
         J = np.stack(
@@ -199,11 +207,86 @@ class Return:
         )
         np.testing.assert_allclose(np.linalg.norm(J[:, :2], axis=1), 1, atol=1e-6)
         force = np.linalg.solve(J.T, [0, 0, 0, 1])
-        assert force.min() > 0
         assert abs(np.linalg.det(J)) > 0.01
         return q, force
 
+    def check(self, t, k):
+        q, force = self.reactions(t, k)
+        assert force.min() > 0
+        return q, force
+
+    def switches(self):
+        # The separating axis switches from a follower edge to a toe
+        # edge and back. Probe on both sides of each discontinuity.
+        def difference(t):
+            a, b = self.support(self.solve(t, 0), t)
+            return a - b
+
+        def pressure(t):
+            return self.reactions(t, 0)[1][1]
+
+        first = brentq(difference, 0.0183, 0.0184)
+        second = brentq(difference, 0.0218, 0.02185)
+        zero = brentq(pressure, 0.0217, 0.0218, xtol=1e-8)
+        for t in (first, second):
+            before, after = t - 1e-6, t + 1e-6
+            assert difference(before) * difference(after) < 0
+            assert pressure(before) < 0 < pressure(after)
+            print(
+                "Edge change, pressure before and after",
+                t,
+                pressure(before),
+                pressure(after),
+            )
+        assert first < zero < second
+        assert pressure(zero - 1e-6) > 0 > pressure(zero + 1e-6)
+        print("Loss of pressure on the same facet", zero)
+
+    def rounded(self, end):
+        self.switches()
+        # Seek equal closure in each overlap interval. Solve for
+        # both branches at each crossing and check their reactions.
+        free = brentq(lambda t: self.solve(t, 0)[3], 0.005, 0.015)
+        turns = []
+        for i, lo, hi in [(0, 0.0366, 0.038), (1, 0.078, 0.0787)]:
+            t = brentq(
+                lambda u, k=i: self.solve(u, k)[3] - self.solve(u, k + 1)[3], lo, hi
+            )
+            a, b = [self.check(t, k)[0] for k in (i, i + 1)]
+            jump = np.linalg.norm(a[:2] - b[:2])
+            print("Equal bends at", t, a, b, "jump", jump)
+            assert jump > 0.001
+            turns.append(t)
+        self.turns = turns
+        q0 = self.solve(free, 0)
+        print("First touch with zero bend", free, q0)
+        trials = [(t, q0, None) for t in np.linspace(self.start, free, 17)[:-1]]
+        rejected = []
+        for i, t in enumerate(np.linspace(free, end, 129)):
+            k = np.searchsorted(turns, t)
+            q, force = self.reactions(t, k)
+            # Keep all 129 contact and bend checks. A negative normal
+            # cannot be used as an available holding force. At zero bend
+            # this tests the response to a unit restoring moment only.
+            if force.min() <= 0:
+                # Release only that edge. Holding the other three
+                # contacts while reducing bend gives an independent
+                # check on the sign of the linear reaction.
+                away = self.solve(t, k, open_second=1e-6)
+                assert self.gaps(away, t).min() > FILM - 1e-9
+                assert away[3] < q[3]
+                assert k == 0 and force[1] < 0 and min(force[[0, 2, 3]]) > 0
+                for j in (1, 2):
+                    assert self.gaps(self.solve(t, j), t).min() < 0
+                rejected.append(i)
+            trials.append((t, q, force))
+        print("Stations requiring tension at post edge 3", rejected)
+        assert rejected == [*range(17), 22]
+        return trials
+
     def stations(self, end):
+        if self.post == ROUNDED:
+            return self.rounded(end)
         # Solve the onset of bend, a change of local minimum and a
         # continuous facet handoff separately. Check both solutions
         # at the equal-bend crossing, without interpolating between them.
@@ -239,6 +322,7 @@ class Return:
         shapes = leaf_shapes(self.wire, self.O, poses, driver="yokeSpring")
         b = self.bodies
         results = []
+        unsupported = []
         for t, q, force in trials:
             pivot = self.O + np.r_[q[:2], 0]
             b["wire"] = fcl.CollisionObject(
@@ -258,10 +342,20 @@ class Return:
             np.testing.assert_allclose(d[-1], FILM, atol=3e-7)
             moment = np.cross(r[-1], n[-1])[2]
             assert moment < 0
-            results.append(np.r_[d, moment, force])
-        print(
-            "Unbent loose and seated samples", len(trials) - len(results), len(results)
-        )
+            if force.min() < 0:
+                unsupported.append(np.r_[d, moment, force])
+            else:
+                assert force.min() > 0
+                results.append(np.r_[d, moment, force])
+        if unsupported:
+            print(
+                "Unsupported count and negative reactions",
+                len(unsupported),
+                np.min(unsupported, axis=0)[5],
+                np.max(unsupported, axis=0)[5],
+            )
+        assert len(results) + len(unsupported) == 129
+        print("Unbent loose and seated samples", len(trials) - 129, len(results))
         print(
             "Post, wall and follower gaps, signed yoke arm, four reactions per unit restoring moment"
         )

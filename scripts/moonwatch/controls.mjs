@@ -18,6 +18,7 @@ import {
   pusherDistance,
   pusherSlope,
   resetFace,
+  returnSides,
   selectorFit,
   settingAngle,
   settingJumper,
@@ -737,7 +738,16 @@ function winding() {
   blade.quadraticCurveTo(-0.183, -2.972, 0.047, -2.729);
   blade.bezierCurveTo(0.314, -2.432, -0.182, -1.218, -0.708, -0.342);
   blade.closePath();
-  disc(...follower, -3.032, stud, 0.42, "gold");
+  ring(
+    ...follower,
+    -3.032,
+    stud,
+    0,
+    0.42,
+    "gold",
+    undefined,
+    returnSides(stud)
+  );
   // DTK 43 shows an open eye through the loose yoke. Both the web
   // and its annular land clear the fixed post on the dial plate.
   const eye = new Path();
@@ -780,7 +790,16 @@ function winding() {
   wire.lineTo(0.612, -2.244);
   wire.closePath();
   slab(wire, -2.785, 0.053, "brushed", bevel, 0, 0, 0, 18);
-  disc(...yokeReturn.toe, -2.788, yokeReturn.radius, 0.059, "brushed");
+  ring(
+    ...yokeReturn.toe,
+    -2.788,
+    yokeReturn.radius,
+    0,
+    0.059,
+    "brushed",
+    undefined,
+    returnSides(yokeReturn.radius)
+  );
   fixedHead(() => {
     disc(0, 0, -2.794, 0.249, 0.09, "silver");
     // Carry the fixed post into the first mainplate deck. Stop

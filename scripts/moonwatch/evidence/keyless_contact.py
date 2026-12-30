@@ -16,6 +16,7 @@ import fcl
 import numpy as np
 import trimesh
 from assembly import MODEL, POSES, shape
+from scipy.spatial import ConvexHull
 from yoke_leaf import leaf_shapes
 
 
@@ -75,6 +76,19 @@ def check_fold(blank, tip):
     assert sheet.is_volume and sheet.euler_number == 2 and sheet.body_count == 1
     print("stop fold shared section", area)
     return np.mean(list(common), axis=0)
+
+
+def round_support(name, mesh, radius):
+    # Independent of the generator, recover the least support over all
+    # in-plane normals from the actual un-bevelled silhouette. Allow
+    # 0.000001 model mm for export of the centre and local coordinates.
+    xy = mesh.vertices[:, :2] - mesh.bounds.mean(axis=0)[:2]
+    hull = ConvexHull(xy)
+    reach = -hull.equations[:, 2]
+    error = radius - reach.min()
+    print(name, "sides, maximum support loss", len(reach), error)
+    assert abs(np.linalg.norm(xy, axis=1).max() - radius) < 1e-6
+    assert 0 <= error <= 0.0001 / 4 + 1e-6, (name, error)
 
 
 def check_root(label, pin, blade):
@@ -441,6 +455,8 @@ def check(path, old_toe, rigid_return=False):
     add("outer", "stem", outer)
     add("inner", "stem", inner)
     (spring,) = [m for m in pieces(scene, "yokeSpring") if m.bounds[1, 1] < 3]
+    round_support("follower", follower, 0.148)
+    round_support("return toe", spring, 0.120)
     add("return", "yokeSpring", spring)
     stop = list(pieces(scene, "balanceStop"))
     (blank,) = [m for m in stop if m.extents[0] > 5]
@@ -490,7 +506,8 @@ def check(path, old_toe, rigid_return=False):
     forward = q[:, :2] @ normal
     radius = (forward.max() + forward[q[:, 2] > 2].min()) / 2
     print("Inferred stop radius", radius)
-    assert abs(radius - 0.73956651) < 1e-5
+    # After re-seating the closer-to-circular return follower.
+    assert abs(radius - 0.73514127485) < 1e-5
     np.testing.assert_allclose(
         fold[:2] - pivot[:2], [7.07062436, -1.5287084], rtol=0, atol=1e-6
     )
@@ -595,6 +612,9 @@ def check(path, old_toe, rigid_return=False):
             assert min(ranges[rider, face])[0] > 0
         for name in ("floor", "stem"):
             assert min(ranges[rider, name])[0] > 0.005
+    # Two quarter-film support errors and the allowance for float export.
+    assert max(ranges["follower", "return"])[0] < 0.000152
+    assert max(ranges["follower", "flank"])[0] < 0.000126
     assert max(ranges["toe", "floor"])[0] < 0.016
     assert min(ranges["tip", "plate"])[0] > 0.005
     assert min(ranges["tip", "balance"])[0] > 0

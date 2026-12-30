@@ -1487,11 +1487,11 @@ it("reaches the rim clearance only on the loaded pull and unloads on insertion",
       balanceRadius
     );
   };
-  expect(gap()).toBeCloseTo(1.01340633, 7);
+  expect(gap()).toBeCloseTo(1.01225042, 7);
   selectCrown(c, true, 0);
   advance(c, 160);
   expect(runningSeconds(c)).toBeCloseTo(0.16);
-  expect(gap()).toBeCloseTo(0.51554042, 7);
+  expect(gap()).toBeCloseTo(0.51314825, 7);
   advance(c, 325);
   expect(runningSeconds(c)).toBeCloseTo(0.32);
   expect(gap()).toBeCloseTo(selectorFit.film, 10);
@@ -1508,8 +1508,10 @@ it("reaches the rim clearance only on the loaded pull and unloads on insertion",
   expect(runningSeconds(c)).toBeCloseTo(0.37, 9);
   advance(c, 1465);
   expect(gap()).toBeGreaterThan(selectorFit.film);
+  advance(c, 1560);
+  expect(gap()).toBeCloseTo(0.41266824, 7);
   advance(c, 1780);
-  expect(gap()).toBeCloseTo(1.01340633, 7);
+  expect(gap()).toBeCloseTo(1.01225042, 7);
   expect(runningSeconds(c)).toBeCloseTo(0.7);
 });
 it("indexes the cam plates and follower while the fixed pivot stays still", () => {

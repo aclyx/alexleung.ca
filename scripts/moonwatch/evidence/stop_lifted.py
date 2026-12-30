@@ -54,7 +54,7 @@ class Lifted:
         # A search seed with opposite bearing walls and all pairs clear.
         # Fix the azimuth, solve radius, lift and all three angles.
         az = np.degrees(np.arctan2(-0.0036, 0.006))
-        seed = [np.hypot(0.006, 0.0036), 0.09, 0.0089, 0.0126, -0.003]
+        seed = [np.hypot(0.006, 0.0036), 0.09, 0.0089, 0.0126, -0.0029]
         return project(
             self.bodies,
             CONTACTS,

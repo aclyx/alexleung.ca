@@ -17,7 +17,7 @@ from stop_bend import rays
 from stop_feed import arm, normal
 from stop_float import body
 from stop_lifted import Lifted
-from stop_support import inputs, seat, torque
+from stop_support import inputs, seat, torque, work
 
 X = np.array([1.0, 0.0, 0.0])
 MU = 0.45
@@ -45,11 +45,10 @@ def rail(m, axis, socket=False):
     return limit, ends
 
 
-def reactions(r, n, target):
+def reactions(r, n, target, count=128):
     # At two points on each flat, maximize the least pressure in a
     # polygon inscribed in the Coulomb cone. Check the circular cones
     # and all six pinion equations directly using the resulting forces.
-    count = 32
     forces = rays(n, count, MU)
     wrench = (
         np.concatenate([forces, np.cross(r[:, None], forces)], axis=2).reshape(-1, 6).T
@@ -62,6 +61,10 @@ def reactions(r, n, target):
         A_ub=np.c_[-pressure, np.ones(len(n))],
         b_ub=np.zeros(len(n)),
     )
+    if result.status == 2:
+        # Infeasibility of this polygon alone does not exclude a solution
+        # on the circular cone. The caller must prove separation.
+        return None
     assert result.success
     f = (forces * result.x[:-1].reshape(len(n), count, 1)).sum(1)
     p = (f * n).sum(1)
@@ -70,6 +73,26 @@ def reactions(r, n, target):
     total = np.r_[f.sum(0), np.cross(r, f).sum(0)]
     assert np.max(abs(total - target)) < 1e-8
     return p.min()
+
+
+def exclude(r, n, target):
+    # Every reaction does positive work on this twist, but the required
+    # wrench does negative work. Search with circumscribed polygons and
+    # verify directly on the circular cones. For any fixed force, work
+    # varies linearly along a straight corner. Both ends suffice.
+    count = 256
+    forces = rays(n, count, MU / np.cos(np.pi / count))
+    w = np.concatenate([forces, np.cross(r[:, None], forces)], axis=2)
+    rows = np.vstack([w.reshape(-1, 6), -target])
+    result = linprog(
+        np.zeros(6), A_ub=-rows, b_ub=-np.ones(len(rows)), bounds=(None, None)
+    )
+    assert result.success
+    v = result.x / np.linalg.norm(result.x)
+    positive = work(r, n, v[:3], v[3:], MU).min()
+    negative = v @ target
+    print("Separated square, minimum contact work and target work", positive, negative)
+    assert positive > 1e-8 and negative < -1e-8
 
 
 def check():
@@ -115,7 +138,10 @@ def check():
     assert cost > MU * radius
     L, Y = c["settingLever"], c["yoke"]
 
-    def trial(p, sign):
+    exclusions = []
+    accepted = []
+
+    def trial(p, sign, index):
         phase = p["axial"]["slidingPinion"]
         assert abs(p["axial"]["stem"] - phase) < 1e-10
         center = np.r_[p["translation"]["stem"], c["stem"][2]]
@@ -177,6 +203,8 @@ def check():
         np.testing.assert_allclose(corner, [0, lever, sign * width], atol=1e-8)
         points = np.tile(rot @ corner, (2, 1))
         points[:, 0] = np.repeat(lands + [0.002, -0.002], 4)
+        ends = points.copy()
+        ends[:, 0] = np.repeat(lands, 4)
         normals = np.tile(rot @ np.array([0.0, 0.0, sign]), (2, 1))
         rows = []
         # Zero and unit added opposing yoke torque per unit horn force.
@@ -195,17 +223,42 @@ def check():
             assert abs(residual[0] + P * stud_force[0]) < 1e-8
             assert abs(A * F - E * T - m) < 1e-8 and abs(F * C - P * S) < 1e-8
             moment = np.cross(h, H) - np.cross(toe - case.slider, toe_force * T)
-            pressure = reactions(points, normals, np.r_[residual, moment])
+            target = np.r_[residual, moment]
+            pressure = reactions(points, normals, target)
+            if pressure is None:
+                exclude(points, normals, target)
+                exclusions.append((sign, index, m))
+                # A distinct sensitivity check after proving exclusion
+                # at the original stations. Bracket the greatest equal
+                # inset admitting any distribution on all four rails.
+                outer = ends.copy()
+                inner = ends.copy()
+                outer[:, 0] += np.repeat([0.0017, -0.0017], 4)
+                inner[:, 0] += np.repeat([0.0018, -0.0018], 4)
+                limit = reactions(outer, normals, target, count=256)
+                assert limit is not None
+                print("0.0017 inset, least pressure", limit)
+                print("0.0018 inset")
+                exclude(inner, normals, target)
+            else:
+                accepted.append(pressure)
+            # A separate check of all four complete exported straight
+            # lands. This cannot substitute for the inset test above.
+            full = reactions(ends, normals, target)
+            assert full is not None
             applied = sign * (moment + np.cross(stud - center, stud_force * P))[0]
             assert applied > 0
-            rows.append([P, T, F, sign * moment[0], applied, pressure])
+            rows.append([P, T, F, sign * moment[0], applied, full])
         return rows
 
     assert len(poses) == 16
-    print("Stud, toe, follower, square torque, applied torque, least corner load")
+    print("Stud, toe, follower, square torque, applied torque, least end load")
     for sign in (-1, 1):
-        z = np.array([trial(p, sign) for p in poses])
+        z = np.array([trial(p, sign, i) for i, p in enumerate(poses)])
         print(sign, "min", z.min(0), "max", z.max(0))
+    print("0.002 inset, seated trials, least load", len(accepted), min(accepted))
+    print("0.002 inset, excluded (sign, roll index, yoke torque)", exclusions)
+    assert len(accepted) == 63 and exclusions == [(1, 12, 1)]
 
 
 if __name__ == "__main__":

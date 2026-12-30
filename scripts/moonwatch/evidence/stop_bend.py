@@ -342,7 +342,7 @@ def hairpin(scene, case):
     gain = (wire.solve(theta + step, 2)[3] - wire.solve(theta - step, 2)[3]) / (
         2 * step
     )
-    assert 0.91 < gain < 0.93 and 0.0739 < q[3] < 0.0741
+    assert 0.91 < gain < 0.93 and 0.0754 < q[3] < 0.0755
     # For a linear bending mode with total relative angle a,
     # integral(kappa^2 ds) >= a^2/length, so stiffness/E >= I_min/L.
     # Ignore the additional extension energy and take zero initial strain.
@@ -417,7 +417,7 @@ def arrival(Y, r, n, f):
     assert sigma[-1] > 0.01
 
 
-def insertion(play, case, Y, r, n, f, *, narrow=False):
+def insertion(play, case, Y, r, n, f, *, narrow=False, matched=False):
     # Keep the solved spring and opposing yoke torque unchanged. At fixed
     # roll, bank the other stem shoulder and bound the insertion pressure
     # that can coexist with the same seat. Only this local set is tested.
@@ -464,7 +464,12 @@ def insertion(play, case, Y, r, n, f, *, narrow=False):
         # At equal absolute load the thinner neck permits greater axial
         # deflection and changes the local reactions. Tighten the bracket
         # around the new solution. Check equal section stress separately.
-        assert 0.993 < limits[0] < limits[1] < 0.995
+        # The new seated normal takes the bracket just above unity.
+        assert 1.0032 < limits[0] < limits[1] < 1.0049
+    elif matched:
+        # Same seated geometry, reduced force per the width ratio.
+        # Even the outer approximation stays just below unity.
+        assert 0.9983 < limits[0] < limits[1] < 1
     else:
         assert 0.97 < limits[0] < limits[1] < 0.99
 
@@ -531,7 +536,7 @@ def check():
         scale = 3e-9 * beam.width.mean() / original.mean()
         print("Matched load per width")
         play, _, r, n, f = solve(scene, cases, centers, beam, scale)
-        insertion(play, cases[5], yoke, r, n, f[0])
+        insertion(play, cases[5], yoke, r, n, f[0], matched=True)
 
 
 if __name__ == "__main__":
