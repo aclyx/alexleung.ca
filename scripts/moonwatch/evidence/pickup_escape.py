@@ -28,7 +28,7 @@ def hull(mesh, frame):
     return xy[ConvexHull(xy).vertices]
 
 
-def check(scene, m, side, held, last):
+def check(scene, m, side, held, last, *, graded_only=False):
     # Mirror the slot into the positive direction of transfer travel.
     (ring,) = solids(scene, "finger", "silver")
     (staff,) = solids(scene, "runner", "steel", "runnerStaff")
@@ -315,6 +315,12 @@ def check(scene, m, side, held, last):
             degrees(takeup),
         )
         return np.r_[state, s]
+
+    # Hand the actual last pose to the minute 16 forward takeup test.
+    if graded_only:
+        m.strength = 1
+        delta, h, s = trial(0, 2, 1e-11)
+        return side * (delta - lag), s, side * h
 
     for m.strength in [0, 1]:
         for back in [0, 0.02]:

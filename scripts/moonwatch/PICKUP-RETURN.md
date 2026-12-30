@@ -1,5 +1,7 @@
 # Can drag on the runner return the minute pickup?
 
+[Continue the stationary calculation through return and the next lift](PICKUP-CYCLE.md).
+
 **There is a conditional route back to the outer end of the slot.** The fixed fork under the collar sweeps different portions of the rotating face. Near the end of a turn its drag can push the collar outward. The same friction that keeps the collar out under a passing tooth can also jam a stationary reset. The result depends on both the loading and the relative motion.
 
 This calculation takes the pickup angle as its input. It leaves open [which tooth space the coupling selects](PICKUP-LAP.md). Seating all the forward contacts in the displayed space still leaves gaps of 0.043558 to 0.127655 model mm in all 63 loaded configurations. Setting the pickup to the displayed angle instead produces a coupling clash in all 63. A later or earlier contact with the transfer would also change the counter and jumper phases. No changes to the simulated counter motion follow from this trial.

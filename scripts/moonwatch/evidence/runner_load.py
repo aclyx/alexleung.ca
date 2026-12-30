@@ -51,10 +51,10 @@ class Pressure(Trial):
         c *= 1 - b
         self.factors = np.stack([1 - b - c, b, c], axis=2).reshape(-1, 3)
 
-    def field(self, angle, slide):
+    def field(self, angle, slide, transverse=0):
         axes = rotation(angle, False)[:2, :2] @ self.frame
         foot = affine_transform(self.foot, (*axes.T.ravel(), 0, 0))
-        collar = affine_transform(self.ring, (*self.frame.T.ravel(), slide, 0))
+        collar = affine_transform(self.ring, (*self.frame.T.ravel(), slide, transverse))
         face = foot.intersection(collar)
         triangles = shapely.get_parts(shapely.constrained_delaunay_triangles(face))
         points = shapely.get_coordinates(triangles).reshape(-1, 4, 2)
@@ -71,9 +71,12 @@ class Pressure(Trial):
         x, y = xy.T
         r2 = x * x + y * y
 
-        def field(v):
-            ratio = weights / np.hypot(x, y - v)
-            return np.array([ratio @ (y - v), -ratio @ x, ratio @ (v * y - r2)])
+        def field(v, j=0):
+            # Rotation about (j,v), including lateral travel -j per radian.
+            ratio = weights / np.hypot(x - j, y - v)
+            return np.array(
+                [ratio @ (y - v), ratio @ (j - x), ratio @ (j * x + v * y - r2)]
+            )
 
         return weights @ xy, field
 
