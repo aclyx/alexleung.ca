@@ -58,6 +58,40 @@ There is no way to cross this moving angle continuously from zero. At a drive tu
 python scripts/moonwatch/evidence/pickup_capture.py
 ```
 
+## Could the other tooth face restore the pickup?
+
+[Check the exported faces](evidence/pickup_snap.py) with the finger held at the loaded crest in each trial. Let the counter carry the transfer through the remaining 8.68887° of transfer motion. Then allow the counter to run **past** its next mark. Find first contact on the opposite side of the nose, seating the counter on its driving flank. The angular interval between the two contacts is clear in either direction. Subdivide wherever the midpoint clearance fails to exceed the maximum travel of a transfer vertex. The two contacts use the 0.0000001 model mm numerical gap.
+
+| At the next contact                          | Centered | Outward stop |
+| -------------------------------------------- | -------: | -----------: |
+| Extra transfer rotation past seat            | 4.54462° |     2.53408° |
+| Extra counter rotation past seat             | 3.03115° |     1.69575° |
+| Jumper lift as a fraction of the full stroke |   78.06% |       52.21% |
+| Normal moment arm on finger, model mm        |  +1.2775 |      +2.0364 |
+| Radial force per unit normal                 |  −0.8241 |      −0.4505 |
+
+The torque changes sign. Both normals still push the finger inward. The overshoot is a trial, with no evidence that the counter can actually climb this far back up the next tooth. The lift fraction measures rocker angle. It cannot establish spring energy.
+
+### Can friction reverse that result during reset?
+
+Consider sustained contact while the bar translates outward at speed _u_ along the slot. Fix its angle and lateral position during each trial. Allow all such positions within the modeled play, including extension. Use _n_ for the unit normal from the bar into a tooth, _d_ for the vector from the transfer center to contact and _ω_ for signed transfer speed. Positive rotation is counterclockwise. The entire bar lies between the transfer's two axial faces. Its convex projected outline gives _nₓ_ > 0.19 at every reachable contact.
+
+Equal normal velocities require _u nₓ_ = _ω_(_nᵧ dₓ_ − _nₓ dᵧ_). Substitution gives the tooth’s sliding speed along (−*nᵧ*, _nₓ_) relative to the bar as _ω dₓ_ / _nₓ_. The triangle joining the two axes and the contact, enlarged by the bar’s width and lateral play, puts the ray back to the transfer center within 18.624° of the outward slot direction. Thus _dₓ_ is negative. Three conditions follow.
+
+- For friction to act outward, _ω_ and _nᵧ_ must have the same sign.
+- For positive _u_ as well, _dᵧ_ must have the opposite sign and |_nᵧ_| / _nₓ_ must be smaller than |_dᵧ_| / |_dₓ_|.
+- Overcoming the inward normal then requires a sliding coefficient greater than _nₓ_ / |_nᵧ_|, hence greater than 2.967 at any fixed angle. A stationary force cone alone misses the direction of sliding.
+
+During the [thirteen stationary passes](evidence/pickup_fork.py), the runner holds at −5° and the transfer turns clockwise. Even allowing ±0.10° at the collar, the transfer center lies at least 0.00195 model mm above the slot axis. A contact with negative _nᵧ_ can lie at most 0.000625 above it, including lateral play. Such a contact cannot also lie above the transfer center. This excludes tooth-powered extension in that direction for any coefficient.
+
+Grant a reversal. Now a candidate must lie below the center, with positive _nᵧ_. The normal must lie between the slot direction and the ray back to the transfer center. Only the flat tooth tops and their corners can meet that condition. For each vertical face compare its distance from the transfer axis with the minimum reachable radius times the cosine of the ray bound. Allow all normals at reachable vertices. The remaining contacts would require a coefficient above 101 and can occur only with the slide at least 0.01783 model mm **inward**. They cannot carry it to center.
+
+These limits apply to rigid, sustained sliding with fixed axes. Simultaneous finger rotation, lateral movement, elastic recovery and impact impulses would need other tests.
+
+```sh
+python scripts/moonwatch/evidence/pickup_snap.py
+```
+
 ## Can the sweep throw the pickup back out?
 
 [Replay the first second after reset](evidence/pickup_inertia.py). Stop at 16 minutes plus 355 beats, reset 350 ms later and restart two seconds after stopping. The runner holds still throughout the last idle second. Centrifugal force vanishes then and during the thirteen stationary crossings. Use the model’s 1× waveform during the next second. Both alternating releases last 6.667 ms with 160 ms locked. The peak speed is 3.927 rad/s, much higher than the mean 0.105.
