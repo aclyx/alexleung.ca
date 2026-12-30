@@ -9,6 +9,6 @@ draft: false
 
 I was brushing up on Android Binder recently, and seeing `Bp` and `Bn` took me back to 2017, when I first came across them.
 
-I knew `Bp` was the client-side **p**roxy and `Bn` was the server-side stub, but for years I thought of them as **p**ositive and **n**egative. It made sense in my head. Requests go from client to server, just like conventional current flows from positive to negative.
+I knew `Bp` was the client-side **p**roxy and `Bn` was the server-side stub, but for years I thought of them as **p**ositive and **n**egative. It made sense in my head. By convention, electric current flows from positive to negative, just like requests go from client to server.
 
 The _p_ was obvious, but I always wondered how you got an _n_ out of _stub_. Somehow, I never bothered to look it up until now. Turns out it stands for [**n**ative](https://android.googlesource.com/platform/frameworks/native/+/refs/tags/android-15.0.0_r1/libs/binder/rust/src/binder.rs#726)! I suppose you could say the service is native to the process it runs in.
