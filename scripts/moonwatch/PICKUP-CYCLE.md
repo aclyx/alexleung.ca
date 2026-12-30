@@ -63,3 +63,45 @@ The last stationary tangent precedes this sample. For pickup angle a = heart + �
 | 16     | 1        | 0      | −0.018699155002448453 | 0.0000057582763027059175 | 0.0016059401321084658  | 0.016426654513807374 | −0.00893439715075118  | 0.18534462896 |
 | 16     | 1        | 0.02   | −0.018699147697669893 | 0.000006201419267916327  | 0.0016036361678503001  | 0.016426415897827663 | −0.008934820861576851 | 0.18507188729 |
 | 6      | either   | either | −0.01865900078369842  | 0                        | −0.0016608519728945614 | 0.016364928966780264 | −0.008963671689564193 | 0             |
+
+## Return over a full revolution
+
+[Solve slide or sticking in both directions](evidence/pickup_orbit.py). Use the pressure gradient 1, a fixed fork with friction 0.20, staff flat friction 0.04 and a backing moving with the shaft. The shaft always advances. At each station solve both components of force and the in-plane moment. During sliding, shear on the flats and backing opposes their relative motion. During sticking use a common fraction of the limiting shear as one possible solution. The end wall can only push. Follow it until the wall unloads and static shear alone cannot sustain rest.
+
+Compare four initial slides at pickup angle zero, both end positions, center and −0.018699. The table gives the path from the outer end. Angles are degrees of pickup rotation.
+
+| Backing friction | Leave outer wall | At inner wall | Leave inner wall | Back at outer wall |
+| ---------------- | ---------------: | ------------: | ---------------: | -----------------: |
+| 0                |         76.56045 |     109.23775 |        256.56045 |          289.23775 |
+| 0.02             |         96.44421 |     143.71599 |        276.44421 |          323.71603 |
+| 0.06             |        Stays put |             — |                — |                  — |
+
+The first two choices bring all four trials to the inner stop by 200° and the outer stop before 324°. At 0.06 each collar can stay at its starting slide. The two forward driving corners stay in compression in 8,863 evaluations. The minimum normal force is 0.2376 per unit axial force. The calculated backing pressure center stays within 0.17766 of the axis. Increasing quadrature order from six to ten and reducing the angular step limit from 0.04 to 0.015 radians shifts a wall event by at most 0.000034° and the sampled slides by under 0.000000016.
+
+[Continue from reset without replacing the collar](evidence/pickup_cycle.py). At staff zero the pickup angle is −0.09516°. Starting there with the computed slides gives the same final extension angles. Return is possible after either reset at zero backing shear and the minute 6 reset with friction 0.02. Use zero backing shear in the subsequent load and thrust test. This grants forward rotation following the reset. It does not supply the reset hammer force, the restart impulse, the reverse movement between beats or the pressure under the fork.
+
+## When can the jumper finish the step?
+
+[Seat the jumper directly on the teeth](evidence/counter_load.py). Use a 0.000000095 measurement gap at the shoe. Solve its angle at 257 positions over a full pitch. Use the nearest surface normal to calculate the signed moment at the counter. The flanks switch at −0.000412 pitch in the valley and **0.503599 pitch at the crest**. The shoe still resists at the displayed halfway point. This is a result for the exported facets, sensitive to the form of the tips.
+
+Seat the straight leaf at its initial playback angle. In that frame solve the required height and slope of its loaded surface against the heel. Use small cantilever bending to the loading station, a tangent continuation beyond it, and the 32 free intervals of the mesh. The surface residual at the heel stays below 0.000000011. A straight stress-free blade presses against the heel only between **0.19628 and 0.80601 pitch**. Maintaining contact all the way to the valley needs approximately **0.006782** additional reach. A stress-free blade just reaching that point still has zero force there.
+
+As a scale estimate grant this free offset across the small variation of loaded span, 5.119–5.139. With cantilever stiffness divided by Young's modulus equal to 3I/L³, the peak force divided by modulus would be about 4.52 × 10⁻¹⁰ mm². This does not determine a preload, a torque ratio relative to the fork, or the time to settle.
+
+### Can that load reach the nose?
+
+At the measured valley the transfer has **0.31469°** of play. Enclose the pickup at every intermediate slide by the convex hull of its two extremes. At the middle transfer angle subtract the maximum displacement over half the backlash and a 0.0006 allowance. An interval bound then leaves at least 0.00256 through 350° of pickup rotation. Sample the nose taking up the free play in 32 intervals. At full extension the sweep makes first contact at 351.6428° and begins to lift the counter at 351.8554°.
+
+Assume fixed axes and frictionless teeth. At each incoming counter position take the actual moment arms at the heel, the shoe, both sides of the gear mesh and the nose. Seat the finger at incoming contact and balance the torques. The maximum nose force per unit leaf force is 0.1098. Independently bound what the flat contacts and the upper jewel can support given unit fork pressure. Use the [trial external resultant](PICKUP-RETURN.md#where-does-the-upper-jewel-carry-the-load) anywhere within the 0.009 common vertical overlap of the coupling and raised web. The bearing pressure center is affine in the height so both ends bound the interval. With the nose acting at collar mid-height the most restrictive sampled station admits a leaf force up to 11.31 times the axial fork force. At the web midplane, which requires raising the coupling, the corresponding limit is 9.95. These are quasistatic feasibility limits. No measurement establishes either spring force or the drive torque available.
+
+The last resisting sample is one millionth of a pitch before the crest. It requires **358.49947°** of sweep, up 0.05263° from [half pitch](PICKUP-LAP.md). Hold the finger and start just beyond the crest. At six sampled positions the counter first traverses backlash. The gear reaction then changes sign. A positive leaf force would drive the transfer clockwise, and the nose remains clear through the sampled descent. The smallest clearance is the numerical probe gap while taking up play. This test does not model a snap, impact or bounce.
+
+### Does the drive get there?
+
+With the web thrust faces seated and the [displayed tooth choice](PICKUP-LAP.md#one-turn-of-the-fourth-wheel), **only beat 1 of nine** reaches the last resisting position by a complete input revolution. Its margin is 0.03747°. The other eight are 0.21314°–1.96378° short. One space farther ahead gives all nine a margin of at least 0.28621°. The [entry counterexample](PICKUP-LAP.md#can-the-entering-teeth-select-the-next-space) still applies. The same shift also creates 20 clashes in 63 trials with the displayed counter law. Applying an unconditional tooth shift in playback would bypass entry and would spoil other engagements.
+
+```sh
+python scripts/moonwatch/evidence/pickup_orbit.py
+python scripts/moonwatch/evidence/counter_load.py
+python scripts/moonwatch/evidence/pickup_cycle.py
+```
