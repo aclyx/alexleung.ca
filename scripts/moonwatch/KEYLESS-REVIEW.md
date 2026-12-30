@@ -86,6 +86,33 @@ The side bounds cover the prescribed arc and the extra probe **away** from that 
 
 A kinematically centred horn need not follow the active shoulder under load. Seat the horn against the winding-side shoulder by rotating it backwards from the prescribed full-pull orientation to first contact. The stop lags by 0.228° and its upper face misses the faceted balance by 0.02257 in that phase. Even the nominal centred state retains a small drawing clearance. The simulation still halts and releases the train according to the crown stroke. No hidden preload has been added.
 
+### Can the pulling shoulder actually hold the stop against the balance?
+
+The [drive check](evidence/stop_drive.py) separates three geometries in the same fully pulled frame. Distances use the complete exported fold and balance. For a conservative lower bound, project the fold to its convex hull and enclose all balance vertices by a cylinder about the live staff axis. The cylinder allows the most favourable possible rim phase, including the bevels and screws.
+
+| Full pull                                   | Slider X relative to playback | Gap to enclosing cylinder | Gap to held mesh |
+| ------------------------------------------- | ----------------------------: | ------------------------: | ---------------: |
+| Centred playback                            |                             0 |                   0.00200 |          0.00474 |
+| Seat the horn alone                         |                             0 |                   0.02048 |          0.02257 |
+| Take up play from the stem through the horn |                      −0.02881 |                   0.07091 |          0.07259 |
+
+**Reach is possible within the groove. Sustained thrust is missing.** Relative to the centred stop angle, the pulling shoulder limits the horn at −0.22788°, cylinder tangency occurs at +0.02453°, the actual rim at +0.06044° and the return shoulder at +0.21401°. Holding the stop at the actual rim and advancing just the slider would require another 0.01312 to take up the gap to its driving shoulder. The slider would intersect both the yoke toe and the setting gear. Even at the earlier cylinder tangency, the supporting planes of the shoulder and bevel leave at least 0.01140 of axial separation for any pinion roll with the post centred.
+
+The journal can also float. At Z −1.03, a disk of radius 0.20840 fits inside the journal and a disk of radius 0.218995 contains the bore. Allowing for section rounding gives a conservative upper bound of 0.0105931 on translation with the journal parallel to Z. Moving the post to favour one contact can cost reach at the other.
+
+The check divides the rotation from 0.03 rad before winding to 0.03 rad beyond setting into 1,500 intervals. It bounds vertex motion by arc length on each side of the midpoint. For simultaneous contact, the signed shoulder separation of some blade triangle and the tip separation along the face normal must both be nonpositive. Write these lower bounds as `f + u·d` and `g − n·d` for a common post shift `d`. For any nonnegative weight `w`, contact therefore requires `f + w g ≤ |u − w n| |d|`. Either the rim alone excludes an interval or, for every candidate triangle, at least one supporting plane violates this inequality with `w` equal to 0 or 0.55. The second weight approximates the ratio of contact speeds. The smallest violation over the remaining intervals is 0.00253. This excludes simultaneous drive and rim contact throughout that arc with the slider at or behind its nominal setting position and on its assigned axis, for any pinion roll or balance phase. Post tilt, radial motion of the pinion and elastic deformation remain untested.
+
+### What would the return stroke do?
+
+The second experiment replays 812 samples at 2.5 ms spacing, including four partial reversals and 700 ms for a 15-minute hand adjustment. Keep the live stem travel, pinion roll and train phases. On the nominal axes, bracket both sides of the stem groove against the setting stud. Seat the yoke follower against the lever flank, assuming the existing spring can maintain that contact. Find the slider limits against the toe and the stop limits against the two shoulders. In each free interval retain the preceding coordinate until a wall reaches it. Start seated from the preceding insertion. This is a rigid lost-motion experiment. The spring force, jumper snap, inertia, friction and available torque are unknown.
+
+| Stroke from rest  | First lever motion | First pinion slide | First stop motion |
+| ----------------- | -----------------: | -----------------: | ----------------: |
+| Pull from winding |              30 ms |            47.5 ms |           57.5 ms |
+| Push from setting |              30 ms |            47.5 ms |             60 ms |
+
+The threshold for reporting motion is 0.00001 rad or model mm. After the four intermediate reversals, stop motion resumes after 27.5, 25, 22.5 and 22.5 ms respectively. The tip stays at least 0.07091 from the moving balance in the sampled trace. Both pinion pairs remain clear, and a forced 6% pitch turn each way still catches the setting teeth in all 280 dwell samples. The viewer stops after the full 320 ms of net pull and advances on the first 2.5 ms of insertion. The script compares its train timing with one large step per stroke. **The measured delay describes this hypothetical linkage only.** It cannot supply the missing stop contact or establish when the real watch releases.
+
 To resolve the remaining drive question, record a continuous pull, dwell and return with both shoulders, pivot, balance and spring visible. A second oblique view of the same poses and a calibrated loose side view of the pinion and folded strip would distinguish the active corner, lift, lost motion and physical clearance.
 
 From the repository root, with the [assembly dependencies](evidence/assembly.py), Shapely, SciPy and Pillow installed, run the following checks.
@@ -95,6 +122,7 @@ python scripts/moonwatch/evidence/stop_joint.py
 python scripts/moonwatch/evidence/stop_blade.py
 python scripts/moonwatch/evidence/keyless_contact.py
 python scripts/moonwatch/evidence/groove_sweep.py
+python scripts/moonwatch/evidence/stop_drive.py
 python scripts/moonwatch/evidence/stop_horn.py
 python scripts/moonwatch/evidence/selector.py
 python scripts/moonwatch/evidence/assembly.py

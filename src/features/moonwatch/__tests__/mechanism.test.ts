@@ -1384,10 +1384,10 @@ it("moves the upright pin between the two seats on the setting spring", () => {
     if (i === 32) expect(rotation.settingBridge).toBeCloseTo(-0.0195, 10);
   }
 });
-it("holds the oscillator only once the stop spring has reached the balance", () => {
+it("prescribes a hold at full pull with a small terminal clearance", () => {
   const c = initialClock();
-  // The flat terminal contacts the rim along its edge first. Measure
-  // from the nearest point of the rotating rectangle, including corners.
+  // Measure from the nearest point of the rotating rectangle, including
+  // its corners. The contact experiment in stop_drive.py tracks the play.
   const gap = () => {
     const [x, y] = stopTipAt(0);
     const angle = pose(c).rotation.balanceStop;
