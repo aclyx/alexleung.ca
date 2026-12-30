@@ -4,6 +4,7 @@ import { difference, intersection, union } from "polyclip-ts";
 import { Path, Shape, Vector2 } from "three";
 
 import {
+  centerHandRise,
   escapeLevels,
   escapeTeeth,
   fingerRadius,
@@ -610,14 +611,19 @@ export function dialWorks() {
     // End the counterbore at the existing inner sleeve.
     windows: [roundOpening([0, 0], 0.476)],
   });
-  // DTK 5. Fit the shoulders within the span available between the
-  // minute socket and working tooth face. The whole part still looks
-  // short in profile (CENTER-REVIEW). Neither fit moves the mesh.
+  // Place the three DTK 5 shoulders at 11.84%, 50.60% and 76.54%
+  // from the socket end to the tooth face. Retain the overlap of each
+  // annulus at the joints and the original end of the running bore.
   const { forward, waist, rear } = cannonProfile;
-  ring(0, 0, -4.026, waist, 0.384, 1.886, "chrome", 0.008, 96);
-  ring(0, 0, -4.05, forward, 0.452, 0.79, "steel", 0.012, 96);
-  ring(0, 0, -2.76, rear, 0.46, 0.476, "steel", 0.012, 96);
-  ring(0, 0, -4.28, 0.535, 0.348, 0.263, "polish", 0.01, 96);
+  const lip = -4.28 - centerHandRise;
+  const [first, second, third] = [0.1184, 0.506, 0.7654].map(
+    (fraction) => lip + (-2.29 - lip) * fraction
+  );
+  const tube = first + 0.024;
+  ring(0, 0, tube, waist, 0.384, -2.14 - tube, "chrome", 0.008, 96);
+  ring(0, 0, first, forward, 0.452, second - first, "steel", 0.012, 96);
+  ring(0, 0, third, rear, 0.46, -2.284 - third, "steel", 0.012, 96);
+  ring(0, 0, lip, 0.535, 0.348, tube + 0.009 - lip, "polish", 0.01, 96);
   part("motion", -2.2, p.motion);
   // DTK 43 shows daylight through the pinion (about 14 px radius
   // against 122 px to the wheel tips). The sleeve section is inferred.
@@ -642,8 +648,18 @@ export function dialWorks() {
   ring(0, 0, -2.837, 1.205, 1.02, 0.061, "gold", 0.012, 96);
   ring(0, 0, -3.05, 1.11, boreRadius, 0.532, "brass", 0.045, 96);
   ring(0, 0, -3.054, 1.065, boreRadius, 0.054, "gold", 0.02, 96);
-  ring(0, 0, -3.905, 0.978, boreRadius, 0.867, "brass", 0.016, 96);
-  ring(0, 0, -3.938, 1.097, 0.72, 0.101, "gold", 0.012, 96);
+  ring(
+    0,
+    0,
+    -3.905 - centerHandRise,
+    0.978,
+    boreRadius,
+    0.867 + centerHandRise,
+    "brass",
+    0.016,
+    96
+  );
+  ring(0, 0, -3.938 - centerHandRise, 1.097, 0.72, 0.101, "gold", 0.012, 96);
   // A separate slipping drive lets the hour recorder stop while the
   // going barrel continues. The pitch follows the two fixed pivots.
   part("hourClutch", -2.39, p.barrel, 0, "hourRecorder");

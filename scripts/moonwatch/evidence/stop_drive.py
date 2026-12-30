@@ -5,6 +5,7 @@ pinion roll, crown travel, balance phase and gear angles. Recompute the other
 coordinates by seating the exported parts. No solution for forces is implied.
 """
 
+import argparse
 import json
 import subprocess
 from pathlib import Path
@@ -134,7 +135,7 @@ def check_float(scene, meshes, pivot, axis, radius, end, center, cone):
     assert min(results) > 0
 
 
-def check(scene, poses):
+def check(scene, poses, replay=None):
     meshes = components(scene)
     origin = {g: scene.graph[g][0][:3, 3] for g in meshes}
     bodies = {
@@ -257,12 +258,51 @@ def check(scene, poses):
     assert distance("toe", "winding") <= 0
     assert distance("slider", "settingGear") <= 0
 
+    # The original overtravel witness above is for one setting phase.
+    # Re-seat the horn at the same held rim across a full dog pitch.
+    # Roll both gears together so their relative tooth phase is preserved.
+    if replay is not None:
+        stops = []
+        for delta in np.arange(360) * (np.pi / 6) / 360:
+            phase = pulled["axial"]["slidingPinion"] + delta
+            c, s = np.cos(phase), np.sin(phase)
+            for name in ("slider", "winding"):
+                bodies[name].setRotation(np.array([[1, 0, 0], [0, c, -s], [0, s, c]]))
+            bodies["settingGear"].setRotation(turn(
+                pulled["rotation"]["settingGear"] - delta * 12 / 14
+            ))
+            slide("slider", x)
+            assert distance("slider", "settingGear") > 0
+            limit = seat("winding", "horn", x, 0.025)
+            slide("slider", limit)
+            stops.append([limit - x, distance("toe", "winding"),
+                          distance("slider", "settingGear")])
+        stops = np.array(stops)
+        print("Required overtravel", stops[:, 0].min(), stops[:, 0].max())
+        print("Toe and setting wheel interference", (stops[:, 1:] <= 0).sum(axis=0))
+        print("Largest setting gap after overtravel", stops[:, 2].max())
+        assert np.all(stops[:, 0] >= bound)
+        assert np.all(stops[:, 1] <= 0)
+        # The gear alone cannot exclude overtravel for every phase.
+        assert 0 < (stops[:, 2] <= 0).sum() < len(stops)
+        poses = replay
+
     # Retain a loose coordinate until the opposing surface reaches it.
     # Start at the end of a preceding insertion. Assume the existing
     # yoke spring can keep the follower against the flank. No such
     # assumption for the horn, slider or stem stud.
+    # Bound possible axial engagement independently of the controller.
+    # The rotating setting wheel can bring any of its tips to the left.
+    slide_mesh = meshes["slidingPinion"]["slider"]
+    dogs = meshes["windingPinion"]["windingPinion"]
+    gear = meshes["settingGear"]["settingGear"]
+    center = origin["settingGear"]
+    outer = np.linalg.norm((gear.vertices - center)[:, :2], axis=1).max()
+    leave = dogs.bounds[1, 0] - slide_mesh.bounds[0, 0]
+    enter = center[0] - outer - slide_mesh.bounds[1, 0]
     previous = None
     trace = []
+    phase_gaps = []
     for p in poses:
         position(p)
         lift = p["rotation"]["settingLever"]
@@ -303,6 +343,15 @@ def check(scene, poses):
         ):
             for b in others:
                 assert distance(a, b) > 0, (p["segment"], p["ms"], a, b)
+        # A nonintegral phase at both ends is only admissible between
+        # meshes. Check both the commanded slide and the seated one.
+        roll = p["axial"]["slidingPinion"]
+        wind = 12 * (roll - p["axial"]["windingPinion"])
+        setting = 12 * roll + 14 * p["rotation"]["settingGear"]
+        if min(abs(np.sin(wind / 2)), abs(np.sin(setting / 2))) > 1e-9:
+            for pos in (slider, x):
+                travel = pos - base[0]
+                phase_gaps.append([travel - leave, enter - travel])
         if p["segment"] == 3:
             # Retain purchase in the setting teeth at this reduced depth.
             for sign in (-1, 1):
@@ -326,6 +375,11 @@ def check(scene, poses):
             ]
         )
 
+    print("Axial phase limits", leave, enter, "probes", len(phase_gaps))
+    assert phase_gaps
+    minimum = np.min(phase_gaps, axis=0)
+    print("Minimum space for changing phase, dogs and setting teeth", minimum)
+    assert np.all(minimum > 0)
     rows = np.array(trace)
     assert len(rows) == 812
     print(
@@ -350,6 +404,19 @@ def check(scene, poses):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--offset",
+        action="store_true",
+        help="repeat at 145 seconds and probe 360 overtravel phases",
+    )
+    args = parser.parse_args()
     script = Path(__file__).with_name("selector_reversals.mjs")
     poses = json.loads(subprocess.check_output(["node", script, "--drive"]))
-    check(trimesh.load_scene(MODEL, process=False), poses)
+    scene = trimesh.load_scene(MODEL, process=False)
+    check(scene, poses)
+    if args.offset:
+        replay = json.loads(
+            subprocess.check_output(["node", script, "--drive", "--offset"])
+        )
+        check(scene, poses, replay)

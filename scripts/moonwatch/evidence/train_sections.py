@@ -41,8 +41,8 @@ def watch_staff(scene):
             "runner",
             "runnerStaff",
             (
-                (-4.437, -4.086, 0.097),
-                (-4.104, -2.46, 0.133),
+                (-5.787, -5.436, 0.097),
+                (-5.454, -2.46, 0.133),
                 (-2.48, 2.183, 0.21),
             ),
         ),
@@ -83,7 +83,7 @@ def watch_staff(scene):
     # The deeper cannon socket leaves a thin roof around the minute
     # eye. Only the 0.097 tip passes through it. At the old 0.140
     # displacement the 0.133 shoulder now has 0.043 left to travel.
-    tip = cylinder(scene, "runner", -4.4, 0.097, "runnerStaff")
+    tip = cylinder(scene, "runner", -5.75, 0.097, "runnerStaff")
     assert 0.029 < distance(minute, body(tip)) < 0.031
     for travel in (0, 0.140, 0.182, 0.184):
         shifted = post.copy().apply_translation([0, 0, -travel])

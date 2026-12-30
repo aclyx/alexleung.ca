@@ -96,7 +96,9 @@ The [drive check](evidence/stop_drive.py) separates three geometries in the same
 | Seat the horn alone                         |                             0 |                   0.02048 |          0.02257 |
 | Take up play from the stem through the horn |                      −0.02881 |                   0.07091 |          0.07259 |
 
-**Reach is possible within the groove. Sustained thrust is missing.** Relative to the centred stop angle, the pulling shoulder limits the horn at −0.22788°, cylinder tangency occurs at +0.02453°, the actual rim at +0.06044° and the return shoulder at +0.21401°. Holding the stop at the actual rim and advancing just the slider would require another 0.01312 to take up the gap to its driving shoulder. The slider would intersect both the yoke toe and the setting gear. Even at the earlier cylinder tangency, the supporting planes of the shoulder and bevel leave at least 0.01140 of axial separation for any pinion roll with the post centred.
+**Reach is possible within the groove. Sustained thrust is missing.** Relative to the centred stop angle, the pulling shoulder limits the horn at −0.22788°, cylinder tangency occurs at +0.02453°, the actual rim at +0.06044° and the return shoulder at +0.21401°. Holding the stop at the actual rim and advancing just the slider would require another 0.01312 to take up the gap to its driving shoulder. At that particular setting phase the slider would intersect both the yoke toe and the setting gear. Even at the earlier cylinder tangency, the supporting planes of the shoulder and bevel leave at least 0.01140 of axial separation for any pinion roll with the post centred.
+
+Holding the same rim phase, sample the sliding pinion every 1/360 of one dog pitch. Roll the setting wheel with it at −12/14 of its rotation. The extra travel needed for first shoulder contact ranges from 0.013119 to 0.013165. The toe interferes at **360 of 360** samples. The setting gear interferes at **264 of 360**. Its largest remaining gap is 0.006416. Using the setting gear alone to rule out overtravel would overstate the evidence.
 
 The journal can also float. At Z −1.03, a disk of radius 0.20840 fits inside the journal and a disk of radius 0.218995 contains the bore. Allowing for section rounding gives a conservative upper bound of 0.0105931 on translation with the journal parallel to Z. Moving the post to favour one contact can cost reach at the other.
 
@@ -113,6 +115,16 @@ The second experiment replays 812 samples at 2.5 ms spacing, including four part
 
 The threshold for reporting motion is 0.00001 rad or model mm. After the four intermediate reversals, stop motion resumes after 27.5, 25, 22.5 and 22.5 ms respectively. The tip stays at least 0.07091 from the moving balance in the sampled trace. Both pinion pairs remain clear, and a forced 6% pitch turn each way still catches the setting teeth in all 280 dwell samples. The viewer stops after the full 320 ms of net pull and advances on the first 2.5 ms of insertion. The script compares its train timing with one large step per stroke. **The measured delay describes this hypothetical linkage only.** It cannot supply the missing stop contact or establish when the real watch releases.
 
+### When can the stem change phase?
+
+In [#453](https://github.com/aclyx/alexleung.ca/pull/453), phase started changing at 21% of the commanded slide. Both sets of winding dogs project 0.047 into the joint. Their axial projections can overlap until the slider travels 0.094. The setting wheel can meet the approaching leaves from 0.262506 onward, measured on the exported teeth. Travel lost between the stem and the slider matters at both ends.
+
+Refer the stem stud clearance to the slide using the stroke ratio, the lever flank clearance using the yoke lever arms, and the toe clearance directly. For each faceted pin use the inscribed radius. Add the sum to the winding limit and subtract it from the setting limit. This estimates a free interval. Check it independently by seating the exported faces through the two 812-sample replays, starting at 0 and 145 s. For both commanded and seated travel, every sample out of register with both pairs has at least 0.01360 of winding clearance and 0.04097 of setting clearance. The simulation still prescribes axial travel and the motion through that free interval.
+
+[Compare full strokes](evidence/3861-review/17-selector.png) starting at 145 s every 1 ms. At 1× the first phase change moves from 95 ms to 103 ms. The old motion changed phase during four samples with up to 0.00791 of axial overlap. The dogs were still tangentially clear. The first change now has 0.00921 of axial clearance. On this finer grid the minimum margin at the setting end rises from 0.01816 to 0.03595. The shorter transition raises the peak 1 ms angular step at 1× from 0.00705 to 0.00980 rad.
+
+At 900× the moving train can pass a half pitch before departure. Choose the nearest mating gap when the outgoing pair clears, splitting a long frame at the same point. On a partial reversal inside the free interval, retrace the chosen gap. In the same example the final pull angle relative to the winding pinion drops from 43.30° to 13.30°. Peak 1 ms steps on pull and insertion drop from 0.01347 and 0.01429 to 0.00256 and 0.00180 rad. A test compares each stroke with a single 320 ms step. These are kinematic choices. The film does not measure the actual tooth selection.
+
 To resolve the remaining drive question, record a continuous pull, dwell and return with both shoulders, pivot, balance and spring visible. A second oblique view of the same poses and a calibrated loose side view of the pinion and folded strip would distinguish the active corner, lift, lost motion and physical clearance.
 
 From the repository root, with the [assembly dependencies](evidence/assembly.py), Shapely, SciPy and Pillow installed, run the following checks.
@@ -122,7 +134,7 @@ python scripts/moonwatch/evidence/stop_joint.py
 python scripts/moonwatch/evidence/stop_blade.py
 python scripts/moonwatch/evidence/keyless_contact.py
 python scripts/moonwatch/evidence/groove_sweep.py
-python scripts/moonwatch/evidence/stop_drive.py
+python scripts/moonwatch/evidence/stop_drive.py --offset
 python scripts/moonwatch/evidence/stop_horn.py
 python scripts/moonwatch/evidence/selector.py
 python scripts/moonwatch/evidence/assembly.py

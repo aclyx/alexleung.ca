@@ -11,6 +11,14 @@ Group 035 remains an inferred joint. In the viewer the runner staff carries the 
 
 These are tests of the frictionless reconstruction. They do not rule out elastic loading, friction, a different profile or a different registration on a real movement. No spring, stop or fastening has been added.
 
+### Could the flats hold by friction?
+
+First grant the missing angular registration at each beat independently. Center the sliding finger, turn the staff forward to seat both corners in its collar, and bring the nose to within 0.0000001 model mm of the transfer. Apply a unit reaction along the measured nose normal. This is a static planar trial with a frictionless nose and two potentially sticking collar contacts. It excludes other restraints, axial forces and inertia.
+
+At each loaded corner combine the two forces at the edges of its friction cone, each with a nonnegative weight. Require the net planar force and the moment about the staff to vanish. A feasible resultant in this three-dimensional space can be expressed by at most three rays. The [drive test](evidence/pickup_drive.py) tries all four triples, then bisects on the shared coefficient. Normal forces alone leave a residual even if they can pull. The minimum static coefficients at the seven loaded beats are **0.06503, 0.06508, 0.06505, 0.06494, 0.09636, 0.14746 and 0.25642**. All nine starts give the same thresholds within 0.000001 once contact is granted.
+
+This quantifies one possible restraint **after contact**. No service photograph establishes that coefficient or the state of lubrication. Sticking cannot close the 63 initial gaps and cannot, on its own, return a stationary withdrawn finger to the center. The viewer still assigns both motions. An underside recording with separate marks on staff, web and finger during drive, unloading and reset could distinguish relative slip, flexure and a positive return.
+
 ## Photographic cross-check
 
 At [07:01](https://www.bilibili.com/video/BV1dUZ4B2EYr/?t=421), the transfer wheel and two reset faces are exposed. The runner masks its underside. The audit embeds another encoding of [DTK 19](https://stat.ameba.jp/user_images/20260314/20/t-watch-blog/76/02/j/o1080060715760513400.jpg), an oblique view of the loose wheels. It is the same service as the [prior measurement](PICKUP-SEAT.md). Its different sampling does not supply a second camera.
@@ -20,6 +28,8 @@ Sample the 1080 × 607 audit JPEG at the prior 800 × 450 coordinate scale. Fit 
 To resolve the joint, record the underside with marks on the port, staff, finger, transfer and fixed plate during engagement, a full change and resets in both directions. A second, inclined view should separate a radial guide from axial support. Track which surfaces stop relative rotation, what reacts the inward load and what makes the pickup re-engage on the next lap.
 
 ## Where does the counter settle?
+
+The following measurements describe the first seating correction in #453.
 
 The [jumper spring](JUMPER-FIT.md) bears on the heel of 028 with positive moment. Under that load a small disturbance either side of a stable index should lift the shoe. In the previous model the 30-tooth counter could turn **backwards** from each indicated minute and let the shoe descend further. Maximum rocker return in the 512-interval lookup occurred seven intervals early, at −0.1641° on the counter.
 
@@ -34,6 +44,18 @@ The old construction aligned the shoe with the valley **before** swinging the ro
 | +0.001 rad           | 0.004004 | 0.003958 |
 
 The gap differed by 0.004080 between directions before the correction. The difference is now below 0.000001. With the shoe free, 513 positions over a pitch give a gap of 0.0060005–0.0060689. The minimum web clearance improves from 0.11910 to 0.12617. The spring moment arm stays positive at 0.2134–0.2659 model mm over 144 poses. Mean parked rocker errors in DTK 16 and 17 stay at 3.15 and 1.52 px. Those views constrain the visible rocker and hide the working surfaces. The clearances model a contact allowance. This checks local stability under the assumed spring load. It leaves the exact crest release, spring force and restraint of 035 unresolved.
+
+## One crest under the jumper
+
+At #453 the mark was stable but the flat end of each counter tooth introduced a second shallow seat. The rocker lifted to a peak at about 0.453 pitch, settled slightly near 0.545 and had to climb again to 0.639. The prescribed finger release at half pitch left no positive driver for that second climb. A spring could conceivably coast the mechanism over the barrier by inertia. We have no inertia or preload measurement to justify relying on it.
+
+[Sample seven exposed counter teeth](evidence/minute_crowns.py) in the 891 × 501 print of the 07:01 frame on audit page 13. Normalize the projected rim to a circle in the plane of the teeth. Locate each tooth axis from the upper band of its yellow edge. Measure the mean drop on either side at ±0.018 rad, in units of the local tip radius. The median is 0.00593, compared with zero for the chord and 0.00522 for the revised export. Vary the color threshold, horizontal center by ±2 px and scale by ±2%. The median ranges from 0.00501 to 0.00607. All 27 registrations favor the crown. Across them, the median seven-tooth mean absolute error falls from 0.00625 to 0.00230. This is a **subpixel** signal in a single compressed image. Camera tilt, focus, highlight spread and the approximate ellipse limit the comparison. It suggests rounding but cannot determine the exact curvature or the concealed shoe.
+
+Use an arc tangent to the last two flanks with the existing tip radius. Its radius is 0.08076 model mm. Keep the observed rocker pivot, parked web, spring and wheel phases. Solve the circular shoe as an **inference** conditional on the existing half-pitch release. At rest the shoe center sits on the valley bisector. At the crest the common normal passes through the counter axis, so the shoe center returns to that radial line. Both centers follow one orbit around the pivot. Their midpoint must lie at the pivot projection onto the line, 2.61043 model mm from the counter axis. For a trial shoe radius, solve the two-flank seated distance and add the crest distance (tip radius plus shoe radius plus the existing 0.006 clearance). Setting the sum to twice that projection gives a shoe radius of 0.24849, seated distance 2.55137 and crest distance 2.66950. Peak lift changes from 5.73° to 2.56°.
+
+- Freeze the shoe at each of 510 interior positions, excluding the two seats and the crest. Nudge the exported counter ±1/1024 pitch. Before the crest a positive nudge should close the gap and a negative one should open it. After the crest the signs reverse. The old export and its own motion fail at 69 positions. The new pair passes all 510. The runtime also lifts and returns strictly in both directions, including reverse movement during reset.
+- The 513 sampled gaps are 0.0059999–0.0060100 model mm. At all 30 marks the ±0.001 rad probe reduces the gap from 0.006007 to 0.004157 on either side. With the shoe raised, the same probe opens the gap on both sides of all 30 crests, from 0.006010 to 0.006013–0.006014. The spring moment arm stays positive at 0.2134–0.2372. The DTK 16 and 17 mean rocker errors are unchanged.
+- [Check the 20:30 mesh](evidence/gears.py) over three transfer turns and two counter turns. At 960 poses the gap is 0.0033169–0.0037793 model mm. All 1,920 flank probes close. This supports a geometric route for spring return after the crest. It does not provide the missing restraint at 035 or show where the real mechanism releases. A side view of the contacting profiles and synchronized runner and counter marks through a change would test the half-pitch assumption.
 
 ## Interruption after release
 
@@ -60,6 +82,7 @@ python scripts/moonwatch/evidence/pickup_seat.py
 python scripts/moonwatch/evidence/pickup_limits.py
 python scripts/moonwatch/evidence/pickup.py > /tmp/pickup.csv
 pdfimages -f 13 -l 13 -j "$AUDIT" /tmp/p13
+python scripts/moonwatch/evidence/minute_crowns.py /tmp/p13-000.jpg
 python scripts/moonwatch/evidence/pickup_limits.py --photo /tmp/p13-002.jpg
 yarn jest --runInBand --watchman=false src/features/moonwatch/__tests__/mechanism.test.ts
 ```
