@@ -571,3 +571,17 @@ This is a conditional balance of forces. Straight flats alone supply no axial pr
 ```sh
 python scripts/moonwatch/evidence/stop_square.py
 ```
+
+### Can the case support the pulled stem with the square free?
+
+[Check the stem and guide](evidence/stop_case.py) at the 16 loaded poses. Keep the two pinion axes fixed, as in the square trial. The exported crown and stem move together. Their socket surfaces are 0.00763 mm apart, so the mesh supplies no joint reaction there. Even granting their prescribed rigid motion, the housing cannot sustain the active stud load by itself under the following conditions.
+
+Allow ±0.020 mm axial travel from full pull, any free roll and initially up to 0.035 rad tilt. The tube in the case and the square in the sleeve restrict lateral displacement to 0.06372 and 0.00849 mm at sections 10.93 mm apart. This bounds tilt to 0.00661 rad. Sweep conservative shaft envelopes between and beyond those sections. At least 0.00947 mm remains at the winding journal and 0.00221 mm at the case outside the possible tube contact band. The stud spans at most 0.39520 mm between flats 0.40000 mm apart, excluding a pinch.
+
+Every possible guide reaction opposes the same lateral displacement with a normal within 39.48°. At a static friction cap of 0.45, transverse force balance leaves at least 0.5679 axial force unbalanced per unit stud normal on the pulling flat. Even a single arbitrarily directed edge force at the stud leaves a moment of at least 1.8837 mm per unit guide normal about that contact.
+
+This excludes one passive load path during free reversal. It does not cover loaded square edges, displaced pinion axes, independent motion inside the crown socket, gravity, a hand on the crown or unknown joint preload. A measured crown breakaway force during reversal, compared with the uncased movement, and sections showing the shaft supports under load would test these alternatives.
+
+```sh
+python scripts/moonwatch/evidence/stop_case.py
+```
