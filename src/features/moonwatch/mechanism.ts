@@ -3271,6 +3271,7 @@ export type Clock = {
   clickSeatedThrough: number;
   offset: number;
   offsetTarget: number;
+  offsetRemainder: number;
   settingOrigin: number;
   windingSeat: number;
   settingSeat: number;
@@ -3315,6 +3316,7 @@ export function initialClock(hours: number = calibre.reserveHours): Clock {
     clickSeatedThrough: 0,
     offset: 0,
     offsetTarget: 0,
+    offsetRemainder: 0,
     settingOrigin: 0,
     windingSeat: 0,
     settingSeat: 0,
@@ -3586,11 +3588,15 @@ function advanceMovement(clock: Clock, delta: number) {
     const winding = windingTrain(clock.turns).pinion;
     const setting = settingTurn(angles(clock).cannon);
     if (clock.setting)
-      clock.settingSeat =
-        clock.windingSeat + Math.round((winding - setting) / stemPitch);
+      clock.settingSeat = stemSeat(
+        clock.windingSeat + (winding - setting) / stemPitch,
+        clock.settingSeat
+      );
     else
-      clock.windingSeat =
-        clock.settingSeat + Math.round((setting - winding) / stemPitch);
+      clock.windingSeat = stemSeat(
+        clock.settingSeat + (setting - winding) / stemPitch,
+        clock.windingSeat
+      );
     delta -= until;
   }
   advanceStroke(clock, delta);
@@ -3648,12 +3654,31 @@ function advanceStroke(clock: Clock, delta: number) {
   // beyond the interval already covered by the running train.
   if (!clock.paused && delta > runningTime)
     holdTrain(clock, (delta - runningTime) * clock.speed * beatsPerSecond);
-  clock.lift = approach(clock.lift, Number(clock.setting), delta / 0.32);
-  clock.offset = approach(
-    clock.offset,
-    clock.offsetTarget,
-    Math.max(0, delta - (clock.setting ? travelTime : 0)) * 24
-  );
+  // A completed stroke split across frames can finish a few ulps
+  // short of the detent. Use the exact seat for the contact test.
+  const destination = Number(clock.setting);
+  clock.lift = approach(clock.lift, destination, delta / 0.32);
+  if (Math.abs(clock.lift - destination) < 1e-12) clock.lift = destination;
+
+  // Keep the low bits of long hand adjustments. Interrupting a turn
+  // can put the sliding pinion exactly between two winding seats.
+  if (
+    clock.setting &&
+    delta > travelTime &&
+    clock.offset !== clock.offsetTarget
+  ) {
+    const before = clock.offset;
+    const sign = Math.sign(clock.offsetTarget - before);
+    const step =
+      sign * (delta - travelTime) * settingRate + clock.offsetRemainder;
+    clock.offset = approach(
+      before,
+      clock.offsetTarget,
+      Math.max(0, sign * step)
+    );
+    clock.offsetRemainder =
+      clock.offset === clock.offsetTarget ? 0 : step - (clock.offset - before);
+  }
 }
 // The command starts the stroke. Only shaft travel between tooth
 // entry and separation counts. Split at the same instant even when a
@@ -3716,6 +3741,24 @@ function approach(from: number, to: number, step: number) {
   return from + Math.max(-step, Math.min(to - from, step));
 }
 const stemPitch = tau / keyless.slidingLeaves;
+const settingRate = 24;
+// Convert timestamp roundoff over a full reserve to sliding tooth pitches.
+const seatPrecision =
+  (Number.EPSILON *
+    calibre.reserveHours *
+    3600 *
+    settingRate *
+    motionWorks[0].leaves) /
+  60;
+function stemSeat(index: number, previous: number) {
+  // At a tie, prefer the candidate nearer the previous seat of the
+  // incoming wheel. Rounding both signed half pitches up would turn
+  // the square one whole pitch on each otherwise stationary round trip.
+  const lower = Math.floor(index);
+  if (Math.abs(index - lower - 0.5) <= seatPrecision)
+    return previous <= lower ? lower : lower + 1;
+  return Math.round(index);
+}
 // Allow take-up at the stem stud, lever flank and yoke toe, referred
 // to the slide. Use the apothems of the 20-sided pins for the greatest
 // local clearance. These lever ratios estimate axial lost motion. The
@@ -3770,6 +3813,7 @@ export function selectCrown(clock: Clock, setting: boolean, now: number) {
   // Reversing a partly completed setting turn must leave the hands
   // exactly where the friction joint reached, without a final jump.
   clock.offsetTarget = clock.offset;
+  clock.offsetRemainder = 0;
   // While the slider clears both meshes, repeated reversals can leave
   // the original setting gap many teeth away. Start the return at the
   // current stem angle and aim at the nearest incoming gap. Retain
@@ -3787,8 +3831,16 @@ export function selectCrown(clock: Clock, setting: boolean, now: number) {
     const gear = settingTurn(angles(clock).cannon);
     const angle = stemPhase(clock, weight, pinion, gear);
     clock.neutralTurn = { weight, angle };
-    if (setting) clock.settingSeat = Math.round((angle - gear) / stemPitch);
-    else clock.windingSeat = Math.round((angle - pinion) / stemPitch);
+    if (setting)
+      clock.settingSeat = stemSeat(
+        (angle - gear) / stemPitch,
+        clock.settingSeat
+      );
+    else
+      clock.windingSeat = stemSeat(
+        (angle - pinion) / stemPitch,
+        clock.windingSeat
+      );
   } else clock.neutralTurn = null;
   if (setting) clock.settingOrigin = clock.offset;
   clock.draining = false;

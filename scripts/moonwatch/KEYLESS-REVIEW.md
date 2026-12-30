@@ -585,3 +585,18 @@ This excludes one passive load path during free reversal. It does not cover load
 ```sh
 python scripts/moonwatch/evidence/stop_case.py
 ```
+
+### Does the stem come back to the same tooth?
+
+With the train paused, pull at 0 ms, request +15 minutes at 320 ms and start inserting at 632.5 ms. The hands have moved 7.5 minutes and the stem has rotated 45°. The two closest winding seats are 30° and 60°. Rounding ties toward the positive direction on both strokes gave 60°, then 75° on the next pull. Repeating the operation could walk the square forward by an entire tooth per cycle without any further setting, winding or train motion.
+
+At equal distances choose the candidate nearer the last seat on the incoming wheel. This convention makes a stationary round trip reversible. It makes no prediction of how friction breaks an exact tie in the watch. Bound the tie by the resolution of a timestamp over a full power reserve converted to tooth pitches. Carry the rounding remainder during hand setting. Discard it at a command that interrupts the turn. Use the exact detent when accumulated frame error leaves less than 10⁻¹² of a completed stroke.
+
+[Interrupt the running clock](evidence/stem_seats.mjs) at 2.5, 7.5 and 12.5 minutes in both senses. Include perturbations of ±10⁻⁸ tooth pitch, two time origins, eight frame schedules and six successive strokes. Before this change 227 of the 1,728 endpoints disagreed with that rule and 490 samples failed to retrace the stem angle. Both counts are now zero. A separate 36-stroke check previously reported nine unfinished strokes at exactly 320 ms. All now report the commanded detent and remain in transit one nanosecond before it.
+
+[Replay the actual meshes](evidence/selector_phase.py) every millisecond in both directions for the six halfway cases. The short reversals retain their clearance tests. The full strokes must reach the swept rim allowance in setting and open the gap on insertion. Both riders must exchange shoulders without being pinched. These checks establish a feasible angular path under the assumed selection rule. They cannot determine what supplies a sustained axial pull after the crown is released.
+
+```sh
+node scripts/moonwatch/evidence/stem_seats.mjs
+python scripts/moonwatch/evidence/selector_phase.py
+```

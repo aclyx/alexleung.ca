@@ -2802,6 +2802,59 @@ it("takes up each clearance before moving its follower in either direction", () 
   }
 });
 
+it("retraces the same crown angle after reversing at half a tooth", () => {
+  const pitch = tau / keyless.slidingLeaves;
+  for (const sign of [-1, 1]) {
+    for (const part of [2.5, 7.5, 12.5]) {
+      for (const bias of [-1e-6, 0, 1e-6]) {
+        for (const frames of [0, 120]) {
+          const c = initialClock();
+          c.paused = true;
+          selectCrown(c, true, 0);
+          turnCrown(c, sign * 15, 320);
+          const end = 320 + ((part + bias) * 1000) / 24;
+          if (frames)
+            for (let t = 320; t < end; t += 1000 / frames) advance(c, t);
+          const target = sign * (Math.floor(part / 5) + Number(bias > 0));
+          const setting = sign * ((part + bias) / 5);
+          for (let i = 0; i < 6; i++) {
+            const pull = i % 2 === 1;
+            const start = end + i * 320;
+            selectCrown(c, pull, start);
+            advance(c, start + 320);
+            const { axial } = pose(c);
+            expect(axial.stem / pitch).toBeCloseTo(pull ? setting : target, 10);
+            expect(axial.crown).toBe(axial.slidingPinion);
+            expect(crownStage(c).held).toBe(pull);
+            expect(c.releases).toBe(0);
+            expect(c.turns).toBe(0);
+          }
+        }
+      }
+    }
+  }
+});
+
+it("reaches each crown detent at the end of the same 320 ms stroke", () => {
+  for (const fps of [24, 60, 120, 144]) {
+    const c = initialClock();
+    for (const setting of [true, false]) {
+      const start = c.last;
+      selectCrown(c, setting, start);
+      for (let i = 1; (1000 * i) / fps < 320; i++)
+        advance(c, start + (1000 * i) / fps);
+      const early = { ...c };
+      advance(early, start + 320 - 1e-6);
+      expect(crownStage(early).shifting).toBe(true);
+      expect(crownStage(early).held).toBe(false);
+      advance(c, start + 320);
+      expect(c.lift).toBe(Number(setting));
+      expect(crownStage(c).held).toBe(setting);
+      expect(crownStage(c).shifting).toBe(false);
+    }
+  }
+});
+
 it("keeps the square keyed through the pull and return", () => {
   const c = initialClock();
   const k = keyless;
