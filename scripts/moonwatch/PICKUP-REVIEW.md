@@ -11,6 +11,22 @@ Group 035 remains an inferred joint. In the viewer the runner staff carries the 
 
 These are tests of the frictionless reconstruction. They do not rule out elastic loading, friction, a different profile or a different registration on a real movement. No spring, stop or fastening has been added.
 
+### Does backlash at the neighboring gears account for the gap?
+
+The [loaded train trial](evidence/pickup_chain.py) uses nine start beats and the seven loaded positions of the pickup. Hold the fourth wheel and minute indication fixed. Rotate the coupling against the drive flank, follow it to the same rim space, then seat the rim under a resisting load. At the opposite end, seat the transfer on the driving side of the indicated counter. Use triangle intersections to bracket each contact, with a final positive gap below 0.0000001 model mm. These local stops are measured in the rigid model.
+
+The coupling moves +0.03469° to +0.03542°, the rim −0.04450° to −0.04323° and the transfer −0.17642° to −0.14272°. Now seat both sets of runner flats. At the displayed tooth selection, all 63 miss by **0.043645–0.127691 model mm**, more than the entire outward allowance. Forcing the web to preserve the displayed finger angle instead intersects the seated coupling at every position.
+
+The required correction lies between zero and two 160-tooth spaces. Also test those neighboring selections as independent reassemblies. Count any positive separation through 0.0006 model mm as near, even without evidence of the correct contact normal.
+
+| Fine spaces advanced | Intersections | Near | Larger gap | Starts near on all seven beats |
+| -------------------: | ------------: | ---: | ---------: | -----------------------------: |
+|                    0 |             0 |    0 |         63 |                          0 / 9 |
+|                    1 |            20 |    1 |         42 |                          0 / 9 |
+|                    2 |            49 |    2 |         12 |                          0 / 9 |
+
+This excludes these discrete alternatives with the centered, rigid pickup, given the existing angles and profile. Crossing a tooth space in mesh would itself require disengagement. Backlash in other parts of the movement, a different joint or a yielding tip would require independent evidence.
+
 ### Could the flats hold by friction?
 
 First grant the missing angular registration at each beat independently. Center the sliding finger, turn the staff forward to seat both corners in its collar, and bring the nose to within 0.0000001 model mm of the transfer. Apply a unit reaction along the measured nose normal. This is a static planar trial with a frictionless nose and two potentially sticking collar contacts. It excludes other restraints, axial forces and inertia.
@@ -90,6 +106,7 @@ Run from the repository root with the [assembly dependencies](README.md), SciPy 
 ```sh
 python scripts/moonwatch/evidence/minute_jumper.py
 python scripts/moonwatch/evidence/pickup_drive.py
+python scripts/moonwatch/evidence/pickup_chain.py
 python scripts/moonwatch/evidence/pickup_seat.py
 python scripts/moonwatch/evidence/pickup_dwell.py
 python scripts/moonwatch/evidence/pickup_limits.py
