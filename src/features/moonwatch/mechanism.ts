@@ -3897,7 +3897,12 @@ export function transmitting(clock: Clock) {
 function toothOffset(clock: Clock) {
   const phase =
     ((shaftTravel(clock) - clock.recorded) * chronoTeeth.runner) / beatsPerLap;
-  return ((phase - Math.round(phase)) * tau) / chronoTeeth.runner;
+  // Splitting the carrier stroke across frames can round an exact
+  // half-pitch to either side. Within the same 1e-8 beat precision as
+  // steps(), keep Math.round's forward tie without exceeding half a pitch.
+  const gap = phase - Math.round(phase);
+  const epsilon = (1e-8 * chronoTeeth.runner) / beatsPerLap;
+  return ((gap >= 0.5 - epsilon ? -0.5 : gap) * tau) / chronoTeeth.runner;
 }
 // As the carrier approaches, both the coupling and the contact
 // normal turn. Transport the fine rim's registration to that normal

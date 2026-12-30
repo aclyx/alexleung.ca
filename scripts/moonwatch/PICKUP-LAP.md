@@ -46,6 +46,10 @@ Run from the repository root in the assembly environment with SciPy.
 python scripts/moonwatch/evidence/pickup_lap.py
 ```
 
+### Half a pitch at entry
+
+The displayed space used to depend on frame cadence at an exact half-pitch. Starting at 219.13270354489845 ms, a single 200 ms advance and a 75 Hz sequence could produce rim offsets of opposite sign, one full tooth (2.25°) apart, with the same recorded time. The display now applies the forward rounding tie within its existing beat precision. The regression also checks starts one microsecond earlier and later, which must still select opposite spaces. This is a deterministic convention for playback. The entering tooth still needs a physical capture test.
+
 ### Can the entering teeth select the next space?
 
 [Try a start three beats after zero](evidence/pickup_capture.py). Let the web rest at zero until contact could move it. Keep the carrier on its pivot, allow angular play in the existing fourth-wheel mesh and allow the web any continuous rotation after contact. Assume rigid teeth and fixed journals. The display itself starts adjusting the web before contact.

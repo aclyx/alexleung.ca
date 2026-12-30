@@ -898,6 +898,36 @@ it("carries one drive turn to the runner through the same 60 coupling teeth", ()
   expect((pose(c).rotation.sweep - start.sweep) / tau).toBeCloseTo(3, 8);
 });
 
+it("chooses the same runner tooth at a half-pitch across frame cadences", () => {
+  // Invert the smooth part of the impulse. At entry the fourth wheel
+  // has advanced 1 + 1/8 degrees, exactly half a fine runner pitch.
+  const part = 0.5 - Math.sin(Math.asin(1 - 2 / 8) / 3);
+  const entry = ((2 - impulseWindow * (1 - part)) * 1000) / 6;
+  const press = entry - 1000 * clutchDuration * toothEntry;
+  const half = Math.PI / chronoTeeth.runner;
+  for (const extra of [-0.001, 0, 0.001]) {
+    const run = (fps: number) => {
+      const c = initialClock();
+      const t = press + extra;
+      push(c, "toggle", t);
+      const step = 1000 / fps;
+      for (let n = 1; n * step < 200; n++) advance(c, t + n * step);
+      advance(c, t + 200);
+      return c;
+    };
+    const single = run(1);
+    for (const fps of [60, 75, 144]) {
+      const fine = run(fps);
+      expect(Math.abs(fine.rimOffset)).toBeLessThanOrEqual(half);
+      expect(fine.rimOffset).toBeCloseTo(single.rimOffset, 12);
+      expect(fine.recorded).toBeCloseTo(single.recorded, 12);
+    }
+    if (!extra) expect(single.rimOffset).toBeCloseTo(-half, 12);
+    // A microsecond on either side still selects opposite spaces.
+    expect(Math.sign(single.rimOffset)).toBe(extra < 0 ? 1 : -1);
+  }
+});
+
 it("keeps the runner on the fourth wheel's beat after off-beat starts and resumes", () => {
   const c = initialClock();
   push(c, "toggle", 120);
