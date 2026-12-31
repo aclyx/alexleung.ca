@@ -46,7 +46,7 @@ describe("mandelbrot escape-time logic", () => {
 
   it("produces a normalized smooth-color value for escaped points", () => {
     const point = iterateMandelbrot(new Decimal("0.5"), new Decimal("0.5"), 64);
-    const smoothValue = normalizedEscapeValue(point, 64);
+    const smoothValue = normalizedEscapeValue(point);
 
     expect(smoothValue).toBeGreaterThan(0);
     expect(smoothValue).toBeLessThan(1);

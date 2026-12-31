@@ -51,26 +51,19 @@ function paletteColorAt(paletteId: PaletteId, value: number): Rgb {
   ];
 }
 
-export function normalizedEscapeValue(
-  result: EscapeResult,
-  maxIterations: number
-): number {
+export function normalizedEscapeValue(result: EscapeResult): number {
   if (!result.escaped) {
     return 0;
   }
 
-  // Cycle smoothly so deep zooms retain contrast; keep exterior colors above black.
+  // Smoothing can put a final-iteration escape above the iteration budget.
   // Keep this transfer function in sync with the compute shader in gpu.ts.
-  const iteration = Math.min(
-    Math.max(result.smoothIteration, 0),
-    maxIterations
-  );
+  const iteration = Math.max(result.smoothIteration, 0);
   return 0.2 + 0.8 * (0.5 - 0.5 * Math.cos(Math.sqrt(iteration)));
 }
 
 export function colorEscapeResult(
   result: EscapeResult,
-  maxIterations: number,
   paletteId: PaletteId
 ): [number, number, number, number] {
   if (!result.escaped) {
@@ -79,7 +72,7 @@ export function colorEscapeResult(
 
   const [red, green, blue] = paletteColorAt(
     paletteId,
-    normalizedEscapeValue(result, maxIterations)
+    normalizedEscapeValue(result)
   );
 
   return [red, green, blue, 255];

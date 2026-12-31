@@ -511,7 +511,6 @@ export async function renderMandelbrotOnCpu({
         }
         const [red, green, blue, alpha] = colorEscapeResult(
           result,
-          settings.maxIterations,
           settings.paletteId
         );
         const pixelIndex = (rowOffset * safeWidth + x) * 4;

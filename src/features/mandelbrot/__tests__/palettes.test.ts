@@ -20,8 +20,8 @@ describe("Mandelbrot palette contrast", () => {
       const maxIterations = 2000;
       const exterior = iterateMandelbrotNumber(0.5, 0.5, maxIterations);
       const interior = iterateMandelbrotNumber(0, 0, maxIterations);
-      const exteriorColor = colorEscapeResult(exterior, maxIterations, id);
-      const interiorColor = colorEscapeResult(interior, maxIterations, id);
+      const exteriorColor = colorEscapeResult(exterior, id);
+      const interiorColor = colorEscapeResult(interior, id);
 
       expect(interiorColor).toEqual([4, 8, 22, 255]);
       expect(
@@ -38,27 +38,32 @@ describe("Mandelbrot palette contrast", () => {
         smoothIteration,
       })
     );
-    const positions = values.map((result) =>
-      normalizedEscapeValue(result, 4000)
-    );
+    const positions = values.map(normalizedEscapeValue);
 
     expect(Math.max(...positions) - Math.min(...positions)).toBeGreaterThan(
       0.5
     );
     for (const { id } of PALETTE_OPTIONS) {
       const colors = values.map((result) =>
-        colorEscapeResult(result, 4000, id).join(",")
+        colorEscapeResult(result, id).join(",")
       );
       expect(new Set(colors).size).toBe(values.length);
     }
   });
 
-  it("keeps an escaped point's color stable when the iteration budget increases", () => {
-    const result = iterateMandelbrotNumber(0.5, 0.5, 100);
-    for (const { id } of PALETTE_OPTIONS) {
-      expect(colorEscapeResult(result, 4000, id)).toEqual(
-        colorEscapeResult(result, 100, id)
+  it.each(PALETTE_OPTIONS)(
+    "keeps the $label color stable when a point escapes on the last iteration",
+    ({ id }) => {
+      const atLimit = iterateMandelbrotNumber(0.33, 0.49, 25);
+      const withRoom = iterateMandelbrotNumber(0.33, 0.49, 50);
+      const color = colorEscapeResult(atLimit, id);
+
+      expect(atLimit).toMatchObject({ escaped: true, iterations: 25 });
+      expect(atLimit.smoothIteration).toBeGreaterThan(25);
+      expect(color).toEqual(colorEscapeResult(withRoom, id));
+      expect(color).not.toEqual(
+        colorEscapeResult({ ...atLimit, smoothIteration: 25 }, id)
       );
     }
-  });
+  );
 });
