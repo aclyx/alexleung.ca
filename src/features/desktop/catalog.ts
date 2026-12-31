@@ -1,5 +1,5 @@
 import { BROWSER_TOOLS } from "@/constants/browserTools";
-import { extraPhotos, postAlbums } from "@/constants/photos";
+import { extraPhotos, getAlbumPhotos } from "@/constants/photos";
 import { getAllPosts } from "@/lib/blogApi";
 import { getReaderCover } from "@/lib/coverVariants";
 import {
@@ -10,6 +10,7 @@ import {
 import { getAllTags, getTagPath } from "@/lib/tags";
 
 export function buildCatalog() {
+  const profiles = getInlineContentVariantProfile();
   const posts = getAllPosts().map(
     ({
       slug,
@@ -35,35 +36,27 @@ export function buildCatalog() {
       minutes:
         readingTimeMinutes ??
         Math.max(1, Math.ceil(content.split(/\s+/).length / 220)),
-      photos: postAlbums[slug]
-        ? Array.from(
-            content.matchAll(
-              /^!\[([^\]]*)\]\((\/assets\/blog\/[^)]+\.webp)\)/gm
-            ),
-            ([, alt, src], index) => {
-              const profiles = getInlineContentVariantProfile();
-              const image = getLargestImageVariant(src, profiles);
-              return {
-                alt,
-                album: postAlbums[slug],
-                title: postAlbums[slug] + " " + (index + 1),
-                key:
-                  src.split("/").pop()?.replace(".webp", "") ?? String(index),
-                src: image?.path ?? src,
-                width: image?.width,
-                height: image?.height,
-                thumb: getImageVariant(src, profiles[0])?.path ?? src,
-              };
-            }
-          )
-        : [],
+      photos: getAlbumPhotos(slug, content).map((photo) => {
+        const image = getLargestImageVariant(photo.src, profiles);
+        return {
+          ...photo,
+          src: image?.path ?? photo.src,
+          width: image?.width,
+          height: image?.height,
+          thumb:
+            getImageVariant(photo.src, "thumb")?.path ??
+            getImageVariant(photo.src, profiles[0])?.path ??
+            photo.src,
+        };
+      }),
     })
   );
   return {
     posts,
     extraPhotos: extraPhotos.map((photo) => ({
       ...photo,
-      thumb: photo.thumb ?? photo.src,
+      thumb:
+        photo.thumb ?? getImageVariant(photo.src, "thumb")?.path ?? photo.src,
     })),
     tags: getAllTags().map(({ name }) => ({ name, path: getTagPath(name) })),
     tools: BROWSER_TOOLS.map(({ id, title, href, icon, description }) => ({
