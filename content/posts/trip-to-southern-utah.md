@@ -2,7 +2,7 @@
 title: "Trip to Southern Utah"
 date: "2026-07-04"
 updated: "2026-08-29"
-excerpt: "We flew to Las Vegas, drove into southern Utah, and hiked around Zion, Escalante, and Bryce Canyon."
+excerpt: "Bryce was easily my favorite part of the trip. Once we were down in the canyon, I felt small next to the columns."
 tags:
   - "Lifestyle"
 ---
@@ -20,8 +20,6 @@ Watchman Trail was a good first hike because Zion immediately feels tall. The ph
 Pink Ledges Trail was smaller, with formations closer to the trail and pine trees breaking up the orange rock.
 
 ![Orange hoodoos and pine trees along Pink Ledges Trail in Red Canyon](/assets/blog/trip-to-southern-utah/red-canyon-pink-ridge.webp)
-
-We stopped at Mossy Cave on the way to Escalante.
 
 ![Mossy Cave with a trail sign and overhanging orange rock](/assets/blog/trip-to-southern-utah/mossy-cave.webp)
 

@@ -73,9 +73,10 @@ describe("TagArchivePage", () => {
       "/blog/agent-notes/"
     );
     expect(screen.queryByText("Deep Learning Review")).not.toBeInTheDocument();
-    for (const back of screen.getAllByRole("link", { name: "All writing" })) {
-      expect(back).toHaveAttribute("href", "/blog/");
-    }
+    expect(screen.getByRole("link", { name: "All writing" })).toHaveAttribute(
+      "href",
+      "/blog/"
+    );
     expect(
       screen.getByRole("heading", { level: 2, name: "2026" })
     ).toBeInTheDocument();
