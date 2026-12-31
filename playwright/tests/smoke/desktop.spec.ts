@@ -1198,6 +1198,58 @@ test("a photo and its post have independent bookmarks that survive reload and Tr
   await expect(files.locator(".kind")).toHaveText(["photo", "post"]);
 });
 
+test("Applications finds games by kind and description without the post index", async ({
+  page,
+}) => {
+  let requestedIndex = false;
+  page.on("request", (request) => {
+    if (request.url().endsWith("/desktop-search.json")) requestedIndex = true;
+  });
+  await page.goto("/#tools");
+  const search = page.getByRole("searchbox", { name: "Search Applications" });
+  const files = page.locator(".front .filelink");
+  await search.fill("game");
+  // An exact kind takes priority over the radio's mention of game music.
+  await expect(files.first()).toHaveText("Last Local");
+  await search.fill("games");
+  await expect(files).toHaveText(["Last Local", "Patch Bay"]);
+  await search.fill("game puzzle");
+  await expect(files).toHaveText("Patch Bay");
+
+  await page.getByRole("button", { name: "Preview", exact: true }).click();
+  await expect(page.locator(".front .snippet")).toContainText("Collect chips");
+  await expect(page.locator(".front .foot")).toHaveText("Applications");
+  await page.locator(".front .closebox").click();
+  await page.getByRole("button", { name: "Info", exact: true }).click();
+  await expect(
+    page.locator(".infoinside").getByRole("link", { name: "Applications" })
+  ).toHaveAttribute("href", "/#tools");
+  expect(requestedIndex).toBe(false);
+});
+
+test("Writing searches link labels, code, and image descriptions without hidden URLs", async ({
+  page,
+}) => {
+  await page.goto("/blog/");
+  const search = page.getByRole("searchbox", { name: "Search Writing" });
+  const result = (slug: string) =>
+    page.locator('.front .filelink[href="/blog/' + slug + '/"]');
+  for (const [term, slug] of [
+    ["instrumental convergence", "humanitys-cosmic-endowment"],
+    ["cover-hero.webp", "making-responsive-images-just-work"],
+    ["hoodoo wall", "trip-to-southern-utah"],
+  ]) {
+    await search.fill(term);
+    await expect(result(slug)).toBeVisible();
+  }
+  // This note links to textbook chapters under /contents/.
+  await search.fill("Chapter 5");
+  const note = result("deep-learning-part-1-review");
+  await expect(note).toBeVisible();
+  await search.fill("tents");
+  await expect(note).toHaveCount(0);
+});
+
 test("File bookmarks the filtered selection and skips local accessories", async ({
   page,
 }) => {

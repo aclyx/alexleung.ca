@@ -19,10 +19,14 @@ hover, or open. These actions share a request, and the tab keeps up to eight
 recent articles. Cover metadata in the catalog lets the image load alongside
 the text.
 
-The search index at `/desktop-search.json` loads on the first query. Applications opens
-the site's own tools and games in separate same-origin frames. A direct game
-link opens the standalone game. The desktop validates the source and origin
-of frame messages before handling them.
+Finder searches names, descriptions, item kinds, and post metadata locally.
+The first search that includes posts loads `/desktop-search.json` for the
+article text, including code, link labels, and image descriptions. Hidden
+link destinations stay out of the index.
+
+Applications opens the site's own tools and games in separate same-origin
+frames. A direct game link opens the standalone game. The desktop validates
+the source and origin of frame messages before handling them.
 
 Opening a link adds a browser history entry. Focusing an existing document
 or revealing it after closing another reuses the previous entry if its URL
