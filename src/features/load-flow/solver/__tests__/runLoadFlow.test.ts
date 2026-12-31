@@ -24,10 +24,15 @@ describe("runLoadFlow", () => {
     )!;
     const result = runLoadFlow(scenario.loadFlowCase, { maxIterations: 0 });
     expect(result.diagnostics).toMatchObject({
+      converged: false,
       algorithm: "NEWTON_RAPHSON",
       initialization: "FLAT_START",
       iterationsCompleted: 0,
     });
+    expect(Number.isFinite(result.diagnostics.maxMismatchPu)).toBe(true);
+    expect(result.diagnostics.iterationMaxMismatchPu).toEqual([
+      result.diagnostics.maxMismatchPu,
+    ]);
     expect(result.buses?.map((bus) => bus.voltageMagnitudePu)).toEqual([
       1.04, 1.025, 1,
     ]);
@@ -93,7 +98,20 @@ describe("runLoadFlow", () => {
     expect(result.diagnostics.iterationMaxMismatchPu.length).toBeGreaterThan(0);
   });
 
-  it("returns consistent bus injections when max iterations are hit", () => {
+  it("recognizes convergence on the last allowed Newton update", () => {
+    const { loadFlowCase } = LOAD_FLOW_REFERENCE_SCENARIOS.find(
+      (item) => item.id === "two-bus-radial"
+    )!;
+    const solved = runLoadFlow(loadFlowCase);
+    expect(solved.diagnostics.converged).toBe(true);
+
+    const capped = runLoadFlow(loadFlowCase, {
+      maxIterations: solved.diagnostics.iterationsCompleted,
+    });
+    expect(capped).toEqual(solved);
+  });
+
+  it("reports the final bus injections and mismatch when one update is insufficient", () => {
     const scenario = LOAD_FLOW_REFERENCE_SCENARIOS.find(
       (item) => item.id === "two-bus-radial"
     );
@@ -106,12 +124,26 @@ describe("runLoadFlow", () => {
     });
 
     expect(result.diagnostics.converged).toBe(false);
+    expect(result.diagnostics.iterationsCompleted).toBe(1);
     expect(result.buses).toBeDefined();
 
     for (const bus of result.buses ?? []) {
       expect(Number.isFinite(bus.pInjectionPu)).toBe(true);
       expect(Number.isFinite(bus.qInjectionPu)).toBe(true);
     }
+
+    const { loads, baseMVA } = scenario!.loadFlowCase;
+    const bus = result.buses!.find((item) => item.busId === loads[0].busId)!;
+    const mismatch = Math.max(
+      Math.abs(-loads[0].p / baseMVA - bus.pInjectionPu),
+      Math.abs(-loads[0].q / baseMVA - bus.qInjectionPu)
+    );
+    expect(result.diagnostics.maxMismatchPu).toBeCloseTo(mismatch, 12);
+    expect(result.diagnostics.iterationMaxMismatchPu).toHaveLength(2);
+    expect(result.diagnostics.iterationMaxMismatchPu[1]).toBeCloseTo(
+      mismatch,
+      12
+    );
   });
 
   it("reports island diagnostics for disconnected networks", () => {

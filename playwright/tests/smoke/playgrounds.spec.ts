@@ -109,7 +109,15 @@ test("seam comparison uses equal output dimensions and preserves painted protect
   await expect(page.getByTestId("protected-pixels")).toContainText(
     "protection on"
   );
+  const erase = page.getByRole("checkbox", { name: "Erase protection" });
+  await erase.check();
   await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(erase).not.toBeChecked();
+  await expect(page.getByText("Nothing painted yet.")).toBeVisible();
+  await source.press("Enter");
+  await expect(page.getByTestId("protected-pixels")).toContainText(
+    "protection on"
+  );
   await expect(page.getByRole("status")).toContainText("Ready.");
   await expect(page.getByRole("slider", { name: "Output width" })).toHaveValue(
     "100"
@@ -123,10 +131,13 @@ test("seam comparison uses equal output dimensions and preserves painted protect
   await expect(
     page.getByRole("img", { name: /Gradient energy/ })
   ).toBeVisible();
+  await erase.check();
   await page
     .getByRole("combobox", { name: "Image", exact: true })
     .selectOption("pattern");
   await expect(page.getByTestId("carved-size")).toHaveText("173 × 160");
+  await page.getByRole("button", { name: "Paint protection" }).click();
+  await expect(erase).not.toBeChecked();
 });
 test("painted protection changes seams and can be bypassed without losing the mask", async ({
   page,
@@ -171,10 +182,15 @@ test("painted protection changes seams and can be bypassed without losing the ma
   await expect
     .poll(async () => (await pixels()) === protectedResult)
     .toBe(true);
+  const erase = page.getByRole("checkbox", { name: "Erase protection" });
+  await erase.check();
   await page.getByRole("button", { name: "Clear protection" }).click();
   await expect(toggle).toHaveCount(0);
   await expect(page.getByText("Nothing painted yet.")).toBeVisible();
   await expect.poll(async () => (await pixels()) === unprotected).toBe(true);
+  await expect(erase).not.toBeChecked();
+  await source.press("Enter");
+  await expect(toggle).toBeChecked();
 });
 
 test("shelved prototypes are not served or linked", async ({
