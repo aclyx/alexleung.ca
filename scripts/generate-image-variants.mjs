@@ -1,19 +1,16 @@
 #!/usr/bin/env node
 import { execFileSync } from "child_process";
 import fs from "fs";
+import { tmpdir } from "node:os";
+import { pathToFileURL } from "node:url";
 import path from "path";
 
 import matter from "gray-matter";
 import prettier from "prettier";
 import sharp from "sharp";
 
-import {
-  extraPhotos,
-  getAlbumPhotos,
-  postAlbums,
-} from "../src/constants/photos.ts";
-
 const repoRoot = process.cwd();
+const photoConfigPath = "src/constants/photos.ts";
 const postsDir = path.join(repoRoot, "content", "posts");
 const publicDir = path.join(repoRoot, "public");
 const blogAssetsDir = path.join(publicDir, "assets", "blog");
@@ -581,7 +578,20 @@ function resolveInlineImages({ stagedFiles, stagedPublicFiles }) {
   return inlineImages;
 }
 
-function getThumbnailSources() {
+async function loadPhotoConfig() {
+  if (!stagedOnly) return import("../src/constants/photos.ts");
+
+  const source = readFileFromGitIndex(photoConfigPath);
+  if (!source) throw new Error(`Missing staged file: ${photoConfigPath}`);
+
+  // Let Node load the self-contained TypeScript module from the index.
+  using dir = fs.mkdtempDisposableSync(path.join(tmpdir(), "photos-"));
+  const file = path.join(dir.path, "photos.mts");
+  fs.writeFileSync(file, source);
+  return await import(pathToFileURL(file));
+}
+
+function getThumbnailSources({ extraPhotos, getAlbumPhotos, postAlbums }) {
   const photos = new Set(
     extraPhotos.filter((photo) => !photo.thumb).map((photo) => photo.src)
   );
@@ -817,12 +827,12 @@ async function run() {
     );
   }
 
-  const photos = getThumbnailSources();
+  const photos = getThumbnailSources(await loadPhotoConfig());
   const generated = [];
   for (const src of photos) {
     if (
       stagedOnly &&
-      !stagedFiles.has("src/constants/photos.ts") &&
+      !stagedFiles.has(photoConfigPath) &&
       !stagedPublicFiles.has(src) &&
       !inlineImages.has(src)
     )
