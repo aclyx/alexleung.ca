@@ -15,10 +15,7 @@ export const metadata = buildPageMetadata({
 });
 export default function Page() {
   return (
-    <PageShell
-      title="Ray-tracing Room"
-      description="Move the light. Inspect the paths behind reflections, shadows, and color."
-    >
+    <PageShell title="Ray-tracing Room">
       <ResponsiveContainer>
         <RayWorkbench />
         <PlaygroundLinks current="ray-tracing" />

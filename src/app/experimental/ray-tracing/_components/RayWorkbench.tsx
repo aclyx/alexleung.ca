@@ -189,7 +189,7 @@ export function RayWorkbench() {
           Refine to 128 samples
         </button>
       </div>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_250px]">
+      <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_250px]">
         <div>
           <div
             ref={frame}
@@ -321,30 +321,167 @@ export function RayWorkbench() {
               </span>
             )}
           </div>
-          <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm text-muted">
-            <span role="status">
-              {message ||
-                (complete
-                  ? "Render complete"
-                  : paused
-                    ? "Paused"
-                    : "Rendering") +
-                  " · " +
-                  samples +
-                  " / " +
-                  limit +
-                  " samples per pixel"}
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3">
+            <label
+              className={controlLabelClassNames({
+                layout: "inline",
+                className: "cursor-pointer text-sm",
+              })}
+            >
+              <input
+                type="checkbox"
+                checked={inspect}
+                onChange={(e) => setInspect(e.target.checked)}
+              />{" "}
+              Inspect a pixel
+            </label>
+            <span className="text-sm text-muted">
+              {inspect
+                ? "Pick a pixel or use arrow keys."
+                : "Drag the light to move it."}
             </span>
-            <span>320 × 240 · sampled light transport</span>
           </div>
-          <p className="mt-3 text-body-sm text-muted">
-            {inspect
-              ? "Select a pixel to inspect one of its sampled paths."
-              : "Drag the light handle. Watch the shadows and reflections move."}{" "}
-            Grain decreases as samples accumulate.
+          <p className="text-sm text-muted" role="status">
+            {message ||
+              (complete ? "Render complete" : paused ? "Paused" : "Rendering") +
+                " · " +
+                samples +
+                " / " +
+                limit +
+                " samples per pixel"}
           </p>
         </div>
-        <div className="space-y-4">
+        {inspect && (
+          <div className="grid items-start gap-5 border-t border-line pt-4 md:col-span-2 md:grid-cols-2">
+            <div>
+              <h2 className="mb-2 text-heading-sm">
+                One sampled path · plan view
+              </h2>
+              <svg
+                viewBox="0 0 360 340"
+                role="img"
+                aria-label="Selected sample path viewed from above; heights are flattened"
+                className="w-full rounded border border-line bg-surface"
+              >
+                <defs>
+                  <marker
+                    id="ray-arrow"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="4"
+                    markerHeight="4"
+                    orient="auto-start-reverse"
+                  >
+                    <path d="M0 0L10 5L0 10Z" fill="currentColor" />
+                  </marker>
+                </defs>
+                <rect
+                  x="60"
+                  y="30"
+                  width="240"
+                  height="240"
+                  fill="#f0eee4"
+                  stroke="#858c95"
+                />
+                <path d="M60 30V270" stroke="#b87862" strokeWidth="6" />
+                <path d="M300 30V270" stroke="#719da7" strokeWidth="6" />
+                <circle
+                  cx={180 - 0.82 * 60}
+                  cy={150 - 0.25 * 60}
+                  r={0.68 * 60}
+                  fill="#d4d6d3"
+                  stroke="#737a7a"
+                />
+                {settings.glass && (
+                  <circle
+                    cx={180 + 0.75 * 60}
+                    cy={150 + 0.45 * 60}
+                    r={0.76 * 60}
+                    fill="#bed6db"
+                    fillOpacity=".5"
+                    stroke="#769ba2"
+                  />
+                )}
+                <rect
+                  x={180 + (settings.lightX - settings.lightSize / 2) * 60}
+                  y={150 + (settings.lightZ - settings.lightSize / 2) * 60}
+                  width={settings.lightSize * 60}
+                  height={settings.lightSize * 60}
+                  fill="#ecd691"
+                  stroke="#bca05d"
+                />
+                {path.segments.map((segment, i) => (
+                  <g
+                    key={i}
+                    style={{
+                      color:
+                        segment.kind === "path"
+                          ? "#285296"
+                          : segment.kind === "light"
+                            ? "#aa7720"
+                            : "#858c95",
+                    }}
+                  >
+                    <line
+                      x1={180 + segment.from[0] * 60}
+                      y1={Math.min(320, 150 + segment.from[2] * 60)}
+                      x2={180 + segment.to[0] * 60}
+                      y2={Math.min(320, 150 + segment.to[2] * 60)}
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeDasharray={
+                        segment.kind === "path" ? undefined : "4 3"
+                      }
+                      markerEnd="url(#ray-arrow)"
+                    />
+                    <circle
+                      cx={180 + segment.to[0] * 60}
+                      cy={Math.min(320, 150 + segment.to[2] * 60)}
+                      r="3"
+                      fill="currentColor"
+                    />
+                  </g>
+                ))}
+                <text
+                  x="180"
+                  y="335"
+                  textAnchor="middle"
+                  fontSize="12"
+                  fill="#58616d"
+                >
+                  Camera · height is flattened in this view
+                </text>
+              </svg>
+            </div>
+            <div className="space-y-3 text-body-sm">
+              <p className="font-mono text-sm">
+                Pixel {pixel.x}, {pixel.y} · sample {sample + 1}
+              </p>
+              <button
+                className={button}
+                disabled={sample + 1 >= samples}
+                onClick={() => setSample((value) => value + 1)}
+              >
+                Next sampled path
+              </button>
+              <ol className="space-y-2">
+                {path.events.map((event, i) => (
+                  <li key={i}>
+                    {i + 1}. {event}
+                  </li>
+                ))}
+              </ol>
+              <p className="text-muted">
+                Blue follows the camera path. Dashed gold tests a direct
+                connection to the light; gray means it is blocked. This is one
+                actual sample used by the renderer, not the whole pixel average.
+                Some samples contribute no light.
+              </p>
+            </div>
+          </div>
+        )}
+        <div className="space-y-4 md:col-start-2 md:row-start-1">
           <label className={controlLabelClassNames({ className: "text-sm" })}>
             Surface interactions
             <select
@@ -434,151 +571,8 @@ export function RayWorkbench() {
               onChange={(e) => patch({ lightZ: Number(e.target.value) })}
             />
           </label>
-          <label
-            className={controlLabelClassNames({
-              layout: "inline",
-              className: "border-t border-line pt-3 text-sm",
-            })}
-          >
-            <input
-              type="checkbox"
-              checked={inspect}
-              onChange={(e) => setInspect(e.target.checked)}
-            />{" "}
-            Inspect a pixel
-          </label>
         </div>
       </div>
-      {inspect && (
-        <div className="mt-6 grid items-start gap-5 border-t border-line pt-5 md:grid-cols-2">
-          <div>
-            <h2 className="mb-2 text-heading-sm">
-              One sampled path · plan view
-            </h2>
-            <svg
-              viewBox="0 0 360 340"
-              role="img"
-              aria-label="Selected sample path viewed from above; heights are flattened"
-              className="w-full rounded border border-line bg-surface"
-            >
-              <defs>
-                <marker
-                  id="ray-arrow"
-                  viewBox="0 0 10 10"
-                  refX="9"
-                  refY="5"
-                  markerWidth="4"
-                  markerHeight="4"
-                  orient="auto-start-reverse"
-                >
-                  <path d="M0 0L10 5L0 10Z" fill="currentColor" />
-                </marker>
-              </defs>
-              <rect
-                x="60"
-                y="30"
-                width="240"
-                height="240"
-                fill="#f0eee4"
-                stroke="#858c95"
-              />
-              <path d="M60 30V270" stroke="#b87862" strokeWidth="6" />
-              <path d="M300 30V270" stroke="#719da7" strokeWidth="6" />
-              <circle
-                cx={180 - 0.82 * 60}
-                cy={150 - 0.25 * 60}
-                r={0.68 * 60}
-                fill="#d4d6d3"
-                stroke="#737a7a"
-              />
-              {settings.glass && (
-                <circle
-                  cx={180 + 0.75 * 60}
-                  cy={150 + 0.45 * 60}
-                  r={0.76 * 60}
-                  fill="#bed6db"
-                  fillOpacity=".5"
-                  stroke="#769ba2"
-                />
-              )}
-              <rect
-                x={180 + (settings.lightX - settings.lightSize / 2) * 60}
-                y={150 + (settings.lightZ - settings.lightSize / 2) * 60}
-                width={settings.lightSize * 60}
-                height={settings.lightSize * 60}
-                fill="#ecd691"
-                stroke="#bca05d"
-              />
-              {path.segments.map((segment, i) => (
-                <g
-                  key={i}
-                  style={{
-                    color:
-                      segment.kind === "path"
-                        ? "#285296"
-                        : segment.kind === "light"
-                          ? "#aa7720"
-                          : "#858c95",
-                  }}
-                >
-                  <line
-                    x1={180 + segment.from[0] * 60}
-                    y1={Math.min(320, 150 + segment.from[2] * 60)}
-                    x2={180 + segment.to[0] * 60}
-                    y2={Math.min(320, 150 + segment.to[2] * 60)}
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeDasharray={
-                      segment.kind === "path" ? undefined : "4 3"
-                    }
-                    markerEnd="url(#ray-arrow)"
-                  />
-                  <circle
-                    cx={180 + segment.to[0] * 60}
-                    cy={Math.min(320, 150 + segment.to[2] * 60)}
-                    r="3"
-                    fill="currentColor"
-                  />
-                </g>
-              ))}
-              <text
-                x="180"
-                y="335"
-                textAnchor="middle"
-                fontSize="12"
-                fill="#58616d"
-              >
-                Camera · height is flattened in this view
-              </text>
-            </svg>
-          </div>
-          <div className="space-y-3 text-body-sm">
-            <p className="font-mono text-sm">
-              Pixel {pixel.x}, {pixel.y} · sample {sample + 1}
-            </p>
-            <button
-              className={button}
-              disabled={sample + 1 >= samples}
-              onClick={() => setSample((value) => value + 1)}
-            >
-              Next sampled path
-            </button>
-            <ol className="space-y-2">
-              {path.events.map((event, i) => (
-                <li key={i}>
-                  {i + 1}. {event}
-                </li>
-              ))}
-            </ol>
-            <p className="text-muted">
-              Blue follows the camera path. Dashed gold tests a direct
-              connection to the light; gray means it is blocked. This is one
-              actual sample used by the renderer, not the whole pixel average.
-              Some samples contribute no light.
-            </p>
-          </div>
-        </div>
-      )}
       <details className="group mt-5 border-t border-line">
         <summary className={disclosureSummaryClassNames()}>
           Rendering model
@@ -586,7 +580,8 @@ export function RayWorkbench() {
         </summary>
         <div className="max-w-3xl space-y-3 px-4 py-3 text-body-sm text-muted">
           <p>
-            A pinhole camera samples paths through a 3D room. Matte surfaces use
+            A pinhole camera samples paths through a 3D room at 320 × 240
+            pixels. Grain decreases as samples accumulate. Matte surfaces use
             cosine-weighted diffuse scattering and explicit area-light sampling.
             The mirror is ideal; glass uses Snell refraction, total internal
             reflection, and a Schlick Fresnel approximation at index 1.5.

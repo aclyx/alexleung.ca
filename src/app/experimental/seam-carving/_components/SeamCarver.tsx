@@ -353,55 +353,58 @@ export function SeamCarver() {
   }
   return (
     <section aria-label="Seam carving playground">
-      <div className="mb-5 flex flex-wrap items-end gap-3">
-        <label className={controlLabelClassNames({ className: "text-sm" })}>
-          Image
-          <select
-            className={fieldClassNames({ kind: "select" })}
-            value={example}
-            onChange={(e) => selectExample(e.target.value)}
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <label className="min-w-0 flex-1">
+            <span className="sr-only">Image</span>
+            <select
+              className={fieldClassNames({ kind: "select" })}
+              value={example}
+              onChange={(e) => selectExample(e.target.value)}
+            >
+              {PHOTOS.map((photo) => (
+                <option key={photo.id} value={photo.id}>
+                  {photo.name}
+                </option>
+              ))}
+              {example === "uploaded" && (
+                <option value="uploaded">Your image</option>
+              )}
+            </select>
+          </label>
+          <label
+            className={
+              button +
+              " relative shrink-0 overflow-hidden focus-within:ring-2 focus-within:ring-accent-link focus-within:ring-offset-2"
+            }
           >
-            {PHOTOS.map((photo) => (
-              <option key={photo.id} value={photo.id}>
-                {photo.name}
-              </option>
-            ))}
-            {example === "uploaded" && (
-              <option value="uploaded">Your image</option>
-            )}
-          </select>
-        </label>
-        <label
-          className={controlLabelClassNames({
-            className: "max-w-full text-sm",
-          })}
-        >
-          Open image
-          <input
-            className="min-h-11 w-full max-w-64 rounded border border-control-border p-2"
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              e.target.value = "";
-              if (!file) return;
-              version.current++;
-              worker.current?.terminate();
-              setBusy(false);
-              setPaused(true);
-              if (
-                !["image/png", "image/jpeg", "image/webp"].includes(
-                  file.type
-                ) ||
-                file.size > 8 * 1024 * 1024
-              ) {
-                setMessage("Choose a PNG, JPEG, or WebP under 8 MB.");
-                return;
-              }
-              void openImage(URL.createObjectURL(file), "uploaded", true);
-            }}
-          />
-        </label>
+            Open image…
+            <input
+              className="absolute inset-0 min-h-11 w-full cursor-pointer opacity-0"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (!file) return;
+                version.current++;
+                worker.current?.terminate();
+                setBusy(false);
+                setPaused(true);
+                if (
+                  !["image/png", "image/jpeg", "image/webp"].includes(
+                    file.type
+                  ) ||
+                  file.size > 8 * 1024 * 1024
+                ) {
+                  setMessage("Choose a PNG, JPEG, or WebP under 8 MB.");
+                  return;
+                }
+                void openImage(URL.createObjectURL(file), "uploaded", true);
+              }}
+            />
+          </label>
+        </div>
         <button
           className={button}
           aria-expanded={protecting}
@@ -434,6 +437,21 @@ export function SeamCarver() {
         >
           Reset
         </button>
+        {original && !message && (busy || paused) && (
+          <button
+            className={button}
+            onClick={() => {
+              if (!paused) {
+                worker.current?.terminate();
+                setBusy(false);
+              }
+              setPaused(!paused);
+            }}
+          >
+            {paused ? "Resume" : "Pause"}
+            <span className="sr-only"> resizing</span>
+          </button>
+        )}
       </div>
       {maskCount > 0 && (
         <div className="mb-4 flex flex-wrap items-center gap-x-5 text-body-sm">
@@ -457,43 +475,42 @@ export function SeamCarver() {
           </p>
         </div>
       )}
-      <div className="mb-6 grid gap-3 border-y border-line py-3 sm:grid-cols-[1fr_auto] sm:items-center">
-        <label
-          className={controlLabelClassNames({ className: "text-body-sm" })}
-        >
-          <span className="flex justify-between gap-3">
-            <span>Output width</span>
-            <span className="font-mono text-sm">
-              {percent}% · {target || "—"} px
-            </span>
-          </span>
-          <input
-            aria-label="Output width"
-            className={fieldClassNames({ kind: "range" })}
-            type="range"
-            min="50"
-            max="100"
-            value={percent}
-            disabled={!original}
-            onChange={(e) => {
-              setPercent(Number(e.target.value));
-              setPaused(false);
-            }}
-          />
-        </label>
-        <button
-          className={button}
-          disabled={!original || (!busy && !paused)}
-          onClick={() => {
-            if (!paused) {
-              worker.current?.terminate();
-              setBusy(false);
-            }
-            setPaused(!paused);
+      <div className="mb-2 border-t border-line pt-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-body-sm">
+          <label htmlFor="output-width">Output width · {percent}%</label>
+          <p role="status" className="text-sm text-muted">
+            {message ||
+              (busy ? (
+                "Resizing…"
+              ) : paused ? (
+                "Paused."
+              ) : (
+                <span className="sr-only">Ready.</span>
+              ))}{" "}
+            {result && (
+              <span className="font-mono" data-testid="carved-size">
+                {result.width} × {result.height}
+              </span>
+            )}
+          </p>
+        </div>
+        <input
+          id="output-width"
+          aria-label="Output width"
+          aria-valuetext={
+            target ? percent + "% (" + target + " px)" : undefined
+          }
+          className={fieldClassNames({ kind: "range" })}
+          type="range"
+          min="50"
+          max="100"
+          value={percent}
+          disabled={!original}
+          onChange={(e) => {
+            setPercent(Number(e.target.value));
+            setPaused(false);
           }}
-        >
-          {paused ? "Resume resizing" : "Pause resizing"}
-        </button>
+        />
       </div>
       {protecting && original && (
         <div
@@ -583,15 +600,10 @@ export function SeamCarver() {
           </div>
         </div>
       )}
-      <p className="mb-4 min-h-6 text-body-sm" role="status">
-        {message ||
-          (busy ? "Resizing… " : paused ? "Paused. " : "Ready. ") +
-            (result ? result.width + " × " + result.height + " px" : "")}
-      </p>
       {original && result ? (
         <>
           <div
-            className="mb-4 flex gap-2 md:hidden"
+            className="mb-3 flex gap-2 md:hidden"
             aria-label="Comparison view"
           >
             {[
@@ -616,14 +628,8 @@ export function SeamCarver() {
           </div>
           <div className="grid items-start gap-5 md:grid-cols-3">
             <figure className={comparison === "carve" ? "" : "hidden md:block"}>
-              <figcaption className="mb-2 flex justify-between gap-2 text-heading-sm">
-                <span>Seam carving</span>
-                <span
-                  className="font-mono text-xs leading-7"
-                  data-testid="carved-size"
-                >
-                  {result.width} × {result.height}
-                </span>
+              <figcaption className="sr-only md:not-sr-only md:mb-2 md:text-heading-sm">
+                Seam carving
               </figcaption>
               <div className="overflow-hidden rounded border border-line">
                 <RasterView
@@ -636,7 +642,7 @@ export function SeamCarver() {
               </p>
             </figure>
             <figure className={comparison === "scale" ? "" : "hidden md:block"}>
-              <figcaption className="mb-2 text-heading-sm">
+              <figcaption className="sr-only md:not-sr-only md:mb-2 md:text-heading-sm">
                 Ordinary scaling
               </figcaption>
               <div className="overflow-hidden rounded border border-line">
@@ -651,7 +657,7 @@ export function SeamCarver() {
               </p>
             </figure>
             <figure className={comparison === "crop" ? "" : "hidden md:block"}>
-              <figcaption className="mb-2 text-heading-sm">
+              <figcaption className="sr-only md:not-sr-only md:mb-2 md:text-heading-sm">
                 Center crop
               </figcaption>
               <div className="overflow-hidden rounded border border-line">

@@ -15,10 +15,7 @@ export const metadata = buildPageMetadata({
 });
 export default function Page() {
   return (
-    <PageShell
-      title="Content-aware Resizing"
-      description="Compare three ways to narrow a photograph. Paint over what should stay."
-    >
+    <PageShell title="Content-aware Resizing">
       <ResponsiveContainer>
         <SeamCarver />
         <PlaygroundLinks current="seam-carving" />
