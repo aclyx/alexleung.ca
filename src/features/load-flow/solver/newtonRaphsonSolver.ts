@@ -523,10 +523,10 @@ export const solveWithNewtonRaphson = (
   const specified = computeSpecifiedInjections(loadFlowCase, busIndexById);
   const partitions = getBusPartitions(loadFlowCase.buses);
 
-  let maxMismatchPu = Number.POSITIVE_INFINITY;
   const iterationMaxMismatchPu: number[] = [];
 
-  for (let iteration = 0; iteration < options.maxIterations; iteration += 1) {
+  // Check the initial state and the state after every Newton update.
+  for (let iteration = 0; ; iteration += 1) {
     const { pCalculated, qCalculated } = calculatePowerInjections(yBus, state);
 
     const mismatch = buildMismatchVector(
@@ -535,10 +535,12 @@ export const solveWithNewtonRaphson = (
       pCalculated,
       qCalculated
     );
-    maxMismatchPu = getMaximumAbsolute(mismatch);
+    const maxMismatchPu = getMaximumAbsolute(mismatch);
     iterationMaxMismatchPu.push(maxMismatchPu);
 
-    if (maxMismatchPu <= options.tolerance) {
+    const converged = maxMismatchPu <= options.tolerance;
+    const canUpdate = iteration < options.maxIterations;
+    if (converged || !canUpdate) {
       return {
         buses: buildSolvedBusStates(
           loadFlowCase,
@@ -548,10 +550,12 @@ export const solveWithNewtonRaphson = (
         ),
         branchFlows: buildBranchFlows(loadFlowCase, busIndexById, state),
         diagnostics: {
-          converged: true,
+          converged,
           algorithm: options.algorithm,
           initialization: options.initialization,
-          message: `Converged in ${iteration} iterations.`,
+          message: converged
+            ? `Converged in ${iteration} iterations.`
+            : `Did not converge after ${iteration} iterations.`,
           iterationsCompleted: iteration,
           maxMismatchPu,
           iterationMaxMismatchPu,
@@ -593,25 +597,4 @@ export const solveWithNewtonRaphson = (
       state.voltageMagnitudes[busIndex] += deltaV * options.damping;
     });
   }
-
-  const finalCalculated = calculatePowerInjections(yBus, state);
-
-  return {
-    buses: buildSolvedBusStates(
-      loadFlowCase,
-      state,
-      finalCalculated.pCalculated,
-      finalCalculated.qCalculated
-    ),
-    branchFlows: buildBranchFlows(loadFlowCase, busIndexById, state),
-    diagnostics: {
-      converged: false,
-      algorithm: options.algorithm,
-      initialization: options.initialization,
-      message: `Did not converge after ${options.maxIterations} iterations.`,
-      iterationsCompleted: options.maxIterations,
-      maxMismatchPu,
-      iterationMaxMismatchPu,
-    },
-  };
 };
