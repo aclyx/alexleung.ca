@@ -1,6 +1,7 @@
-import { expect, test, type Locator } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 
 import { saveCode } from "../../../src/features/clockwerx/progress";
+import { expect, desktopTest as test } from "../../fixtures/stableRendering";
 
 test("Signal School teaches the four controls and hands off to Movement", async ({
   page,

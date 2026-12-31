@@ -6,6 +6,7 @@ import fs from "node:fs";
 
 import { chromium, webkit } from "@playwright/test";
 
+import { blockAnalytics } from "../../playwright/fixtures/blockAnalytics.ts";
 import { readSolutions } from "./solutions.mjs";
 
 const [url, dat, tws, scheme, output, from = "1", through = "149"] =
@@ -47,7 +48,9 @@ try {
       : { width: 1280, height: 800 },
     hasTouch: touch,
     isMobile: touch,
+    serviceWorkers: "block",
   });
+  await blockAnalytics(page.context());
   page.on("pageerror", (error) => console.error(error));
   const campaignRequest =
     process.env.NEXT_PUBLIC_PATCH_BAY_CAMPAIGN_URL || "**/CHIPS.DAT";
@@ -335,7 +338,9 @@ try {
       const fresh = await other.newPage({
         viewport: { width: 390, height: 844 },
         hasTouch: true,
+        serviceWorkers: "block",
       });
+      await blockAnalytics(fresh.context());
       await fresh.route(campaignRequest, (route) => route.abort());
       await fresh.goto(url);
       await fresh.getByRole("button", { name: "Levels", exact: true }).tap();

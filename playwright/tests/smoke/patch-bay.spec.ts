@@ -1,4 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+
+import { expect, desktopTest as test } from "../../fixtures/stableRendering";
 
 async function openBench(page: Page) {
   await page.route("**/CHIPS.DAT", (route) => route.abort());

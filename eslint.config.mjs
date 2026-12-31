@@ -60,6 +60,29 @@ export default [
     },
   },
   {
+    files: ["playwright/tests/**/*.ts"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "@playwright/test",
+                "playwright",
+                "playwright/test",
+                "playwright-core",
+              ],
+              allowTypeImports: true,
+              message:
+                "Import test or desktopTest from fixtures/stableRendering so analytics stays blocked.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["src/**/*.{js,jsx}", "scripts/**/*.mjs"],
     languageOptions: {
       ecmaVersion: "latest",

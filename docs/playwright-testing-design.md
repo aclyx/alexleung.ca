@@ -15,8 +15,13 @@ server can hide errors in the exported files.
 
 Set `PLAYWRIGHT_BASE_URL` to use an existing server and skip the build.
 For example, `PLAYWRIGHT_BASE_URL=https://alexleung.ca yarn test:e2e` tests the
-published site. The [shared fixture](../playwright/fixtures/stableRendering.ts)
-blocks analytics and provides separate fixtures for the desktop and Simple View.
+published site.
+
+Import `desktopTest` (fresh profile) or `test` (saved Simple View) from the
+[shared fixture](../playwright/fixtures/stableRendering.ts). Both block Google
+Tag Manager and Analytics before navigation in every browser context, including
+popups, `browser.newPage()` and `browser.newContext()`. Use type-only imports
+from `@playwright/test` in specs.
 
 ## Run the checks
 

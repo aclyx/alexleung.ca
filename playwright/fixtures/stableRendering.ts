@@ -4,10 +4,7 @@ import {
   type Page,
 } from "@playwright/test";
 
-const BLOCKED_REQUEST_PATTERNS = [
-  "https://www.googletagmanager.com/**",
-  "https://www.google-analytics.com/**",
-];
+import { blockAnalytics } from "./blockAnalytics";
 
 const STABLE_RENDERING_CSS = `
   *,
@@ -23,12 +20,22 @@ const STABLE_RENDERING_CSS = `
 `;
 
 export const desktopTest = baseTest.extend({
-  page: async ({ page }, use) => {
-    for (const pattern of BLOCKED_REQUEST_PATTERNS) {
-      await page.route(pattern, (route) => route.abort());
+  browser: async ({ browser }, use) => {
+    // Playwright also uses newContext for the default page and browser.newPage().
+    const newContext = browser.newContext;
+    browser.newContext = async (options) => {
+      const context = await newContext.call(browser, {
+        ...options,
+        serviceWorkers: "block",
+      });
+      await blockAnalytics(context);
+      return context;
+    };
+    try {
+      await use(browser);
+    } finally {
+      browser.newContext = newContext;
     }
-
-    await use(page);
   },
 });
 
