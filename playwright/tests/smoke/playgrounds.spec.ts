@@ -259,6 +259,29 @@ for (const route of ["ray-tracing", "seam-carving"]) {
       const rect = await element.boundingBox();
       expect(rect?.height).toBeGreaterThanOrEqual(44);
     }
+    if (route === "ray-tracing") {
+      const inspect = page.getByRole("checkbox", { name: "Inspect a pixel" });
+      await expect(inspect).toBeInViewport();
+      await inspect.check();
+      await expect(
+        page.getByRole("heading", { name: /One sampled path/ })
+      ).toBeInViewport();
+    } else {
+      await expect(page.getByRole("status")).toContainText("Ready.", {
+        timeout: 20_000,
+      });
+      await expect(
+        page.getByRole("button", { name: "Pause resizing" })
+      ).toHaveCount(0);
+      await expect(
+        page.getByRole("img", { name: "Content-aware resized photograph" })
+      ).toBeInViewport({ ratio: 0.75 });
+      await page.getByRole("button", { name: "Crop", exact: true }).click();
+      await expect(
+        page.getByRole("img", { name: /Center crop/ })
+      ).toBeVisible();
+      await expect(page.getByTestId("carved-size")).toBeVisible();
+    }
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
       "https://alexleung.ca/experimental/" + route + "/"
