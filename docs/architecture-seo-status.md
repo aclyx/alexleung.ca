@@ -19,10 +19,14 @@ hover, or open. These actions share a request, and the tab keeps up to eight
 recent articles. Cover metadata in the catalog lets the image load alongside
 the text.
 
-The search index at `/desktop-search.json` loads on the first query. Applications opens
-the site's own tools and games in separate same-origin frames. A direct game
-link opens the standalone game. The desktop validates the source and origin
-of frame messages before handling them.
+Finder searches names, descriptions, item kinds, and post metadata locally.
+The first search that includes posts loads `/desktop-search.json` for the
+article text, including code, link labels, and image descriptions. Hidden
+link destinations stay out of the index.
+
+Applications opens the site's own tools and games in separate same-origin
+frames. A direct game link opens the standalone game. The desktop validates
+the source and origin of frame messages before handling them.
 
 Opening a link adds a browser history entry. Focusing an existing document
 or revealing it after closing another reuses the previous entry if its URL
@@ -55,9 +59,12 @@ through the usual workflow.
 
 In [photos.ts](../src/constants/photos.ts), `postAlbums` maps post slugs to
 album names. The build includes standalone Markdown images from those posts.
+Use the image filename without its extension as the key in `photoTitles` to
+label a photo. Photos without a title use the album name and a number.
+
 To add a photo independently, put a WebP in `public/assets/photos/` and
 append an entry to `extraPhotos`. Reuse an album name to add to an existing
-collection or give it a new one. An optional `thumb` supplies a smaller image.
+collection or give it a new one.
 
 ```ts
 {
@@ -66,11 +73,16 @@ collection or give it a new one. An optional `thumb` supplies a smaller image.
   title: "Baker Beach",
   alt: "The Golden Gate Bridge at sunset from Baker Beach",
   src: "/assets/photos/baker-beach.webp",
+  width: 1600,
+  height: 1200,
 }
 ```
 
 The example opens at `/#photo-sunset-at-baker-beach`. Keep each key unique
-and URL-safe. Rebuild the site after adding photos.
+and URL-safe. Run `yarn image:variants` to make 360 × 270 WebP thumbnails
+for the contact sheet. Commit them with the updated manifest. An optional
+`thumb` on an independent photo supplies a custom thumbnail instead.
+The viewer still opens the full photo.
 
 ## Social previews
 

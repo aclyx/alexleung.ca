@@ -20,6 +20,11 @@ import { Window } from "./Window";
 import { supportsColumns } from "./windows";
 
 let searchIndex: Promise<Record<string, string>> | undefined;
+function matchesKind(file: Item, term: string) {
+  const plural = file.kind === "accessory" ? "accessories" : file.kind + "s";
+  return term === file.kind || term === plural;
+}
+
 export function FileLink({
   item,
   children,
@@ -108,12 +113,7 @@ function Snippet({ item }: { item?: Item }) {
     <div className="snippet">
       <h2>{item.name}</h2>
       <p>
-        {item.detail ??
-          (item.members
-            ? itemCount(item.members.length)
-            : item.kind === "game"
-              ? "Play in a new window."
-              : "")}
+        {item.detail ?? (item.members ? itemCount(item.members.length) : "")}
       </p>
     </div>
   ) : (
@@ -125,8 +125,12 @@ export function Preview(props: ContentProps) {
   const file = items.get(
     props.item.id === "info" ? (props.win.selected ?? pick) : pick
   );
+  const apps = items.get("apps");
+  const parent =
+    file && apps?.members?.includes(file.id)
+      ? apps
+      : items.get(file?.parent || "disk");
   if (props.item.id === "info" && file) {
-    const parent = items.get(file.parent ?? "disk");
     return (
       <Window
         {...props}
@@ -200,10 +204,7 @@ export function Preview(props: ContentProps) {
     );
   }
   return (
-    <Window
-      {...props}
-      footer={<span>{items.get(file?.parent ?? "")?.name ?? "Alex HD"}</span>}
-    >
+    <Window {...props} footer={<span>{parent?.name}</span>}>
       <div className="inside-preview">
         <Snippet item={file} />
         {file && (
@@ -267,8 +268,16 @@ export function Finder(props: ContentProps) {
       document.removeEventListener("visibilitychange", visible);
     };
   }, [active, item.id, win.shade]);
+  const term = query.toLowerCase().trim();
+  const keys =
+    item.id === "disk" && term
+      ? [...items.keys()].filter(
+          (k) => !["disk", "preview", "info"].includes(k)
+        )
+      : (item.members ?? []);
+  const hasPosts = keys.some((key) => items.get(key)?.post);
   useEffect(() => {
-    if (!query.trim()) return;
+    if (!term || !hasPosts) return;
     searchIndex ??= fetch("/desktop-search.json").then((r) => {
       if (!r.ok) throw Error();
       return r.json();
@@ -276,17 +285,12 @@ export function Finder(props: ContentProps) {
     searchIndex.then(setIndex).catch(() => {
       searchIndex = undefined;
     });
-  }, [query]);
-  const keys =
-    item.id === "disk" && query.trim()
-      ? [...items.keys()].filter(
-          (k) => !["disk", "preview", "info"].includes(k)
-        )
-      : (item.members ?? []);
-  const parts = query.toLowerCase().trim().split(/\s+/);
+  }, [term, hasPosts]);
+  const parts = term.split(/\s+/);
   const files = keys.flatMap((k) => {
     const file = items.get(k);
     if (!file) return [];
+    if (!term) return [file];
     const text = [
       file.name,
       file.detail,
@@ -296,7 +300,9 @@ export function Finder(props: ContentProps) {
     ]
       .join(" ")
       .toLowerCase();
-    return parts.every((term) => text.includes(term)) ? [file] : [];
+    return parts.every((word) => matchesKind(file, word) || text.includes(word))
+      ? [file]
+      : [];
   });
   if (win.sort)
     files.sort((a, b) => {
@@ -310,6 +316,10 @@ export function Finder(props: ContentProps) {
               : a.name.localeCompare(b.name);
       return win.reverse ? -diff : diff;
     });
+  else if (term)
+    files.sort(
+      (a, b) => Number(matchesKind(b, term)) - Number(matchesKind(a, term))
+    );
   const chosen =
     files.find((f) => f.id === win.selected) ??
     (item.id === "writing" ||
