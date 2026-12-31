@@ -19,7 +19,7 @@ export function SubscribeLink() {
   );
 }
 
-export function AllWriting() {
+function AllWriting() {
   return (
     <PageLink href="/blog/" className="simple-link">
       <FiArrowLeft aria-hidden />

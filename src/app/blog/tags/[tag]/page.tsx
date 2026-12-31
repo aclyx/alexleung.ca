@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { CollectionPage, ItemList } from "schema-dts";
 
 import { JsonLdBreadcrumbs } from "@/components/JsonLdBreadcrumbs";
-import { AllWriting, SimplePage, SubscribeLink } from "@/components/SimplePage";
+import { SimplePage, SubscribeLink } from "@/components/SimplePage";
 import { WritingList } from "@/components/WritingList";
 import { getAllPosts } from "@/lib/blogApi";
 import { getCoverShareImages } from "@/lib/coverVariants";
@@ -131,7 +131,6 @@ export default async function TagArchivePage({ params }: Props) {
       <SimplePage
         title={tag.name}
         id={`tag-${tag.slug}`}
-        action={<AllWriting />}
         backToWriting
         footer={<SubscribeLink />}
       >

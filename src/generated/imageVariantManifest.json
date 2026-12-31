@@ -8,6 +8,24 @@
     "inlineContent": ["content-sm", "content"]
   },
   "sources": {
+    "/assets/alex_mountain.webp": {
+      "variants": {
+        "thumb": {
+          "path": "/assets/alex_mountain-thumb.webp",
+          "width": 360,
+          "height": 270
+        }
+      }
+    },
+    "/assets/alex_vibing.webp": {
+      "variants": {
+        "thumb": {
+          "path": "/assets/alex_vibing-thumb.webp",
+          "width": 360,
+          "height": 270
+        }
+      }
+    },
     "/assets/blog/a-desktop-for-my-website/cover.webp": {
       "placeholder": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACwBACdASogABIAPuVgpU6pJaOiN+gBIByJaQAAiOLzg3h7iBLWe0QiLR9dAzCAAP7Um6YHyI/PcaBEg+H+3U2skBdfWiIoNIAAAA==",
       "variants": {
@@ -170,6 +188,11 @@
           "path": "/assets/blog/camping-indoors-in-san-francisco/corona-heights-view-content-sm.webp",
           "width": 640,
           "height": 480
+        },
+        "thumb": {
+          "path": "/assets/blog/camping-indoors-in-san-francisco/corona-heights-view-thumb.webp",
+          "width": 360,
+          "height": 270
         }
       }
     },
@@ -365,6 +388,11 @@
           "path": "/assets/blog/trip-to-southern-utah/bryce-amphitheater-overlook-content-sm.webp",
           "width": 640,
           "height": 480
+        },
+        "thumb": {
+          "path": "/assets/blog/trip-to-southern-utah/bryce-amphitheater-overlook-thumb.webp",
+          "width": 360,
+          "height": 270
         }
       }
     },
@@ -380,6 +408,11 @@
           "path": "/assets/blog/trip-to-southern-utah/bryce-hoodoo-columns-content-sm.webp",
           "width": 640,
           "height": 854
+        },
+        "thumb": {
+          "path": "/assets/blog/trip-to-southern-utah/bryce-hoodoo-columns-thumb.webp",
+          "width": 360,
+          "height": 270
         }
       }
     },
@@ -395,6 +428,11 @@
           "path": "/assets/blog/trip-to-southern-utah/bryce-hoodoo-wall-content-sm.webp",
           "width": 640,
           "height": 320
+        },
+        "thumb": {
+          "path": "/assets/blog/trip-to-southern-utah/bryce-hoodoo-wall-thumb.webp",
+          "width": 360,
+          "height": 270
         }
       }
     },
@@ -410,6 +448,11 @@
           "path": "/assets/blog/trip-to-southern-utah/bryce-hoodoos-clouds-content-sm.webp",
           "width": 640,
           "height": 854
+        },
+        "thumb": {
+          "path": "/assets/blog/trip-to-southern-utah/bryce-hoodoos-clouds-thumb.webp",
+          "width": 360,
+          "height": 270
         }
       }
     },
@@ -425,6 +468,11 @@
           "path": "/assets/blog/trip-to-southern-utah/lower-calf-creek-content-sm.webp",
           "width": 640,
           "height": 854
+        },
+        "thumb": {
+          "path": "/assets/blog/trip-to-southern-utah/lower-calf-creek-thumb.webp",
+          "width": 360,
+          "height": 270
         }
       }
     },
@@ -440,6 +488,11 @@
           "path": "/assets/blog/trip-to-southern-utah/mossy-cave-content-sm.webp",
           "width": 640,
           "height": 854
+        },
+        "thumb": {
+          "path": "/assets/blog/trip-to-southern-utah/mossy-cave-thumb.webp",
+          "width": 360,
+          "height": 270
         }
       }
     },
@@ -455,6 +508,11 @@
           "path": "/assets/blog/trip-to-southern-utah/ofland-airstream-content-sm.webp",
           "width": 640,
           "height": 480
+        },
+        "thumb": {
+          "path": "/assets/blog/trip-to-southern-utah/ofland-airstream-thumb.webp",
+          "width": 360,
+          "height": 270
         }
       }
     },
@@ -470,6 +528,11 @@
           "path": "/assets/blog/trip-to-southern-utah/red-canyon-pink-ridge-content-sm.webp",
           "width": 640,
           "height": 854
+        },
+        "thumb": {
+          "path": "/assets/blog/trip-to-southern-utah/red-canyon-pink-ridge-thumb.webp",
+          "width": 360,
+          "height": 270
         }
       }
     },
@@ -485,6 +548,11 @@
           "path": "/assets/blog/trip-to-southern-utah/zion-watchman-content-sm.webp",
           "width": 640,
           "height": 854
+        },
+        "thumb": {
+          "path": "/assets/blog/trip-to-southern-utah/zion-watchman-thumb.webp",
+          "width": 360,
+          "height": 270
         }
       }
     },
@@ -500,6 +568,11 @@
           "path": "/assets/blog/two-nights-in-desolation-wilderness/desolation-granite-trail-content-sm.webp",
           "width": 640,
           "height": 480
+        },
+        "thumb": {
+          "path": "/assets/blog/two-nights-in-desolation-wilderness/desolation-granite-trail-thumb.webp",
+          "width": 360,
+          "height": 270
         }
       }
     },
@@ -515,6 +588,11 @@
           "path": "/assets/blog/two-nights-in-desolation-wilderness/granite-lake-camp-content-sm.webp",
           "width": 640,
           "height": 480
+        },
+        "thumb": {
+          "path": "/assets/blog/two-nights-in-desolation-wilderness/granite-lake-camp-thumb.webp",
+          "width": 360,
+          "height": 270
         }
       }
     },
@@ -530,6 +608,11 @@
           "path": "/assets/blog/two-nights-in-desolation-wilderness/upper-velma-morning-content-sm.webp",
           "width": 640,
           "height": 427
+        },
+        "thumb": {
+          "path": "/assets/blog/two-nights-in-desolation-wilderness/upper-velma-morning-thumb.webp",
+          "width": 360,
+          "height": 270
         }
       }
     }

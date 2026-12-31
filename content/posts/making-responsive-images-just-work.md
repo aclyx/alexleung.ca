@@ -1,7 +1,7 @@
 ---
 title: "One Manifest for Responsive Images"
 date: "2026-03-04"
-updated: "2026-10-24"
+updated: "2026-12-30"
 excerpt: "The script that resizes images already knows what it named each file. Now it writes the names and widths to a manifest the whole site can use."
 tags:
   - "Next.js"
@@ -16,13 +16,15 @@ Now the generator writes the paths to a manifest when it creates the images. Thi
 
 For a blog cover, I put a WebP file under `public/assets/`, set `coverImage` in the frontmatter, and run `yarn image:variants`. It also finds local images in Markdown. `yarn build` runs the command before the static export, so I don’t keep a separate list of images.
 
-I use three widths for cards, two for hero images, and two for inline images. The generator uses those profiles to resize the images with `cwebp` and write the manifest. It reads the dimensions from the files themselves. Here’s the entry for the larger of this post’s two hero images.
+I use three widths for cards, two for hero images, and two for inline images. The generator uses those profiles to resize the images with `cwebp` and write the manifest. It reads the dimensions from the files themselves. Here’s how the manifest lists the larger cover image for [A Desktop for My Website](/blog/a-desktop-for-my-website/).
 
 ```json
-"hero": {
-  "path": "/assets/blog/making-responsive-images-just-work/cover-hero.webp",
-  "width": 1280,
-  "height": 854
+{
+  "hero": {
+    "path": "/assets/blog/a-desktop-for-my-website/cover-hero.webp",
+    "width": 1280,
+    "height": 720
+  }
 }
 ```
 
@@ -32,7 +34,7 @@ I can ask for the hero profile using the original cover image path. The manifest
 
 The generator knows how wide each file is, but it doesn’t know whether I’ll use the same photo as a thumbnail or stretch it across the page as a cover. That’s why I left `sizes` in the rendering code. It tells the browser how much room the page has for the image.
 
-For this cover, the image helpers use the largest available hero image for `src` and build `srcSet` from the filenames and widths in the manifest. `ResponsiveImage` passes both to an `img` element along with `sizes`.
+For a blog cover, the image helpers use the largest available hero image for `src` and build `srcSet` from the filenames and widths in the manifest. `ResponsiveImage` passes both to an `img` element along with `sizes`.
 
 For inline images, I write ordinary Markdown. The converter does the same lookup and adds the dimensions, responsive sources, and lazy loading.
 

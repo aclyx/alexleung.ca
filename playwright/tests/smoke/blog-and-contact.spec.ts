@@ -93,7 +93,7 @@ desktopTest(
       "https://alexleung.ca/blog/tags/deep-learning/"
     );
     const archive = page
-      .locator("main header")
+      .locator("main footer")
       .getByRole("link", { name: "All writing" });
     await expect(archive).toHaveAttribute("href", "/blog/?view=page");
     await archive.click();
@@ -283,8 +283,8 @@ for (const width of [320, 1280]) {
       name: "All writing",
       exact: true,
     });
-    await expect(allWriting).toHaveCount(2);
-    await expect(allWriting.first()).toHaveAttribute("href", "/blog/");
+    await expect(allWriting).toHaveCount(1);
+    await expect(allWriting).toHaveAttribute("href", "/blog/");
     await expectLinksFitViewport(allWriting, width);
     const topicPosts = page.locator("main article a[aria-label]");
     await expectLinksFitViewport(topicPosts, width);

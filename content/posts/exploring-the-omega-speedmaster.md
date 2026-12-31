@@ -25,7 +25,7 @@ It’ll run for about 50 hours on a full wind, so I could skip a day. I like the
 
 ## The calibre 3861 movement
 
-Given my engineering background, I was curious about how the movement worked. Once I’ve wound the watch, for instance, what keeps the spring from unwinding all at once?
+Once I’ve wound the watch, what keeps the spring from unwinding all at once?
 
 I used Astra 6.3 to help me build an [interactive 3D model of the Speedmaster](/experimental/moonwatch/) so I could take the movement apart while it’s running. The clips below are from that model.
 

@@ -7,6 +7,12 @@ import matter from "gray-matter";
 import prettier from "prettier";
 import sharp from "sharp";
 
+import {
+  extraPhotos,
+  getAlbumPhotos,
+  postAlbums,
+} from "../src/constants/photos.ts";
+
 const repoRoot = process.cwd();
 const postsDir = path.join(repoRoot, "content", "posts");
 const publicDir = path.join(repoRoot, "public");
@@ -575,7 +581,21 @@ function resolveInlineImages({ stagedFiles, stagedPublicFiles }) {
   return inlineImages;
 }
 
-function createSourceVariantCandidates() {
+function getThumbnailSources() {
+  const photos = new Set(
+    extraPhotos.filter((photo) => !photo.thumb).map((photo) => photo.src)
+  );
+  for (const slug of Object.keys(postAlbums)) {
+    const post = getPostMatter(`content/posts/${slug}.md`);
+    if (!post) continue;
+    for (const photo of getAlbumPhotos(slug, post.content)) {
+      photos.add(photo.src);
+    }
+  }
+  return photos;
+}
+
+function createSourceVariantCandidates(photos) {
   const sourceVariantCandidates = new Map();
   const addCandidates = (sourcePath, variants) => {
     const existing = sourceVariantCandidates.get(sourcePath) || [];
@@ -605,11 +625,15 @@ function createSourceVariantCandidates() {
     addCandidates(sourcePath, inlineImageVariants);
   }
 
+  for (const sourcePath of photos) {
+    addCandidates(sourcePath, [{ name: "thumb" }]);
+  }
+
   return sourceVariantCandidates;
 }
 
-async function buildImageVariantManifest(generatedPaths) {
-  const sourceVariantCandidates = createSourceVariantCandidates();
+async function buildImageVariantManifest(generatedPaths, photos) {
+  const sourceVariantCandidates = createSourceVariantCandidates(photos);
   const sources = {};
 
   for (const [sourcePath, variants] of [
@@ -683,8 +707,8 @@ async function buildImageVariantManifest(generatedPaths) {
   };
 }
 
-async function writeImageVariantManifest(generatedPaths) {
-  const manifest = await buildImageVariantManifest(generatedPaths);
+async function writeImageVariantManifest(generatedPaths, photos) {
+  const manifest = await buildImageVariantManifest(generatedPaths, photos);
   const serializedManifest = `${JSON.stringify(manifest, null, 2)}\n`;
   let output = serializedManifest;
 
@@ -763,7 +787,7 @@ async function run() {
   const canGenerateVariants = hasCommand("cwebp");
   if (!canGenerateVariants) {
     warn(
-      "[image:variants] Skipping variant generation: `cwebp` not found on PATH. Build will continue with original sources."
+      "[image:variants] Skipping cover and inline image generation because `cwebp` is missing from PATH."
     );
   }
 
@@ -793,7 +817,24 @@ async function run() {
     );
   }
 
+  const photos = getThumbnailSources();
   const generated = [];
+  for (const src of photos) {
+    if (
+      stagedOnly &&
+      !stagedFiles.has("src/constants/photos.ts") &&
+      !stagedPublicFiles.has(src) &&
+      !inlineImages.has(src)
+    )
+      continue;
+    const source = resolvePublicAbsolutePath(src);
+    const target = resolvePublicAbsolutePath(toVariantPath(src, "thumb"));
+    // Match the contact sheet’s 4:3 crop without changing article source sets.
+    const input = stagedOnly ? readFileFromGitIndex(source) : source;
+    if (!input) throw new Error(`Missing staged photo: ${src}`);
+    await sharp(input).resize(360, 270).webp({ quality: 75 }).toFile(target);
+    generated.push(path.relative(repoRoot, target));
+  }
 
   if (canGenerateVariants) {
     generateVariantsForSources({
@@ -823,7 +864,8 @@ async function run() {
   const manifestPath = await writeImageVariantManifest(
     new Set(
       generated.map((generatedPath) => path.resolve(repoRoot, generatedPath))
-    )
+    ),
+    photos
   );
   generated.push(manifestPath);
 
