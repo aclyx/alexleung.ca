@@ -223,6 +223,7 @@ export function SeamCarver() {
         protected: new Uint8Array(width * height),
       };
       setOriginal(image);
+      setErase(false);
       setResult(image);
       setCursor({ x: Math.floor(width / 2), y: Math.floor(height / 2) });
       setExample(name);
@@ -309,6 +310,7 @@ export function SeamCarver() {
       worker.current?.terminate();
       const image = sampleImage(true);
       setOriginal(image);
+      setErase(false);
       setResult(image);
       setExample(value);
       setCursor({ x: image.width / 2, y: image.height / 2 });
@@ -319,6 +321,17 @@ export function SeamCarver() {
     }
     const photo = PHOTOS.find((item) => item.id === value);
     if (photo) void openImage(photo.src, photo.id);
+  }
+  function clearProtection() {
+    if (!original) return;
+    setOriginal({
+      ...original,
+      protected: new Uint8Array(original.protected.length),
+    });
+    setErase(false);
+    setPainting(false);
+    setUseProtection(true);
+    setPaused(false);
   }
   function paint(x: number, y: number) {
     setCursor({ x, y });
@@ -420,19 +433,9 @@ export function SeamCarver() {
           onClick={() => {
             version.current++;
             worker.current?.terminate();
-            setPaused(false);
+            clearProtection();
             setPercent(100);
-            setPainting(false);
-            setUseProtection(true);
             setMessage("");
-            setOriginal((image) =>
-              image
-                ? {
-                    ...image,
-                    protected: new Uint8Array(image.width * image.height),
-                  }
-                : image
-            );
           }}
         >
           Reset
@@ -586,13 +589,7 @@ export function SeamCarver() {
             <button
               className={button}
               disabled={maskCount === 0}
-              onClick={() => {
-                setOriginal({
-                  ...original,
-                  protected: new Uint8Array(original.width * original.height),
-                });
-                setPaused(false);
-              }}
+              onClick={clearProtection}
             >
               Clear protection
             </button>
